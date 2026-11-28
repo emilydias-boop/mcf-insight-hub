@@ -8,7 +8,10 @@ export interface CotaCobranca {
   card_id: string; cliente: string; telefone: string | null; grupo: string; cota: string; status_cota: string;
   vendedor: string | null; valor_credito: number; motivo: string | null; prazo: number; parcelas_geradas: number;
   ultima_paga: number; ultima_data_paga: string | null; vencidas_qtd: number; vencidas_valor: number; dias_atraso: number;
-  pagas_qtd: number; pagas_valor: number; mcf_pagas_qtd: number; mcf_pagas_valor: number; abertas_qtd: number; abertas_valor: number;
+  pagas_qtd: number; pagas_valor: number; mcf_pagas_qtd: number; mcf_pagas_valor: number;
+  vencidas_cancelamento_qtd: number; vencidas_cancelamento_valor: number;
+  vencidas_cancelamento_cliente_qtd: number; vencidas_cancelamento_cliente_valor: number;
+  vencidas_cancelamento_mcf_qtd: number; vencidas_cancelamento_mcf_valor: number;
   responsavel_id: string | null; responsavel: string | null; ultimo_contato_em: string | null; ultimo_contato_por: string | null;
   ultimo_resultado: ResultadoContato | null; data_promessa: string | null; proxima_acao_em: string | null;
   aguardando_promessa: boolean | null; cancelado_em: string | null;

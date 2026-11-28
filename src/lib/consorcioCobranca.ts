@@ -21,6 +21,10 @@ export function statusAposContato(resultado: ResultadoContato): CobrancaStatus |
 export function entraInadimplente(statusCota: string, parcela: { tipo: string; status: string | null; data_pagamento: string | null; data_vencimento: string }, hoje = hojeSP()): boolean {
   return statusCota !== CANCELAMENTO_CONSORCIO && parcela.tipo === 'cliente' && parcela.status !== 'pago' && !parcela.data_pagamento && parcela.data_vencimento < hoje;
 }
+export function entraVencidaCancelamento(parcela: { status: string | null; data_pagamento: string | null; data_vencimento: string }, dataCancelamento: string | null, hoje = hojeSP()): boolean {
+  if (parcela.status === 'pago' || parcela.data_pagamento) return false;
+  return dataCancelamento ? parcela.data_vencimento <= dataCancelamento : parcela.data_vencimento < hoje;
+}
 export function prioridadeCobranca(cota: { resultado?: string | null; promessa?: string | null; proxima?: string | null }, hoje = hojeSP()): number {
   if (cota.resultado === 'promessa_pagamento' && cota.promessa && cota.promessa > hoje) return 2;
   return cota.proxima && cota.proxima <= hoje ? 0 : 1;

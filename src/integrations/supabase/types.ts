@@ -24073,6 +24073,12 @@ export type Database = {
           ultimo_contato_por: string | null
           ultimo_resultado: string | null
           valor_credito: number | null
+          vencidas_cancelamento_cliente_qtd: number | null
+          vencidas_cancelamento_cliente_valor: number | null
+          vencidas_cancelamento_mcf_qtd: number | null
+          vencidas_cancelamento_mcf_valor: number | null
+          vencidas_cancelamento_qtd: number | null
+          vencidas_cancelamento_valor: number | null
           vencidas_qtd: number | null
           vencidas_valor: number | null
           vendedor: string | null
