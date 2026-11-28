@@ -1,4 +1,6 @@
 # Architecture rules
+- Consórcio collection queues use RLS-preserving paginated read models, append-only contact history and separate manual assignments; collector names come through a guarded private helper, expanded grids reuse consorcio_resumo_cotas/CotaParcelasGrade, and WhatsApp only opens wa.me after staff confirmation. This preserves existing portfolio data and sending paths.
+- Payment-page role exceptions are opt-in on ResourceGuard and do not change resource permissions elsewhere, because collection staff may hold multiple roles without a global CRM grant.
 - The quota installment RPC joins only the latest non-failed boleto through an indexed lateral lookup; boleto PDF paths are nullable, so display/copy stays read-only and PDF-dependent sending rejects missing files before side effects.
 - Consórcio schedule, Embracon valuation and commission logic live in supabase/functions/_shared with stable src facades, so browser and webhook use one generator without importing browser code into Edge Functions. Payments summaries use RLS-preserving invoker RPCs; the quota grid fetches only a numbered block and reuses usePayInstallment/ConfirmPaymentDateDialog.
 

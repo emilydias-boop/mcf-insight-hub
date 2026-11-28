@@ -6280,6 +6280,13 @@ export type Database = {
             foreignKeyName: "consorcio_assembleia_contemplados_card_id_fkey"
             columns: ["card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_assembleia_contemplados_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -6478,6 +6485,13 @@ export type Database = {
           vencimento_extraido?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "consorcio_boletos_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consorcio_boletos_card_id_fkey"
             columns: ["card_id"]
@@ -6682,6 +6696,116 @@ export type Database = {
           },
         ]
       }
+      consorcio_cobranca_contatos: {
+        Row: {
+          canal: string
+          card_id: string
+          criado_em: string
+          criado_nome: string
+          criado_por: string
+          data_promessa: string | null
+          id: string
+          installment_ids: string[]
+          observacao: string | null
+          proxima_acao_em: string | null
+          resultado: string
+          valor_prometido: number | null
+        }
+        Insert: {
+          canal: string
+          card_id: string
+          criado_em?: string
+          criado_nome?: string
+          criado_por?: string
+          data_promessa?: string | null
+          id?: string
+          installment_ids?: string[]
+          observacao?: string | null
+          proxima_acao_em?: string | null
+          resultado: string
+          valor_prometido?: number | null
+        }
+        Update: {
+          canal?: string
+          card_id?: string
+          criado_em?: string
+          criado_nome?: string
+          criado_por?: string
+          data_promessa?: string | null
+          id?: string
+          installment_ids?: string[]
+          observacao?: string | null
+          proxima_acao_em?: string | null
+          resultado?: string
+          valor_prometido?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_cobranca_contatos_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_contatos_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consorcio_cobranca_responsavel: {
+        Row: {
+          atribuido_em: string
+          atribuido_por: string
+          card_id: string
+          responsavel_id: string
+        }
+        Insert: {
+          atribuido_em?: string
+          atribuido_por?: string
+          card_id: string
+          responsavel_id: string
+        }
+        Update: {
+          atribuido_em?: string
+          atribuido_por?: string
+          card_id?: string
+          responsavel_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_cobranca_responsavel_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_responsavel_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_responsavel_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_responsavel_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       consorcio_consulta_loteria: {
         Row: {
           cotas_match: number
@@ -6759,6 +6883,13 @@ export type Database = {
           reconhecido_por_nome?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "consorcio_cotas_fora_funil_consortium_card_id_fkey"
+            columns: ["consortium_card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consorcio_cotas_fora_funil_consortium_card_id_fkey"
             columns: ["consortium_card_id"]
@@ -7061,6 +7192,13 @@ export type Database = {
             foreignKeyName: "consorcio_harvey_envios_card_id_fkey"
             columns: ["card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_harvey_envios_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -7152,6 +7290,13 @@ export type Database = {
             foreignKeyName: "consorcio_indicacoes_card_id_fkey"
             columns: ["card_id"]
             isOneToOne: true
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_indicacoes_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -7212,6 +7357,13 @@ export type Database = {
             foreignKeyName: "consorcio_indicadores_card_id_fkey"
             columns: ["card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_indicadores_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -7258,6 +7410,13 @@ export type Database = {
           valor_lance?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "consorcio_lance_history_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consorcio_lance_history_card_id_fkey"
             columns: ["card_id"]
@@ -7840,6 +7999,13 @@ export type Database = {
             foreignKeyName: "consorcio_proposal_cartas_consortium_card_id_fkey"
             columns: ["consortium_card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_proposal_cartas_consortium_card_id_fkey"
+            columns: ["consortium_card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -8005,6 +8171,13 @@ export type Database = {
             foreignKeyName: "consorcio_proposals_consortium_card_id_fkey"
             columns: ["consortium_card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_proposals_consortium_card_id_fkey"
+            columns: ["consortium_card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -8149,6 +8322,13 @@ export type Database = {
             foreignKeyName: "consorcio_sorteio_history_card_id_fkey"
             columns: ["card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_sorteio_history_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -8276,6 +8456,13 @@ export type Database = {
           visualizado_ip?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "consorcio_termos_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consorcio_termos_card_id_fkey"
             columns: ["card_id"]
@@ -8494,6 +8681,13 @@ export type Database = {
           subscription_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "consortium_card_activity_log_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consortium_card_activity_log_card_id_fkey"
             columns: ["card_id"]
@@ -8802,6 +8996,13 @@ export type Database = {
             foreignKeyName: "consortium_documents_card_id_fkey"
             columns: ["card_id"]
             isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consortium_documents_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
             referencedRelation: "consortium_cards"
             referencedColumns: ["id"]
           },
@@ -8885,6 +9086,13 @@ export type Database = {
           valor_parcela?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "consortium_installments_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consortium_installments_card_id_fkey"
             columns: ["card_id"]
@@ -9000,6 +9208,13 @@ export type Database = {
           renda?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "consortium_pj_partners_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consortium_pj_partners_card_id_fkey"
             columns: ["card_id"]
@@ -9293,6 +9508,13 @@ export type Database = {
           valor_total_comprador?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "consortium_transfers_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "consortium_transfers_card_id_fkey"
             columns: ["card_id"]
@@ -9770,6 +9992,13 @@ export type Database = {
           valor_aportado?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "credit_partners_consorcio_card_id_fkey"
+            columns: ["consorcio_card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
           {
             foreignKeyName: "credit_partners_consorcio_card_id_fkey"
             columns: ["consorcio_card_id"]
@@ -23814,6 +24043,57 @@ export type Database = {
       }
     }
     Views: {
+      consorcio_cobranca_cotas: {
+        Row: {
+          abertas_qtd: number | null
+          abertas_valor: number | null
+          aguardando_promessa: boolean | null
+          cancelado_em: string | null
+          card_id: string | null
+          cliente: string | null
+          cota: string | null
+          data_promessa: string | null
+          dias_atraso: number | null
+          grupo: string | null
+          mcf_pagas_qtd: number | null
+          mcf_pagas_valor: number | null
+          motivo: string | null
+          pagas_qtd: number | null
+          pagas_valor: number | null
+          parcelas_geradas: number | null
+          prazo: number | null
+          proxima_acao_em: string | null
+          responsavel: string | null
+          responsavel_id: string | null
+          status_cota: string | null
+          telefone: string | null
+          ultima_data_paga: string | null
+          ultima_paga: number | null
+          ultimo_contato_em: string | null
+          ultimo_contato_por: string | null
+          ultimo_resultado: string | null
+          valor_credito: number | null
+          vencidas_qtd: number | null
+          vencidas_valor: number | null
+          vendedor: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_cobranca_responsavel_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_responsavel_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       deal_current_stages: {
         Row: {
           current_stage: string | null
@@ -25230,6 +25510,35 @@ export type Database = {
         Returns: string
       }
       consorcio_chave_nome: { Args: { _nome: string }; Returns: string }
+      consorcio_cobradores: {
+        Args: never
+        Returns: {
+          id: string
+          nome: string
+        }[]
+      }
+      consorcio_cobranca_acesso: { Args: never; Returns: boolean }
+      consorcio_cobranca_detalhe: { Args: { p_card_id: string }; Returns: Json }
+      consorcio_cobranca_fila: {
+        Args: {
+          p_aba?: string
+          p_atraso?: string
+          p_busca?: string
+          p_grupo?: string
+          p_mcf?: string
+          p_mes?: string
+          p_pagina?: number
+          p_responsavel?: string
+          p_sem_contato?: number
+          p_vendedor?: string
+        }
+        Returns: Json
+      }
+      consorcio_cobranca_grade_resumo: {
+        Args: { p_card_id: string }
+        Returns: Json
+      }
+      consorcio_cobranca_placar: { Args: never; Returns: Json }
       consorcio_corrigir_vinculo_cota: {
         Args: {
           p_card_id: string

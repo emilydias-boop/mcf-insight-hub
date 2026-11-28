@@ -207,14 +207,14 @@ export const menuItems: MenuItem[] = [
   {
     title: "BU - Consórcio",
     icon: Handshake,
-    requiredRoles: ["admin", "manager", "coordenador", "assistente_administrativo"],
+    requiredRoles: ["admin", "manager", "coordenador", "assistente_administrativo", "cobranca_consorcio"],
     requiredProducts: ["consorcio"],
     items: [
       { title: "BI Consórcio", url: "/consorcio/bi-consorcio" },
       { title: "Painel Comercial", url: "/consorcio/painel-equipe" },
       { title: "Fechamento", url: "/consorcio/fechamento", requiredRoles: ["admin", "manager", "coordenador"] },
       { title: "CRM", url: "/consorcio/crm" },
-      { title: "Pagamentos", url: "/consorcio/pagamentos", requiredRoles: ["admin", "manager", "coordenador", "assistente_administrativo"] },
+      { title: "Pagamentos", url: "/consorcio/pagamentos", requiredRoles: ["admin", "manager", "coordenador", "assistente_administrativo", "cobranca_consorcio"] },
       { title: "Correções de atribuição", url: "/consorcio/auditoria-vinculos", requiredRoles: ["admin", "manager", "coordenador"] },
     ],
   },
@@ -628,6 +628,8 @@ export function AppSidebar() {
     // Exceção individual: quem tem visão completa da pipeline Crédito Imobiliário vê o grupo da BU Crédito
     const isGrupoCredito = item.items?.some(s => s.url === '/credito/crm');
     const liberadoCredito = isGrupoCredito && fullViewOrigins.includes(CREDITO_IMOBILIARIO_ORIGIN_ID);
+    // Cobrança abre somente Pagamentos, sem exigir vínculo comercial ao produto.
+    if (item.items?.some(s => s.url === '/consorcio/pagamentos') && allRoles.includes('cobranca_consorcio')) return true;
     if (!liberadoCredito && item.requiredRoles && role && !item.requiredRoles.some(r => (allRoles as string[]).includes(r))) {
       return false;
     }
@@ -657,6 +659,9 @@ export function AppSidebar() {
 
   // Filtragem de sub-items baseado em roles (1º nível de subitens)
   const getFilteredSubItems = (items: SubMenuItem[]) => {
+    if (items.some(s => s.url === '/consorcio/pagamentos') && allRoles.includes('cobranca_consorcio') && !allRoles.some(r => ['admin', 'manager', 'coordenador', 'assistente_administrativo'].includes(r))) {
+      return items.filter(s => s.url === '/consorcio/pagamentos');
+    }
     return items.filter((subItem) => {
       if (!subItem.requiredRoles) return true;
       if (isAdmin) return true;

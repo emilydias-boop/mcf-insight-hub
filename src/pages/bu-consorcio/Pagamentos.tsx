@@ -18,6 +18,8 @@ import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, User, Building2, Gauge } from 'lucide-react';
 import { IndicesClassTab } from '@/components/consorcio/pagamentos/class/IndicesClassTab';
 import { PorCotaTab } from '@/components/consorcio/pagamentos/PorCotaTab';
+import { CobrancaConsorcioTab } from '@/components/consorcio/pagamentos/CobrancaConsorcioTab';
+import { useAuth } from '@/contexts/AuthContext';
 
 // 12 meses futuros + mês atual + 11 anteriores (futuro/mais recente primeiro)
 const MONTH_OPTIONS = Array.from({ length: 24 }, (_, i) => {
@@ -32,6 +34,8 @@ const MONTH_OPTIONS = Array.from({ length: 24 }, (_, i) => {
 });
 
 export default function ConsorcioPagamentosPage() {
+  const { hasAnyRole } = useAuth();
+  const acessoCobranca = hasAnyRole('admin', 'manager', 'cobranca_consorcio');
   const [monthOffset, setMonthOffset] = useState<string>('0');
   const [reviewOpen, setReviewOpen] = useState(false);
   const selectedMonth =
@@ -46,15 +50,15 @@ export default function ConsorcioPagamentosPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="min-w-0 space-y-6 p-3 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">💳 Pagamentos Consórcio</h1>
           <p className="text-muted-foreground">
             Controle de parcelas e boletos das cartas de consórcio
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <BoletoUploadDialog />
           {reviewBoletos.length > 0 && (
             <Button variant="outline" className="border-amber-500 text-amber-600 hover:bg-amber-50" onClick={() => setReviewOpen(true)}>
@@ -79,7 +83,7 @@ export default function ConsorcioPagamentosPage() {
       </div>
 
       <Tabs defaultValue="cliente" className="w-full">
-        <TabsList className="mb-4">
+        <TabsList className="mb-4 flex h-auto max-w-full flex-wrap justify-start">
           <TabsTrigger value="cota" className="gap-1.5">Por cota</TabsTrigger>
           <TabsTrigger value="cliente" className="gap-1.5">
             <User className="h-4 w-4" />
@@ -89,6 +93,8 @@ export default function ConsorcioPagamentosPage() {
             <Building2 className="h-4 w-4" />
             Empresa
           </TabsTrigger>
+          {acessoCobranca && <TabsTrigger value="inadimplentes">Inadimplentes</TabsTrigger>}
+          {acessoCobranca && <TabsTrigger value="cancelados">Cancelados</TabsTrigger>}
           <TabsTrigger value="class" className="gap-1.5">
             <Gauge className="h-4 w-4" />
             Índices Class
@@ -103,6 +109,8 @@ export default function ConsorcioPagamentosPage() {
         <TabsContent value="empresa">
           <ConsorcioPagamentosTab selectedMonth={monthRange} tipoFilter="empresa" />
         </TabsContent>
+        {acessoCobranca && <TabsContent value="inadimplentes"><CobrancaConsorcioTab aba="inadimplentes" /></TabsContent>}
+        {acessoCobranca && <TabsContent value="cancelados"><CobrancaConsorcioTab aba="cancelados" /></TabsContent>}
         <TabsContent value="class">
           <IndicesClassTab />
         </TabsContent>

@@ -738,6 +738,7 @@ export function usePayInstallment() {
       queryClient.invalidateQueries({ queryKey: ['consorcio-card-global-stats'] });
       queryClient.invalidateQueries({ queryKey: ['consorcio-resumo-cotas'] });
       queryClient.invalidateQueries({ queryKey: ['consorcio-parcelas-cota'] });
+      queryClient.invalidateQueries({ queryKey: ['consorcio-cobranca'] });
       queryClient.invalidateQueries({ queryKey: ['consortium-installments'] });
       queryClient.invalidateQueries({ queryKey: ['card-installments-detail'] });
     },

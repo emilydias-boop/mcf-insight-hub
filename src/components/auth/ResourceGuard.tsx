@@ -6,6 +6,7 @@ import { useMyPermissions } from '@/hooks/useMyPermissions';
 
 interface ResourceGuardProps {
   resource: ResourceType;
+  allowedRoles?: ('admin' | 'manager' | 'cobranca_consorcio')[];
   requiredLevel?: 'view' | 'edit' | 'full';
   children: React.ReactNode;
   fallback?: React.ReactNode;
@@ -13,11 +14,12 @@ interface ResourceGuardProps {
 
 export const ResourceGuard = ({ 
   resource, 
+  allowedRoles = [],
   requiredLevel = 'view',
   children, 
   fallback 
 }: ResourceGuardProps) => {
-  const { role, loading } = useAuth();
+  const { hasRole, loading } = useAuth();
   const { getPermissionLevel, isAdmin, isLoading: permLoading } = useMyPermissions();
   
   if (loading || permLoading) {
@@ -28,7 +30,7 @@ export const ResourceGuard = ({
     );
   }
   
-  if (isAdmin) {
+  if (isAdmin || allowedRoles.some(hasRole)) {
     return <>{children}</>;
   }
   
