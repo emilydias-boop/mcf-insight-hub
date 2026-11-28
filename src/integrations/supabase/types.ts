@@ -8888,6 +8888,36 @@ export type Database = {
           },
         ]
       }
+      consortium_installments_bkp_tipo_20261128: {
+        Row: {
+          card_id: string | null
+          data_pagamento: string | null
+          id: string
+          numero_parcela: number | null
+          status: string | null
+          tipo: string | null
+          valor_parcela: number | null
+        }
+        Insert: {
+          card_id?: string | null
+          data_pagamento?: string | null
+          id: string
+          numero_parcela?: number | null
+          status?: string | null
+          tipo?: string | null
+          valor_parcela?: number | null
+        }
+        Update: {
+          card_id?: string | null
+          data_pagamento?: string | null
+          id?: string
+          numero_parcela?: number | null
+          status?: string | null
+          tipo?: string | null
+          valor_parcela?: number | null
+        }
+        Relationships: []
+      }
       consortium_payments: {
         Row: {
           consorciado: string
