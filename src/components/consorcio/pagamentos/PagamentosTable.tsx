@@ -252,7 +252,7 @@ export function PagamentosTable({ data, isLoading, page, pageSize, totalPages, t
                     </TableCell>
                   )}
                   <TableCell className="text-center">
-                    {boleto ? (
+                    {boleto?.storage_path ? (
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>

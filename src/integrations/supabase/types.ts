@@ -6425,9 +6425,11 @@ export type Database = {
           linha_digitavel: string | null
           match_confidence: string
           nome_extraido: string | null
+          nosso_numero: string | null
+          origem: string | null
           sent_at: string | null
           status: string
-          storage_path: string
+          storage_path: string | null
           updated_at: string
           uploaded_by: string | null
           valor_extraido: number | null
@@ -6444,9 +6446,11 @@ export type Database = {
           linha_digitavel?: string | null
           match_confidence?: string
           nome_extraido?: string | null
+          nosso_numero?: string | null
+          origem?: string | null
           sent_at?: string | null
           status?: string
-          storage_path: string
+          storage_path?: string | null
           updated_at?: string
           uploaded_by?: string | null
           valor_extraido?: number | null
@@ -6463,9 +6467,11 @@ export type Database = {
           linha_digitavel?: string | null
           match_confidence?: string
           nome_extraido?: string | null
+          nosso_numero?: string | null
+          origem?: string | null
           sent_at?: string | null
           status?: string
-          storage_path?: string
+          storage_path?: string | null
           updated_at?: string
           uploaded_by?: string | null
           valor_extraido?: number | null
@@ -25246,6 +25252,14 @@ export type Database = {
       consorcio_parcelas_cota: {
         Args: { p_ate?: number; p_card_id: string; p_de?: number }
         Returns: {
+          boleto_codigo_barras: string
+          boleto_id: string
+          boleto_linha_digitavel: string
+          boleto_sent_at: string
+          boleto_status: string
+          boleto_storage_path: string
+          boleto_valor: number
+          boleto_vencimento: string
           card_id: string
           conferido_embracon_em: string
           conferido_embracon_ref: string

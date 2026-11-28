@@ -13,13 +13,18 @@ serve(async (req) => {
 
   try {
     const { storagePath, uploadedBy } = await req.json();
-    if (!storagePath) throw new Error('storagePath is required');
+    if (typeof storagePath !== 'string' || !storagePath.trim()) {
+      return new Response(JSON.stringify({ success: false, error: 'PDF do boleto não informado; selecione um arquivo para processar.' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) throw new Error('LOVABLE_API_KEY not configured');
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseUrl || !supabaseKey) throw new Error('Configuração Supabase indisponível');
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Download PDF from storage

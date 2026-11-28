@@ -31,8 +31,9 @@ serve(async (req) => {
     if (!boletoId) throw new Error('boletoId is required');
     if (!mode || !['twilio', 'wame'].includes(mode)) throw new Error('mode must be "twilio" or "wame"');
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    if (!supabaseUrl || !supabaseKey) throw new Error('Configuração Supabase indisponível');
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Fetch boleto + card data
@@ -43,6 +44,11 @@ serve(async (req) => {
       .single();
 
     if (error || !boleto) throw new Error('Boleto não encontrado');
+    if (!boleto.storage_path) {
+      return new Response(JSON.stringify({ success: false, error: 'PDF do boleto ainda não disponível. Nenhuma mensagem foi enviada.' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     
     const card = (boleto as any).consortium_cards;
     if (!card) throw new Error('Carta não vinculada ao boleto');

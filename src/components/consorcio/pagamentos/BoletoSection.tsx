@@ -31,6 +31,10 @@ export function BoletoSection({ boleto, hasPhone = true }: Props) {
   };
 
   const handleWhatsApp = (mode: 'wame' | 'twilio') => {
+    if (!boleto.storage_path) {
+      toast.error('PDF do boleto ainda não disponível. Nenhuma mensagem foi enviada.');
+      return;
+    }
     if (!hasPhone) {
       toast.error('Cliente sem telefone cadastrado. Cadastre o telefone na carta do consórcio ou no CRM.');
       return;
@@ -88,7 +92,7 @@ export function BoletoSection({ boleto, hasPhone = true }: Props) {
             Ver PDF
           </Button>
         )}
-        <TooltipProvider>
+        {boleto.storage_path && <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
               <div>
@@ -121,7 +125,7 @@ export function BoletoSection({ boleto, hasPhone = true }: Props) {
               <TooltipContent>Telefone não cadastrado na carta</TooltipContent>
             )}
           </Tooltip>
-        </TooltipProvider>
+        </TooltipProvider>}
       </div>
     </div>
   );

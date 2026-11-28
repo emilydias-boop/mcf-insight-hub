@@ -128,8 +128,9 @@ export function ConsorcioPagamentosTab({ selectedMonth, tipoFilter }: Props) {
       // Find the boleto for this installment
       const { data: boletos } = await supabase
         .from('consorcio_boletos')
-        .select('id')
+        .select('id, storage_path')
         .eq('installment_id', ids[i])
+        .not('storage_path', 'is', null)
         .limit(1);
 
       if (!boletos || boletos.length === 0) {
@@ -165,7 +166,7 @@ export function ConsorcioPagamentosTab({ selectedMonth, tipoFilter }: Props) {
 
     const sent = ids.length - skipped;
     if (sent > 0) toast.success(`${sent} link(s) WhatsApp aberto(s)`);
-    if (skipped > 0) toast.warning(`${skipped} boleto(s) ignorado(s) (sem telefone ou erro)`);
+    if (skipped > 0) toast.warning(`${skipped} boleto(s) ignorado(s) (sem PDF, sem telefone ou erro)`);
   }, [selectedIds]);
 
   const handleClearSelection = () => setSelectedIds(new Set());

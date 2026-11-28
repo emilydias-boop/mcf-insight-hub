@@ -13,7 +13,7 @@ export interface ConsorcioBoleto {
   vencimento_extraido: string | null;
   linha_digitavel: string | null;
   codigo_barras: string | null;
-  storage_path: string;
+  storage_path: string | null;
   match_confidence: string;
   status: string;
   sent_at: string | null;
@@ -123,7 +123,7 @@ export interface BoletoReviewItem {
   cota_extraida: string | null;
   valor_extraido: number | null;
   vencimento_extraido: string | null;
-  storage_path: string;
+  storage_path: string | null;
   match_confidence: string;
   status: string;
   created_at: string;

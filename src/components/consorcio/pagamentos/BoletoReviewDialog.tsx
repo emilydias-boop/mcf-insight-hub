@@ -31,7 +31,8 @@ export function BoletoReviewDialog({ open, onOpenChange }: Props) {
     );
   });
 
-  const handleOpenPdf = async (storagePath: string) => {
+  const handleOpenPdf = async (storagePath: string | null) => {
+    if (!storagePath) { toast.error('PDF do boleto ainda não disponível'); return; }
     try {
       const { data } = await supabase.storage
         .from('consorcio-boletos')
@@ -230,9 +231,11 @@ function BoletoReviewCard({
         </div>
 
         <div className="flex gap-1 shrink-0">
+          {boleto.storage_path && (
           <Button size="sm" variant="ghost" onClick={onOpenPdf} title="Ver PDF">
             <ExternalLink className="h-4 w-4" />
           </Button>
+          )}
           {hasCard && (
             <Button size="sm" variant="outline" onClick={onConfirm} disabled={isConfirming} title="Confirmar match">
               <Check className="h-4 w-4 mr-1" />

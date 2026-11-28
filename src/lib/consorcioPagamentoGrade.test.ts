@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { inicioBlocoParcelas, numerosBlocoParcelas, situacaoParcelaGrade, marcaConfirmacao, dadosConfirmacaoManual, type ParcelaGrade } from './consorcioPagamentoGrade';
+import { inicioBlocoParcelas, numerosBlocoParcelas, situacaoParcelaGrade, marcaConfirmacao, dadosConfirmacaoManual, valorBoletoDiferente, copiarCodigoBoleto, type ParcelaGrade } from './consorcioPagamentoGrade';
 const parcela: ParcelaGrade = { id: 'p1', card_id: 'c1', numero_parcela: 13, data_vencimento: '2026-11-20', valor_parcela: 700, tipo: 'cliente', status: 'pendente', data_pagamento: null, valor_estimado: true, pagamento_fonte: null, pagamento_confirmado_por: null, pagamento_confirmado_em: null, conferido_embracon_em: null, conferido_embracon_ref: null };
 assert.equal(inicioBlocoParcelas(13, 240), 13);
 assert.equal(inicioBlocoParcelas(240, 240), 229);
@@ -18,3 +18,13 @@ assert.deepEqual(dadosConfirmacaoManual('2026-11-20', 'aprovador', '2026-11-28T1
 assert.throws(() => dadosConfirmacaoManual('', 'aprovador', '2026-11-28T19:00:00Z'));
 assert.throws(() => dadosConfirmacaoManual('2026-11-20', '', '2026-11-28T19:00:00Z'));
 console.log('consorcioPagamentoGrade: blocos e situações OK');
+const parcelaNewcon = { ...parcela, valor_parcela: 513.84, boleto_valor: 393.84 };
+assert.equal(valorBoletoDiferente(parcelaNewcon), true);
+assert.equal(parcelaNewcon.valor_parcela, 513.84, 'valor Newcon não substitui valor da parcela');
+assert.equal(valorBoletoDiferente({ ...parcelaNewcon, boleto_valor: 513.84 }), false);
+assert.equal(valorBoletoDiferente({ ...parcelaNewcon, boleto_valor: null }), false);
+const linha = '23793.39027 60028.225674 73000.168606 5 16560000051384';
+let copiado = '';
+assert.equal(await copiarCodigoBoleto(linha, async texto => { copiado = texto; }), true);
+assert.equal(copiado, linha, 'cópia conserva pontuação e espaços');
+assert.equal(await copiarCodigoBoleto(linha, async () => { throw new Error('Clipboard bloqueado'); }), false, 'falha pede campo selecionável');

@@ -14,6 +14,27 @@ export interface ParcelaGrade {
   pagamento_confirmado_em: string | null;
   conferido_embracon_em: string | null;
   conferido_embracon_ref: string | null;
+  boleto_id?: string | null;
+  boleto_linha_digitavel?: string | null;
+  boleto_codigo_barras?: string | null;
+  boleto_valor?: number | null;
+  boleto_vencimento?: string | null;
+  boleto_storage_path?: string | null;
+  boleto_status?: string | null;
+  boleto_sent_at?: string | null;
+}
+
+export function valorBoletoDiferente(parcela: ParcelaGrade) {
+  return parcela.boleto_valor != null && Math.round(Number(parcela.boleto_valor) * 100) !== Math.round(Number(parcela.valor_parcela) * 100);
+}
+
+export async function copiarCodigoBoleto(texto: string, escrever: (texto: string) => Promise<void>) {
+  try {
+    await escrever(texto);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function situacaoParcelaGrade(parcela: ParcelaGrade | undefined, hoje: string) {
