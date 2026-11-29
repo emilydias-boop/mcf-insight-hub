@@ -1,5 +1,6 @@
 # Architecture rules
 - Collection board stages are computed by consorcio_cobranca_etapa_calcular; board reads use a lean invoker model and 50 rows per column, manual writes use guarded private RPCs, contact triggers and board synchronization append only stage history without touching portfolio data or outbound integrations.
+- Consortium read policies evaluate the unchanged user-level PII guard via a scalar initplan; partial unpaid/payment indexes keep collection reads selective without bypassing RLS or adding summary-maintenance triggers.
 - Consórcio collection queues use RLS-preserving paginated read models, append-only contact history and separate manual assignments; collector names come through a guarded private helper, expanded grids reuse consorcio_resumo_cotas/CotaParcelasGrade, and WhatsApp only opens wa.me after staff confirmation. This preserves existing portfolio data and sending paths.
 - Payment-page role exceptions are opt-in on ResourceGuard and do not change resource permissions elsewhere, because collection staff may hold multiple roles without a global CRM grant.
 - The quota installment RPC joins only the latest non-failed boleto through an indexed lateral lookup; boleto PDF paths are nullable, so display/copy stays read-only and PDF-dependent sending rejects missing files before side effects.

@@ -1,0 +1,5 @@
+ALTER POLICY "Consorcio staff can view consortium_cards" ON public.consortium_cards USING ((SELECT public.can_access_consorcio_pii(auth.uid())));
+ALTER POLICY "Consorcio staff can view consortium_installments" ON public.consortium_installments USING ((SELECT public.can_access_consorcio_pii(auth.uid())));
+CREATE INDEX consorcio_cobranca_cliente_abertas_idx ON public.consortium_installments (data_vencimento,card_id) INCLUDE(valor_parcela) WHERE tipo='cliente' AND status IS DISTINCT FROM 'pago' AND data_pagamento IS NULL;
+CREATE INDEX consorcio_cobranca_cliente_pago_data_idx ON public.consortium_installments (data_pagamento,card_id) INCLUDE(valor_parcela,pagamento_confirmado_por) WHERE tipo='cliente' AND data_pagamento IS NOT NULL;
+CREATE INDEX consorcio_cobranca_cancelamento_idx ON public.consortium_card_activity_log (card_id,created_at DESC) WHERE event_type='card_status_changed' AND after_value->>'status'='cancelado';
