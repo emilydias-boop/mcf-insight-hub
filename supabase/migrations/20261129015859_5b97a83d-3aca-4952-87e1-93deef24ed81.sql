@@ -1,0 +1,9 @@
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_contato_etapa() FROM anon,authenticated;
+REVOKE ALL ON FUNCTION consorcio_cobranca_private.mover(uuid,text) FROM anon;
+REVOKE ALL ON FUNCTION consorcio_cobranca_private.sincronizar() FROM anon;
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_quadro_base(uuid) FROM anon;
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_quadro(text,text,text,text,integer,text,integer) FROM anon;
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_mover(uuid,text) FROM anon;
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_quadro_sincronizar() FROM anon;
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_quadro_placar() FROM anon;
+REVOKE ALL ON FUNCTION public.consorcio_cobranca_etapa_calcular(text,bigint,integer,text,timestamptz,text,timestamptz,date,date) FROM anon;

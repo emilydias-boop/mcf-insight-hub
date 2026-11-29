@@ -6756,6 +6756,87 @@ export type Database = {
           },
         ]
       }
+      consorcio_cobranca_etapa: {
+        Row: {
+          card_id: string
+          etapa: string
+          movido_em: string
+          movido_por: string
+        }
+        Insert: {
+          card_id: string
+          etapa: string
+          movido_em?: string
+          movido_por: string
+        }
+        Update: {
+          card_id?: string
+          etapa?: string
+          movido_em?: string
+          movido_por?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_cobranca_etapa_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_etapa_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consorcio_cobranca_etapa_hist: {
+        Row: {
+          card_id: string
+          de: string | null
+          em: string
+          id: string
+          motivo: string
+          para: string
+          por: string | null
+        }
+        Insert: {
+          card_id: string
+          de?: string | null
+          em?: string
+          id?: string
+          motivo: string
+          para: string
+          por?: string | null
+        }
+        Update: {
+          card_id?: string
+          de?: string | null
+          em?: string
+          id?: string
+          motivo?: string
+          para?: string
+          por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_cobranca_etapa_hist_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_etapa_hist_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consorcio_cobranca_responsavel: {
         Row: {
           atribuido_em: string
@@ -25525,6 +25606,20 @@ export type Database = {
       }
       consorcio_cobranca_acesso: { Args: never; Returns: boolean }
       consorcio_cobranca_detalhe: { Args: { p_card_id: string }; Returns: Json }
+      consorcio_cobranca_etapa_calcular: {
+        Args: {
+          p_contato: string
+          p_dias: number
+          p_hoje: string
+          p_manual: string
+          p_movido: string
+          p_promessa: string
+          p_resultado: string
+          p_status: string
+          p_vencidas: number
+        }
+        Returns: string
+      }
       consorcio_cobranca_fila: {
         Args: {
           p_aba?: string
@@ -25544,7 +25639,33 @@ export type Database = {
         Args: { p_card_id: string }
         Returns: Json
       }
+      consorcio_cobranca_mover: {
+        Args: { p_card_id: string; p_etapa: string }
+        Returns: string
+      }
       consorcio_cobranca_placar: { Args: never; Returns: Json }
+      consorcio_cobranca_quadro: {
+        Args: {
+          p_atraso?: string
+          p_busca?: string
+          p_etapa?: string
+          p_grupo?: string
+          p_pagina?: number
+          p_responsavel?: string
+          p_sem_contato?: number
+        }
+        Returns: Json
+      }
+      consorcio_cobranca_quadro_base: {
+        Args: { p_ignorar_contato?: string }
+        Returns: {
+          dados: Json
+          etapa: string
+          participou: boolean
+        }[]
+      }
+      consorcio_cobranca_quadro_placar: { Args: never; Returns: Json }
+      consorcio_cobranca_quadro_sincronizar: { Args: never; Returns: number }
       consorcio_corrigir_vinculo_cota: {
         Args: {
           p_card_id: string

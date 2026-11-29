@@ -37,8 +37,8 @@ export function useCobradoresConsorcio() {
     const { data, error } = await supabase.rpc('consorcio_cobradores'); if (error) throw error; return data || [];
   }, staleTime: 60_000 });
 }
-export function useFilaConsorcio(aba: AbaCobranca, filtros: FiltrosCobranca, pagina: number) {
-  return useQuery({ queryKey: ['consorcio-cobranca', 'fila', aba, filtros, pagina], queryFn: async () => {
+export function useFilaConsorcio(aba: AbaCobranca, filtros: FiltrosCobranca, pagina: number, enabled = true) {
+  return useQuery({ queryKey: ['consorcio-cobranca', 'fila', aba, filtros, pagina], enabled, queryFn: async () => {
     const { data, error } = await supabase.rpc('consorcio_cobranca_fila', {
       p_aba: aba, p_pagina: pagina, p_busca: filtros.busca, p_grupo: filtros.grupo, p_responsavel: filtros.responsavel,
       p_atraso: filtros.atraso, p_sem_contato: filtros.semContato ? Number(filtros.semContato) : undefined,
