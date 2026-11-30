@@ -3798,6 +3798,24 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_mkt_funnel_events_def: {
+        Row: {
+          def: string | null
+          nome: string | null
+          salvo_em: string | null
+        }
+        Insert: {
+          def?: string | null
+          nome?: string | null
+          salvo_em?: string | null
+        }
+        Update: {
+          def?: string | null
+          nome?: string | null
+          salvo_em?: string | null
+        }
+        Relationships: []
+      }
       backup_nome_produto_normalizado: {
         Row: {
           corrigido_em: string
