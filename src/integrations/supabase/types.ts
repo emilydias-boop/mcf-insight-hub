@@ -6420,8 +6420,65 @@ export type Database = {
         }
         Relationships: []
       }
+      consorcio_boleto_itens: {
+        Row: {
+          boleto_id: string
+          card_id: string | null
+          created_at: string
+          id: string
+          installment_id: string | null
+          valor: number | null
+        }
+        Insert: {
+          boleto_id: string
+          card_id?: string | null
+          created_at?: string
+          id?: string
+          installment_id?: string | null
+          valor?: number | null
+        }
+        Update: {
+          boleto_id?: string
+          card_id?: string | null
+          created_at?: string
+          id?: string
+          installment_id?: string | null
+          valor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_boleto_itens_boleto_id_fkey"
+            columns: ["boleto_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_boletos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consorcio_boleto_itens_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_boleto_itens_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consorcio_boleto_itens_installment_id_fkey"
+            columns: ["installment_id"]
+            isOneToOne: false
+            referencedRelation: "consortium_installments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consorcio_boletos: {
         Row: {
+          agrupado: boolean
           card_id: string | null
           codigo_barras: string | null
           cota_extraida: string | null
@@ -6434,6 +6491,9 @@ export type Database = {
           nome_extraido: string | null
           nosso_numero: string | null
           origem: string | null
+          pagador_documento: string | null
+          pagador_nome: string | null
+          qtd_itens: number | null
           sent_at: string | null
           status: string
           storage_path: string | null
@@ -6443,6 +6503,7 @@ export type Database = {
           vencimento_extraido: string | null
         }
         Insert: {
+          agrupado?: boolean
           card_id?: string | null
           codigo_barras?: string | null
           cota_extraida?: string | null
@@ -6455,6 +6516,9 @@ export type Database = {
           nome_extraido?: string | null
           nosso_numero?: string | null
           origem?: string | null
+          pagador_documento?: string | null
+          pagador_nome?: string | null
+          qtd_itens?: number | null
           sent_at?: string | null
           status?: string
           storage_path?: string | null
@@ -6464,6 +6528,7 @@ export type Database = {
           vencimento_extraido?: string | null
         }
         Update: {
+          agrupado?: boolean
           card_id?: string | null
           codigo_barras?: string | null
           cota_extraida?: string | null
@@ -6476,6 +6541,9 @@ export type Database = {
           nome_extraido?: string | null
           nosso_numero?: string | null
           origem?: string | null
+          pagador_documento?: string | null
+          pagador_nome?: string | null
+          qtd_itens?: number | null
           sent_at?: string | null
           status?: string
           storage_path?: string | null
@@ -26225,9 +26293,11 @@ export type Database = {
       consorcio_parcelas_cota: {
         Args: { p_ate?: number; p_card_id: string; p_de?: number }
         Returns: {
+          boleto_agrupado: boolean
           boleto_codigo_barras: string
           boleto_id: string
           boleto_linha_digitavel: string
+          boleto_qtd_itens: number
           boleto_sent_at: string
           boleto_status: string
           boleto_storage_path: string

@@ -126,12 +126,23 @@ export function ConsorcioPagamentosTab({ selectedMonth, tipoFilter }: Props) {
       setSendProgress(prev => ({ ...prev, current: i + 1 }));
 
       // Find the boleto for this installment
-      const { data: boletos } = await supabase
+      let { data: boletos } = await supabase
         .from('consorcio_boletos')
         .select('id, storage_path')
         .eq('installment_id', ids[i])
         .not('storage_path', 'is', null)
         .limit(1);
+
+      // Grouped boletos are linked through consorcio_boleto_itens.
+      if (!boletos || boletos.length === 0) {
+        const { data: itens } = await supabase.from('consorcio_boleto_itens').select('boleto_id').eq('installment_id', ids[i]);
+        const bids = (itens || []).map((r: any) => r.boleto_id);
+        if (bids.length) {
+          const r = await supabase.from('consorcio_boletos').select('id, storage_path').in('id', bids)
+            .neq('status', 'failed').not('storage_path', 'is', null).order('created_at', { ascending: false }).limit(1);
+          boletos = r.data;
+        }
+      }
 
       if (!boletos || boletos.length === 0) {
         skipped++;

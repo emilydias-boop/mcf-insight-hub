@@ -22,6 +22,8 @@ export interface ParcelaGrade {
   boleto_storage_path?: string | null;
   boleto_status?: string | null;
   boleto_sent_at?: string | null;
+  boleto_agrupado?: boolean | null;
+  boleto_qtd_itens?: number | null;
 }
 
 export function valorBoletoDiferente(parcela: ParcelaGrade) {

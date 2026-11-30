@@ -14,6 +14,7 @@ import { useConsorcioParcelasBloco, type ResumoCota } from '@/hooks/useConsorcio
 import { inicioBlocoParcelas, numerosBlocoParcelas, situacaoParcelaGrade, marcaConfirmacao, valorBoletoDiferente, copiarCodigoBoleto, type ParcelaGrade } from '@/lib/consorcioPagamentoGrade';
 import { formatCurrency } from '@/lib/consorcioCalculos';
 import { cn } from '@/lib/utils';
+import { BoletoAgrupadoDialog } from './BoletoAgrupadoDialog';
 
 const situacoes = {
   paga: 'Paga', vencida: 'Vencida', a_vencer: 'A vencer', prevista: 'Prevista', nao_gerada: 'Não gerada',
@@ -26,6 +27,7 @@ export function CotaParcelasGrade({ cota }: { cota: ResumoCota }) {
   const [confirmar, setConfirmar] = useState<ParcelaGrade | null>(null);
   const [copiaManual, setCopiaManual] = useState<{ numero: number; texto: string; label: string } | null>(null);
   const [abrindoPdf, setAbrindoPdf] = useState<string | null>(null);
+  const [agrupado, setAgrupado] = useState<string | null>(null);
   const numeros = numerosBlocoParcelas(inicio, prazo);
   const fim = Math.min(inicio + 11, prazo);
   const parcelas = useConsorcioParcelasBloco(cota.card_id, inicio, fim);
@@ -92,7 +94,9 @@ export function CotaParcelasGrade({ cota }: { cota: ResumoCota }) {
                 {parcela?.boleto_id && (
                   <div className="space-y-1 border-t px-2 py-2">
                     <div className="flex flex-wrap items-center justify-between gap-1">
-                      <Badge variant="outline" className="text-[10px]">{parcela.boleto_status === 'sent' ? 'Enviado' : 'Boleto'}</Badge>
+                      {parcela.boleto_agrupado
+                        ? <Button variant="outline" size="sm" className="h-6 px-2 text-[10px]" onClick={() => setAgrupado(parcela.boleto_id!)}>Boleto agrupado ({parcela.boleto_qtd_itens ?? '?'} cotas)</Button>
+                        : <Badge variant="outline" className="text-[10px]">{parcela.boleto_status === 'sent' ? 'Enviado' : 'Boleto'}</Badge>}
                       <div className="flex shrink-0 items-center">
                         {parcela.boleto_linha_digitavel && <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Copiar linha digitável" onClick={() => copiar(numero, parcela.boleto_linha_digitavel || '', 'Linha digitável')}><Copy className="h-3.5 w-3.5" /></Button></TooltipTrigger><TooltipContent>Copiar linha digitável</TooltipContent></Tooltip>}
                         {parcela.boleto_codigo_barras && <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Copiar código de barras" onClick={() => copiar(numero, parcela.boleto_codigo_barras || '', 'Código de barras')}><Barcode className="h-3.5 w-3.5" /></Button></TooltipTrigger><TooltipContent>Copiar código de barras</TooltipContent></Tooltip>}
@@ -108,6 +112,7 @@ export function CotaParcelasGrade({ cota }: { cota: ResumoCota }) {
           </div>
         </TooltipProvider>
       )}
+      <BoletoAgrupadoDialog boletoId={agrupado} onOpenChange={aberto => { if (!aberto) setAgrupado(null); }} />
       <ConfirmPaymentDateDialog open={!!confirmar} onOpenChange={aberto => { if (!aberto) setConfirmar(null); }} numeroParcela={confirmar?.numero_parcela} dataVencimento={confirmar?.data_vencimento} cliente={cota.cliente} isSaving={pagamento.isPending} onConfirm={async dataPagamento => {
         if (!confirmar) return;
         try {

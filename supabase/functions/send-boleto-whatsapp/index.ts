@@ -95,7 +95,22 @@ serve(async (req) => {
     const mesRef = boleto.vencimento_extraido ? MESES[parseInt(boleto.vencimento_extraido.split('-')[1]) - 1] : '';
     const linhaDigitavel = boleto.linha_digitavel || '';
 
-    const mensagem = `${saudacao} ${primeiroNome}, tudo bem?\n\nSegue o seu boleto referente à parcela${boleto.installment_id ? '' : ''} do mês de ${mesRef}, com vencimento em ${vencimento}.\n\nLinha digitável: ${linhaDigitavel}\n\nQualquer dúvida estou à disposição! 😊`;
+    let mensagem = `${saudacao} ${primeiroNome}, tudo bem?\n\nSegue o seu boleto referente à parcela${boleto.installment_id ? '' : ''} do mês de ${mesRef}, com vencimento em ${vencimento}.\n\nLinha digitável: ${linhaDigitavel}\n\nQualquer dúvida estou à disposição! 😊`;
+
+    // Grouped boleto: one message listing every quota paid by this single boleto.
+    if ((boleto as any).agrupado) {
+      const { data: itens } = await supabase
+        .from('consorcio_boleto_itens')
+        .select('valor, consortium_installments(numero_parcela, valor_parcela), consortium_cards(grupo, cota)')
+        .eq('boleto_id', boletoId);
+      const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const linhas = (itens || []).map((it: any) => {
+        const v = Number(it.valor ?? it.consortium_installments?.valor_parcela ?? 0);
+        return `${it.consortium_cards?.grupo ?? '?'}/${it.consortium_cards?.cota ?? '?'} (parcela ${it.consortium_installments?.numero_parcela ?? '?'}) — ${brl(v)}`;
+      });
+      const total = Number(boleto.valor_extraido ?? (itens || []).reduce((s: number, it: any) => s + Number(it.valor ?? it.consortium_installments?.valor_parcela ?? 0), 0));
+      mensagem = `${saudacao} ${primeiroNome}, tudo bem?\n\nSegue o seu boleto único das parcelas com vencimento em ${vencimento}, referente às cotas:\n${linhas.join(';\n')}.\nTotal ${brl(total)}.\n\nLinha digitável: ${linhaDigitavel}\n\nQualquer dúvida estou à disposição! 😊`;
+    }
 
     if (mode === 'wame') {
       // Return wa.me URL

@@ -19,6 +19,22 @@ export interface ConsorcioBoleto {
   sent_at: string | null;
   uploaded_by: string | null;
   created_at: string;
+  agrupado?: boolean;
+  qtd_itens?: number | null;
+  pagador_nome?: string | null;
+}
+
+/** Boleto ids linked through consorcio_boleto_itens (grouped boletos cover several installments). */
+async function boletoIdsViaItens(column: 'installment_id' | 'card_id', values: string[]) {
+  const { data, error } = await supabase.from('consorcio_boleto_itens').select('boleto_id').in(column, values);
+  if (error) throw error;
+  return [...new Set((data || []).map((r: any) => r.boleto_id as string))];
+}
+
+function mergeBoletos(a: any[], b: any[]) {
+  const m = new Map<string, any>();
+  [...a, ...b].forEach(x => m.set(x.id, x));
+  return [...m.values()];
 }
 
 export function useBoletosByInstallments(installmentIds: string[]) {
@@ -31,7 +47,15 @@ export function useBoletosByInstallments(installmentIds: string[]) {
         .select('*')
         .in('installment_id', installmentIds);
       if (error) throw error;
-      return (data || []) as ConsorcioBoleto[];
+      const viaItens = await boletoIdsViaItens('installment_id', installmentIds);
+      const faltam = viaItens.filter(id => !(data || []).some((b: any) => b.id === id));
+      let extra: any[] = [];
+      if (faltam.length) {
+        const r = await supabase.from('consorcio_boletos').select('*').in('id', faltam);
+        if (r.error) throw r.error;
+        extra = r.data || [];
+      }
+      return mergeBoletos(data || [], extra) as ConsorcioBoleto[];
     },
     enabled: installmentIds.length > 0,
   });
@@ -48,7 +72,16 @@ export function useBoletosByCard(cardId: string | null) {
         .eq('card_id', cardId)
         .order('vencimento_extraido', { ascending: true });
       if (error) throw error;
-      return (data || []) as ConsorcioBoleto[];
+      const viaItens = await boletoIdsViaItens('card_id', [cardId]);
+      const faltam = viaItens.filter(id => !(data || []).some((b: any) => b.id === id));
+      let extra: any[] = [];
+      if (faltam.length) {
+        const r = await supabase.from('consorcio_boletos').select('*').in('id', faltam);
+        if (r.error) throw r.error;
+        extra = r.data || [];
+      }
+      return (mergeBoletos(data || [], extra) as ConsorcioBoleto[])
+        .sort((x, y) => (x.vencimento_extraido || '').localeCompare(y.vencimento_extraido || ''));
     },
     enabled: !!cardId,
   });

@@ -211,6 +211,12 @@ export function useConsorcioPagamentos(
           .in('installment_id', batch);
         if (error) throw error;
         for (const b of data || []) if (b.installment_id) found.add(b.installment_id);
+        const itens = await supabase
+          .from('consorcio_boleto_itens')
+          .select('installment_id')
+          .in('installment_id', batch);
+        if (itens.error) throw itens.error;
+        for (const it of itens.data || []) if (it.installment_id) found.add(it.installment_id);
       }
       return found;
     },
