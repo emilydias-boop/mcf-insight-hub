@@ -9124,6 +9124,258 @@ export type Database = {
           },
         ]
       }
+      consortium_cards_bkp_cadastro_20261130: {
+        Row: {
+          categoria: string
+          cnpj: string | null
+          condicao_pagamento: string | null
+          contrato_embracon: string | null
+          cota: string | null
+          cpf: string | null
+          cpf_conjuge: string | null
+          created_at: string
+          data_contemplacao: string | null
+          data_contratacao: string | null
+          data_decisao_pos_contemplacao: string | null
+          data_fundacao: string | null
+          data_nascimento: string | null
+          data_reserva: string | null
+          dia_vencimento: number | null
+          e_transferencia: boolean | null
+          email: string | null
+          email_comercial: string | null
+          endereco_bairro: string | null
+          endereco_cep: string | null
+          endereco_cidade: string | null
+          endereco_comercial_bairro: string | null
+          endereco_comercial_cep: string | null
+          endereco_comercial_cidade: string | null
+          endereco_comercial_complemento: string | null
+          endereco_comercial_estado: string | null
+          endereco_comercial_numero: string | null
+          endereco_comercial_rua: string | null
+          endereco_complemento: string | null
+          endereco_estado: string | null
+          endereco_numero: string | null
+          endereco_rua: string | null
+          estado_civil: string | null
+          faturamento_mensal: number | null
+          grupo: string | null
+          id: string
+          inclui_seguro_vida: boolean | null
+          inscricao_estadual: string | null
+          motivo_contemplacao: string | null
+          natureza_juridica: string | null
+          nome_completo: string | null
+          num_funcionarios: number | null
+          numero_contemplacao: string | null
+          objetivo: string | null
+          observacoes: string | null
+          origem: string
+          origem_detalhe: string | null
+          parcela_1a_12a: number | null
+          parcela_demais: number | null
+          parcelas_mcf_numeros: number[] | null
+          parcelas_pagas_empresa: number
+          patrimonio: number | null
+          percentual_lance: number | null
+          pix: string | null
+          pos_contemplacao_decisao:
+            | Database["public"]["Enums"]["pos_contemplacao_decisao"]
+            | null
+          prazo_meses: number
+          produto_embracon: string | null
+          profissao: string | null
+          razao_social: string | null
+          renda: number | null
+          revertida_em: string | null
+          revertida_motivo: string | null
+          revertida_por: string | null
+          rg: string | null
+          status: string
+          telefone: string | null
+          telefone_comercial: string | null
+          tipo_contrato: string
+          tipo_pessoa: string
+          tipo_produto: string
+          tipo_registro: string
+          tipo_servidor: string | null
+          transferido_de: string | null
+          updated_at: string
+          valor_comissao: number | null
+          valor_credito: number
+          valor_lance: number | null
+          vendedor_id: string | null
+          vendedor_name: string | null
+        }
+        Insert: {
+          categoria?: string
+          cnpj?: string | null
+          condicao_pagamento?: string | null
+          contrato_embracon?: string | null
+          cota?: string | null
+          cpf?: string | null
+          cpf_conjuge?: string | null
+          created_at?: string
+          data_contemplacao?: string | null
+          data_contratacao?: string | null
+          data_decisao_pos_contemplacao?: string | null
+          data_fundacao?: string | null
+          data_nascimento?: string | null
+          data_reserva?: string | null
+          dia_vencimento?: number | null
+          e_transferencia?: boolean | null
+          email?: string | null
+          email_comercial?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_comercial_bairro?: string | null
+          endereco_comercial_cep?: string | null
+          endereco_comercial_cidade?: string | null
+          endereco_comercial_complemento?: string | null
+          endereco_comercial_estado?: string | null
+          endereco_comercial_numero?: string | null
+          endereco_comercial_rua?: string | null
+          endereco_complemento?: string | null
+          endereco_estado?: string | null
+          endereco_numero?: string | null
+          endereco_rua?: string | null
+          estado_civil?: string | null
+          faturamento_mensal?: number | null
+          grupo?: string | null
+          id?: string
+          inclui_seguro_vida?: boolean | null
+          inscricao_estadual?: string | null
+          motivo_contemplacao?: string | null
+          natureza_juridica?: string | null
+          nome_completo?: string | null
+          num_funcionarios?: number | null
+          numero_contemplacao?: string | null
+          objetivo?: string | null
+          observacoes?: string | null
+          origem: string
+          origem_detalhe?: string | null
+          parcela_1a_12a?: number | null
+          parcela_demais?: number | null
+          parcelas_mcf_numeros?: number[] | null
+          parcelas_pagas_empresa?: number
+          patrimonio?: number | null
+          percentual_lance?: number | null
+          pix?: string | null
+          pos_contemplacao_decisao?:
+            | Database["public"]["Enums"]["pos_contemplacao_decisao"]
+            | null
+          prazo_meses: number
+          produto_embracon?: string | null
+          profissao?: string | null
+          razao_social?: string | null
+          renda?: number | null
+          revertida_em?: string | null
+          revertida_motivo?: string | null
+          revertida_por?: string | null
+          rg?: string | null
+          status?: string
+          telefone?: string | null
+          telefone_comercial?: string | null
+          tipo_contrato?: string
+          tipo_pessoa: string
+          tipo_produto: string
+          tipo_registro?: string
+          tipo_servidor?: string | null
+          transferido_de?: string | null
+          updated_at?: string
+          valor_comissao?: number | null
+          valor_credito: number
+          valor_lance?: number | null
+          vendedor_id?: string | null
+          vendedor_name?: string | null
+        }
+        Update: {
+          categoria?: string
+          cnpj?: string | null
+          condicao_pagamento?: string | null
+          contrato_embracon?: string | null
+          cota?: string | null
+          cpf?: string | null
+          cpf_conjuge?: string | null
+          created_at?: string
+          data_contemplacao?: string | null
+          data_contratacao?: string | null
+          data_decisao_pos_contemplacao?: string | null
+          data_fundacao?: string | null
+          data_nascimento?: string | null
+          data_reserva?: string | null
+          dia_vencimento?: number | null
+          e_transferencia?: boolean | null
+          email?: string | null
+          email_comercial?: string | null
+          endereco_bairro?: string | null
+          endereco_cep?: string | null
+          endereco_cidade?: string | null
+          endereco_comercial_bairro?: string | null
+          endereco_comercial_cep?: string | null
+          endereco_comercial_cidade?: string | null
+          endereco_comercial_complemento?: string | null
+          endereco_comercial_estado?: string | null
+          endereco_comercial_numero?: string | null
+          endereco_comercial_rua?: string | null
+          endereco_complemento?: string | null
+          endereco_estado?: string | null
+          endereco_numero?: string | null
+          endereco_rua?: string | null
+          estado_civil?: string | null
+          faturamento_mensal?: number | null
+          grupo?: string | null
+          id?: string
+          inclui_seguro_vida?: boolean | null
+          inscricao_estadual?: string | null
+          motivo_contemplacao?: string | null
+          natureza_juridica?: string | null
+          nome_completo?: string | null
+          num_funcionarios?: number | null
+          numero_contemplacao?: string | null
+          objetivo?: string | null
+          observacoes?: string | null
+          origem?: string
+          origem_detalhe?: string | null
+          parcela_1a_12a?: number | null
+          parcela_demais?: number | null
+          parcelas_mcf_numeros?: number[] | null
+          parcelas_pagas_empresa?: number
+          patrimonio?: number | null
+          percentual_lance?: number | null
+          pix?: string | null
+          pos_contemplacao_decisao?:
+            | Database["public"]["Enums"]["pos_contemplacao_decisao"]
+            | null
+          prazo_meses?: number
+          produto_embracon?: string | null
+          profissao?: string | null
+          razao_social?: string | null
+          renda?: number | null
+          revertida_em?: string | null
+          revertida_motivo?: string | null
+          revertida_por?: string | null
+          rg?: string | null
+          status?: string
+          telefone?: string | null
+          telefone_comercial?: string | null
+          tipo_contrato?: string
+          tipo_pessoa?: string
+          tipo_produto?: string
+          tipo_registro?: string
+          tipo_servidor?: string | null
+          transferido_de?: string | null
+          updated_at?: string
+          valor_comissao?: number | null
+          valor_credito?: number
+          valor_lance?: number | null
+          vendedor_id?: string | null
+          vendedor_name?: string | null
+        }
+        Relationships: []
+      }
       consortium_documents: {
         Row: {
           card_id: string | null
