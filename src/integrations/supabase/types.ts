@@ -9413,6 +9413,78 @@ export type Database = {
         }
         Relationships: []
       }
+      consortium_installments_bkp_cadastro_20261130: {
+        Row: {
+          card_id: string
+          cobranca_status: string | null
+          cobranca_status_updated_at: string | null
+          cobranca_status_updated_by: string | null
+          conferido_embracon_em: string | null
+          conferido_embracon_ref: string | null
+          created_at: string
+          data_pagamento: string | null
+          data_vencimento: string
+          id: string
+          numero_parcela: number
+          observacao: string | null
+          pagamento_confirmado_em: string | null
+          pagamento_confirmado_por: string | null
+          pagamento_fonte: string | null
+          status: string
+          tipo: string
+          updated_at: string
+          valor_comissao: number
+          valor_estimado: boolean | null
+          valor_parcela: number
+        }
+        Insert: {
+          card_id: string
+          cobranca_status?: string | null
+          cobranca_status_updated_at?: string | null
+          cobranca_status_updated_by?: string | null
+          conferido_embracon_em?: string | null
+          conferido_embracon_ref?: string | null
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento: string
+          id?: string
+          numero_parcela: number
+          observacao?: string | null
+          pagamento_confirmado_em?: string | null
+          pagamento_confirmado_por?: string | null
+          pagamento_fonte?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+          valor_comissao?: number
+          valor_estimado?: boolean | null
+          valor_parcela: number
+        }
+        Update: {
+          card_id?: string
+          cobranca_status?: string | null
+          cobranca_status_updated_at?: string | null
+          cobranca_status_updated_by?: string | null
+          conferido_embracon_em?: string | null
+          conferido_embracon_ref?: string | null
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento?: string
+          id?: string
+          numero_parcela?: number
+          observacao?: string | null
+          pagamento_confirmado_em?: string | null
+          pagamento_confirmado_por?: string | null
+          pagamento_fonte?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+          valor_comissao?: number
+          valor_estimado?: boolean | null
+          valor_parcela?: number
+        }
+        Relationships: []
+      }
       consortium_installments_bkp_tipo_20261128: {
         Row: {
           card_id: string | null

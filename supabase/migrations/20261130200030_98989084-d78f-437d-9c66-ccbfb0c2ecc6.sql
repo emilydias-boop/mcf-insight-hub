@@ -1,0 +1,1 @@
+CREATE POLICY "Backup accessible only to service role" ON public.consortium_installments_bkp_cadastro_20261130 FOR SELECT TO service_role USING (true);
