@@ -1,5 +1,6 @@
 import { contratoReembolsoInfo } from '@/components/crm/RefundedBadge';
 import { HarveyOrigemCard } from '@/components/crm/pos-venda/HarveyOrigem';
+import { AcessoVinculadoBadge } from '@/components/crm/pos-venda/AcessoVinculadoBadge';
 import { LeadUtmCard } from '@/components/crm/LeadUtmCard';
 import { JornadaClienteCard } from '@/components/crm/pos-venda/JornadaClienteCard';
 import { EncaminhamentoPosVendaCard } from '@/components/crm/pos-venda/EncaminhamentoPosVendaCard';
@@ -173,6 +174,9 @@ export const DealDetailsDrawer = ({ dealId, open, onOpenChange, initialDeal, onS
           <div className="flex flex-col h-full">
             {/* ===== 1. CABEÇALHO FIXO ===== */}
             <SdrCompactHeader deal={deal} contact={contact} onChanged={() => refetchDeal()} />
+            {isPosVendaDeal(deal) && (
+              <div className="px-4"><AcessoVinculadoBadge deal={deal} /></div>
+            )}
 
             {/* ===== 2. BARRA DE AÇÕES FIXA ===== */}
             <QuickActionsBlock 

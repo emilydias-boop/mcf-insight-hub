@@ -1,4 +1,5 @@
 import { HarveyStageBadge, harveyTagStyle, isHarveyTag } from '@/components/crm/pos-venda/HarveyOrigem';
+import { AcessoVinculadoBadge } from '@/components/crm/pos-venda/AcessoVinculadoBadge';
 import { contratoReembolsoInfo } from '@/components/crm/RefundedBadge';
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -504,6 +505,8 @@ export const DealKanbanCard = ({
             </Tooltip>
           )}
         </div>
+
+        <AcessoVinculadoBadge deal={deal} />
 
         {/* Linha 3: status */}
         {temStatus && (
