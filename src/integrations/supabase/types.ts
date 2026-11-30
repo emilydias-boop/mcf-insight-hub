@@ -19196,6 +19196,69 @@ export type Database = {
           },
         ]
       }
+      pos_venda_vinculos_terceiros: {
+        Row: {
+          consentimento: Json
+          created_at: string
+          deal_id: string | null
+          id: string
+          motivo: string | null
+          origem: string
+          payload: Json
+          revogado_em: string | null
+          status: string
+          terceiro_contact_id: string | null
+          terceiro_cpf: string | null
+          terceiro_email: string | null
+          terceiro_nome: string | null
+          terceiro_telefone: string | null
+          titular_cpf: string
+          transacao_titular_id: string | null
+          updated_at: string
+          vinculo_harvey_id: string
+        }
+        Insert: {
+          consentimento?: Json
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          motivo?: string | null
+          origem?: string
+          payload?: Json
+          revogado_em?: string | null
+          status?: string
+          terceiro_contact_id?: string | null
+          terceiro_cpf?: string | null
+          terceiro_email?: string | null
+          terceiro_nome?: string | null
+          terceiro_telefone?: string | null
+          titular_cpf: string
+          transacao_titular_id?: string | null
+          updated_at?: string
+          vinculo_harvey_id: string
+        }
+        Update: {
+          consentimento?: Json
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          motivo?: string | null
+          origem?: string
+          payload?: Json
+          revogado_em?: string | null
+          status?: string
+          terceiro_contact_id?: string | null
+          terceiro_cpf?: string | null
+          terceiro_email?: string | null
+          terceiro_nome?: string | null
+          terceiro_telefone?: string | null
+          titular_cpf?: string
+          transacao_titular_id?: string | null
+          updated_at?: string
+          vinculo_harvey_id?: string
+        }
+        Relationships: []
+      }
       premiacao_ganhadores: {
         Row: {
           created_at: string
@@ -28672,6 +28735,7 @@ export type Database = {
         Args: { p_reuniao_id: string }
         Returns: string
       }
+      pos_venda_registrar_vinculo_terceiro: { Args: { p: Json }; Returns: Json }
       pos_venda_salvar_distribuicao: {
         Args: { p_itens: Json }
         Returns: undefined
