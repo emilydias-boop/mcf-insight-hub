@@ -601,6 +601,7 @@ function ReuniaoDialog({ reuniao, onClose, onSalvo }: { reuniao: Reuniao; onClos
           <p className="text-muted-foreground">
             {format(new Date(reuniao.inicio), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })} · {reuniao.duracao_min} min · {reuniao.profiles?.full_name}
           </p>
+          <AgendadoPor createdBy={(reuniao as any).created_by} createdAt={(reuniao as any).created_at} />
           {reuniao.link_reuniao && (
             <a href={reuniao.link_reuniao} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">
               <ExternalLink className="h-3 w-3" />Entrar na reunião
@@ -711,5 +712,22 @@ function GravacaoConteudo({ resumoTexto, transcript }: { resumoTexto: string | n
         </div>
       </TabsContent>
     </Tabs>
+  );
+}
+
+function AgendadoPor({ createdBy, createdAt }: { createdBy?: string | null; createdAt?: string | null }) {
+  const { data: nome } = useQuery({
+    queryKey: ['pv-agendado-por', createdBy],
+    enabled: !!createdBy,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from('profiles').select('full_name').eq('id', createdBy).maybeSingle();
+      return (data?.full_name as string | null) ?? null;
+    },
+  });
+  return (
+    <p className="text-muted-foreground">
+      Agendado por: <span className="text-foreground">{nome ?? 'não identificado'}</span>
+      {createdAt && <> em {format(new Date(createdAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</>}
+    </p>
   );
 }
