@@ -246,7 +246,7 @@ export function CriativosTable({ from, to, data: modeloData, toque, origem }: Cr
         <CardTitle className="text-[18px] tracking-normal">Anúncios e criativos</CardTitle>
         <CardDescription className="text-[12px] leading-[1.6]">{modeloData === "venda"
           ? `Cada venda conta no dia em que aconteceu e é creditada ao ${toque === "primeiro" ? "1º anúncio que a pessoa clicou" : "último anúncio antes da compra"}. Por isso um criativo pausado ainda pode ter parceria hoje.`
-          : `Vendas das pessoas que clicaram pela 1ª vez no período, creditadas ao ${toque === "primeiro" ? "1º" : "último"} anúncio. Bom para medir o retorno do que foi gasto no período.`}{origem === "todas" && " BU inteira: no fim da lista ficam as linhas fora dos anúncios (sem clique em anúncio e antes do 1º clique), sem investimento, custo nem ROAS. O Subtotal anúncios é o retorno dos anúncios. O Subtotal sem anúncio soma as linhas sem clique em anúncio e antes do 1º clique (orgânico e sem rastro); o \"Anúncio Meta não identificado\" fica no Subtotal anúncios. O TOTAL BU soma tudo: os custos dele são médios da BU (gasto na Meta, com divulgação, ÷ tudo o que entrou, inclusive orgânico) e o ROAS dele é o ROAS geral da BU (líquido ÷ todo o gasto na Meta, com divulgação). O TOTAL bate com o Funil quando o Funil mostra uma linha só, por exemplo Mês passado com agrupamento Mês. Com vários meses, o Funil conta de novo quem aparece em mais de um mês."}{extras.some(row => row.nivel_id === "anuncio_sem_id") && " \"Anúncio Meta não identificado\" junta as conversões de anúncio em que a Meta não informou qual anúncio foi."}{" Clique nos números de Entradas, R1 realizadas, Contratos e Parcerias para ver quem são as pessoas, quem vendeu, o que compraram e de onde vieram."}</CardDescription>
+          : `Vendas das pessoas que clicaram pela 1ª vez no período, creditadas ao ${toque === "primeiro" ? "1º" : "último"} anúncio. Bom para medir o retorno do que foi gasto no período.`}{origem === "todas" && " BU inteira: no fim da lista ficam as linhas fora dos anúncios (sem clique em anúncio e antes do 1º clique), sem investimento, custo nem ROAS. O Subtotal anúncios é o retorno dos anúncios. O Subtotal sem anúncio soma as linhas sem clique em anúncio e antes do 1º clique (orgânico e sem rastro); o \"Anúncio Meta não identificado\" fica no Subtotal anúncios. O TOTAL BU soma tudo: os custos dele são médios da BU (gasto na Meta, com divulgação, ÷ tudo o que entrou, inclusive orgânico) e o ROAS dele é o ROAS geral da BU (líquido ÷ todo o gasto na Meta, com divulgação). O TOTAL bate com o Funil quando o Funil mostra uma linha só, por exemplo Mês passado com agrupamento Mês. Com vários meses, o Funil conta de novo quem aparece em mais de um mês."}{extras.some(row => row.nivel_id === "anuncio_sem_id") && " \"Anúncio Meta não identificado\" junta as conversões de anúncio em que a Meta não informou qual anúncio foi."}{" Clique nos números de Entradas, R1 realizadas, Contratos e Parcerias, inclusive nos subtotais e no TOTAL, para ver quem são as pessoas, quem vendeu, o que compraram e de onde vieram."}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-[20px] p-[20px] pt-0">
         <div className="flex flex-wrap items-center gap-[12px]">
@@ -327,22 +327,22 @@ export function CriativosTable({ from, to, data: modeloData, toque, origem }: Cr
                   <TableRow>
                     {hasThumbnails && <TableCell className="sticky left-0 z-10 bg-muted" />}
                     <TableCell className="px-[12px] py-[12px] font-semibold">Subtotal anúncios</TableCell><TableCell />
-                    <Metrics row={subtotalAnuncios} total />
+                    <Metrics row={subtotalAnuncios} total onDrill={etapa => setDrill({ row: { ...subtotalAnuncios, nivel_id: "__sub_anuncios", nome: "Subtotal anúncios" }, etapa })} />
                   </TableRow>
                   {extras.some(semClique) && <TableRow>
                     {hasThumbnails && <TableCell className="sticky left-0 z-10 bg-muted" />}
                     <TableCell className="px-[12px] py-[12px] font-semibold">Subtotal sem anúncio</TableCell><TableCell />
-                    <Metrics row={subtotalSemAnuncio} total />
+                    <Metrics row={subtotalSemAnuncio} total onDrill={etapa => setDrill({ row: { ...subtotalSemAnuncio, nivel_id: "__sub_sem_anuncio", nome: "Subtotal sem anúncio" }, etapa })} />
                   </TableRow>}
                   <TableRow>
                     {hasThumbnails && <TableCell className="sticky left-0 z-10 bg-muted" />}
                     <TableCell className="px-[12px] py-[12px] font-semibold">TOTAL BU</TableCell><TableCell />
-                    <Metrics row={totals} total roasGeral custoMedio />
+                    <Metrics row={totals} total roasGeral custoMedio onDrill={etapa => setDrill({ row: { ...totals, nivel_id: "__total", nome: "TOTAL BU" }, etapa })} />
                   </TableRow>
                 </> : <TableRow>
                   {hasThumbnails && <TableCell className="sticky left-0 z-10 bg-muted" />}
                   <TableCell className="px-[12px] py-[12px] font-semibold">TOTAL</TableCell><TableCell />
-                  <Metrics row={totals} total />
+                  <Metrics row={totals} total onDrill={etapa => setDrill({ row: { ...totals, nivel_id: "__total", nome: "TOTAL" }, etapa })} />
                 </TableRow>}</TableFooter>
               </Table>
             </div>
