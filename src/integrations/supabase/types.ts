@@ -9983,6 +9983,78 @@ export type Database = {
         }
         Relationships: []
       }
+      consortium_installments_bkp_valor_dif_20261130: {
+        Row: {
+          card_id: string | null
+          cobranca_status: string | null
+          cobranca_status_updated_at: string | null
+          cobranca_status_updated_by: string | null
+          conferido_embracon_em: string | null
+          conferido_embracon_ref: string | null
+          created_at: string | null
+          data_pagamento: string | null
+          data_vencimento: string | null
+          id: string | null
+          numero_parcela: number | null
+          observacao: string | null
+          pagamento_confirmado_em: string | null
+          pagamento_confirmado_por: string | null
+          pagamento_fonte: string | null
+          status: string | null
+          tipo: string | null
+          updated_at: string | null
+          valor_comissao: number | null
+          valor_estimado: boolean | null
+          valor_parcela: number | null
+        }
+        Insert: {
+          card_id?: string | null
+          cobranca_status?: string | null
+          cobranca_status_updated_at?: string | null
+          cobranca_status_updated_by?: string | null
+          conferido_embracon_em?: string | null
+          conferido_embracon_ref?: string | null
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string | null
+          id?: string | null
+          numero_parcela?: number | null
+          observacao?: string | null
+          pagamento_confirmado_em?: string | null
+          pagamento_confirmado_por?: string | null
+          pagamento_fonte?: string | null
+          status?: string | null
+          tipo?: string | null
+          updated_at?: string | null
+          valor_comissao?: number | null
+          valor_estimado?: boolean | null
+          valor_parcela?: number | null
+        }
+        Update: {
+          card_id?: string | null
+          cobranca_status?: string | null
+          cobranca_status_updated_at?: string | null
+          cobranca_status_updated_by?: string | null
+          conferido_embracon_em?: string | null
+          conferido_embracon_ref?: string | null
+          created_at?: string | null
+          data_pagamento?: string | null
+          data_vencimento?: string | null
+          id?: string | null
+          numero_parcela?: number | null
+          observacao?: string | null
+          pagamento_confirmado_em?: string | null
+          pagamento_confirmado_por?: string | null
+          pagamento_fonte?: string | null
+          status?: string | null
+          tipo?: string | null
+          updated_at?: string | null
+          valor_comissao?: number | null
+          valor_estimado?: boolean | null
+          valor_parcela?: number | null
+        }
+        Relationships: []
+      }
       consortium_installments_bkp_valor_newcon_20261130: {
         Row: {
           card_id: string | null
@@ -28891,6 +28963,7 @@ export type Database = {
       mkt_norm_phone: { Args: { p: string }; Returns: string }
       mkt_periodo: { Args: { p_d: string; p_grao: string }; Returns: string }
       mkt_phone_key: { Args: { p: string }; Returns: string }
+      mkt_rotulo_origem: { Args: { p: string }; Returns: string }
       mkt_touch_from_sale: {
         Args: { r: Database["public"]["Tables"]["hubla_transactions"]["Row"] }
         Returns: undefined
