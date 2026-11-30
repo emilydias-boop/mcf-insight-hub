@@ -9501,6 +9501,48 @@ export type Database = {
         }
         Relationships: []
       }
+      consortium_installments_historico: {
+        Row: {
+          acao: string
+          alterado_em: string
+          alterado_por: string | null
+          campos_alterados: string[] | null
+          card_id: string | null
+          dados_antes: Json | null
+          dados_depois: Json | null
+          id: string
+          installment_id: string | null
+          numero_parcela: number | null
+          origem: string | null
+        }
+        Insert: {
+          acao: string
+          alterado_em?: string
+          alterado_por?: string | null
+          campos_alterados?: string[] | null
+          card_id?: string | null
+          dados_antes?: Json | null
+          dados_depois?: Json | null
+          id?: string
+          installment_id?: string | null
+          numero_parcela?: number | null
+          origem?: string | null
+        }
+        Update: {
+          acao?: string
+          alterado_em?: string
+          alterado_por?: string | null
+          campos_alterados?: string[] | null
+          card_id?: string | null
+          dados_antes?: Json | null
+          dados_depois?: Json | null
+          id?: string
+          installment_id?: string | null
+          numero_parcela?: number | null
+          origem?: string | null
+        }
+        Relationships: []
+      }
       consortium_payments: {
         Row: {
           consorciado: string
