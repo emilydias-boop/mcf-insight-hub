@@ -19,6 +19,7 @@ import { AlertTriangle, User, Building2, Gauge } from 'lucide-react';
 import { IndicesClassTab } from '@/components/consorcio/pagamentos/class/IndicesClassTab';
 import { PorCotaTab } from '@/components/consorcio/pagamentos/PorCotaTab';
 import { CobrancaConsorcioTab } from '@/components/consorcio/pagamentos/CobrancaConsorcioTab';
+import { BoletosMesTab } from '@/components/consorcio/pagamentos/BoletosMesTab';
 import { useAuth } from '@/contexts/AuthContext';
 
 // 12 meses futuros + mês atual + 11 anteriores (futuro/mais recente primeiro)
@@ -85,6 +86,7 @@ export default function ConsorcioPagamentosPage() {
       <Tabs defaultValue="cliente" className="w-full">
         <TabsList className="mb-4 flex h-auto max-w-full flex-wrap justify-start">
           <TabsTrigger value="cota" className="gap-1.5">Por cota</TabsTrigger>
+          <TabsTrigger value="boletos-mes">Boletos do mês</TabsTrigger>
           <TabsTrigger value="cliente" className="gap-1.5">
             <User className="h-4 w-4" />
             Cliente
@@ -100,6 +102,9 @@ export default function ConsorcioPagamentosPage() {
             Índices Class
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="boletos-mes">
+          <BoletosMesTab />
+        </TabsContent>
         <TabsContent value="cota">
           <PorCotaTab />
         </TabsContent>

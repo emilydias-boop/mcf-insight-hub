@@ -1,0 +1,192 @@
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { format, parseISO, startOfMonth, endOfMonth, addMonths } from 'date-fns';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Copy, FileText, Download, Loader2, AlertTriangle } from 'lucide-react';
+import { toast } from 'sonner';
+
+export interface BoletoMesRow {
+  installment_id: string; card_id: string; data_vencimento: string; grupo: string; cota: string;
+  cliente: string | null; documento: string | null; numero_parcela: number; tipo: string;
+  valor_parcela: number; status: string; boleto_id: string | null;
+  situacao: 'agrupado' | 'individual' | 'sem_boleto'; qtd_itens: number | null;
+  linha_digitavel: string | null; codigo_barras: string | null; valor_boleto: number | null;
+  nosso_numero: string | null; storage_path: string | null; pagador_nome: string | null;
+  tem_individual_antigo: boolean;
+}
+
+const brl = (v: number | null | undefined) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmtData = (d: string) => format(parseISO(d), 'dd/MM/yyyy');
+const mcfPaga = (r: BoletoMesRow) => (r.pagador_nome ?? '').trim().toUpperCase().startsWith('MCF PAGA');
+const quemPaga = (r: BoletoMesRow) => (r.tipo === 'empresa' ? 'MCF' : 'Cliente');
+const situacaoLabel = (r: BoletoMesRow) =>
+  r.situacao === 'agrupado' ? `Agrupado (${r.qtd_itens ?? '?'} cotas)` : r.situacao === 'individual' ? 'Individual' : 'Sem boleto';
+const observacao = (r: BoletoMesRow) =>
+  [mcfPaga(r) && 'MCF paga — não enviar ao cliente', r.tem_individual_antigo && 'Mandar só o agrupado',
+   r.boleto_id && r.valor_boleto != null && Math.abs(r.valor_boleto - r.valor_parcela) > 0.009 && `Boleto: ${brl(r.valor_boleto)}`]
+    .filter(Boolean).join(' · ');
+
+async function copiar(texto: string | null) {
+  if (!texto) return;
+  try { await navigator.clipboard.writeText(texto); toast.success('Copiado'); }
+  catch { window.prompt('Copie o texto:', texto); }
+}
+async function abrirPdf(path: string | null) {
+  if (!path) return;
+  const w = window.open('', '_blank');
+  const { data, error } = await supabase.storage.from('consorcio-boletos').createSignedUrl(path, 60);
+  if (error || !data?.signedUrl) { w?.close(); toast.error('Não foi possível abrir o PDF'); return; }
+  if (w) w.location.href = data.signedUrl; else window.open(data.signedUrl, '_blank');
+}
+
+function csv(linhas: (string | number | null)[][], nome: string) {
+  const esc = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const blob = new Blob(['\uFEFF' + linhas.map(l => l.map(esc).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); URL.revokeObjectURL(a.href);
+}
+
+export function BoletosMesTab() {
+  const hoje = format(new Date(), 'yyyy-MM-dd');
+  const { data: datas = [], isLoading: carregandoDatas } = useQuery({
+    queryKey: ['consorcio-boletos-vencimentos', hoje],
+    queryFn: async () => {
+      const ini = format(startOfMonth(addMonths(new Date(), -1)), 'yyyy-MM-dd');
+      const fim = format(endOfMonth(addMonths(new Date(), 2)), 'yyyy-MM-dd');
+      const { data, error } = await (supabase.rpc as any)('consorcio_boletos_vencimentos', { p_inicio: ini, p_fim: fim });
+      if (error) throw error;
+      return (data ?? []) as { data_vencimento: string; parcelas: number }[];
+    },
+  });
+  const [escolhida, setEscolhida] = useState<string | null>(null);
+  const venc = escolhida ?? (datas.find(d => d.data_vencimento >= hoje) ?? datas[datas.length - 1])?.data_vencimento ?? null;
+
+  const { data: rows = [], isLoading, error } = useQuery({
+    queryKey: ['consorcio-boletos-vencimento', venc],
+    enabled: !!venc,
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)('consorcio_boletos_vencimento', { p_vencimento: venc });
+      if (error) throw error;
+      return (data ?? []) as BoletoMesRow[];
+    },
+  });
+
+  const [situacao, setSituacao] = useState('todas');
+  const [pagador, setPagador] = useState('todos');
+  const [busca, setBusca] = useState('');
+  const [agrupar, setAgrupar] = useState(false);
+
+  const filtradas = useMemo(() => {
+    const q = busca.trim().toLowerCase(); const qd = q.replace(/\D/g, '');
+    return rows.filter(r => {
+      if (situacao === 'sem_pdf' ? !(r.boleto_id && !r.storage_path) : situacao !== 'todas' && r.situacao !== situacao) return false;
+      if (pagador !== 'todos' && r.tipo !== pagador) return false;
+      if (!q) return true;
+      return (r.cliente ?? '').toLowerCase().includes(q) || r.grupo.includes(q) || r.cota.includes(q)
+        || `${r.grupo}/${r.cota}`.includes(q) || (!!qd && (r.documento ?? '').replace(/\D/g, '').includes(qd));
+    });
+  }, [rows, situacao, pagador, busca]);
+
+  const kpi = useMemo(() => ({
+    total: filtradas.length,
+    cliente: filtradas.filter(r => r.tipo !== 'empresa').reduce((s, r) => s + Number(r.valor_parcela), 0),
+    mcf: filtradas.filter(r => r.tipo === 'empresa').reduce((s, r) => s + Number(r.valor_parcela), 0),
+    com: filtradas.filter(r => r.boleto_id).length,
+    sem: filtradas.filter(r => !r.boleto_id).length,
+    pdf: filtradas.filter(r => r.storage_path).length,
+  }), [filtradas]);
+
+  const grupos = useMemo(() => {
+    const m = new Map<string, BoletoMesRow[]>();
+    filtradas.forEach(r => { const k = r.boleto_id ?? `sem:${r.installment_id}`; m.set(k, [...(m.get(k) ?? []), r]); });
+    return [...m.values()];
+  }, [filtradas]);
+
+  const exportar = () => {
+    const nome = `boletos_${venc}.csv`;
+    if (agrupar) csv([['Pagador', 'Cotas', 'Valor parcelas', 'Valor boleto', 'Situação', 'Linha digitável', 'Código de barras', 'Nosso número', 'PDF'],
+      ...grupos.map(g => [g[0].pagador_nome ?? g[0].cliente, g.map(r => `${r.grupo}/${r.cota} p${r.numero_parcela}`).join(', '),
+        g.reduce((s, r) => s + Number(r.valor_parcela), 0).toFixed(2).replace('.', ','), g[0].valor_boleto?.toFixed(2).replace('.', ',') ?? '',
+        situacaoLabel(g[0]), g[0].linha_digitavel, g[0].codigo_barras, g[0].nosso_numero, g[0].storage_path ? 'sim' : 'não'])], nome);
+    else csv([['Vencimento', 'Grupo', 'Cota', 'Cliente', 'CPF/CNPJ', 'Parcela', 'Quem paga', 'Valor', 'Status', 'Situação', 'Linha digitável', 'Código de barras', 'Valor boleto', 'Nosso número', 'PDF', 'Pagador', 'Observação'],
+      ...filtradas.map(r => [fmtData(r.data_vencimento), r.grupo, r.cota, r.cliente, r.documento, r.numero_parcela, quemPaga(r),
+        Number(r.valor_parcela).toFixed(2).replace('.', ','), r.status, situacaoLabel(r), r.linha_digitavel, r.codigo_barras,
+        r.valor_boleto?.toFixed(2).replace('.', ',') ?? '', r.nosso_numero, r.storage_path ? 'sim' : 'não', r.pagador_nome, observacao(r)])], nome);
+  };
+
+  const acoes = (r: BoletoMesRow) => (
+    <div className="flex items-center gap-1">
+      <Button size="sm" variant="outline" disabled={!r.linha_digitavel} onClick={() => copiar(r.linha_digitavel)}><Copy className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">Copiar</span></Button>
+      <Button size="sm" variant="outline" disabled={!r.storage_path} onClick={() => abrirPdf(r.storage_path)}><FileText className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">PDF</span></Button>
+    </div>
+  );
+  const situacaoBadge = (r: BoletoMesRow) => <Badge variant={r.situacao === 'sem_boleto' ? 'outline' : r.situacao === 'agrupado' ? 'default' : 'secondary'} className="whitespace-nowrap">{situacaoLabel(r)}</Badge>;
+  const obsCell = (r: BoletoMesRow) => (
+    <div className="flex flex-col gap-1 text-xs">
+      {mcfPaga(r) && <Badge variant="destructive" className="w-fit whitespace-nowrap">MCF paga — não enviar ao cliente</Badge>}
+      {r.tem_individual_antigo && <span className="flex items-center gap-1 text-amber-600 whitespace-nowrap"><AlertTriangle className="h-3 w-3" />Mandar só o agrupado</span>}
+      {r.boleto_id && r.valor_boleto != null && Math.abs(r.valor_boleto - r.valor_parcela) > 0.009 && <span className="text-muted-foreground whitespace-nowrap">Boleto: {brl(r.valor_boleto)}</span>}
+    </div>
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1"><Label>Vencimento</Label>
+          <Select value={venc ?? ''} onValueChange={setEscolhida} disabled={carregandoDatas || !datas.length}>
+            <SelectTrigger className="w-44"><SelectValue placeholder={carregandoDatas ? 'Carregando…' : 'Sem vencimentos'} /></SelectTrigger>
+            <SelectContent>{datas.map(d => <SelectItem key={d.data_vencimento} value={d.data_vencimento}>{fmtData(d.data_vencimento)} ({d.parcelas})</SelectItem>)}</SelectContent>
+          </Select></div>
+        <div className="space-y-1"><Label>Situação</Label>
+          <Select value={situacao} onValueChange={setSituacao}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="todas">Todas</SelectItem><SelectItem value="agrupado">Agrupado</SelectItem><SelectItem value="individual">Individual</SelectItem><SelectItem value="sem_boleto">Sem boleto</SelectItem><SelectItem value="sem_pdf">Sem PDF</SelectItem></SelectContent></Select></div>
+        <div className="space-y-1"><Label>Quem paga</Label>
+          <Select value={pagador} onValueChange={setPagador}><SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="cliente">Cliente</SelectItem><SelectItem value="empresa">MCF</SelectItem></SelectContent></Select></div>
+        <div className="space-y-1 min-w-[200px] flex-1"><Label>Busca</Label><Input placeholder="Nome, CPF, grupo ou cota" value={busca} onChange={e => setBusca(e.target.value)} /></div>
+        <div className="flex items-center gap-2 pb-2"><Switch id="agrupar-boleto" checked={agrupar} onCheckedChange={setAgrupar} /><Label htmlFor="agrupar-boleto">Agrupar por boleto</Label></div>
+        <Button variant="outline" onClick={exportar} disabled={!filtradas.length}><Download className="h-4 w-4 mr-1" />Exportar CSV</Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {[['Parcelas', String(kpi.total)], ['Valor cliente', brl(kpi.cliente)], ['Valor MCF', brl(kpi.mcf)], ['Com boleto', String(kpi.com)], ['Sem boleto', String(kpi.sem)], ['Com PDF', String(kpi.pdf)]].map(([t, v]) => (
+          <Card key={t}><CardContent className="p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-lg font-semibold">{v}</p></CardContent></Card>))}
+      </div>
+
+      {error ? <p className="text-sm text-destructive">Não foi possível carregar os boletos.</p>
+      : isLoading || carregandoDatas ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>
+      : <div className="overflow-x-auto rounded-md border"><Table className="min-w-[1000px]">
+        {agrupar ? <>
+          <TableHeader><TableRow><TableHead>Pagador</TableHead><TableHead>Cotas incluídas</TableHead><TableHead>Valor total</TableHead><TableHead>Situação</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
+          <TableBody>{grupos.map(g => { const r = g[0]; return <TableRow key={r.boleto_id ?? r.installment_id}>
+            <TableCell className="font-medium">{r.pagador_nome ?? r.cliente}</TableCell>
+            <TableCell className="text-xs">{g.map(x => `${x.grupo}/${x.cota} p${x.numero_parcela}`).join(', ')}</TableCell>
+            <TableCell className="whitespace-nowrap">{brl(g.reduce((s, x) => s + Number(x.valor_parcela), 0))}{r.valor_boleto != null && <div className="text-xs text-muted-foreground">Boleto: {brl(r.valor_boleto)}</div>}</TableCell>
+            <TableCell>{situacaoBadge(r)}</TableCell>
+            <TableCell className="font-mono text-xs select-all">{r.linha_digitavel ?? '—'}</TableCell>
+            <TableCell>{acoes(r)}</TableCell><TableCell>{obsCell({ ...r, tem_individual_antigo: g.some(x => x.tem_individual_antigo) })}</TableCell>
+          </TableRow>; })}</TableBody>
+        </> : <>
+          <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Grupo/Cota</TableHead><TableHead>Parcela</TableHead><TableHead>Quem paga</TableHead><TableHead>Valor</TableHead><TableHead>Situação</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
+          <TableBody>{filtradas.map(r => <TableRow key={r.installment_id}>
+            <TableCell><div className="font-medium">{r.cliente ?? '—'}</div><div className="text-xs text-muted-foreground">{r.documento}</div></TableCell>
+            <TableCell className="whitespace-nowrap">{r.grupo}/{r.cota}</TableCell>
+            <TableCell>{r.numero_parcela}<div className="text-xs text-muted-foreground">{r.status}</div></TableCell>
+            <TableCell>{quemPaga(r)}</TableCell>
+            <TableCell className="whitespace-nowrap">{brl(r.valor_parcela)}</TableCell>
+            <TableCell>{situacaoBadge(r)}</TableCell>
+            <TableCell className="font-mono text-xs select-all">{r.linha_digitavel ?? '—'}</TableCell>
+            <TableCell>{acoes(r)}</TableCell><TableCell>{obsCell(r)}</TableCell>
+          </TableRow>)}</TableBody>
+        </>}
+      </Table>{!filtradas.length && <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma parcela para os filtros.</p>}</div>}
+    </div>
+  );
+}

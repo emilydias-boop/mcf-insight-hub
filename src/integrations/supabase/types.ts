@@ -26611,6 +26611,39 @@ export type Database = {
       }
       closers_do_usuario: { Args: never; Returns: string[] }
       compute_cobranca_stage: { Args: { _titulo_id: string }; Returns: string }
+      consorcio_boletos_vencimento: {
+        Args: { p_vencimento: string }
+        Returns: {
+          boleto_id: string
+          card_id: string
+          cliente: string
+          codigo_barras: string
+          cota: string
+          data_vencimento: string
+          documento: string
+          grupo: string
+          installment_id: string
+          linha_digitavel: string
+          nosso_numero: string
+          numero_parcela: number
+          pagador_nome: string
+          qtd_itens: number
+          situacao: string
+          status: string
+          storage_path: string
+          tem_individual_antigo: boolean
+          tipo: string
+          valor_boleto: number
+          valor_parcela: number
+        }[]
+      }
+      consorcio_boletos_vencimentos: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: {
+          data_vencimento: string
+          parcelas: number
+        }[]
+      }
       consorcio_chave_cliente: {
         Args: { _cnpj: string; _cpf: string; _id: string; _nome: string }
         Returns: string
