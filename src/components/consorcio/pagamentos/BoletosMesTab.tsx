@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { podeAtribuirCobranca } from '@/lib/consorcioCobranca';
+import { dadosConfirmacaoManual, situacaoPagamentoBoleto } from '@/lib/consorcioPagamentoGrade';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { format, parseISO, startOfMonth, endOfMonth, addMonths } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,7 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Copy, FileText, Download, Loader2, AlertTriangle } from 'lucide-react';
+import { Copy, FileText, Download, Loader2, AlertTriangle, CheckCircle2, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export interface BoletoMesRow {
@@ -21,6 +27,8 @@ export interface BoletoMesRow {
   linha_digitavel: string | null; codigo_barras: string | null; valor_boleto: number | null;
   nosso_numero: string | null; storage_path: string | null; pagador_nome: string | null;
   tem_individual_antigo: boolean;
+  data_pagamento: string | null; pagamento_fonte: string | null; pagamento_confirmado_por: string | null;
+  pagamento_confirmado_por_nome: string | null; pagamento_confirmado_em: string | null;
 }
 
 const brl = (v: number | null | undefined) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -82,17 +90,52 @@ export function BoletosMesTab() {
   const [pagador, setPagador] = useState('todos');
   const [busca, setBusca] = useState('');
   const [agrupar, setAgrupar] = useState(false);
+  const [filtroPag, setFiltroPag] = useState('todos');
+  const { allRoles } = useAuth() as any;
+  const gestor = podeAtribuirCobranca(allRoles ?? []);
+  const qc = useQueryClient();
+  const [confirmar, setConfirmar] = useState<BoletoMesRow[] | null>(null);
+  const [dataPag, setDataPag] = useState(hoje);
+  const [desfazer, setDesfazer] = useState<BoletoMesRow | null>(null);
+  const invalidar = () => ['consorcio-boletos-vencimento', 'consorcio-boleto-agrupado', 'consorcio-parcelas-cota', 'consorcio-resumo-cotas', 'consorcio-pagamentos-all', 'consortium-card-details', 'consortium-summary']
+    .forEach(k => qc.invalidateQueries({ queryKey: [k] }));
+  const confirmarMut = useMutation({
+    mutationFn: async ({ ids, data }: { ids: string[]; data: string }) => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) throw new Error('Faça login para confirmar o pagamento');
+      if (!ids.length) throw new Error('Todas as parcelas já estão pagas');
+      const { data: upd, error } = await supabase.from('consortium_installments')
+        .update(dadosConfirmacaoManual(data, session.user.id, new Date().toISOString()) as any)
+        .in('id', ids).neq('status', 'pago').select('id');
+      if (error) throw error;
+      return upd?.length ?? 0;
+    },
+    onSuccess: n => { toast.success(`${n} parcela(s) marcada(s) como paga(s)`); setConfirmar(null); invalidar(); },
+    onError: (e: any) => toast.error(e.message || 'Erro ao confirmar pagamento'),
+  });
+  const desfazerMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('consortium_installments')
+        .update({ status: 'pendente', data_pagamento: null } as any).eq('id', id).eq('status', 'pago');
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success('Pagamento desfeito'); setDesfazer(null); invalidar(); },
+    onError: (e: any) => toast.error(e.message || 'Erro ao desfazer pagamento'),
+  });
+  const abrirConfirmar = (linhas: BoletoMesRow[]) => { setDataPag(hoje); setConfirmar(linhas); };
 
   const filtradas = useMemo(() => {
     const q = busca.trim().toLowerCase(); const qd = q.replace(/\D/g, '');
     return rows.filter(r => {
       if (situacao === 'sem_pdf' ? !(r.boleto_id && !r.storage_path) : situacao !== 'todas' && r.situacao !== situacao) return false;
       if (pagador !== 'todos' && r.tipo !== pagador) return false;
+      if (filtroPag === 'pagos' && r.status !== 'pago') return false;
+      if (filtroPag === 'pendentes' && r.status === 'pago') return false;
       if (!q) return true;
       return (r.cliente ?? '').toLowerCase().includes(q) || r.grupo.includes(q) || r.cota.includes(q)
         || `${r.grupo}/${r.cota}`.includes(q) || (!!qd && (r.documento ?? '').replace(/\D/g, '').includes(qd));
     });
-  }, [rows, situacao, pagador, busca]);
+  }, [rows, situacao, pagador, busca, filtroPag]);
 
   const kpi = useMemo(() => ({
     total: filtradas.length,
@@ -101,6 +144,10 @@ export function BoletosMesTab() {
     com: filtradas.filter(r => r.boleto_id).length,
     sem: filtradas.filter(r => !r.boleto_id).length,
     pdf: filtradas.filter(r => r.storage_path).length,
+    pagosN: filtradas.filter(r => r.status === 'pago').length,
+    pagosV: filtradas.filter(r => r.status === 'pago').reduce((s, r) => s + Number(r.valor_parcela), 0),
+    abertoN: filtradas.filter(r => r.status !== 'pago').length,
+    abertoV: filtradas.filter(r => r.status !== 'pago').reduce((s, r) => s + Number(r.valor_parcela), 0),
   }), [filtradas]);
 
   const grupos = useMemo(() => {
@@ -127,6 +174,23 @@ export function BoletosMesTab() {
       <Button size="sm" variant="outline" disabled={!r.storage_path} onClick={() => abrirPdf(r.storage_path)}><FileText className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">PDF</span></Button>
     </div>
   );
+  const linhasBoleto = (r: BoletoMesRow) => r.boleto_id ? rows.filter(x => x.boleto_id === r.boleto_id) : [r];
+  const pagamentoCell = (r: BoletoMesRow) => {
+    const sit = situacaoPagamentoBoleto(r, hoje);
+    if (sit !== 'pago') return <Badge variant={sit === 'vencido' ? 'destructive' : 'outline'} className="whitespace-nowrap">{sit === 'vencido' ? 'Vencido' : 'Pendente'}</Badge>;
+    return <TooltipProvider><Tooltip><TooltipTrigger asChild>
+      <Badge className="whitespace-nowrap bg-green-600 hover:bg-green-600 text-white">Pago em {r.data_pagamento ? format(parseISO(r.data_pagamento), 'dd/MM') : '—'}</Badge>
+    </TooltipTrigger><TooltipContent>Confirmado por: {r.pagamento_confirmado_por_nome ?? '—'} · Fonte: {r.pagamento_fonte ?? '—'}</TooltipContent></Tooltip></TooltipProvider>;
+  };
+  const pagamentoAcoes = (r: BoletoMesRow, grupo?: BoletoMesRow[]) => {
+    const alvo = grupo ?? linhasBoleto(r);
+    const pend = alvo.filter(x => x.status !== 'pago');
+    const mcf = alvo.every(x => x.tipo === 'empresa');
+    return <div className="flex flex-col gap-1">
+      {pend.length > 0 && <Button size="sm" variant="outline" className="whitespace-nowrap" onClick={() => abrirConfirmar(alvo)}><CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">{mcf ? 'Confirmar pagamento MCF' : 'Confirmar pagamento'}</span></Button>}
+      {gestor && !grupo && r.status === 'pago' && <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => setDesfazer(r)}><Undo2 className="h-3.5 w-3.5 sm:mr-1" /><span className="hidden sm:inline">Desfazer pagamento</span></Button>}
+    </div>;
+  };
   const situacaoBadge = (r: BoletoMesRow) => <Badge variant={r.situacao === 'sem_boleto' ? 'outline' : r.situacao === 'agrupado' ? 'default' : 'secondary'} className="whitespace-nowrap">{situacaoLabel(r)}</Badge>;
   const obsCell = (r: BoletoMesRow) => (
     <div className="flex flex-col gap-1 text-xs">
@@ -150,13 +214,16 @@ export function BoletosMesTab() {
         <div className="space-y-1"><Label>Quem paga</Label>
           <Select value={pagador} onValueChange={setPagador}><SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="cliente">Cliente</SelectItem><SelectItem value="empresa">MCF</SelectItem></SelectContent></Select></div>
+        <div className="space-y-1"><Label>Pagamento</Label>
+          <Select value={filtroPag} onValueChange={setFiltroPag}><SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="pagos">Pagos</SelectItem><SelectItem value="pendentes">Pendentes</SelectItem></SelectContent></Select></div>
         <div className="space-y-1 min-w-[200px] flex-1"><Label>Busca</Label><Input placeholder="Nome, CPF, grupo ou cota" value={busca} onChange={e => setBusca(e.target.value)} /></div>
         <div className="flex items-center gap-2 pb-2"><Switch id="agrupar-boleto" checked={agrupar} onCheckedChange={setAgrupar} /><Label htmlFor="agrupar-boleto">Agrupar por boleto</Label></div>
         <Button variant="outline" onClick={exportar} disabled={!filtradas.length}><Download className="h-4 w-4 mr-1" />Exportar CSV</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {[['Parcelas', String(kpi.total)], ['Valor cliente', brl(kpi.cliente)], ['Valor MCF', brl(kpi.mcf)], ['Com boleto', String(kpi.com)], ['Sem boleto', String(kpi.sem)], ['Com PDF', String(kpi.pdf)]].map(([t, v]) => (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-8">
+        {[['Parcelas', String(kpi.total)], ['Valor cliente', brl(kpi.cliente)], ['Valor MCF', brl(kpi.mcf)], ['Com boleto', String(kpi.com)], ['Sem boleto', String(kpi.sem)], ['Com PDF', String(kpi.pdf)], ['Pagos', `${kpi.pagosN} · ${brl(kpi.pagosV)}`], ['A pagar', `${kpi.abertoN} · ${brl(kpi.abertoV)}`]].map(([t, v]) => (
           <Card key={t}><CardContent className="p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-lg font-semibold">{v}</p></CardContent></Card>))}
       </div>
 
@@ -164,17 +231,18 @@ export function BoletosMesTab() {
       : isLoading || carregandoDatas ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>
       : <div className="overflow-x-auto rounded-md border"><Table className="min-w-[1000px]">
         {agrupar ? <>
-          <TableHeader><TableRow><TableHead>Pagador</TableHead><TableHead>Cotas incluídas</TableHead><TableHead>Valor total</TableHead><TableHead>Situação</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Pagador</TableHead><TableHead>Cotas incluídas</TableHead><TableHead>Valor total</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
           <TableBody>{grupos.map(g => { const r = g[0]; return <TableRow key={r.boleto_id ?? r.installment_id}>
             <TableCell className="font-medium">{r.pagador_nome ?? r.cliente}</TableCell>
             <TableCell className="text-xs">{g.map(x => `${x.grupo}/${x.cota} p${x.numero_parcela}`).join(', ')}</TableCell>
             <TableCell className="whitespace-nowrap">{brl(g.reduce((s, x) => s + Number(x.valor_parcela), 0))}{r.valor_boleto != null && <div className="text-xs text-muted-foreground">Boleto: {brl(r.valor_boleto)}</div>}</TableCell>
             <TableCell>{situacaoBadge(r)}</TableCell>
+            <TableCell>{(() => { const pg = g.filter(x => x.status === 'pago').length; return pg === g.length ? pagamentoCell(r) : pg ? <Badge variant="secondary" className="whitespace-nowrap">{pg}/{g.length} pagas</Badge> : pagamentoCell(r); })()}</TableCell>
             <TableCell className="font-mono text-xs select-all">{r.linha_digitavel ?? '—'}</TableCell>
-            <TableCell>{acoes(r)}</TableCell><TableCell>{obsCell({ ...r, tem_individual_antigo: g.some(x => x.tem_individual_antigo) })}</TableCell>
+            <TableCell><div className="flex flex-col gap-1">{acoes(r)}{pagamentoAcoes(r, r.boleto_id ? linhasBoleto(r) : g)}</div></TableCell><TableCell>{obsCell({ ...r, tem_individual_antigo: g.some(x => x.tem_individual_antigo) })}</TableCell>
           </TableRow>; })}</TableBody>
         </> : <>
-          <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Grupo/Cota</TableHead><TableHead>Parcela</TableHead><TableHead>Quem paga</TableHead><TableHead>Valor</TableHead><TableHead>Situação</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Grupo/Cota</TableHead><TableHead>Parcela</TableHead><TableHead>Quem paga</TableHead><TableHead>Valor</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
           <TableBody>{filtradas.map(r => <TableRow key={r.installment_id}>
             <TableCell><div className="font-medium">{r.cliente ?? '—'}</div><div className="text-xs text-muted-foreground">{r.documento}</div></TableCell>
             <TableCell className="whitespace-nowrap">{r.grupo}/{r.cota}</TableCell>
@@ -182,11 +250,42 @@ export function BoletosMesTab() {
             <TableCell>{quemPaga(r)}</TableCell>
             <TableCell className="whitespace-nowrap">{brl(r.valor_parcela)}</TableCell>
             <TableCell>{situacaoBadge(r)}</TableCell>
+            <TableCell>{pagamentoCell(r)}</TableCell>
             <TableCell className="font-mono text-xs select-all">{r.linha_digitavel ?? '—'}</TableCell>
-            <TableCell>{acoes(r)}</TableCell><TableCell>{obsCell(r)}</TableCell>
+            <TableCell><div className="flex flex-col gap-1">{acoes(r)}{pagamentoAcoes(r)}</div></TableCell><TableCell>{obsCell(r)}</TableCell>
           </TableRow>)}</TableBody>
         </>}
       </Table>{!filtradas.length && <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma parcela para os filtros.</p>}</div>}
+
+      <Dialog open={!!confirmar} onOpenChange={o => !o && setConfirmar(null)}>
+        <DialogContent className="max-w-lg">{confirmar && (() => {
+          const pend = confirmar.filter(x => x.status !== 'pago');
+          const total = pend.reduce((s, x) => s + Number(x.valor_parcela), 0);
+          return <>
+            <DialogHeader><DialogTitle>Confirmar pagamento</DialogTitle>
+              <DialogDescription>{confirmar[0].boleto_id ? 'Serão baixadas todas as parcelas ainda não pagas deste boleto.' : 'Sem boleto: será baixada só esta parcela.'}</DialogDescription></DialogHeader>
+            <div className="space-y-1"><Label htmlFor="data-pag-boleto">Data do pagamento</Label>
+              <Input id="data-pag-boleto" type="date" max={hoje} value={dataPag} onChange={e => setDataPag(e.target.value)} /></div>
+            <div className="max-h-60 overflow-y-auto rounded border text-sm">
+              {confirmar.map(x => <div key={x.installment_id} className="flex justify-between gap-2 border-b px-3 py-1.5 last:border-0">
+                <span>{x.grupo}/{x.cota} · p{x.numero_parcela} · {quemPaga(x)}</span>
+                <span className="whitespace-nowrap">{brl(x.valor_parcela)}{x.status === 'pago' && <span className="ml-1 text-xs text-muted-foreground">(já paga)</span>}</span></div>)}
+              <div className="flex justify-between px-3 py-1.5 font-semibold"><span>Total a baixar</span><span>{brl(total)}</span></div>
+            </div>
+            <p className="text-sm font-medium">Confirmar pagamento de {brl(total)} ({pend.length} parcela{pend.length === 1 ? '' : 's'}) em {dataPag ? format(parseISO(dataPag), 'dd/MM') : '—'}?</p>
+            <DialogFooter><Button variant="outline" onClick={() => setConfirmar(null)}>Cancelar</Button>
+              <Button disabled={!dataPag || dataPag > hoje || !pend.length || confirmarMut.isPending}
+                onClick={() => confirmarMut.mutate({ ids: pend.map(x => x.installment_id), data: dataPag })}>
+                {confirmarMut.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}Confirmar</Button></DialogFooter>
+          </>; })()}</DialogContent>
+      </Dialog>
+      <AlertDialog open={!!desfazer} onOpenChange={o => !o && setDesfazer(null)}>
+        <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Desfazer pagamento?</AlertDialogTitle>
+          <AlertDialogDescription>{desfazer && `A parcela ${desfazer.numero_parcela} da cota ${desfazer.grupo}/${desfazer.cota} (${brl(desfazer.valor_parcela)}) volta para pendente e os dados de confirmação são apagados.`}</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction disabled={desfazerMut.isPending} onClick={e => { e.preventDefault(); desfazer && desfazerMut.mutate(desfazer.installment_id); }}>Desfazer</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

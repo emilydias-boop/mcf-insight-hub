@@ -26619,6 +26619,7 @@ export type Database = {
           cliente: string
           codigo_barras: string
           cota: string
+          data_pagamento: string
           data_vencimento: string
           documento: string
           grupo: string
@@ -26627,6 +26628,10 @@ export type Database = {
           nosso_numero: string
           numero_parcela: number
           pagador_nome: string
+          pagamento_confirmado_em: string
+          pagamento_confirmado_por: string
+          pagamento_confirmado_por_nome: string
+          pagamento_fonte: string
           qtd_itens: number
           situacao: string
           status: string

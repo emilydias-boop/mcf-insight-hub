@@ -70,3 +70,7 @@ export function dadosConfirmacaoManual(dataPagamento: string, usuarioId: string,
     pagamento_confirmado_em: confirmadoEm,
   };
 }
+export function situacaoPagamentoBoleto(p: { status: string; data_vencimento: string }, hoje: string): 'pago' | 'vencido' | 'pendente' {
+  if (p.status === 'pago') return 'pago';
+  return p.data_vencimento < hoje ? 'vencido' : 'pendente';
+}
