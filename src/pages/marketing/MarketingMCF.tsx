@@ -151,7 +151,7 @@ export default function MarketingMCF() {
         <h1 className="text-[26px] font-semibold leading-tight tracking-normal">Marketing MCF</h1>
         <p className="text-[13px] leading-[1.6] text-muted-foreground">Do anúncio à parceria: quanto custa e quanto volta cada etapa (BU Incorporador, Meta Ads)</p>
       </div>
-      <p className="max-w-[320px] text-[11px] leading-[1.6] text-muted-foreground">Custos da Meta atualizados todo dia às 06h10; vendas e agenda a cada hora.</p>
+      <p className="max-w-[320px] text-[11px] leading-[1.6] text-muted-foreground">Custos da Meta atualizados todo dia às 06h10; vendas, anamneses e agenda em até 5 minutos.</p>
     </header>
 
     <div className="space-y-[12px] border-y border-border py-[16px]">

@@ -100,6 +100,9 @@ const toNumOrNull = (v: unknown): number | null =>
 
 const PERM_ERROR = 'Sem permissão para o painel de marketing';
 
+// O banco atualiza o painel a cada 5 min quando há venda, estorno, anamnese ou reunião nova; a tela busca de novo a cada 2 min enquanto a aba está visível.
+const AUTO_REFRESH_MS = 2 * 60 * 1000;
+
 const mapSafra = (r: any): FunilSafraRow => ({
   periodo: r.periodo,
   investimento: toNum(r.investimento),
@@ -197,7 +200,8 @@ export const useFunilSafras = ({
 }) =>
   useQuery<FunilSafraRow[]>({
     queryKey: ['mkt-funil-safras', from, to, grao, data, toque, origem],
-    staleTime: 5 * 60 * 1000,
+    staleTime: AUTO_REFRESH_MS,
+    refetchInterval: AUTO_REFRESH_MS,
     enabled: !!from && !!to,
     queryFn: async () => {
       const { data: rows, error } = await (supabase.rpc as any)('mkt_funil_v3', {
@@ -233,7 +237,8 @@ export const useFunilAnuncios = ({
 }) =>
   useQuery<FunilAnuncioRow[]>({
     queryKey: ['mkt-funil-anuncios', from, to, nivel, data, toque, origem],
-    staleTime: 5 * 60 * 1000,
+    staleTime: AUTO_REFRESH_MS,
+    refetchInterval: AUTO_REFRESH_MS,
     enabled: !!from && !!to,
     queryFn: async () => {
       const { data: rows, error } = await (supabase.rpc as any)('mkt_funil_criativos_v3', {
@@ -255,7 +260,8 @@ export const useFunilAnuncios = ({
 export const useCanaisPeriodo = ({ from, to }: { from: string | null; to: string | null }) =>
   useQuery<CanalPeriodoRow[]>({
     queryKey: ['mkt-canais', from, to],
-    staleTime: 5 * 60 * 1000,
+    staleTime: AUTO_REFRESH_MS,
+    refetchInterval: AUTO_REFRESH_MS,
     enabled: !!from && !!to,
     queryFn: async () => {
       const { data, error } = await (supabase.rpc as any)('mkt_canais_periodo', {
@@ -285,7 +291,8 @@ export const useFunilContratos = ({
 }) =>
   useQuery<FunilContratoRow[]>({
     queryKey: ['mkt-funil-contratos', from, to, grao, data, origem],
-    staleTime: 5 * 60 * 1000,
+    staleTime: AUTO_REFRESH_MS,
+    refetchInterval: AUTO_REFRESH_MS,
     enabled: !!from && !!to,
     queryFn: async () => {
       const { data: rows, error } = await (supabase.rpc as any)('mkt_funil_contratos', {
