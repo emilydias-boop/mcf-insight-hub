@@ -18689,6 +18689,34 @@ export type Database = {
         }
         Relationships: []
       }
+      mkt_refresh_estado: {
+        Row: {
+          duracao_ms: number | null
+          id: number
+          impressao: string | null
+          ultima_checagem: string | null
+          ultimo_refresh: string | null
+          ultimo_resultado: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          duracao_ms?: number | null
+          id?: number
+          impressao?: string | null
+          ultima_checagem?: string | null
+          ultimo_refresh?: string | null
+          ultimo_resultado?: string | null
+        }
+        Update: {
+          duracao_ms?: number | null
+          id?: number
+          impressao?: string | null
+          ultima_checagem?: string | null
+          ultimo_refresh?: string | null
+          ultimo_resultado?: string | null
+        }
+        Relationships: []
+      }
       no_show_ai_settings: {
         Row: {
           applies_to_roles: string[]
@@ -29086,6 +29114,10 @@ export type Database = {
           sdr_id: string
         }[]
       }
+      mkt_atribuicao_refresh_se_mudou: {
+        Args: { p_forcar?: boolean }
+        Returns: string
+      }
       mkt_automacao_pode: { Args: Record<PropertyKey, never>; Returns: boolean }
       mkt_automacao_templates_meta: {
         Args: Record<PropertyKey, never>
@@ -29600,6 +29632,10 @@ export type Database = {
           p_valor: number
         }
         Returns: undefined
+      }
+      mkt_impressao_fontes: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       mkt_meta_id: { Args: { p: string }; Returns: string }
       mkt_norm_phone: { Args: { p: string }; Returns: string }
