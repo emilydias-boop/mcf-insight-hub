@@ -80,7 +80,7 @@ const EditWorkingDayDialog = ({
   const queryClient = useQueryClient();
 
   const updateMutation = useMutation({
-    mutationFn: async (data: Partial<WorkingDay>) => {
+    mutationFn: async (data: Omit<Partial<WorkingDay>, 'ifood_mensal_calculado'>) => {
       const { error } = await supabase
         .from('working_days_calendar')
         .update(data)
