@@ -19,6 +19,31 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Copy, FileText, Download, Loader2, AlertTriangle, CheckCircle2, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ptBR } from 'date-fns/locale';
+import { CalendarIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+
+function CampoData({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
+  const [open, setOpen] = useState(false);
+  const d = parseISO(value);
+  const minD = min ? parseISO(min) : undefined, maxD = max ? parseISO(max) : undefined;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" aria-label={label} className="w-40 justify-start text-left font-normal">
+          <CalendarIcon className="mr-2 h-4 w-4" />{format(d, 'dd/MM/yyyy')}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0" align="start">
+        <Calendar mode="single" locale={ptBR} weekStartsOn={0} selected={d} defaultMonth={d} initialFocus
+          disabled={day => (!!minD && day < minD) || (!!maxD && day > maxD)}
+          onSelect={x => { if (x) { onChange(format(x, 'yyyy-MM-dd')); setOpen(false); } }}
+          className="p-3 pointer-events-auto" />
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 export interface BoletoMesRow {
   installment_id: string; card_id: string; data_vencimento: string; grupo: string; cota: string;
@@ -208,9 +233,9 @@ export function BoletosMesTab() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1"><Label>Vencimento</Label>
           <div className="flex items-center gap-2">
-            <Input type="date" aria-label="De" className="w-40" value={de} onChange={e => e.target.value && setPeriodo(e.target.value, ate)} />
+            <CampoData label="De" value={de} max={ate} onChange={v => setPeriodo(v, ate)} />
             <span className="text-xs text-muted-foreground">até</span>
-            <Input type="date" aria-label="Até" className="w-40" value={ate} onChange={e => e.target.value && setPeriodo(de, e.target.value)} />
+            <CampoData label="Até" value={ate} min={de} onChange={v => setPeriodo(de, v)} />
           </div>
           <div className="flex flex-wrap gap-1">{atalhos.map(([t, f]) => <Button key={t} size="sm" variant="ghost" className="h-6 px-2 text-xs"
             onClick={() => { const [d, a] = f(); setPeriodo(format(d, 'yyyy-MM-dd'), format(a, 'yyyy-MM-dd')); }}>{t}</Button>)}</div>
