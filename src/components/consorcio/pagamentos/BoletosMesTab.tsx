@@ -6,7 +6,8 @@ import { dadosConfirmacaoManual, situacaoPagamentoBoleto } from '@/lib/consorcio
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { format, parseISO, startOfMonth, endOfMonth, addMonths } from 'date-fns';
+import { format, parseISO, startOfMonth, endOfMonth, addMonths, addDays } from 'date-fns';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export interface BoletoMesRow {
 
 const brl = (v: number | null | undefined) => (v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const fmtData = (d: string) => format(parseISO(d), 'dd/MM/yyyy');
+const fmtDM = (d: string) => format(parseISO(d), 'dd/MM');
 const mcfPaga = (r: BoletoMesRow) => (r.pagador_nome ?? '').trim().toUpperCase().startsWith('MCF PAGA');
 const quemPaga = (r: BoletoMesRow) => (r.tipo === 'empresa' ? 'MCF' : 'Cliente');
 const situacaoLabel = (r: BoletoMesRow) =>
@@ -63,28 +65,29 @@ function csv(linhas: (string | number | null)[][], nome: string) {
 
 export function BoletosMesTab() {
   const hoje = format(new Date(), 'yyyy-MM-dd');
-  const { data: datas = [], isLoading: carregandoDatas } = useQuery({
-    queryKey: ['consorcio-boletos-vencimentos', hoje],
-    queryFn: async () => {
-      const ini = format(startOfMonth(addMonths(new Date(), -1)), 'yyyy-MM-dd');
-      const fim = format(endOfMonth(addMonths(new Date(), 2)), 'yyyy-MM-dd');
-      const { data, error } = await (supabase.rpc as any)('consorcio_boletos_vencimentos', { p_inicio: ini, p_fim: fim });
-      if (error) throw error;
-      return (data ?? []) as { data_vencimento: string; parcelas: number }[];
-    },
-  });
-  const [escolhida, setEscolhida] = useState<string | null>(null);
-  const venc = escolhida ?? (datas.find(d => d.data_vencimento >= hoje) ?? datas[datas.length - 1])?.data_vencimento ?? null;
+  const [params, setParams] = useSearchParams();
+  const de = params.get('bm_de') ?? hoje;
+  const ate = params.get('bm_ate') ?? format(addDays(new Date(), 30), 'yyyy-MM-dd');
+  const periodoOk = !!de && !!ate && de <= ate;
+  const setPeriodo = (d: string, a: string) => setParams(p => { const n = new URLSearchParams(p); n.set('bm_de', d); n.set('bm_ate', a); return n; }, { replace: true });
+  const atalhos: [string, () => [Date, Date]][] = [
+    ['Este mês', () => [startOfMonth(new Date()), endOfMonth(new Date())]],
+    ['Próximo mês', () => [startOfMonth(addMonths(new Date(), 1)), endOfMonth(addMonths(new Date(), 1))]],
+    ['Próximos 30 dias', () => [new Date(), addDays(new Date(), 30)]],
+    ['Vencidos (até ontem)', () => [new Date(2000, 0, 1), addDays(new Date(), -1)]],
+  ];
 
   const { data: rows = [], isLoading, error } = useQuery({
-    queryKey: ['consorcio-boletos-vencimento', venc],
-    enabled: !!venc,
+    queryKey: ['consorcio-boletos-vencimento', 'periodo', de, ate],
+    enabled: periodoOk,
     queryFn: async () => {
-      const { data, error } = await (supabase.rpc as any)('consorcio_boletos_vencimento', { p_vencimento: venc });
+      const { data, error } = await (supabase.rpc as any)('consorcio_boletos_periodo', { p_inicio: de, p_fim: ate });
       if (error) throw error;
-      return (data ?? []) as BoletoMesRow[];
+      return ((data ?? []) as BoletoMesRow[]).sort((x, y) => x.data_vencimento.localeCompare(y.data_vencimento)
+        || (x.pagador_nome ?? x.cliente ?? '').localeCompare(y.pagador_nome ?? y.cliente ?? ''));
     },
   });
+  const carregandoDatas = false;
 
   const [situacao, setSituacao] = useState('todas');
   const [pagador, setPagador] = useState('todos');
@@ -157,9 +160,9 @@ export function BoletosMesTab() {
   }, [filtradas]);
 
   const exportar = () => {
-    const nome = `boletos_${venc}.csv`;
-    if (agrupar) csv([['Pagador', 'Cotas', 'Valor parcelas', 'Valor boleto', 'Situação', 'Linha digitável', 'Código de barras', 'Nosso número', 'PDF'],
-      ...grupos.map(g => [g[0].pagador_nome ?? g[0].cliente, g.map(r => `${r.grupo}/${r.cota} p${r.numero_parcela}`).join(', '),
+    const nome = `boletos_${de}_a_${ate}.csv`;
+    if (agrupar) csv([['Vencimento', 'Pagador', 'Cotas', 'Valor parcelas', 'Valor boleto', 'Situação', 'Linha digitável', 'Código de barras', 'Nosso número', 'PDF'],
+      ...grupos.map(g => [fmtData(g[0].data_vencimento), g[0].pagador_nome ?? g[0].cliente, g.map(r => `${r.grupo}/${r.cota} p${r.numero_parcela}`).join(', '),
         g.reduce((s, r) => s + Number(r.valor_parcela), 0).toFixed(2).replace('.', ','), g[0].valor_boleto?.toFixed(2).replace('.', ',') ?? '',
         situacaoLabel(g[0]), g[0].linha_digitavel, g[0].codigo_barras, g[0].nosso_numero, g[0].storage_path ? 'sim' : 'não'])], nome);
     else csv([['Vencimento', 'Grupo', 'Cota', 'Cliente', 'CPF/CNPJ', 'Parcela', 'Quem paga', 'Valor', 'Status', 'Situação', 'Linha digitável', 'Código de barras', 'Valor boleto', 'Nosso número', 'PDF', 'Pagador', 'Observação'],
@@ -204,10 +207,15 @@ export function BoletosMesTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1"><Label>Vencimento</Label>
-          <Select value={venc ?? ''} onValueChange={setEscolhida} disabled={carregandoDatas || !datas.length}>
-            <SelectTrigger className="w-44"><SelectValue placeholder={carregandoDatas ? 'Carregando…' : 'Sem vencimentos'} /></SelectTrigger>
-            <SelectContent>{datas.map(d => <SelectItem key={d.data_vencimento} value={d.data_vencimento}>{fmtData(d.data_vencimento)} ({d.parcelas})</SelectItem>)}</SelectContent>
-          </Select></div>
+          <div className="flex items-center gap-2">
+            <Input type="date" aria-label="De" className="w-40" value={de} onChange={e => e.target.value && setPeriodo(e.target.value, ate)} />
+            <span className="text-xs text-muted-foreground">até</span>
+            <Input type="date" aria-label="Até" className="w-40" value={ate} onChange={e => e.target.value && setPeriodo(de, e.target.value)} />
+          </div>
+          <div className="flex flex-wrap gap-1">{atalhos.map(([t, f]) => <Button key={t} size="sm" variant="ghost" className="h-6 px-2 text-xs"
+            onClick={() => { const [d, a] = f(); setPeriodo(format(d, 'yyyy-MM-dd'), format(a, 'yyyy-MM-dd')); }}>{t}</Button>)}</div>
+          {!periodoOk && <p className="text-xs text-destructive">"De" deve ser anterior ou igual a "Até".</p>}
+        </div>
         <div className="space-y-1"><Label>Situação</Label>
           <Select value={situacao} onValueChange={setSituacao}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="todas">Todas</SelectItem><SelectItem value="agrupado">Agrupado</SelectItem><SelectItem value="individual">Individual</SelectItem><SelectItem value="sem_boleto">Sem boleto</SelectItem><SelectItem value="sem_pdf">Sem PDF</SelectItem></SelectContent></Select></div>
@@ -223,7 +231,7 @@ export function BoletosMesTab() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-8">
-        {[['Parcelas', String(kpi.total)], ['Valor cliente', brl(kpi.cliente)], ['Valor MCF', brl(kpi.mcf)], ['Com boleto', String(kpi.com)], ['Sem boleto', String(kpi.sem)], ['Com PDF', String(kpi.pdf)], ['Pagos', `${kpi.pagosN} · ${brl(kpi.pagosV)}`], ['A pagar', `${kpi.abertoN} · ${brl(kpi.abertoV)}`]].map(([t, v]) => (
+        {[[periodoOk ? `Parcelas · ${fmtDM(de)} a ${fmtDM(ate)}` : 'Parcelas', String(kpi.total)], ['Valor cliente', brl(kpi.cliente)], ['Valor MCF', brl(kpi.mcf)], ['Com boleto', String(kpi.com)], ['Sem boleto', String(kpi.sem)], ['Com PDF', String(kpi.pdf)], ['Pagos', `${kpi.pagosN} · ${brl(kpi.pagosV)}`], ['A pagar', `${kpi.abertoN} · ${brl(kpi.abertoV)}`]].map(([t, v]) => (
           <Card key={t}><CardContent className="p-3"><p className="text-xs text-muted-foreground">{t}</p><p className="text-lg font-semibold">{v}</p></CardContent></Card>))}
       </div>
 
@@ -231,8 +239,9 @@ export function BoletosMesTab() {
       : isLoading || carregandoDatas ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>
       : <div className="overflow-x-auto rounded-md border"><Table className="min-w-[1000px]">
         {agrupar ? <>
-          <TableHeader><TableRow><TableHead>Pagador</TableHead><TableHead>Cotas incluídas</TableHead><TableHead>Valor total</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Vencimento</TableHead><TableHead>Pagador</TableHead><TableHead>Cotas incluídas</TableHead><TableHead>Valor total</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
           <TableBody>{grupos.map(g => { const r = g[0]; return <TableRow key={r.boleto_id ?? r.installment_id}>
+            <TableCell className="whitespace-nowrap">{fmtDM(r.data_vencimento)}</TableCell>
             <TableCell className="font-medium">{r.pagador_nome ?? r.cliente}</TableCell>
             <TableCell className="text-xs">{g.map(x => `${x.grupo}/${x.cota} p${x.numero_parcela}`).join(', ')}</TableCell>
             <TableCell className="whitespace-nowrap">{brl(g.reduce((s, x) => s + Number(x.valor_parcela), 0))}{r.valor_boleto != null && <div className="text-xs text-muted-foreground">Boleto: {brl(r.valor_boleto)}</div>}</TableCell>
@@ -242,8 +251,9 @@ export function BoletosMesTab() {
             <TableCell><div className="flex flex-col gap-1">{acoes(r)}{pagamentoAcoes(r, r.boleto_id ? linhasBoleto(r) : g)}</div></TableCell><TableCell>{obsCell({ ...r, tem_individual_antigo: g.some(x => x.tem_individual_antigo) })}</TableCell>
           </TableRow>; })}</TableBody>
         </> : <>
-          <TableHeader><TableRow><TableHead>Cliente</TableHead><TableHead>Grupo/Cota</TableHead><TableHead>Parcela</TableHead><TableHead>Quem paga</TableHead><TableHead>Valor</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Vencimento</TableHead><TableHead>Cliente</TableHead><TableHead>Grupo/Cota</TableHead><TableHead>Parcela</TableHead><TableHead>Quem paga</TableHead><TableHead>Valor</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
           <TableBody>{filtradas.map(r => <TableRow key={r.installment_id}>
+            <TableCell className="whitespace-nowrap">{fmtDM(r.data_vencimento)}</TableCell>
             <TableCell><div className="font-medium">{r.cliente ?? '—'}</div><div className="text-xs text-muted-foreground">{r.documento}</div></TableCell>
             <TableCell className="whitespace-nowrap">{r.grupo}/{r.cota}</TableCell>
             <TableCell>{r.numero_parcela}<div className="text-xs text-muted-foreground">{r.status}</div></TableCell>
