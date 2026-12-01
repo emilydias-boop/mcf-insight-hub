@@ -26,17 +26,19 @@ import { Calendar } from '@/components/ui/calendar';
 
 function CampoData({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
   const [open, setOpen] = useState(false);
-  const d = parseISO(value);
+  const d = value ? parseISO(value) : undefined;
+  const valida = !!d && !Number.isNaN(d.getTime());
   const minD = min ? parseISO(min) : undefined, maxD = max ? parseISO(max) : undefined;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" aria-label={label} className="w-40 justify-start text-left font-normal">
-          <CalendarIcon className="mr-2 h-4 w-4" />{format(d, 'dd/MM/yyyy')}
+          <CalendarIcon className="mr-2 h-4 w-4" />{valida ? format(d!, 'dd/MM/yyyy') : '—'}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar mode="single" locale={ptBR} weekStartsOn={0} selected={d} defaultMonth={d} initialFocus
+      {/* z-[100]: fica por cima do Dialog (z-50) quando usado dentro de um diálogo */}
+      <PopoverContent className="w-auto p-0 z-[100]" align="start">
+        <Calendar mode="single" locale={ptBR} weekStartsOn={0} selected={valida ? d : undefined} defaultMonth={valida ? d : new Date()} initialFocus
           disabled={day => (!!minD && day < minD) || (!!maxD && day > maxD)}
           onSelect={x => { if (x) { onChange(format(x, 'yyyy-MM-dd')); setOpen(false); } }}
           className="p-3 pointer-events-auto" />
@@ -87,6 +89,14 @@ function csv(linhas: (string | number | null)[][], nome: string) {
   const blob = new Blob(['\uFEFF' + linhas.map(l => l.map(esc).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); URL.revokeObjectURL(a.href);
 }
+
+// O calendário do Popover é montado em portal, fora do DOM do DialogContent.
+// Sem esta guarda o Radix tratava o clique no calendário como "clique fora"
+// e fechava o diálogo.
+const cliqueEmCalendario = (e: any) => {
+  const alvo = (e?.detail?.originalEvent?.target ?? e?.target) as HTMLElement | null;
+  return !!alvo?.closest?.('[data-radix-popper-content-wrapper]');
+};
 
 export function BoletosMesTab() {
   const hoje = format(new Date(), 'yyyy-MM-dd');
@@ -293,14 +303,16 @@ export function BoletosMesTab() {
       </Table>{!filtradas.length && <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma parcela para os filtros.</p>}</div>}
 
       <Dialog open={!!confirmar} onOpenChange={o => !o && setConfirmar(null)}>
-        <DialogContent className="max-w-lg">{confirmar && (() => {
+        <DialogContent className="max-w-lg"
+          onPointerDownOutside={e => { if (cliqueEmCalendario(e)) e.preventDefault(); }}
+          onInteractOutside={e => { if (cliqueEmCalendario(e)) e.preventDefault(); }}>{confirmar && (() => {
           const pend = confirmar.filter(x => x.status !== 'pago');
           const total = pend.reduce((s, x) => s + Number(x.valor_parcela), 0);
           return <>
             <DialogHeader><DialogTitle>Confirmar pagamento</DialogTitle>
               <DialogDescription>{confirmar[0].boleto_id ? 'Serão baixadas todas as parcelas ainda não pagas deste boleto.' : 'Sem boleto: será baixada só esta parcela.'}</DialogDescription></DialogHeader>
-            <div className="space-y-1"><Label htmlFor="data-pag-boleto">Data do pagamento</Label>
-              <Input id="data-pag-boleto" type="date" max={hoje} value={dataPag} onChange={e => setDataPag(e.target.value)} /></div>
+            <div className="space-y-1"><Label>Data do pagamento</Label>
+              <CampoData label="Data do pagamento" value={dataPag} max={hoje} onChange={setDataPag} /></div>
             <div className="max-h-60 overflow-y-auto rounded border text-sm">
               {confirmar.map(x => <div key={x.installment_id} className="flex justify-between gap-2 border-b px-3 py-1.5 last:border-0">
                 <span>{x.grupo}/{x.cota} · p{x.numero_parcela} · {quemPaga(x)}</span>
