@@ -17,7 +17,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { parseDateWithoutTimezone, formatDateForDB } from '@/lib/dateHelpers';
 import { NegociacaoCobrancaCampos } from './NegociacaoCobrancaCampos';
-import { novaNegociacao, validarNegociacao, parcelasVencidasNegociacao, type ParcelaNegociacao } from '@/lib/consorcioNegociacao';
+import { novaNegociacao, validarNegociacao, parcelasVencidasNegociacao, dataInicialPagamento, dataPagamentoValida, hojeSaoPaulo, type ParcelaNegociacao } from '@/lib/consorcioNegociacao';
 import { useRegistrarNegociacaoConsorcio } from '@/hooks/useRegistrarNegociacaoConsorcio';
 
 interface ConfirmPaymentDateDialogProps {
@@ -55,19 +55,20 @@ export function ConfirmPaymentDateDialog({
   const registrar = useRegistrarNegociacaoConsorcio();
   const validacao = validarNegociacao(negociacao);
   const salvando = isSaving || registrando;
+  const hoje = hojeSaoPaulo();
+  const dataValida = dataPagamentoValida(dataPagamento ? formatDateForDB(dataPagamento) : '', hoje);
   useEffect(() => { if (open) setNegociacao(novaNegociacao(vencidas.length)); }, [open, vencidas.length]);
 
   useEffect(() => {
     if (open) {
-      // Default: vencimento se existir, senão hoje
-      setDataPagamento(
-        dataVencimento ? parseDateWithoutTimezone(dataVencimento) : new Date(),
-      );
+      // Cliente vencida exige a data real; demais casos preservam o padrão.
+      const inicial = dataInicialPagamento(parcelas, dataVencimento || formatDateForDB(new Date()), hoje);
+      setDataPagamento(inicial ? parseDateWithoutTimezone(inicial) : undefined);
     }
-  }, [open, dataVencimento]);
+  }, [open, dataVencimento, vencidas.length, hoje]);
 
   const handleConfirm = async () => {
-    if (!dataPagamento || salvando || (vencidas.length > 0 && !validacao.success)) return;
+    if (!dataPagamento || !dataValida || salvando || (vencidas.length > 0 && !validacao.success)) return;
     setRegistrando(true);
     try {
       const ids = await onConfirm(formatDateForDB(dataPagamento));
@@ -76,7 +77,7 @@ export function ConfirmPaymentDateDialog({
     finally { setRegistrando(false); }
   };
 
-  const isFuture = dataPagamento ? dataPagamento > new Date() : false;
+  const isFuture = dataPagamento ? formatDateForDB(dataPagamento) > hoje : false;
   const venc = dataVencimento ? parseDateWithoutTimezone(dataVencimento) : null;
   const diasDelta =
     dataPagamento && venc
@@ -122,18 +123,22 @@ export function ConfirmPaymentDateDialog({
           )}
 
           <div className="space-y-2">
-            <Label>Data do pagamento</Label>
+            <Label htmlFor="confirmar-data-pagamento">Data do pagamento</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
+                  id="confirmar-data-pagamento"
+                  aria-label="Data do pagamento"
+                  aria-required={vencidas.length > 0}
+                  aria-describedby={vencidas.length > 0 && !dataPagamento ? 'data-pagamento-obrigatoria' : undefined}
                   className={cn(
                     'w-full justify-start text-left font-normal',
                     !dataPagamento && 'text-muted-foreground',
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {dataPagamento ? format(dataPagamento, 'dd/MM/yyyy') : 'Selecione'}
+                  {dataPagamento ? format(dataPagamento, 'dd/MM/yyyy') : vencidas.length > 0 ? 'Informe a data em que o cliente pagou' : 'Selecione'}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -142,11 +147,12 @@ export function ConfirmPaymentDateDialog({
                   selected={dataPagamento}
                   onSelect={setDataPagamento}
                   locale={ptBR}
-                  disabled={(d) => d > new Date()}
+                  disabled={(d) => formatDateForDB(d) > hoje}
                   initialFocus
                 />
               </PopoverContent>
             </Popover>
+            {vencidas.length > 0 && !dataPagamento && <p id="data-pagamento-obrigatoria" role="status" className="text-xs text-destructive">Informe a data em que o cliente pagou para confirmar o pagamento.</p>}
           </div>
 
           {isFuture && (
@@ -178,7 +184,7 @@ export function ConfirmPaymentDateDialog({
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={salvando || !dataPagamento || isFuture || (vencidas.length > 0 && !validacao.success)}
+            disabled={salvando || !dataValida || (vencidas.length > 0 && !validacao.success)}
           >
             {salvando ? 'Salvando...' : 'Confirmar pagamento'}
           </Button>

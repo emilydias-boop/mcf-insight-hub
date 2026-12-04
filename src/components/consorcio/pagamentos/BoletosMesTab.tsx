@@ -24,10 +24,10 @@ import { CalendarIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { NegociacaoCobrancaCampos } from '@/components/consorcio/NegociacaoCobrancaCampos';
-import { novaNegociacao, validarNegociacao, parcelasVencidasNegociacao, type ParcelaNegociacao, type NegociacaoPagamento } from '@/lib/consorcioNegociacao';
+import { novaNegociacao, validarNegociacao, parcelasVencidasNegociacao, dataInicialPagamento, dataPagamentoValida, hojeSaoPaulo, type ParcelaNegociacao, type NegociacaoPagamento } from '@/lib/consorcioNegociacao';
 import { useRegistrarNegociacaoConsorcio } from '@/hooks/useRegistrarNegociacaoConsorcio';
 
-function CampoData({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
+function CampoData({ label, value, onChange, min, max, placeholder = '—' }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string; placeholder?: string }) {
   const [open, setOpen] = useState(false);
   const d = value ? parseISO(value) : undefined;
   const valida = !!d && !Number.isNaN(d.getTime());
@@ -35,8 +35,8 @@ function CampoData({ label, value, onChange, min, max }: { label: string; value:
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" aria-label={label} className="w-40 justify-start text-left font-normal">
-          <CalendarIcon className="mr-2 h-4 w-4" />{valida && d ? format(d, 'dd/MM/yyyy') : '—'}
+        <Button variant="outline" aria-label={label} className={`${placeholder === '—' ? 'w-40' : 'min-w-40 max-w-full whitespace-normal'} justify-start text-left font-normal`}>
+          <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />{valida && d ? format(d, 'dd/MM/yyyy') : placeholder}
         </Button>
       </PopoverTrigger>
       {/* z-[100]: fica por cima do Dialog (z-50) quando usado dentro de um diálogo */}
@@ -168,7 +168,12 @@ export function BoletosMesTab() {
     onSuccess: () => { toast.success('Pagamento desfeito'); setDesfazer(null); invalidar(); },
     onError: (e: any) => toast.error(e.message || 'Erro ao desfazer pagamento'),
   });
-  const abrirConfirmar = (linhas: BoletoMesRow[]) => { setDataPag(hoje); setNegociacao(novaNegociacao(parcelasVencidasNegociacao(linhas.filter(x => x.status !== 'pago').map(x => ({ ...x, id: x.installment_id }))).length)); setConfirmar(linhas); };
+  const abrirConfirmar = (linhas: BoletoMesRow[]) => {
+    const parcelas = linhas.filter(x => x.status !== 'pago').map(x => ({ ...x, id: x.installment_id }));
+    setDataPag(dataInicialPagamento(parcelas, hoje));
+    setNegociacao(novaNegociacao(parcelasVencidasNegociacao(parcelas).length));
+    setConfirmar(linhas);
+  };
 
   const filtradas = useMemo(() => {
     const q = busca.trim().toLowerCase(); const qd = q.replace(/\D/g, '');
@@ -320,7 +325,9 @@ export function BoletosMesTab() {
             <DialogHeader><DialogTitle>Confirmar pagamento</DialogTitle>
               <DialogDescription>{confirmar[0].boleto_id ? 'Serão baixadas todas as parcelas ainda não pagas deste boleto.' : 'Sem boleto: será baixada só esta parcela.'}</DialogDescription></DialogHeader>
             <div className="space-y-1"><Label>Data do pagamento</Label>
-              <CampoData label="Data do pagamento" value={dataPag} max={hoje} onChange={setDataPag} /></div>
+              <CampoData label="Data do pagamento" value={dataPag} max={hojeSaoPaulo()} onChange={setDataPag} placeholder={vencidas.length > 0 ? 'Informe a data em que o cliente pagou' : '—'} />
+              {vencidas.length > 0 && !dataPag && <p role="status" className="text-xs text-destructive">Informe a data em que o cliente pagou para confirmar o pagamento.</p>}
+              {dataPag > hojeSaoPaulo() && <p role="alert" className="text-xs text-destructive">A data do pagamento não pode ser no futuro.</p>}</div>
             <div className="max-h-60 overflow-y-auto rounded border text-sm">
               {confirmar.map(x => <div key={x.installment_id} className="flex justify-between gap-2 border-b px-3 py-1.5 last:border-0">
                 <span>{x.grupo}/{x.cota} · p{x.numero_parcela} · {quemPaga(x)}</span>
@@ -330,7 +337,7 @@ export function BoletosMesTab() {
             <p className="text-sm font-medium">Confirmar pagamento de {brl(total)} ({pend.length} parcela{pend.length === 1 ? '' : 's'}) em {dataPag ? format(parseISO(dataPag), 'dd/MM') : '—'}?</p>
             {vencidas.length > 0 && <NegociacaoCobrancaCampos value={negociacao} onChange={setNegociacao} disabled={confirmarMut.isPending} />}
             <DialogFooter><Button variant="outline" disabled={confirmarMut.isPending} onClick={() => setConfirmar(null)}>Cancelar</Button>
-              <Button disabled={!dataPag || dataPag > hoje || !pend.length || confirmarMut.isPending || (vencidas.length > 0 && !validacaoNegociacao.success)}
+              <Button disabled={!dataPagamentoValida(dataPag) || !pend.length || confirmarMut.isPending || (vencidas.length > 0 && !validacaoNegociacao.success)}
                 onClick={() => confirmarMut.mutate({ ids: pend.map(x => x.installment_id), data: dataPag, parcelas: vencidas, negociacao: vencidas.length && validacaoNegociacao.success ? validacaoNegociacao.data : undefined })}>
                 {confirmarMut.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}Confirmar</Button></DialogFooter>
           </>; })()}</DialogContent>

@@ -1,7 +1,23 @@
 import { strict as assert } from 'node:assert';
-import { hojeSaoPaulo, parcelasVencidasNegociacao, novaNegociacao, validarNegociacao, linhasNegociacao, registrarNegociacaoAposBaixa } from './consorcioNegociacao';
+import { hojeSaoPaulo, parcelasVencidasNegociacao, novaNegociacao, validarNegociacao, linhasNegociacao, registrarNegociacaoAposBaixa, dataInicialPagamento, dataPagamentoValida, baixaEmDia } from './consorcioNegociacao';
 
 const cliente = { id: 'p1', card_id: 'c1', tipo: 'cliente', data_vencimento: '2026-12-03' };
+assert.equal(dataInicialPagamento([cliente], '2026-12-03', '2026-12-04'), '', 'Cliente vencida abre data vazia');
+assert.equal(dataInicialPagamento([{ ...cliente, tipo: 'empresa' }], '2026-12-03', '2026-12-04'), '2026-12-03', 'MCF mantém data padrão');
+assert.equal(dataInicialPagamento([{ ...cliente, data_vencimento: '2026-12-04' }], '2026-12-04', '2026-12-04'), '2026-12-04', 'Cliente não vencida mantém padrão');
+assert.equal(dataInicialPagamento([cliente, { ...cliente, tipo: 'empresa' }], '2026-12-03', '2026-12-04'), '', 'Lote misto exige data vazia');
+assert.equal(dataPagamentoValida('', '2026-12-04'), false, 'Sem data não confirma');
+assert.equal(dataPagamentoValida('2026-12-05', '2026-12-04'), false, 'Não aceita data futura');
+assert.equal(dataPagamentoValida('2026-02-30', '2026-12-04'), false, 'Não aceita data inexistente');
+assert.equal(dataPagamentoValida('2026-12-04', '2026-12-04'), true);
+assert.equal(baixaEmDia('2026-12-03', '2026-12-03', []), true, 'Pagamento igual ao vencimento sem negociação é em dia');
+assert.equal(baixaEmDia('2026-12-02', '2026-12-03', []), true, 'Pagamento anterior ao vencimento é em dia');
+assert.equal(baixaEmDia('2026-12-04', '2026-12-03', []), false, 'Pagamento posterior ao vencimento é atraso');
+assert.equal(baixaEmDia('2026-12-03', '2026-12-03', [true]), false, 'Negociação verdadeira é atraso');
+assert.equal(baixaEmDia('2026-12-04', '2026-12-03', [false]), true, 'Marcação explícita de pago em dia é em dia');
+assert.equal(baixaEmDia(null, '2026-12-03', []), false, 'Data ausente sem marcação fica no restante');
+assert.equal(baixaEmDia(null, '2026-12-03', [false]), true);
+assert.equal(baixaEmDia('2026-12-03', '2026-12-03', [true, false]), true, 'Marcação false satisfaz a regra explícita de em dia mesmo com registros conflitantes');
 assert.deepEqual(parcelasVencidasNegociacao([cliente], '2026-12-04'), [cliente], 'Cliente vencida exibe negociação');
 assert.deepEqual(parcelasVencidasNegociacao([{ ...cliente, tipo: 'empresa' }], '2026-12-04'), [], 'Empresa não exige negociação');
 assert.deepEqual(parcelasVencidasNegociacao([{ ...cliente, data_vencimento: '2026-12-04' }, { ...cliente, data_vencimento: '2026-12-05' }], '2026-12-04'), [], 'Hoje e futuro não são vencidos');

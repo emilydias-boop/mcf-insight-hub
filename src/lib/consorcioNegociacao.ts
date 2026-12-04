@@ -19,6 +19,15 @@ export function hojeSaoPaulo(agora = new Date()) {
 export function parcelasVencidasNegociacao(parcelas: ParcelaNegociacao[], hoje = hojeSaoPaulo()) {
   return parcelas.filter(p => p.tipo === 'cliente' && p.data_vencimento < hoje);
 }
+export function dataInicialPagamento(parcelas: ParcelaNegociacao[], padrao: string, hoje = hojeSaoPaulo()) {
+  return parcelasVencidasNegociacao(parcelas, hoje).length ? '' : padrao;
+}
+export function dataPagamentoValida(data: string, hoje = hojeSaoPaulo()) {
+  return z.string().date().safeParse(data).success && data <= hoje;
+}
+export function baixaEmDia(dataPagamento: string | null, vencimento: string, negociacoes: boolean[]) {
+  return negociacoes.includes(false) || (dataPagamento !== null && dataPagamento <= vencimento && !negociacoes.includes(true));
+}
 export function linhasNegociacao(parcelas: ParcelaNegociacao[], negociacao: NegociacaoPagamento) {
   const grupos = new Map<string, Set<string>>();
   for (const p of parcelas) { const ids = grupos.get(p.card_id) ?? new Set<string>(); ids.add(p.id); grupos.set(p.card_id, ids); }

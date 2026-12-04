@@ -97,6 +97,48 @@ for (const caso of casosBaixa) {
   if (caso.status === null) await assert.rejects(inserir(),/A parcela ainda não está baixada/);
   else assert.equal((await inserir()).affectedRows,1,'Status pago OU data de pagamento permite registro sem papel de cobrança');
 }
+await login(cobrador);
+const antesSeparacao = await recuperar('2026-11');
+const detalheAntesSeparacao = (await db.query<{ r: any[] }>('SELECT consorcio_cobranca_recuperado_detalhe($1,$2) r',['2026-11',cobrador])).rows[0].r;
+await db.exec('RESET ROLE');
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261204202713_3446ba90-dc89-4a3d-ba7d-3a4b3950ed29.sql',import.meta.url),'utf8'));
+await login(cobrador);
+const separado = await recuperar('2026-11');
+for (const campo of Object.keys(antesSeparacao.total)) assert.deepEqual(separado.total[campo],antesSeparacao.total[campo],`Compatibilidade total: ${campo}`);
+for (const linha of antesSeparacao.linhas) for (const campo of Object.keys(linha)) assert.deepEqual(separado.linhas.find((l: any) => l.id===linha.id)[campo],linha[campo],`Compatibilidade linha: ${campo}`);
+const detalheSeparado = (await db.query<{ r: any[] }>('SELECT consorcio_cobranca_recuperado_detalhe($1,$2) r',['2026-11',cobrador])).rows[0].r;
+for (const linha of detalheAntesSeparacao) for (const campo of Object.keys(linha)) assert.deepEqual(detalheSeparado.find(l => l.card_id===linha.card_id)[campo],linha[campo],`Compatibilidade detalhe: ${campo}`);
+const conferirSoma = (r: any) => {
+  assert.equal(r.parcelas_atraso+r.parcelas_baixa_em_dia,r.parcelas,'Grupos cobrem todas as parcelas');
+  assert.equal(Math.round(r.valor_atraso*100)+Math.round(r.valor_baixa_em_dia*100),Math.round(r.valor*100),'Soma ao centavo');
+};
+conferirSoma(separado.total); separado.linhas.forEach(conferirSoma);
+assert.equal((await recuperar('2026-12')).total.parcelas_baixa_em_dia,1,'Mês SP preservado');
+await db.exec('RESET ROLE');
+const classificacoes = (await db.query<{ id: string }>(`INSERT INTO consortium_installments(card_id,tipo,status,data_pagamento,data_vencimento,valor_parcela,pagamento_confirmado_em) VALUES
+($1,'cliente','pago','2026-08-01','2026-08-01',10.01,'2026-09-05 15:00Z'),
+($1,'cliente','pago','2026-07-31','2026-08-01',20.02,'2026-09-05 15:00Z'),
+($1,'cliente','pago','2026-08-02','2026-08-01',30.03,'2026-09-05 15:00Z'),
+($1,'cliente','pago',NULL,'2026-08-01',40.04,'2026-09-05 15:00Z'),
+($1,'cliente','pago','2026-08-01','2026-08-01',50.05,'2026-09-05 15:00Z'),
+($1,'cliente','pago','2026-08-02','2026-08-01',60.06,'2026-09-05 15:00Z') RETURNING id`,[card])).rows;
+await login(cobrador);
+await db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao,motivo_atraso,canal,parcelas_pagas,parcelas_abertas,conversa) VALUES($1,ARRAY[$2::uuid,$3::uuid],true,'esqueceu','ligacao',2,0,'O cliente confirmou pagamento depois da nossa conversa.')`,[card,classificacoes[4].id,classificacoes[5].id]);
+await db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,ARRAY[$2::uuid],false)`,[card,classificacoes[5].id]);
+const setembro = await recuperar('2026-09');
+assert.equal(setembro.total.parcelas,6); assert.equal(setembro.total.valor,210.21);
+assert.equal(setembro.total.parcelas_atraso,3); assert.equal(setembro.total.valor_atraso,120.12); assert.equal(setembro.total.cotas_atraso,1);
+assert.equal(setembro.total.parcelas_baixa_em_dia,3); assert.equal(setembro.total.valor_baixa_em_dia,90.09);
+assert.equal(setembro.total.parcelas_negociacao,2,'Negociação mantém regra mesmo com marcação em dia');
+assert.equal(setembro.total.valor_negociacao,110.11); assert.equal(setembro.total.valor_em_dia,60.06,'Campo legado em dia permanece por registro false');
+conferirSoma(setembro.total); setembro.linhas.forEach(conferirSoma);
+const linhaSetembro = setembro.linhas.find((l: any) => l.id===cobrador);
+assert.equal(linhaSetembro.valor_atraso,120.12); assert.equal(linhaSetembro.valor_baixa_em_dia,90.09); assert.equal(linhaSetembro.cotas,1);
+const detalheSetembro = (await db.query<{ r: any[] }>('SELECT consorcio_cobranca_recuperado_detalhe($1,$2) r',['2026-09',cobrador])).rows[0].r[0];
+assert.equal(detalheSetembro.parcelas_atraso,3); assert.equal(detalheSetembro.parcelas_baixa_em_dia,3); assert.equal(detalheSetembro.parcelas_pagas,6);
+assert.equal((await recuperar('2026-08')).total.valor,0,'Mês vazio retorna grupos zerados');
+await login(operador);
+assert.equal((await recuperar('2026-09')).total.parcelas_atraso,0,'Guard preservado para novos campos');
 await db.exec('RESET ROLE; SET ROLE anon;');
 await assert.rejects(db.query('SELECT * FROM consorcio_cobranca_negociacoes'),/permission denied/);
 await assert.rejects(db.query("SELECT consorcio_cobranca_recuperado_detalhe('2026-11')"),/permission denied/);
