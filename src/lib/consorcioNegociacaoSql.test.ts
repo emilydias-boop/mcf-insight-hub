@@ -43,6 +43,7 @@ assert.equal(antes.total.parcelas,3); assert.equal(antes.total.valor,350);
 await db.exec('RESET ROLE');
 await db.exec(readFileSync(new URL('../../supabase/migrations/20261204181652_9849ef94-74a4-4e2e-9034-177f64557f58.sql',import.meta.url),'utf8'));
 await db.exec(readFileSync(new URL('../../supabase/migrations/20261204182120_b2e846ec-60d5-4f48-9816-a5263e283325.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261204182645_a6ea61b9-c1f3-4a17-9b5b-130caec7b786.sql',import.meta.url),'utf8'));
 await login(cobrador);
 const novo = await recuperar('2026-11');
 for (const campo of Object.keys(antes.total)) assert.equal(novo.total[campo],antes.total[campo],`Total original preservado: ${campo}`);
@@ -79,6 +80,23 @@ assert.equal(semDuplicar.linhas.find((l: any) => l.id===cobrador).valor_negociac
 await assert.rejects(db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,'{}',false)`,[card]),/Parcelas de cliente inválidas/);
 const empresa = (await db.query<{ id: string }>("SELECT id FROM consortium_installments WHERE tipo='empresa'")).rows[0].id;
 await assert.rejects(db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,ARRAY[$2::uuid],false)`,[card,empresa]),/Parcelas de cliente inválidas/);
+const pendente = (await db.query<{ id: string }>("SELECT id FROM consortium_installments WHERE status='pendente'")).rows[0].id;
+const quantidadeAntes = (await db.query<{ total: number }>('SELECT count(*)::integer total FROM consorcio_cobranca_negociacoes')).rows[0].total;
+await assert.rejects(db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,ARRAY[$2::uuid],false)`,[card,pendente]),/A parcela ainda não está baixada/);
+await assert.rejects(db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,ARRAY[$2::uuid,$3::uuid],false)`,[card,parcela,pendente]),/A parcela ainda não está baixada/);
+assert.equal((await db.query<{ total: number }>('SELECT count(*)::integer total FROM consorcio_cobranca_negociacoes')).rows[0].total,quantidadeAntes,'Uma parcela sem baixa rejeita todo o registro');
+await db.exec('RESET ROLE');
+const casosBaixa = (await db.query<{ id: string; status: string | null }>(`INSERT INTO consortium_installments(card_id,tipo,status,data_pagamento,data_vencimento,valor_parcela) VALUES
+($1,'cliente','pago',NULL,'2026-10-01',10),
+($1,'cliente','pendente','2026-10-01','2026-10-01',10),
+($1,'cliente',NULL,NULL,'2026-10-01',10)
+RETURNING id,status`,[card])).rows;
+await login(operador);
+for (const caso of casosBaixa) {
+  const inserir = () => db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,ARRAY[$2::uuid],false)`,[card,caso.id]);
+  if (caso.status === null) await assert.rejects(inserir(),/A parcela ainda não está baixada/);
+  else assert.equal((await inserir()).affectedRows,1,'Status pago OU data de pagamento permite registro sem papel de cobrança');
+}
 await db.exec('RESET ROLE; SET ROLE anon;');
 await assert.rejects(db.query('SELECT * FROM consorcio_cobranca_negociacoes'),/permission denied/);
 await assert.rejects(db.query("SELECT consorcio_cobranca_recuperado_detalhe('2026-11')"),/permission denied/);
