@@ -876,6 +876,7 @@ export function ConsorcioCardDrawer({ cardId, open, onOpenChange }: ConsorcioCar
 
         {/* Confirmação obrigatória da data real do pagamento */}
         <ConfirmPaymentDateDialog
+          parcelas={pendingPayInstallment ? [pendingPayInstallment] : []}
           open={confirmPayOpen}
           onOpenChange={(open) => {
             setConfirmPayOpen(open);

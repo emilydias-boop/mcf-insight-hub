@@ -113,12 +113,12 @@ export function CotaParcelasGrade({ cota }: { cota: ResumoCota }) {
         </TooltipProvider>
       )}
       <BoletoAgrupadoDialog boletoId={agrupado} onOpenChange={aberto => { if (!aberto) setAgrupado(null); }} />
-      <ConfirmPaymentDateDialog open={!!confirmar} onOpenChange={aberto => { if (!aberto) setConfirmar(null); }} numeroParcela={confirmar?.numero_parcela} dataVencimento={confirmar?.data_vencimento} cliente={cota.cliente} isSaving={pagamento.isPending} onConfirm={async dataPagamento => {
+      <ConfirmPaymentDateDialog parcelas={confirmar ? [confirmar] : []} open={!!confirmar} onOpenChange={aberto => { if (!aberto) setConfirmar(null); }} numeroParcela={confirmar?.numero_parcela} dataVencimento={confirmar?.data_vencimento} cliente={cota.cliente} isSaving={pagamento.isPending} onConfirm={async dataPagamento => {
         if (!confirmar) return;
         try {
           await pagamento.mutateAsync({ installmentId: confirmar.id, dataPagamento });
           setConfirmar(null);
-        } catch { /* O hook mantém o diálogo aberto e apresenta o erro. */ }
+        } catch (error) { throw error; /* Não registrar negociação quando a baixa falha. */ }
       }} />
     </div>
   );

@@ -366,6 +366,7 @@ export function PagamentosTable({ data, isLoading, page, pageSize, totalPages, t
 
       {/* Confirmação obrigatória da data real do pagamento */}
       <ConfirmPaymentDateDialog
+        parcelas={confirmPayRow ? [confirmPayRow] : []}
         open={!!confirmPayRow}
         onOpenChange={(open) => {
           if (!open) setConfirmPayRow(null);

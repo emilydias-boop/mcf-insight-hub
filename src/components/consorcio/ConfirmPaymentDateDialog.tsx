@@ -16,6 +16,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { parseDateWithoutTimezone, formatDateForDB } from '@/lib/dateHelpers';
+import { NegociacaoCobrancaCampos } from './NegociacaoCobrancaCampos';
+import { novaNegociacao, validarNegociacao, parcelasVencidasNegociacao, type ParcelaNegociacao } from '@/lib/consorcioNegociacao';
+import { useRegistrarNegociacaoConsorcio } from '@/hooks/useRegistrarNegociacaoConsorcio';
 
 interface ConfirmPaymentDateDialogProps {
   open: boolean;
@@ -26,7 +29,8 @@ interface ConfirmPaymentDateDialogProps {
   cliente?: string | null;
   isSaving?: boolean;
   /** Called with the date the user confirmed (YYYY-MM-DD) */
-  onConfirm: (dataPagamento: string) => Promise<void> | void;
+  onConfirm: (dataPagamento: string) => Promise<void | string[]> | void;
+  parcelas?: ParcelaNegociacao[];
 }
 
 /**
@@ -42,8 +46,16 @@ export function ConfirmPaymentDateDialog({
   cliente,
   isSaving,
   onConfirm,
+  parcelas = [],
 }: ConfirmPaymentDateDialogProps) {
   const [dataPagamento, setDataPagamento] = useState<Date | undefined>(undefined);
+  const vencidas = parcelasVencidasNegociacao(parcelas);
+  const [negociacao, setNegociacao] = useState(() => novaNegociacao(0));
+  const [registrando, setRegistrando] = useState(false);
+  const registrar = useRegistrarNegociacaoConsorcio();
+  const validacao = validarNegociacao(negociacao);
+  const salvando = isSaving || registrando;
+  useEffect(() => { if (open) setNegociacao(novaNegociacao(vencidas.length)); }, [open, vencidas.length]);
 
   useEffect(() => {
     if (open) {
@@ -55,8 +67,13 @@ export function ConfirmPaymentDateDialog({
   }, [open, dataVencimento]);
 
   const handleConfirm = async () => {
-    if (!dataPagamento) return;
-    await onConfirm(formatDateForDB(dataPagamento));
+    if (!dataPagamento || salvando || (vencidas.length > 0 && !validacao.success)) return;
+    setRegistrando(true);
+    try {
+      const ids = await onConfirm(formatDateForDB(dataPagamento));
+      if (vencidas.length && validacao.success) await registrar(Array.isArray(ids) ? vencidas.filter(p => ids.includes(p.id)) : vencidas, validacao.data);
+    } catch { /* A baixa mantém seu tratamento de erro; não registrar se falhou. */ }
+    finally { setRegistrando(false); }
   };
 
   const isFuture = dataPagamento ? dataPagamento > new Date() : false;
@@ -68,8 +85,8 @@ export function ConfirmPaymentDateDialog({
   const muitoLonge = diasDelta !== null && Math.abs(diasDelta) > 60;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]">
+    <Dialog open={open} onOpenChange={o => { if (!salvando) onOpenChange(o); }}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[440px]">
         <DialogHeader>
           <DialogTitle>Confirmar data do pagamento</DialogTitle>
           <DialogDescription>
@@ -143,26 +160,27 @@ export function ConfirmPaymentDateDialog({
             <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-2 text-xs text-amber-700 dark:text-amber-400">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <span>
-                Atenção: a data informada está a {Math.abs(diasDelta!)} dias do
+                Atenção: a data informada está a {Math.abs(diasDelta ?? 0)} dias do
                 vencimento. Confirme se está correta antes de salvar.
               </span>
             </div>
           )}
+          {vencidas.length > 0 && <NegociacaoCobrancaCampos value={negociacao} onChange={setNegociacao} disabled={salvando} />}
         </div>
 
         <DialogFooter>
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            disabled={isSaving}
+            disabled={salvando}
           >
             Cancelar
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={isSaving || !dataPagamento || isFuture}
+            disabled={salvando || !dataPagamento || isFuture || (vencidas.length > 0 && !validacao.success)}
           >
-            {isSaving ? 'Salvando...' : 'Confirmar pagamento'}
+            {salvando ? 'Salvando...' : 'Confirmar pagamento'}
           </Button>
         </DialogFooter>
       </DialogContent>

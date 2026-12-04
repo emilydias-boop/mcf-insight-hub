@@ -23,12 +23,13 @@ export function BoletoAgrupadoDialog({ boletoId, onOpenChange }: { boletoId: str
     queryKey: ['consorcio-boleto-agrupado', boletoId],
     enabled: !!boletoId,
     queryFn: async () => {
+      if (!boletoId) throw new Error('Boleto não selecionado');
       const { data: boleto, error } = await supabase.from('consorcio_boletos')
-        .select('id, valor_extraido, vencimento_extraido, storage_path, pagador_nome, qtd_itens').eq('id', boletoId!).single();
+        .select('id, valor_extraido, vencimento_extraido, storage_path, pagador_nome, qtd_itens').eq('id', boletoId).single();
       if (error) throw error;
       const { data: itens, error: e2 } = await supabase.from('consorcio_boleto_itens')
-        .select('id, valor, installment_id, consortium_installments(numero_parcela, valor_parcela, status, data_vencimento), consortium_cards(grupo, cota)')
-        .eq('boleto_id', boletoId!);
+        .select('id, valor, installment_id, card_id, consortium_installments(numero_parcela, valor_parcela, status, tipo, data_vencimento), consortium_cards(grupo, cota)')
+        .eq('boleto_id', boletoId);
       if (e2) throw e2;
       return { boleto, itens: (itens || []) as any[] };
     },
@@ -40,14 +41,14 @@ export function BoletoAgrupadoDialog({ boletoId, onOpenChange }: { boletoId: str
       if (!session?.user) throw new Error('Faça login para confirmar o pagamento');
       const ids = (q.data?.itens || []).filter(it => it.consortium_installments?.status !== 'pago').map(it => it.installment_id).filter(Boolean);
       if (!ids.length) throw new Error('Todas as parcelas já estão pagas');
-      const { error } = await supabase.from('consortium_installments')
+      const { data: atualizadas, error } = await supabase.from('consortium_installments')
         .update(dadosConfirmacaoManual(dataPagamento, session.user.id, new Date().toISOString()))
-        .in('id', ids).neq('status', 'pago');
+        .in('id', ids).neq('status', 'pago').select('id');
       if (error) throw error;
-      return ids.length;
+      return (atualizadas ?? []).map(p => p.id);
     },
-    onSuccess: n => {
-      toast.success(`${n} parcela(s) marcada(s) como paga(s)`);
+    onSuccess: ids => {
+      toast.success(`${ids.length} parcela(s) marcada(s) como paga(s)`);
       setPedirData(false);
       ['consorcio-boleto-agrupado', 'consorcio-parcelas-cota', 'consorcio-resumo-cotas', 'consorcio-pagamentos-all', 'consortium-card-details', 'consortium-summary']
         .forEach(k => qc.invalidateQueries({ queryKey: [k] }));
@@ -98,12 +99,13 @@ export function BoletoAgrupadoDialog({ boletoId, onOpenChange }: { boletoId: str
         </DialogContent>
       </Dialog>
       <ConfirmPaymentDateDialog
+        parcelas={itens.filter(it => it.consortium_installments?.status !== 'pago').map(it => ({ id: it.installment_id, card_id: it.card_id, tipo: it.consortium_installments?.tipo, data_vencimento: it.consortium_installments?.data_vencimento }))}
         open={pedirData}
         onOpenChange={setPedirData}
         dataVencimento={q.data?.boleto?.vencimento_extraido}
         cliente={`${pendentes} parcela(s) do boleto agrupado`}
         isSaving={baixa.isPending}
-        onConfirm={async d => { await baixa.mutateAsync(d).catch(() => {}); }}
+        onConfirm={d => baixa.mutateAsync(d)}
       />
     </>
   );

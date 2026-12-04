@@ -7075,6 +7075,70 @@ export type Database = {
           },
         ]
       }
+      consorcio_cobranca_negociacoes: {
+        Row: {
+          canal: string | null
+          card_id: string
+          conversa: string | null
+          criado_em: string
+          criado_nome: string
+          criado_por: string
+          data_restante: string | null
+          houve_negociacao: boolean
+          id: string
+          installment_ids: string[]
+          motivo_atraso: string | null
+          parcelas_abertas: number | null
+          parcelas_pagas: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          canal?: string | null
+          card_id: string
+          conversa?: string | null
+          criado_em?: string
+          criado_nome?: string
+          criado_por?: string
+          data_restante?: string | null
+          houve_negociacao: boolean
+          id?: string
+          installment_ids: string[]
+          motivo_atraso?: string | null
+          parcelas_abertas?: number | null
+          parcelas_pagas?: number | null
+        }
+        Update: {
+          canal?: string | null
+          card_id?: string
+          conversa?: string | null
+          criado_em?: string
+          criado_nome?: string
+          criado_por?: string
+          data_restante?: string | null
+          houve_negociacao?: boolean
+          id?: string
+          installment_ids?: string[]
+          motivo_atraso?: string | null
+          parcelas_abertas?: number | null
+          parcelas_pagas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_cobranca_negociacoes_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_cobranca_negociacoes_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consorcio_cobranca_responsavel: {
         Row: {
           atribuido_em: string
@@ -27335,6 +27399,10 @@ export type Database = {
         Returns: number
       }
       consorcio_cobranca_recuperado: { Args: { p_mes?: string }; Returns: Json }
+      consorcio_cobranca_recuperado_detalhe: {
+        Args: { p_mes: string; p_pessoa?: string }
+        Returns: Json
+      }
       consorcio_corrigir_vinculo_cota: {
         Args: {
           p_card_id: string

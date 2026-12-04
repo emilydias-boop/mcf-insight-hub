@@ -53,8 +53,17 @@ export function usePlacarConsorcio(enabled: boolean) {
     return data as unknown as PlacarCobranca[];
   }, staleTime: 30_000 });
 }
-export interface RecuperadoLinha { id: string | null; nome: string; cotas: number; parcelas: number; valor: number; parcelas_contato: number; valor_contato: number }
-export interface RecuperadoCobranca { mes: string; linhas: RecuperadoLinha[]; total: { parcelas: number; valor: number; parcelas_contato: number; valor_contato: number } }
+export interface RecuperadoLinha { id: string | null; nome: string; cotas: number; parcelas: number; valor: number; parcelas_contato: number; valor_contato: number; parcelas_negociacao: number; valor_negociacao: number }
+export interface RecuperadoCobranca { mes: string; linhas: RecuperadoLinha[]; total: { parcelas: number; valor: number; parcelas_contato: number; valor_contato: number; parcelas_negociacao: number; valor_negociacao: number; parcelas_em_dia: number; valor_em_dia: number } }
+export interface NegociacaoRecuperada { houve_negociacao: boolean; motivo_atraso: string | null; canal: string | null; parcelas_pagas: number | null; parcelas_abertas: number | null; data_restante: string | null; conversa: string | null; criado_nome: string; criado_em: string }
+export interface CotaRecuperada { card_id: string; cliente: string; grupo: string; cota: string; parcelas_pagas: number; valor_pago: number; ainda_vencidas: number; ultima_baixa: string; maior_atraso_dias: number; negociacoes: NegociacaoRecuperada[] }
+export function useRecuperadoDetalheConsorcio(mes: string, pessoaId: string | null, enabled: boolean) {
+  return useQuery({ queryKey: ['consorcio-cobranca', 'recuperado-detalhe', mes, pessoaId], enabled, queryFn: async () => {
+    const { data, error } = await supabase.rpc('consorcio_cobranca_recuperado_detalhe', { p_mes: mes, p_pessoa: pessoaId ?? undefined });
+    if (error) throw error;
+    return data as unknown as CotaRecuperada[];
+  }, staleTime: 30_000 });
+}
 export function useRecuperadoConsorcio(mes: string, enabled: boolean) {
   return useQuery({ queryKey: ['consorcio-cobranca', 'recuperado', mes], enabled, queryFn: async () => {
     const { data, error } = await supabase.rpc('consorcio_cobranca_recuperado', { p_mes: mes }); if (error) throw error;

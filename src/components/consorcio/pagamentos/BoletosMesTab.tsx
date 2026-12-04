@@ -23,6 +23,9 @@ import { ptBR } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
+import { NegociacaoCobrancaCampos } from '@/components/consorcio/NegociacaoCobrancaCampos';
+import { novaNegociacao, validarNegociacao, parcelasVencidasNegociacao, type ParcelaNegociacao, type NegociacaoPagamento } from '@/lib/consorcioNegociacao';
+import { useRegistrarNegociacaoConsorcio } from '@/hooks/useRegistrarNegociacaoConsorcio';
 
 function CampoData({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
   const [open, setOpen] = useState(false);
@@ -33,7 +36,7 @@ function CampoData({ label, value, onChange, min, max }: { label: string; value:
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" aria-label={label} className="w-40 justify-start text-left font-normal">
-          <CalendarIcon className="mr-2 h-4 w-4" />{valida ? format(d!, 'dd/MM/yyyy') : '—'}
+          <CalendarIcon className="mr-2 h-4 w-4" />{valida && d ? format(d, 'dd/MM/yyyy') : '—'}
         </Button>
       </PopoverTrigger>
       {/* z-[100]: fica por cima do Dialog (z-50) quando usado dentro de um diálogo */}
@@ -134,11 +137,15 @@ export function BoletosMesTab() {
   const qc = useQueryClient();
   const [confirmar, setConfirmar] = useState<BoletoMesRow[] | null>(null);
   const [dataPag, setDataPag] = useState(hoje);
+  const [negociacao, setNegociacao] = useState(() => novaNegociacao(0));
+  const registrar = useRegistrarNegociacaoConsorcio();
+  const vencidas = parcelasVencidasNegociacao((confirmar ?? []).filter(x => x.status !== 'pago').map(x => ({ ...x, id: x.installment_id })));
+  const validacaoNegociacao = validarNegociacao(negociacao);
   const [desfazer, setDesfazer] = useState<BoletoMesRow | null>(null);
   const invalidar = () => ['consorcio-boletos-vencimento', 'consorcio-boleto-agrupado', 'consorcio-parcelas-cota', 'consorcio-resumo-cotas', 'consorcio-pagamentos-all', 'consortium-card-details', 'consortium-summary']
     .forEach(k => qc.invalidateQueries({ queryKey: [k] }));
   const confirmarMut = useMutation({
-    mutationFn: async ({ ids, data }: { ids: string[]; data: string }) => {
+    mutationFn: async ({ ids, data, parcelas, negociacao: registro }: { ids: string[]; data: string; parcelas: ParcelaNegociacao[]; negociacao?: NegociacaoPagamento }) => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('Faça login para confirmar o pagamento');
       if (!ids.length) throw new Error('Todas as parcelas já estão pagas');
@@ -146,6 +153,7 @@ export function BoletosMesTab() {
         .update(dadosConfirmacaoManual(data, session.user.id, new Date().toISOString()) as any)
         .in('id', ids).neq('status', 'pago').select('id');
       if (error) throw error;
+      if (registro) await registrar(parcelas.filter(p => (upd ?? []).some(i => i.id === p.id)), registro);
       return upd?.length ?? 0;
     },
     onSuccess: n => { toast.success(`${n} parcela(s) marcada(s) como paga(s)`); setConfirmar(null); invalidar(); },
@@ -160,7 +168,7 @@ export function BoletosMesTab() {
     onSuccess: () => { toast.success('Pagamento desfeito'); setDesfazer(null); invalidar(); },
     onError: (e: any) => toast.error(e.message || 'Erro ao desfazer pagamento'),
   });
-  const abrirConfirmar = (linhas: BoletoMesRow[]) => { setDataPag(hoje); setConfirmar(linhas); };
+  const abrirConfirmar = (linhas: BoletoMesRow[]) => { setDataPag(hoje); setNegociacao(novaNegociacao(parcelasVencidasNegociacao(linhas.filter(x => x.status !== 'pago').map(x => ({ ...x, id: x.installment_id }))).length)); setConfirmar(linhas); };
 
   const filtradas = useMemo(() => {
     const q = busca.trim().toLowerCase(); const qd = q.replace(/\D/g, '');
@@ -302,8 +310,8 @@ export function BoletosMesTab() {
         </>}
       </Table>{!filtradas.length && <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma parcela para os filtros.</p>}</div>}
 
-      <Dialog open={!!confirmar} onOpenChange={o => !o && setConfirmar(null)}>
-        <DialogContent className="max-w-lg"
+      <Dialog open={!!confirmar} onOpenChange={o => { if (!o && !confirmarMut.isPending) setConfirmar(null); }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto max-w-lg"
           onPointerDownOutside={e => { if (cliqueEmCalendario(e)) e.preventDefault(); }}
           onInteractOutside={e => { if (cliqueEmCalendario(e)) e.preventDefault(); }}>{confirmar && (() => {
           const pend = confirmar.filter(x => x.status !== 'pago');
@@ -320,9 +328,10 @@ export function BoletosMesTab() {
               <div className="flex justify-between px-3 py-1.5 font-semibold"><span>Total a baixar</span><span>{brl(total)}</span></div>
             </div>
             <p className="text-sm font-medium">Confirmar pagamento de {brl(total)} ({pend.length} parcela{pend.length === 1 ? '' : 's'}) em {dataPag ? format(parseISO(dataPag), 'dd/MM') : '—'}?</p>
-            <DialogFooter><Button variant="outline" onClick={() => setConfirmar(null)}>Cancelar</Button>
-              <Button disabled={!dataPag || dataPag > hoje || !pend.length || confirmarMut.isPending}
-                onClick={() => confirmarMut.mutate({ ids: pend.map(x => x.installment_id), data: dataPag })}>
+            {vencidas.length > 0 && <NegociacaoCobrancaCampos value={negociacao} onChange={setNegociacao} disabled={confirmarMut.isPending} />}
+            <DialogFooter><Button variant="outline" disabled={confirmarMut.isPending} onClick={() => setConfirmar(null)}>Cancelar</Button>
+              <Button disabled={!dataPag || dataPag > hoje || !pend.length || confirmarMut.isPending || (vencidas.length > 0 && !validacaoNegociacao.success)}
+                onClick={() => confirmarMut.mutate({ ids: pend.map(x => x.installment_id), data: dataPag, parcelas: vencidas, negociacao: vencidas.length && validacaoNegociacao.success ? validacaoNegociacao.data : undefined })}>
                 {confirmarMut.isPending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}Confirmar</Button></DialogFooter>
           </>; })()}</DialogContent>
       </Dialog>
