@@ -53,6 +53,14 @@ export function usePlacarConsorcio(enabled: boolean) {
     return data as unknown as PlacarCobranca[];
   }, staleTime: 30_000 });
 }
+export interface RecuperadoLinha { id: string | null; nome: string; cotas: number; parcelas: number; valor: number; parcelas_contato: number; valor_contato: number }
+export interface RecuperadoCobranca { mes: string; linhas: RecuperadoLinha[]; total: { parcelas: number; valor: number; parcelas_contato: number; valor_contato: number } }
+export function useRecuperadoConsorcio(mes: string, enabled: boolean) {
+  return useQuery({ queryKey: ['consorcio-cobranca', 'recuperado', mes], enabled, queryFn: async () => {
+    const { data, error } = await supabase.rpc('consorcio_cobranca_recuperado', { p_mes: mes }); if (error) throw error;
+    return data as unknown as RecuperadoCobranca;
+  }, staleTime: 60_000 });
+}
 export function useDetalheCobranca(cardId: string) {
   return useQuery({ queryKey: ['consorcio-cobranca', 'detalhe', cardId], queryFn: async () => {
     const { data, error } = await supabase.rpc('consorcio_cobranca_detalhe', { p_card_id: cardId });

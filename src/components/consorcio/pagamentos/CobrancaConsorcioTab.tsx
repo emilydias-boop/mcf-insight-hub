@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useCobradoresConsorcio, useFilaConsorcio, usePlacarConsorcio, type AbaCobranca, type FiltrosCobranca, type CotaCobranca } from '@/hooks/useConsorcioCobranca';
+import { useCobradoresConsorcio, useFilaConsorcio, usePlacarConsorcio, useRecuperadoConsorcio, type AbaCobranca, type FiltrosCobranca, type CotaCobranca } from '@/hooks/useConsorcioCobranca';
 import { COBRANCA_POR_PAGINA, resultadosContato, linkWhatsApp, podeVerCobranca, podeAtribuirCobranca, responsavelPadrao } from '@/lib/consorcioCobranca';
 import { formatCurrency } from '@/lib/consorcioCalculos';
 import { GradeCobranca, ContatoCobrancaDialog, WhatsAppCobrancaDialog, dataCobranca } from './CobrancaDialogs';
@@ -22,6 +22,26 @@ import { useQuadroConsorcio, usePlacarQuadro } from '@/hooks/useConsorcioCobranc
 const iniciais: FiltrosCobranca = { busca: '', grupo: '', responsavel: '', atraso: '', semContato: '', mes: '', vendedor: '', mcf: '' };
 function FiltroSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return <div className="space-y-1.5"><Label>{label}</Label><Select value={value || 'todos'} onValueChange={v => onChange(v === 'todos' ? '' : v)}><SelectTrigger aria-label={label}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select></div>;
+}
+function mesesRecuperado() {
+  const [ano, mes] = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).split('-').map(Number);
+  return Array.from({ length: 6 }, (_, i) => { const d = new Date(ano, mes - 1 - i, 1); return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }; });
+}
+function RecuperadoColaborador() {
+  const meses = mesesRecuperado();
+  const [mes, setMes] = useState(meses[0].value);
+  const rec = useRecuperadoConsorcio(mes, true);
+  return <section className="space-y-2" aria-labelledby="recuperado-titulo">
+    <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 id="recuperado-titulo" className="text-sm font-semibold">Valor recuperado por colaborador</h3><p className="text-xs text-muted-foreground">Parcelas de cliente pagas depois do vencimento, pelo mês do pagamento. Carteira: cotas em que a pessoa é a responsável hoje. Com contato: a pessoa registrou contato entre o vencimento e o pagamento.</p></div>
+      <Select value={mes} onValueChange={setMes}><SelectTrigger className="w-48" aria-label="Mês do pagamento"><SelectValue /></SelectTrigger><SelectContent>{meses.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}</SelectContent></Select></div>
+    {rec.isError ? <div role="alert" className="text-sm text-destructive">Não foi possível consultar o valor recuperado.<Button variant="outline" size="sm" onClick={() => rec.refetch()}>Tentar novamente</Button></div>
+      : rec.isLoading ? <Skeleton className="h-32" />
+      : !rec.data || rec.data.total.parcelas === 0 ? <p className="text-sm text-muted-foreground">Nenhuma parcela recuperada neste mês.</p>
+      : <div className="overflow-x-auto rounded-md border"><Table><TableHeader><TableRow><TableHead>Colaborador</TableHead><TableHead className="text-right">Cotas</TableHead><TableHead className="text-right">Parcelas</TableHead><TableHead className="text-right">Recuperado da carteira</TableHead><TableHead className="text-right">Recuperado com contato</TableHead></TableRow></TableHeader><TableBody>
+        {rec.data.linhas.map(l => <TableRow key={l.id || 'sem'}><TableCell>{l.nome}</TableCell><TableCell className="text-right">{l.cotas}</TableCell><TableCell className="text-right">{l.parcelas}</TableCell><TableCell className="whitespace-nowrap text-right">{formatCurrency(Number(l.valor))}</TableCell><TableCell className="whitespace-nowrap text-right">{l.id ? <>{formatCurrency(Number(l.valor_contato))}<p className="text-xs text-muted-foreground">{l.parcelas_contato} parcelas</p></> : '—'}</TableCell></TableRow>)}
+        <TableRow className="font-semibold"><TableCell>Total</TableCell><TableCell /><TableCell className="text-right">{rec.data.total.parcelas}</TableCell><TableCell className="whitespace-nowrap text-right">{formatCurrency(Number(rec.data.total.valor))}</TableCell><TableCell className="whitespace-nowrap text-right">{formatCurrency(Number(rec.data.total.valor_contato))}<p className="text-xs font-normal text-muted-foreground">{rec.data.total.parcelas_contato} parcelas</p></TableCell></TableRow>
+      </TableBody></Table></div>}
+  </section>;
 }
 export function CobrancaConsorcioTab({ aba }: { aba: AbaCobranca }) {
   const { user, allRoles, loading } = useAuth();
@@ -88,6 +108,7 @@ function FilaTab({ aba, userId, gestor, defaultResponsavel }: { aba: AbaCobranca
       {placar.isError ? <div role="alert" className="text-sm text-destructive">Não foi possível consultar o placar.<Button variant="outline" size="sm" onClick={() => placar.refetch()}>Tentar novamente</Button></div> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{placar.isLoading ? <Skeleton className="h-20" /> : placar.data?.map(p => <div key={p.id || 'sem'} className="rounded-md border p-3"><p className="text-sm font-medium">{p.nome}</p><dl className="mt-2 grid grid-cols-3 gap-2 text-xs"><div><dt className="text-muted-foreground">Contatos</dt><dd className="text-lg font-semibold">{p.contatos}</dd></div><div><dt className="text-muted-foreground">Promessas</dt><dd className="text-lg font-semibold">{p.promessas}</dd></div><div><dt className="text-muted-foreground">Pagas</dt><dd className="text-lg font-semibold">{p.pagas}</dd></div></dl><p className="mt-1 text-xs text-muted-foreground">{formatCurrency(Number(p.valor_pago))} cliente · pagas hoje</p><dl className="mt-2 grid grid-cols-2 gap-2 border-t pt-2 text-xs"><div><dt className="text-muted-foreground">Movidos para promessa</dt><dd className="text-lg font-semibold">{placarQuadro.data?.find(c => c.id === p.id)?.movidos_promessa ?? '—'}</dd></div><div><dt className="text-muted-foreground">Regularizados</dt><dd className="text-lg font-semibold">{placarQuadro.data?.find(c => c.id === p.id)?.regularizados ?? '—'}</dd></div></dl></div>)}</div>}
       {placarQuadro.isError && <p role="alert" className="text-xs text-destructive">Movimentos e regularizados indisponíveis.<Button variant="ghost" size="sm" onClick={() => placarQuadro.refetch()}>Tentar novamente</Button></p>}
     </section>}
+    {!cancelada && <RecuperadoColaborador />}
     <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       <div className="space-y-1.5"><Label htmlFor={`${aba}-busca`}>Busca</Label><Input id={`${aba}-busca`} placeholder="Nome ou cota" value={filtros.busca} onChange={e => atualizar('busca', e.target.value)} /></div>
       <div className="space-y-1.5"><Label htmlFor={`${aba}-grupo`}>Grupo</Label><Input id={`${aba}-grupo`} placeholder="Todos os grupos" value={filtros.grupo} onChange={e => atualizar('grupo', e.target.value)} /></div>

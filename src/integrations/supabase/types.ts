@@ -27334,6 +27334,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      consorcio_cobranca_recuperado: { Args: { p_mes?: string }; Returns: Json }
       consorcio_corrigir_vinculo_cota: {
         Args: {
           p_card_id: string
