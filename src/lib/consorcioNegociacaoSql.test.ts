@@ -139,6 +139,62 @@ assert.equal(detalheSetembro.parcelas_atraso,3); assert.equal(detalheSetembro.pa
 assert.equal((await recuperar('2026-08')).total.valor,0,'Mês vazio retorna grupos zerados');
 await login(operador);
 assert.equal((await recuperar('2026-09')).total.parcelas_atraso,0,'Guard preservado para novos campos');
+await db.exec('RESET ROLE');
+await db.exec(`ALTER TABLE consortium_installments ADD COLUMN pagamento_confirmado_por uuid, ADD COLUMN numero_parcela integer;
+CREATE FUNCTION has_role(uid uuid, papel text) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT uid='00000000-0000-0000-0000-000000000003'::uuid AND papel IN ('admin','manager') $$;
+CREATE OR REPLACE FUNCTION consorcio_cobranca_acesso() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT auth.uid() IN ('${cobrador}'::uuid,'00000000-0000-0000-0000-000000000003'::uuid) $$;
+INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000003','Gestor');`);
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261205140811_cc682814-18f2-4085-af43-bcb5ad3e0218.sql',import.meta.url),'utf8'));
+const novas = (await db.query<{ id: string }>(`INSERT INTO consortium_installments(card_id,tipo,status,data_pagamento,data_vencimento,valor_parcela,pagamento_confirmado_em,pagamento_confirmado_por,numero_parcela) VALUES
+($1,'cliente','pago','2026-11-01','2026-11-01',11.11,'2026-12-02 15:00Z',$2,1),
+($1,'cliente','pago','2026-11-01','2026-11-01',22.22,'2026-12-02 15:00Z',$3,2),
+($1,'cliente','pago','2026-11-01','2026-11-01',33.33,'2026-12-02 15:00Z',NULL,3),
+($1,'cliente','pago','2026-11-01','2026-11-01',44.44,now(),$2,4),
+($1,'cliente','pendente',NULL,'2026-11-01',55.55,NULL,$2,5),
+($1,'empresa','pago','2026-11-01','2026-11-01',66.66,'2026-12-02 15:00Z',$2,6),
+($1,'cliente','pago','2026-11-01','2026-11-01',77.77,'2026-12-02 15:00Z',$3,7),
+($4,'cliente','pago','2026-11-01','2026-11-01',88.88,'2026-12-02 15:00Z',NULL,8)
+RETURNING id`,[card,operador,cobrador,outro])).rows;
+const inserirPosterior = (id: string, cota = card) => db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao) VALUES($1,ARRAY[$2::uuid],false)`,[cota,id]);
+await login(operador);
+assert.equal((await inserirPosterior(novas[0].id)).affectedRows,1,'Registro posterior pelo confirmador, mesmo sem papel de cobrança');
+await assert.rejects(inserirPosterior(novas[1].id),/Você não pode registrar negociação/,'Outro usuário é recusado');
+await assert.rejects(inserirPosterior(novas[0].id),/Esta parcela já tem negociação registrada/,'Não duplica parcela');
+await assert.rejects(inserirPosterior(novas[4].id),/A parcela ainda não está baixada/,'Pendente é recusada');
+await assert.rejects(inserirPosterior(novas[5].id),/Parcelas de cliente inválidas/,'MCF é recusada');
+await assert.rejects(inserirPosterior(novas[2].id),/Você não pode registrar negociação/,'Sem confirmador não autoriza outro usuário');
+assert.equal((await inserirPosterior(novas[3].id)).affectedRows,1,'Registro no momento da baixa continua aceito');
+await db.exec('RESET ROLE');
+await db.query("UPDATE consorcio_cobranca_negociacoes SET criado_em='2026-12-03 15:00Z' WHERE installment_ids @> ARRAY[$1::uuid]",[novas[0].id]);
+await login(cobrador);
+const lerDetalhe = async () => (await db.query<{ r: any[] }>('SELECT consorcio_cobranca_recuperado_detalhe($1,$2) r',['2026-12',cobrador])).rows[0].r[0];
+let detalhePosterior = await lerDetalhe();
+assert.equal(detalhePosterior.pode_registrar,true);
+assert.equal(detalhePosterior.parcelas_sem_negociacao.find((p: any) => p.id===novas[1].id).pode_registrar,true,'Confirmador vê autorização');
+assert.equal(detalhePosterior.parcelas_sem_negociacao.find((p: any) => p.id===novas[2].id).pode_registrar,true,'Responsável substitui confirmador nulo');
+assert.equal(detalhePosterior.parcelas_sem_negociacao.some((p: any) => p.id===novas[0].id),false,'Registrada sai da lista');
+assert.equal(detalhePosterior.negociacoes.find((n: any) => n.criado_em.startsWith('2026-12-03')).registrada_depois_baixa,true,'Mais de 10 minutos recebe etiqueta');
+assert.equal((await inserirPosterior(novas[2].id)).affectedRows,1,'Responsável registra quando confirmador é nulo');
+await assert.rejects(inserirPosterior(novas[7].id,outro),/Você não pode registrar negociação/,'Sem confirmador nem responsável não autoriza');
+await db.query(`INSERT INTO consorcio_cobranca_negociacoes(card_id,installment_ids,houve_negociacao,motivo_atraso,canal,parcelas_pagas,parcelas_abertas,conversa) VALUES($1,ARRAY[$2::uuid],true,'esqueceu','ligacao',1,0,'O cliente confirmou pagamento depois da nossa conversa.')`,[card,novas[1].id]);
+const depoisNegociacao = await recuperar('2026-12');
+assert.equal(depoisNegociacao.linhas.find((l: any) => l.id===cobrador).valor_negociacao,22.22,'Crédito para quem registrou');
+detalhePosterior = await lerDetalhe();
+assert.equal(detalhePosterior.parcelas_atraso,1,'Negociação verdadeira converte parcela para atraso');
+assert.equal(detalhePosterior.parcelas_sem_negociacao.some((p: any) => p.id===novas[1].id),false);
+await login('00000000-0000-0000-0000-000000000003');
+assert.equal((await inserirPosterior(novas[6].id)).affectedRows,1,'Gestão existente pode registrar');
+await db.exec('RESET ROLE');
+const limite = (await db.query<{ id: string }>(`INSERT INTO consortium_installments(card_id,tipo,status,data_vencimento,pagamento_confirmado_em,pagamento_confirmado_por) VALUES($1,'cliente','pago','2026-11-01','2026-12-02 12:00Z',$2) RETURNING id`,[card,cobrador])).rows[0].id;
+await login(cobrador);
+await inserirPosterior(limite);
+// Ajuste exclusivo de fixture isolada: testa o limiar sem depender do relógio real.
+await db.exec('RESET ROLE');
+await db.query("UPDATE consorcio_cobranca_negociacoes SET criado_em='2026-12-02 12:10Z' WHERE installment_ids @> ARRAY[$1::uuid]",[limite]);
+await db.exec('SET ROLE authenticated');
+const etiquetaLimite = (await lerDetalhe()).negociacoes.find((n: any) => n.criado_em.startsWith('2026-12-02T12:10'));
+assert.equal(etiquetaLimite.registrada_depois_baixa,false,'Exatamente 10 minutos não recebe etiqueta');
+console.log('Registro posterior: confirmador, responsável nulo, gestão, recusas, unicidade, baixa imediata e etiqueta OK (somente banco isolado)');
 await db.exec('RESET ROLE; SET ROLE anon;');
 await assert.rejects(db.query('SELECT * FROM consorcio_cobranca_negociacoes'),/permission denied/);
 await assert.rejects(db.query("SELECT consorcio_cobranca_recuperado_detalhe('2026-11')"),/permission denied/);

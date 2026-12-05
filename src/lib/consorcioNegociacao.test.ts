@@ -1,7 +1,11 @@
 import { strict as assert } from 'node:assert';
-import { hojeSaoPaulo, parcelasVencidasNegociacao, novaNegociacao, validarNegociacao, linhasNegociacao, registrarNegociacaoAposBaixa, dataInicialPagamento, dataPagamentoValida, baixaEmDia } from './consorcioNegociacao';
+import { hojeSaoPaulo, parcelasVencidasNegociacao, novaNegociacao, validarNegociacao, linhasNegociacao, registrarNegociacaoAposBaixa, dataInicialPagamento, dataPagamentoValida, baixaEmDia, parcelasSelecionadasPosterior } from './consorcioNegociacao';
 
 const cliente = { id: 'p1', card_id: 'c1', tipo: 'cliente', data_vencimento: '2026-12-03' };
+const posteriores = [{ ...cliente, pode_registrar: true }, { ...cliente, id: 'p2', pode_registrar: false }];
+assert.deepEqual(parcelasSelecionadasPosterior(posteriores, ['p1', 'p2']).map(p => p.id), ['p1'], 'Não inclui parcela sem autorização');
+assert.deepEqual(parcelasSelecionadasPosterior(posteriores, []), [], 'Sem seleção não registra');
+assert.equal(novaNegociacao(parcelasSelecionadasPosterior(posteriores, ['p1']).length).pagas, '1', 'Contagem inicia na seleção autorizada');
 assert.equal(dataInicialPagamento([cliente], '2026-12-03', '2026-12-04'), '', 'Cliente vencida abre data vazia');
 assert.equal(dataInicialPagamento([{ ...cliente, tipo: 'empresa' }], '2026-12-03', '2026-12-04'), '2026-12-03', 'MCF mantém data padrão');
 assert.equal(dataInicialPagamento([{ ...cliente, data_vencimento: '2026-12-04' }], '2026-12-04', '2026-12-04'), '2026-12-04', 'Cliente não vencida mantém padrão');

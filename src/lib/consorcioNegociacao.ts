@@ -10,6 +10,9 @@ export const negociacaoSchema = z.discriminatedUnion('houve_negociacao', [
 export type NegociacaoPagamento = z.infer<typeof negociacaoSchema>;
 export interface NegociacaoForm { escolha: '' | 'sim' | 'nao'; motivo: string; canal: string; pagas: string; abertas: string; restante: string; conversa: string }
 export const novaNegociacao = (quantidade: number): NegociacaoForm => ({ escolha: '', motivo: '', canal: '', pagas: String(quantidade), abertas: '0', restante: '', conversa: '' });
+export function parcelasSelecionadasPosterior<T extends { id: string; pode_registrar: boolean }>(parcelas: T[], ids: string[]) {
+  return parcelas.filter(p => p.pode_registrar && ids.includes(p.id));
+}
 export function validarNegociacao(f: NegociacaoForm) {
   return negociacaoSchema.safeParse(f.escolha === 'nao' ? { houve_negociacao: false } : { houve_negociacao: f.escolha === 'sim' ? true : undefined, motivo_atraso: f.motivo, canal: f.canal, parcelas_pagas: f.pagas.trim() ? Number(f.pagas) : NaN, parcelas_abertas: f.abertas.trim() ? Number(f.abertas) : NaN, data_restante: Number(f.abertas) > 0 ? f.restante || null : null, conversa: f.conversa });
 }
