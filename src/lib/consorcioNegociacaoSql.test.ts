@@ -145,6 +145,7 @@ CREATE FUNCTION has_role(uid uuid, papel text) RETURNS boolean LANGUAGE sql STAB
 CREATE OR REPLACE FUNCTION consorcio_cobranca_acesso() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT auth.uid() IN ('${cobrador}'::uuid,'00000000-0000-0000-0000-000000000003'::uuid) $$;
 INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000003','Gestor');`);
 await db.exec(readFileSync(new URL('../../supabase/migrations/20261205140811_cc682814-18f2-4085-af43-bcb5ad3e0218.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261205141503_48dfdda0-d6dc-41cd-b135-873a0be5cc91.sql',import.meta.url),'utf8'));
 const novas = (await db.query<{ id: string }>(`INSERT INTO consortium_installments(card_id,tipo,status,data_pagamento,data_vencimento,valor_parcela,pagamento_confirmado_em,pagamento_confirmado_por,numero_parcela) VALUES
 ($1,'cliente','pago','2026-11-01','2026-11-01',11.11,'2026-12-02 15:00Z',$2,1),
 ($1,'cliente','pago','2026-11-01','2026-11-01',22.22,'2026-12-02 15:00Z',$3,2),
