@@ -12311,6 +12311,40 @@ export type Database = {
           },
         ]
       }
+      crm_owner_fora_bu_log: {
+        Row: {
+          alterado_por: string | null
+          bus: string[] | null
+          created_at: string
+          deal_id: string
+          id: string
+          origin_id: string | null
+          owner_anterior: string | null
+          owner_novo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_por?: string | null
+          bus?: string[] | null
+          created_at?: string
+          deal_id: string
+          id?: string
+          origin_id?: string | null
+          owner_anterior?: string | null
+          owner_novo?: string | null
+        }
+        Update: {
+          alterado_por?: string | null
+          bus?: string[] | null
+          created_at?: string
+          deal_id?: string
+          id?: string
+          origin_id?: string | null
+          owner_anterior?: string | null
+          owner_novo?: string | null
+        }
+        Relationships: []
+      }
       crm_stage_entregaveis: {
         Row: {
           created_at: string
@@ -28128,9 +28162,22 @@ export type Database = {
         Returns: Json
       }
       credito_renda_total: { Args: { p_answers: Json }; Returns: number }
+      crm_bus_da_origem: { Args: { _origin_id: string }; Returns: string[] }
       crm_deal_merge_custom_fields: {
         Args: { _deal_id: string; _patch: Json }
         Returns: Json
+      }
+      crm_owner_opcoes: {
+        Args: { _origin_id: string }
+        Returns: {
+          bus: string[]
+          email: string
+          fora_da_bu: boolean
+          full_name: string
+          id: string
+          role: string
+          tipo: string
+        }[]
       }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       deal_eh_pos_venda: { Args: { _deal_id: string }; Returns: boolean }
