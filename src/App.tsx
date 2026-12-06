@@ -124,6 +124,9 @@ const Clientes = lazy(() => import("./pages/Clientes"));
 const Cliente360 = lazy(() => import("./pages/Cliente360"));
 const Credito360 = lazy(() => import("./pages/Credito360"));
 const Cliente360Ajuda = lazy(() => import("./pages/Cliente360Ajuda"));
+const SalaCrise = lazy(() => import("./pages/SalaCrise"));
+const SalaCriseCaso = lazy(() => import("./pages/SalaCriseCaso"));
+const ReclamacaoPublica = lazy(() => import("./pages/public/ReclamacaoPublica"));
 import { CrmOuBuCreditoGuard } from "@/components/auth/CrmOuBuCreditoGuard";
 const IncorporadorRelatorios = lazy(() => import("./pages/bu-incorporador/Relatorios"));
 // [REMOVIDO 2026-09-22] Tela "Funil e Ciclo de Vendas" desativada — preservado para rollback.
@@ -247,6 +250,7 @@ const App = () => (
             <Route path="/tv/consorcio" element={<TVConsorcioEquipe />} />
             <Route path="/checkin/sala/:token" element={<CustomerRoom />} />
             <Route path="/termo/:token" element={<TermoAssinatura />} />
+            <Route path="/reclamacao" element={<ReclamacaoPublica />} />
             
             {/* Protected routes */}
             <Route
@@ -408,6 +412,8 @@ const App = () => (
               <Route path="clientes/:contactId/360" element={<Cliente360 />} />
               <Route path="cliente-360/consulta" element={<Cliente360 />} />
               <Route path="cliente-360/ajuda" element={<Cliente360Ajuda />} />
+              <Route path="sala-crise" element={<SalaCrise />} />
+              <Route path="sala-crise/caso/:id" element={<SalaCriseCaso />} />
               <Route path="credito/360" element={<CrmOuBuCreditoGuard><Credito360 /></CrmOuBuCreditoGuard>} />
               <Route path="bu-incorporador/relatorios" element={<ResourceGuard resource="relatorios"><IncorporadorRelatorios /></ResourceGuard>} />
               {/* [REMOVIDO 2026-09-22] Tela "Funil e Ciclo de Vendas" desativada — preservado para rollback. */}

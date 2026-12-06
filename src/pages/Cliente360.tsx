@@ -21,11 +21,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CreditoTab, compraEntrada, corStatusOS } from '@/components/cliente360/CreditoTab';
 import { brl, dt, mesAno, statusOS, type Dados360, type Extra360, type Evento, TIPO_BEM } from '@/components/cliente360/tipos';
 import { calcularIndice, rotuloSaude } from '@/lib/indiceRelacionamento';
+import { SalaCriseBloco, WarRoomCards, eventosSalaCrise, useSalaCriseCliente } from '@/components/cliente360/WarRoomSalaCrise';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 
-const TIPOS: Record<string, string> = { lead: 'Lead', atividade: 'Atividade', etapa: 'Etapa', ligacao: 'Ligação', reuniao: 'Reunião', contrato: 'Contrato A000', venda: 'Compra', reembolso: 'Reembolso', consorcio: 'Consórcio', credito: 'Crédito (operação)', credito_os: 'OS aberta', credito_status: 'Mudança de status da OS', credito_transf: 'Troca de responsável', preanalise: 'Pré-análise', aporte: 'Aporte holding', troca_gerente: 'Troca de gerente' };
+const TIPOS: Record<string, string> = { lead: 'Lead', atividade: 'Atividade', etapa: 'Etapa', ligacao: 'Ligação', reuniao: 'Reunião', contrato: 'Contrato A000', venda: 'Compra', reembolso: 'Reembolso', consorcio: 'Consórcio', credito: 'Crédito (operação)', credito_os: 'OS aberta', credito_status: 'Mudança de status da OS', credito_transf: 'Troca de responsável', preanalise: 'Pré-análise', aporte: 'Aporte holding', troca_gerente: 'Troca de gerente', sala_crise: 'Sala de crise' };
 const ABAS = ['visao', 'produtos', 'financeiro', 'interacoes', 'documentos', 'historico', 'oportunidades', 'credito'] as const;
 
 function Busca() {
@@ -39,6 +40,14 @@ function Busca() {
       return data as { id: string; name: string; email: string; phone: string }[];
     },
   });
+  const semContato = useQuery({
+    queryKey: ['c360-busca-sem-contato', q], enabled: q.trim().length >= 3,
+    queryFn: async () => {
+      const { data, error } = await db.rpc('c360_compradores_sem_contato', { _q: q.trim() });
+      if (error) throw error;
+      return data as { email: string; nome: string; telefone: string | null; produto: string; data: string }[];
+    },
+  });
   return (
     <div className="max-w-2xl mx-auto space-y-4 py-8">
       <h1 className="text-2xl font-semibold">Cliente 360 - Consulta</h1>
@@ -50,6 +59,14 @@ function Busca() {
           <div className="font-medium">{c.name}</div><div className="text-sm text-muted-foreground">{c.email} · {c.phone}</div>
         </button>
       ))}
+      {semContato.data?.map((c) => (
+        <div key={c.email} className="w-full rounded-lg border border-dashed p-3">
+          <div className="flex flex-wrap items-center gap-2"><span className="font-medium break-words">{c.nome}</span><Badge variant="outline">Comprador sem contato no CRM</Badge></div>
+          <div className="text-sm text-muted-foreground break-all">{c.email}{c.telefone ? ` · ${c.telefone}` : ''}</div>
+          <div className="text-xs text-muted-foreground">{c.produto} · {dt(c.data)}. Não há Visão 360 sem contato no CRM.</div>
+        </div>
+      ))}
+      {res.isSuccess && semContato.isSuccess && !res.data?.length && !semContato.data?.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
     </div>
   );
 }
@@ -99,6 +116,7 @@ export default function Cliente360() {
     queryFn: async () => { const { data, error } = await db.rpc('cliente_timeline', { _contact_id: contactId }); if (error) throw error; return (data as Evento[]).filter((e) => e.ts).sort((a, b) => b.ts.localeCompare(a.ts)); },
   });
 
+  const sc = useSalaCriseCliente(contactId ?? '');
   useRegistrarConsulta(contactId);
   if (!param && !email) return <Busca />;
   if (email && !param && resolvido.isSuccess && !resolvido.data) return <div className="p-8 text-muted-foreground">Nenhum contato do CRM encontrado com o e-mail {email}.</div>;
@@ -106,7 +124,7 @@ export default function Cliente360() {
   if (extra.error) return <div className="p-8"><Alert variant="destructive"><AlertTriangle /><AlertTitle>Não foi possível carregar o selo e o cadastro HARVEY</AlertTitle><AlertDescription>{String((extra.error as { message?: string }).message ?? 'Erro desconhecido').replace(/^sem_permissao:\s*/, '')}. A Visão 360 não usará o cálculo antigo como substituto.</AlertDescription></Alert></div>;
   if (!dados.data || !extra.data) return <div className="p-6 space-y-4"><Skeleton className="h-24" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
 
-  return <div className="dark -m-4 md:-m-6 min-h-screen bg-background text-foreground p-4 md:p-6"><Visao d={dados.data} x={extra.data} eventos={linha.data ?? []} carregandoTl={linha.isLoading} /></div>;
+  return <div className="dark -m-4 md:-m-6 min-h-screen bg-background text-foreground p-4 md:p-6"><Visao d={dados.data} x={extra.data} eventos={[...(linha.data ?? []), ...eventosSalaCrise(contactId ? sc.data : undefined)].sort((a, b) => b.ts.localeCompare(a.ts))} carregandoTl={linha.isLoading} /></div>;
 }
 
 const SELO: Record<string, string> = {
@@ -289,6 +307,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                     <td className="text-center">{f.peso}%{f.score != null && Math.round(f.pesoEfetivo) !== Math.round(f.peso) ? ` (${Math.round(f.pesoEfetivo)}%)` : ''}</td>
                     <td className="text-right">{f.score == null ? 'sem dado' : f.score}</td></tr>))}</tbody></table>
               </CardContent></Card>
+            <SalaCriseBloco cliente={{ contact_id: d.contato.id, nome: d.contato.name, email: d.contato.email, telefone: d.contato.phone }} />
             <Card><CardHeader><CardTitle className="text-base">Últimas Interações</CardTitle></CardHeader>
               <CardContent className="space-y-3">
                 {interacoes.slice(0, 6).map((e, i) => (
@@ -311,6 +330,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                     <div className="text-lg font-semibold text-primary">{brl(t.contratado)}</div>
                     <div className="text-xs text-muted-foreground">{t.n_pagas}/{t.n_parc} pagas · {dt(t.sale_date)}</div>
                   </div>))}
+                <WarRoomCards contactId={d.contato.id} />
                 {club.map((n) => (<div key={n.id} className="rounded-lg border p-3 space-y-1"><div className="flex justify-between"><span className="text-sm font-medium">The Club</span><Selo s="VIP" /></div>
                   <div className="text-xs text-muted-foreground">{n.etapa ?? 'sem dado'} · {dt(n.criado)}</div></div>))}
                 {d.cotas.map((c) => (

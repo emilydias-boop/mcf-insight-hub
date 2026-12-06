@@ -1,7 +1,7 @@
 import { usePresencaConfig } from '@/hooks/usePresencaDia';
 import mcfLogo from "@/assets/Group_1321316528.png.asset.json";
 import { useState } from "react";
-import { FileSignature } from "lucide-react";
+import { FileSignature, Siren } from "lucide-react";
 import { useMinhasAprovacoes } from "@/hooks/useMinhasAprovacoes";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -250,6 +250,13 @@ export const menuItems: MenuItem[] = [
     title: "Cliente 360 - Consulta",
     url: "/cliente-360/consulta",
     icon: Search,
+  },
+
+  // Sala de crise: qualquer usuário ativo registra reclamações
+  {
+    title: "Sala de crise",
+    url: "/sala-crise",
+    icon: Siren,
   },
 
   // Crédito 360 para membros da BU Crédito

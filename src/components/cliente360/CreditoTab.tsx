@@ -1,3 +1,4 @@
+import { WarRoomLista } from './WarRoomSalaCrise';
 import { useId, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -165,6 +166,7 @@ function Ecossistema({ d, x }: { d: Dados360; x: Extra360 }) {
               <span className="break-words">{TIPO_BEM[c.tipo_bem]} · {c.grupo ?? '—'}/{c.cota ?? '—'} · {c.valor_credito != null ? brl(c.valor_credito) : 'sem dado'}</span>
               <Badge variant="outline" className={c.cancelada ? 'border-destructive/40 text-destructive' : 'border-primary/40 text-primary'}>{c.cancelada ? 'CANCELADA' : 'ATIVA'}</Badge></div>))}
         </div>
+        <WarRoomLista contactId={d.contato.id} />
         <div><div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Produtos após a entrada</div>
           {depois.length === 0 ? <p className="text-muted-foreground">Nenhuma compra depois da entrada.</p> : depois.map((t) => (
             <div key={t.id} className="flex flex-wrap justify-between gap-2 border-b py-1 last:border-0">

@@ -328,3 +328,6 @@ verify_jwt = false
 
 [functions.harvey-credito-sync]
 verify_jwt = false
+
+[functions.sala-crise-publico]
+verify_jwt = false
