@@ -22663,6 +22663,325 @@ export type Database = {
           },
         ]
       }
+      sala_crise_anexos: {
+        Row: {
+          autor_id: string | null
+          caso_id: string
+          created_at: string
+          id: string
+          interacao_id: string | null
+          nome: string
+          path: string
+          tamanho: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          caso_id: string
+          created_at?: string
+          id?: string
+          interacao_id?: string | null
+          nome: string
+          path: string
+          tamanho?: number | null
+        }
+        Update: {
+          autor_id?: string | null
+          caso_id?: string
+          created_at?: string
+          id?: string
+          interacao_id?: string | null
+          nome?: string
+          path?: string
+          tamanho?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sala_crise_anexos_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sala_crise_anexos_interacao_id_fkey"
+            columns: ["interacao_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_interacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sala_crise_casos: {
+        Row: {
+          autor_id: string | null
+          bu: string | null
+          canal: string
+          candidatos: Json | null
+          causa_raiz: string | null
+          causa_raiz_detalhe: string | null
+          contact_id: string | null
+          cpf: string | null
+          created_at: string
+          delegado_em: string | null
+          descricao: string
+          desfecho: string | null
+          email: string | null
+          encerrado_em: string | null
+          gravidade: string
+          id: string
+          ip_hash: string | null
+          mesclado_em_id: string | null
+          moderador_id: string | null
+          nome: string
+          pausado_desde: string | null
+          prazo_delegacao: string
+          prazo_solucao: string
+          produto: string | null
+          protocolo: string
+          resolvido_em: string | null
+          responsavel_bu: string | null
+          responsavel_id: string | null
+          satisfeito: string | null
+          sla_delegacao_horas: number
+          sla_pausado_segundos: number
+          sla_solucao_horas: number
+          solucao: string | null
+          status: string
+          telefone: string | null
+          tipo_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          bu?: string | null
+          canal?: string
+          candidatos?: Json | null
+          causa_raiz?: string | null
+          causa_raiz_detalhe?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          created_at?: string
+          delegado_em?: string | null
+          descricao: string
+          desfecho?: string | null
+          email?: string | null
+          encerrado_em?: string | null
+          gravidade?: string
+          id?: string
+          ip_hash?: string | null
+          mesclado_em_id?: string | null
+          moderador_id?: string | null
+          nome: string
+          pausado_desde?: string | null
+          prazo_delegacao: string
+          prazo_solucao: string
+          produto?: string | null
+          protocolo: string
+          resolvido_em?: string | null
+          responsavel_bu?: string | null
+          responsavel_id?: string | null
+          satisfeito?: string | null
+          sla_delegacao_horas?: number
+          sla_pausado_segundos?: number
+          sla_solucao_horas?: number
+          solucao?: string | null
+          status?: string
+          telefone?: string | null
+          tipo_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string | null
+          bu?: string | null
+          canal?: string
+          candidatos?: Json | null
+          causa_raiz?: string | null
+          causa_raiz_detalhe?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          created_at?: string
+          delegado_em?: string | null
+          descricao?: string
+          desfecho?: string | null
+          email?: string | null
+          encerrado_em?: string | null
+          gravidade?: string
+          id?: string
+          ip_hash?: string | null
+          mesclado_em_id?: string | null
+          moderador_id?: string | null
+          nome?: string
+          pausado_desde?: string | null
+          prazo_delegacao?: string
+          prazo_solucao?: string
+          produto?: string | null
+          protocolo?: string
+          resolvido_em?: string | null
+          responsavel_bu?: string | null
+          responsavel_id?: string | null
+          satisfeito?: string | null
+          sla_delegacao_horas?: number
+          sla_pausado_segundos?: number
+          sla_solucao_horas?: number
+          solucao?: string | null
+          status?: string
+          telefone?: string | null
+          tipo_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sala_crise_casos_mesclado_em_id_fkey"
+            columns: ["mesclado_em_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sala_crise_casos_tipo_id_fkey"
+            columns: ["tipo_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_tipos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sala_crise_envios_publicos: {
+        Row: {
+          cpf: string
+          created_at: string
+          id: string
+          ip_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cpf: string
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+        }
+        Update: {
+          cpf?: string
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+        }
+        Relationships: []
+      }
+      sala_crise_eventos: {
+        Row: {
+          autor_id: string | null
+          caso_id: string
+          created_at: string
+          de: string | null
+          detalhe: Json | null
+          evento: string
+          id: string
+          para: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          caso_id: string
+          created_at?: string
+          de?: string | null
+          detalhe?: Json | null
+          evento: string
+          id?: string
+          para?: string | null
+        }
+        Update: {
+          autor_id?: string | null
+          caso_id?: string
+          created_at?: string
+          de?: string | null
+          detalhe?: Json | null
+          evento?: string
+          id?: string
+          para?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sala_crise_eventos_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sala_crise_interacoes: {
+        Row: {
+          autor_id: string | null
+          caso_id: string
+          created_at: string
+          id: string
+          texto: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          caso_id: string
+          created_at?: string
+          id?: string
+          texto: string
+          tipo: string
+        }
+        Update: {
+          autor_id?: string | null
+          caso_id?: string
+          created_at?: string
+          id?: string
+          texto?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sala_crise_interacoes_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sala_crise_tipos: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          id: string
+          nome: string
+          ordem: number
+          sla_delegacao_horas: number
+          sla_solucao_horas: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          nome: string
+          ordem?: number
+          sla_delegacao_horas?: number
+          sla_solucao_horas?: number
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          sla_delegacao_horas?: number
+          sla_solucao_horas?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sales_script_steps: {
         Row: {
           bu: string | null
@@ -27561,10 +27880,13 @@ export type Database = {
           phone: string
         }[]
       }
+      c360_compradores_sem_contato: { Args: { _q: string }; Returns: Json }
       c360_criar_renovacao: { Args: { p_deal_id: string }; Returns: string }
       c360_permissoes: { Args: Record<PropertyKey, never>; Returns: Json }
       c360_pode_ler: { Args: { _ids: string[] }; Returns: boolean }
+      c360_sala_crise: { Args: { _contact_id: string }; Returns: Json }
       c360_usuario_ativo: { Args: Record<PropertyKey, never>; Returns: boolean }
+      c360_war_room: { Args: { _contact_id: string }; Returns: Json }
       call_is_visible: {
         Args: { _created_at: string; _user_id: string }
         Returns: boolean
@@ -31125,6 +31447,67 @@ export type Database = {
           reunioes_realizadas: number
           vendas_consorcio: number
         }[]
+      }
+      sala_crise_abrir: { Args: { p: Json }; Returns: Json }
+      sala_crise_abrir_publico: {
+        Args: { _ip_hash: string; p: Json }
+        Returns: Json
+      }
+      sala_crise_anexar: {
+        Args: {
+          _caso: string
+          _interacao: string
+          _nome: string
+          _path: string
+          _tamanho: number
+        }
+        Returns: undefined
+      }
+      sala_crise_anexo_publico: {
+        Args: { _caso: string; _nome: string; _path: string; _tamanho: number }
+        Returns: undefined
+      }
+      sala_crise_caso: { Args: { _id: string }; Returns: Json }
+      sala_crise_delegar: {
+        Args: { _bu: string; _caso: string; _motivo?: string; _resp: string }
+        Returns: undefined
+      }
+      sala_crise_indicadores: {
+        Args: { _ate: string; _de: string }
+        Returns: Json
+      }
+      sala_crise_interagir: {
+        Args: { _caso: string; _texto: string; _tipo: string }
+        Returns: string
+      }
+      sala_crise_lista: { Args: { _escopo: string }; Returns: Json }
+      sala_crise_mesclar: {
+        Args: { _caso: string; _principal: string }
+        Returns: undefined
+      }
+      sala_crise_meu_papel: { Args: Record<PropertyKey, never>; Returns: Json }
+      sala_crise_mudar_status: {
+        Args: { _caso: string; _status: string; p?: Json }
+        Returns: undefined
+      }
+      sala_crise_salvar_tipo: {
+        Args: {
+          _ativo: boolean
+          _id: string
+          _nome: string
+          _sla_del: number
+          _sla_sol: number
+        }
+        Returns: string
+      }
+      sala_crise_set_moderador: {
+        Args: { _ativo: boolean; _user: string }
+        Returns: undefined
+      }
+      sala_crise_usuarios: { Args: Record<PropertyKey, never>; Returns: Json }
+      sala_crise_vincular: {
+        Args: { _caso: string; _contact: string }
+        Returns: undefined
       }
       salvar_briefing: {
         Args: {
