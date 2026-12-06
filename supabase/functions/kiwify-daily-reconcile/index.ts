@@ -72,7 +72,7 @@ function convertKiwifyDateToUTC(dateStr: string): string {
 
 async function checkIfPartner(supabase: any, email: string | null) {
   if (!email) return { isPartner: false, product: null as string | null };
-  const PARTNER_PRODUCTS = ["A001", "A002", "A003", "A004", "A009"];
+  const PARTNER_PRODUCTS = ["A001", "A002", "A003", "A004", "A006", "A009"];
   const { data: transactions } = await supabase
     .from("hubla_transactions")
     .select("product_name")

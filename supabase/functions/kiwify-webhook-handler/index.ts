@@ -85,7 +85,7 @@ async function checkIfPartner(
   email: string | null
 ): Promise<{ isPartner: boolean; product: string | null }> {
   if (!email) return { isPartner: false, product: null };
-  const PARTNER_PRODUCTS = ['A001', 'A002', 'A003', 'A004', 'A009'];
+  const PARTNER_PRODUCTS = ['A001', 'A002', 'A003', 'A004', 'A006', 'A009'];
   const { data: transactions } = await supabase
     .from('hubla_transactions')
     .select('product_name')
