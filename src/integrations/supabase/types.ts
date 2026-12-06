@@ -15526,6 +15526,8 @@ export type Database = {
           updated_at: string
           valor_imovel: number | null
           valor_solicitado: number | null
+          vinculado_em: string | null
+          vinculado_por: string | null
         }
         ComputedFields: never
         Insert: {
@@ -15551,6 +15553,8 @@ export type Database = {
           updated_at?: string
           valor_imovel?: number | null
           valor_solicitado?: number | null
+          vinculado_em?: string | null
+          vinculado_por?: string | null
         }
         Update: {
           atribuido_em?: string | null
@@ -15575,12 +15579,200 @@ export type Database = {
           updated_at?: string
           valor_imovel?: number | null
           valor_solicitado?: number | null
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+        }
+        Relationships: []
+      }
+      harvey_holding_aportes: {
+        Row: {
+          assinado_em: string | null
+          atualizado_em_harvey: string | null
+          casamento_via: string | null
+          contact_id: string | null
+          cpf: string | null
+          criado_em_harvey: string | null
+          data_aporte: string | null
+          email: string | null
+          harvey_aporte_id: string
+          harvey_cliente_id: string | null
+          id: string
+          investimento_id: string | null
+          nome_cliente: string | null
+          pago_em: string | null
+          recebido_em: string
+          status: string | null
+          telefone: string | null
+          tipo: string | null
+          updated_at: string
+          valor: number | null
+          vinculado_em: string | null
+          vinculado_por: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assinado_em?: string | null
+          atualizado_em_harvey?: string | null
+          casamento_via?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          criado_em_harvey?: string | null
+          data_aporte?: string | null
+          email?: string | null
+          harvey_aporte_id: string
+          harvey_cliente_id?: string | null
+          id?: string
+          investimento_id?: string | null
+          nome_cliente?: string | null
+          pago_em?: string | null
+          recebido_em?: string
+          status?: string | null
+          telefone?: string | null
+          tipo?: string | null
+          updated_at?: string
+          valor?: number | null
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+        }
+        Update: {
+          assinado_em?: string | null
+          atualizado_em_harvey?: string | null
+          casamento_via?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          criado_em_harvey?: string | null
+          data_aporte?: string | null
+          email?: string | null
+          harvey_aporte_id?: string
+          harvey_cliente_id?: string | null
+          id?: string
+          investimento_id?: string | null
+          nome_cliente?: string | null
+          pago_em?: string | null
+          recebido_em?: string
+          status?: string | null
+          telefone?: string | null
+          tipo?: string | null
+          updated_at?: string
+          valor?: number | null
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+        }
+        Relationships: []
+      }
+      harvey_preanalises: {
+        Row: {
+          casamento_via: string | null
+          consentimento_em: string | null
+          contact_id: string | null
+          cpf: string | null
+          cpf_consultado: string | null
+          criado_em_harvey: string | null
+          divida_total: number | null
+          email: string | null
+          expira_em: string | null
+          faixa: string | null
+          harvey_cliente_id: string | null
+          harvey_preanalise_id: string
+          id: string
+          motivos: Json | null
+          nome_cliente: string | null
+          opcoes_prazo: Json | null
+          origem_renda: string | null
+          parcela_max: number | null
+          parcelas_declaradas: number | null
+          prazo_meses: number | null
+          provider: string | null
+          recebido_em: string
+          renda_considerada: number | null
+          renda_declarada: number | null
+          restricao_ativa: boolean | null
+          score: number | null
+          simulado: boolean | null
+          taxa_anual: number | null
+          telefone: string | null
+          updated_at: string
+          valor_aprovado: number | null
+          vinculado_em: string | null
+          vinculado_por: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          casamento_via?: string | null
+          consentimento_em?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          cpf_consultado?: string | null
+          criado_em_harvey?: string | null
+          divida_total?: number | null
+          email?: string | null
+          expira_em?: string | null
+          faixa?: string | null
+          harvey_cliente_id?: string | null
+          harvey_preanalise_id: string
+          id?: string
+          motivos?: Json | null
+          nome_cliente?: string | null
+          opcoes_prazo?: Json | null
+          origem_renda?: string | null
+          parcela_max?: number | null
+          parcelas_declaradas?: number | null
+          prazo_meses?: number | null
+          provider?: string | null
+          recebido_em?: string
+          renda_considerada?: number | null
+          renda_declarada?: number | null
+          restricao_ativa?: boolean | null
+          score?: number | null
+          simulado?: boolean | null
+          taxa_anual?: number | null
+          telefone?: string | null
+          updated_at?: string
+          valor_aprovado?: number | null
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+        }
+        Update: {
+          casamento_via?: string | null
+          consentimento_em?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          cpf_consultado?: string | null
+          criado_em_harvey?: string | null
+          divida_total?: number | null
+          email?: string | null
+          expira_em?: string | null
+          faixa?: string | null
+          harvey_cliente_id?: string | null
+          harvey_preanalise_id?: string
+          id?: string
+          motivos?: Json | null
+          nome_cliente?: string | null
+          opcoes_prazo?: Json | null
+          origem_renda?: string | null
+          parcela_max?: number | null
+          parcelas_declaradas?: number | null
+          prazo_meses?: number | null
+          provider?: string | null
+          recebido_em?: string
+          renda_considerada?: number | null
+          renda_declarada?: number | null
+          restricao_ativa?: boolean | null
+          score?: number | null
+          simulado?: boolean | null
+          taxa_anual?: number | null
+          telefone?: string | null
+          updated_at?: string
+          valor_aprovado?: number | null
+          vinculado_em?: string | null
+          vinculado_por?: string | null
         }
         Relationships: []
       }
       harvey_sync_pendencias: {
         Row: {
           candidatos: Json | null
+          contato_vinculado: string | null
           cpf: string | null
           criada_em: string
           email: string | null
@@ -15590,13 +15782,20 @@ export type Database = {
           motivo: string
           nome: string | null
           recebido_id: string | null
+          registro_id: string | null
           resolvida_em: string | null
           status: string
+          telefone: string | null
           tentativas: number
+          tipo_registro: string
+          vinculado_em: string | null
+          vinculado_por: string | null
+          vinculo_modo: string | null
         }
         ComputedFields: never
         Insert: {
           candidatos?: Json | null
+          contato_vinculado?: string | null
           cpf?: string | null
           criada_em?: string
           email?: string | null
@@ -15606,12 +15805,19 @@ export type Database = {
           motivo: string
           nome?: string | null
           recebido_id?: string | null
+          registro_id?: string | null
           resolvida_em?: string | null
           status?: string
+          telefone?: string | null
           tentativas?: number
+          tipo_registro?: string
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+          vinculo_modo?: string | null
         }
         Update: {
           candidatos?: Json | null
+          contato_vinculado?: string | null
           cpf?: string | null
           criada_em?: string
           email?: string | null
@@ -15621,9 +15827,15 @@ export type Database = {
           motivo?: string
           nome?: string | null
           recebido_id?: string | null
+          registro_id?: string | null
           resolvida_em?: string | null
           status?: string
+          telefone?: string | null
           tentativas?: number
+          tipo_registro?: string
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+          vinculo_modo?: string | null
         }
         Relationships: [
           {
@@ -28878,11 +29090,28 @@ export type Database = {
         Args: { p_data: string }
         Returns: number
       }
+      harvey_buscar_contatos: {
+        Args: { _q: string }
+        Returns: {
+          cpf: string
+          created_at: string
+          email: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
       harvey_credito_receber: {
         Args: { _assinatura_ok?: boolean; _item: Json; _tipo: string }
         Returns: Json
       }
       harvey_credito_reprocessar: { Args: { _id?: string }; Returns: Json }
+      harvey_pendencia_candidatos: { Args: { _id: string }; Returns: Json }
+      harvey_pendencia_criar_contato: { Args: { _id: string }; Returns: Json }
+      harvey_pendencia_vincular: {
+        Args: { _contact_id: string; _id: string }
+        Returns: Json
+      }
       has_agenda_capability: {
         Args: { _capability: string; _user_id: string }
         Returns: boolean
