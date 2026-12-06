@@ -15453,6 +15453,7 @@ export type Database = {
       harvey_credito_eventos: {
         Row: {
           acao: string | null
+          autor_nome: string | null
           de_nome: string | null
           descricao: string | null
           harvey_evento_id: string
@@ -15469,6 +15470,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           acao?: string | null
+          autor_nome?: string | null
           de_nome?: string | null
           descricao?: string | null
           harvey_evento_id: string
@@ -15484,6 +15486,7 @@ export type Database = {
         }
         Update: {
           acao?: string | null
+          autor_nome?: string | null
           de_nome?: string | null
           descricao?: string | null
           harvey_evento_id?: string
@@ -15503,6 +15506,7 @@ export type Database = {
         Row: {
           atribuido_em: string | null
           atualizado_em_harvey: string | null
+          casamento_via: string | null
           contact_id: string | null
           cpf: string | null
           criado_em_harvey: string | null
@@ -15527,6 +15531,7 @@ export type Database = {
         Insert: {
           atribuido_em?: string | null
           atualizado_em_harvey?: string | null
+          casamento_via?: string | null
           contact_id?: string | null
           cpf?: string | null
           criado_em_harvey?: string | null
@@ -15550,6 +15555,7 @@ export type Database = {
         Update: {
           atribuido_em?: string | null
           atualizado_em_harvey?: string | null
+          casamento_via?: string | null
           contact_id?: string | null
           cpf?: string | null
           criado_em_harvey?: string | null
