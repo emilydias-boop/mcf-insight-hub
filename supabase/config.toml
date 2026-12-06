@@ -325,3 +325,6 @@ verify_jwt = false
 
 [functions.gov-assinar]
 verify_jwt = false
+
+[functions.harvey-credito-sync]
+verify_jwt = false

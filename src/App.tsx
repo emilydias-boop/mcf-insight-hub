@@ -164,6 +164,7 @@ const Automacoes = lazy(() => import("./pages/admin/Automacoes"));
 const ConfiguracaoBU = lazy(() => import("./pages/admin/ConfiguracaoBU"));
 const AdminMonthLocks = lazy(() => import("./pages/admin/MonthLocks"));
 const AdminLateStatusAttempts = lazy(() => import("./pages/admin/LateStatusAttempts"));
+const IntegracaoHarveyCredito = lazy(() => import("./pages/admin/IntegracaoHarveyCredito"));
 const AdminAuditoriaTranscricoes = lazy(() => import("./pages/admin/AuditoriaTranscricoes"));
 const AdminRegrasProcesso = lazy(() => import("./pages/admin/RegrasProcesso"));
 const CallThresholdsConfig = lazy(() => import("./pages/admin/CallThresholdsConfig"));
@@ -428,6 +429,7 @@ const App = () => (
               <Route path="aprovacoes" element={<MinhasAprovacoes />} />
               <Route path="governanca/verificacao/:tipo/:id" element={<VerificacaoAssinatura />} />
               <Route path="admin/enviar-aviso" element={<RoleGuard allowedRoles={['admin']}><EnviarAviso /></RoleGuard>} />
+              <Route path="admin/integracoes/harvey-credito" element={<RoleGuard allowedRoles={['admin']}><IntegracaoHarveyCredito /></RoleGuard>} />
               <Route path="presenca-do-dia" element={<PresencaDoDia />} />
               <Route path="patrimonio" element={<ResourceGuard resource="patrimonio"><PatrimonioIndex /></ResourceGuard>} />
               <Route path="patrimonio/meus-equipamentos" element={<MyEquipmentPage />} />

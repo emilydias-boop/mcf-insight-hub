@@ -28877,10 +28877,6 @@ export type Database = {
         Returns: Json
       }
       harvey_credito_reprocessar: { Args: { _id?: string }; Returns: Json }
-      harvey_pode_ler_credito: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
       has_agenda_capability: {
         Args: { _capability: string; _user_id: string }
         Returns: boolean

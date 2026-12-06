@@ -413,6 +413,7 @@ export const menuItems: MenuItem[] = [
       { title: "Closers", url: "/crm/configurar-closers", requiredRoles: ["admin"] },
       { title: "Automações", url: "/admin/automacoes", requiredRoles: ["admin"] },
       { title: "Enviar aviso", url: "/admin/enviar-aviso", requiredRoles: ["admin"] },
+      { title: "Integração HARVEY — Crédito", url: "/admin/integracoes/harvey-credito", requiredRoles: ["admin"] },
       { title: "Cargos", url: "/admin/roles", requiredRoles: ["admin"] },
       { title: "Permissões", url: "/admin/permissoes", requiredRoles: ["admin"] },
       { title: "Produtos", url: "/admin/produtos", requiredRoles: ["admin"] },
