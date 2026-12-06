@@ -129,8 +129,21 @@ const ImportarNegocios = () => {
   });
 
   // Responsáveis da BU da pipeline escolhida na importação
-  const { data: buOpts, isLoading: usersLoading } = useBuOwnerOptions(selectedOriginId || null);
-  const activeUsers = buOpts;
+  const { data: buOpts, isLoading: buLoading } = useBuOwnerOptions(selectedOriginId || null);
+  const { data: legacyUsers, isLoading: legacyLoading } = useQuery({
+    queryKey: ['active-users-for-import'],
+    enabled: !selectedOriginId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, email')
+        .order('email');
+      if (error) throw error;
+      return data || [];
+    }
+  });
+  const activeUsers = selectedOriginId ? buOpts : legacyUsers?.map((u) => ({ ...u, full_name: null, tipo: undefined }));
+  const usersLoading = selectedOriginId ? buLoading : legacyLoading;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -427,7 +440,7 @@ const ImportarNegocios = () => {
             <Label htmlFor="owner-select" className="text-sm font-medium">
               Atribuir a (opcional)
             </Label>
-            <BuOwnerNotice options={buOpts} />
+            <BuOwnerNotice options={selectedOriginId ? buOpts : undefined} />
             <Select 
               value={selectedOwnerProfileId || ''} 
               onValueChange={(value) => {
@@ -443,7 +456,7 @@ const ImportarNegocios = () => {
               <SelectContent className={ownerContentClass}>
                 {activeUsers?.map(user => (
                   <SelectItem key={user.id} value={user.id} className={ownerItemClass}>
-                    <BuOwnerText name={user.full_name || user.email} email={user.email} label={user.fora_da_bu ? 'Fora da BU' : tipoLabel(user.tipo)} />
+                    <BuOwnerText name={user.full_name || user.email} email={user.email} label={user.tipo ? tipoLabel(user.tipo) : undefined} />
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Thobson — consultas originais restauradas sem pipeline nas quatro telas, inclusive duplicação (Git confirmou seleção antes do destino); testes isolados de consultas/alternância e regras BU aprovados, sem alterar BU/gatilhos/webhooks ou publicar.
 - [x] Thobson — textos completos nos seletores de responsável; navegador isolado 320/375/1280 e testes PostgreSQL aprovados. Exceções: nem todas as telas têm fallback sem pipeline; histórico registra service_role sem bloquear. Sem sessão real, dados alterados ou publicação; relatório docs/qa/responsavel-bu-2026-12-06.md.
 - [x] Thobson — Visão 360 autenticada: causa real era o domínio principal usando bundle anterior com selo por pontuação; banco testado como Thobson/authenticated retornou Daniel A/265 dias/consórcio. Interface de trabalho mostra Selo A, fatores reais e erro explícito sem fallback; UI simulada e build OK. Domínio principal não publicado, como solicitado.
 - [x] Thobson — vitalícios: cadastro ativo e piso A, A+ com investimento e adimplência, dica “Membro vitalício”; testes isolados OK; 134 vitalícios (52 A+/82 A), sem publicar.

@@ -9,7 +9,7 @@ Navegador isolado com os componentes reais e dados fictícios: 320/375/1280 px, 
 - SQL real consultado: crm_private.crm_owner_opcoes_ids filtra `tipo_calc IS NOT NULL OR _admin`. Pipeline sem BU mostra todos como `bu`, não como `fora`.
 - Teste PostgreSQL isolado das migrations reais: authenticated não-admin recebeu gerente/onboarding e zero fora; admin recebeu fora; pipeline sem BU recebeu todos.
 - OwnerChangeDialog, BulkTransferDialog e DealFormDialog mantêm consulta antiga quando originId/defaultOriginId vazio.
-- Não é verdade para todas as telas: BulkDistributeSdrsDialog (sem originIds nem originId), LeadDistributionConfig e ImportarNegocios ficam sem opções quando não há pipeline; DuplicateToInsideDialog exige pipeline antes de selecionar responsável. Não alterado neste ajuste visual.
+- Correção posterior às 22:24: o Git confirmou que a ausência de opções era regressão do filtro BU. BulkDistributeSdrsDialog (sem originIds nem originId), LeadDistributionConfig, ImportarNegocios e DuplicateToInsideDialog agora recuperam suas consultas exatas de `7a25a46d0^` quando não há pipeline. Duplicação antes permitia selecionar responsável antes do destino; isso foi restaurado, mantendo destino/estágio obrigatórios para confirmar.
 - Auditoria ignora service_role e auth.uid nulo; histórico gerente NÃO ignora service_role: registra trocas Pós-Venda. Ambos capturam exceções e retornam NEW. Teste isolado com tabelas de log removidas confirmou que a gravação segue funcionando.
 - Consulta direta à RPC na conexão disponível recusada por permissão; nenhuma sessão autenticada real foi usada. Não equivaler o teste isolado a um teste de produção.
 
@@ -47,3 +47,5 @@ supabase/migrations/20261206220132_d2cf1240-d6c9-41a6-8fd6-5531ad2872f4.sql
 ```
 
 Ajuste atual: somente apresentação dos seletores, teste isolado e documentação; nenhuma migration ou função existente alterada. Nada publicado; nenhum cartão real gravado.
+
+Correção posterior: teste `ownerLegacyFallback.test.ts` executa os componentes com hooks isolados, verifica vazio/nulo/ausente e a escolha entre lista antiga/BU mesmo com ambas em cache. Também executa as consultas com respostas simuladas e compara operações/resultados com o Git original (incluindo deduplicação da roleta, ordenação da duplicação e propagação de erro). Os testes PostgreSQL de BU/gatilhos continuam passando. Importação preserva exatamente `profiles.select('id, email').order('email')`: a consulta histórica não tinha filtro `access_status`, apesar do comentário “usuários ativos”. Não foram adicionadas regras novas. Sem chamadas ao banco real ou teste autenticado de distribuição/importação.

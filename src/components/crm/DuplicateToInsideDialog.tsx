@@ -31,10 +31,30 @@ export const DuplicateToInsideDialog = ({
 
   // Responsáveis da BU da pipeline de destino
   const { data: buOpts } = useBuOwnerOptions(selectedOrigin || null, open);
-  const sdrs = (buOpts || []).map((o) => ({
+  const { data: legacySdrs = [] } = useQuery({
+    queryKey: ['sdr-profiles-for-duplicate'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('user_id, role, profiles!user_roles_user_id_profiles_fkey(id, full_name, email)')
+        .in('role', ['sdr', 'closer', 'admin', 'manager']);
+      if (error) throw error;
+      return (data || [])
+        .filter((r: any) => r.profiles?.full_name)
+        .map((r: any) => ({
+          id: r.profiles.id as string,
+          name: r.profiles.full_name as string,
+          email: r.profiles.email as string,
+          role: r.role as string,
+        }))
+        .sort((a: any, b: any) => a.name.localeCompare(b.name));
+    },
+    enabled: open && !selectedOrigin,
+  });
+  const sdrs = selectedOrigin ? (buOpts || []).map((o) => ({
     id: o.id, name: o.full_name || o.email, email: o.email,
     role: o.fora_da_bu ? 'Fora da BU' : (tipoLabel(o.tipo) || o.role.split(',')[0] || '-'),
-  }));
+  })) : legacySdrs;
 
   // Fetch all pipelines (origins) — flattened
   const { data: originsTree } = useCRMOrigins();
@@ -110,10 +130,10 @@ export const DuplicateToInsideDialog = ({
 
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-foreground">Responsável</label>
-            <BuOwnerNotice options={buOpts} />
-            <Select value={selectedSdr} onValueChange={setSelectedSdr} disabled={!selectedOrigin}>
+            <BuOwnerNotice options={selectedOrigin ? buOpts : undefined} />
+            <Select value={selectedSdr} onValueChange={setSelectedSdr}>
               <SelectTrigger className={ownerTriggerClass}>
-                <SelectValue placeholder={selectedOrigin ? "Selecione o responsável..." : "Escolha a pipeline primeiro"} />
+                <SelectValue placeholder="Selecione o responsável..." />
               </SelectTrigger>
               <SelectContent className={ownerContentClass}>
                 {sdrs.map((sdr: any) => (

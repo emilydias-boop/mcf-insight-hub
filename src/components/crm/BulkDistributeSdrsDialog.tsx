@@ -52,13 +52,29 @@ export const BulkDistributeSdrsDialog = ({
   const [running, setRunning] = useState(false);
 
   // Lista filtrada pela BU de cada cartão selecionado (união se forem BUs diferentes)
-  const { data: buOpts, isLoading } = useBuOwnerOptionsMulti(
-    originIds && originIds.length > 0 ? originIds : [originId],
-    open,
-  );
+  const pipelineIds = originIds?.filter(Boolean).length ? originIds.filter(Boolean) : [originId].filter(Boolean);
+  const hasPipeline = pipelineIds.length > 0;
+  const { data: buOpts, isLoading: buLoading } = useBuOwnerOptionsMulti(pipelineIds, open);
+  const { data: legacySdrs = [], isLoading: legacyLoading } = useQuery({
+    queryKey: ['bulk-distribute-sdrs'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, user_roles!inner(role)')
+        .eq('access_status', 'ativo')
+        .in('user_roles.role', ['sdr', 'closer', 'coordenador', 'manager', 'admin'])
+        .order('full_name');
+      if (error) throw error;
+      return (data || []) as unknown as (SdrUser & { user_roles: any })[];
+    },
+    enabled: open && !hasPipeline,
+  });
+  const isLoading = hasPipeline ? buLoading : legacyLoading;
   const sdrs = useMemo<SdrUser[]>(
-    () => (buOpts || []).map((o) => ({ ...(o as any), full_name: o.full_name || o.email, fora: o.fora_da_bu }) as any),
-    [buOpts],
+    () => hasPipeline
+      ? (buOpts || []).map((o) => ({ ...o, full_name: o.full_name || o.email }))
+      : legacySdrs,
+    [hasPipeline, buOpts, legacySdrs],
   );
 
   useEffect(() => {
@@ -214,7 +230,7 @@ export const BulkDistributeSdrsDialog = ({
             </div>
           </div>
 
-          <BuOwnerNotice options={buOpts} />
+          <BuOwnerNotice options={hasPipeline ? buOpts : undefined} />
           <div className="h-56 min-w-0 overflow-y-auto border rounded-md">
             <div className="p-1">
               {isLoading ? (
