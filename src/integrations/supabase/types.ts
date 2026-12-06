@@ -14842,6 +14842,43 @@ export type Database = {
           },
         ]
       }
+      gerente_historico: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          contact_id: string | null
+          created_at: string
+          deal_id: string
+          gerente_anterior_id: string | null
+          gerente_novo_id: string | null
+          id: string
+          origem: string
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          contact_id?: string | null
+          created_at?: string
+          deal_id: string
+          gerente_anterior_id?: string | null
+          gerente_novo_id?: string | null
+          id?: string
+          origem?: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          contact_id?: string | null
+          created_at?: string
+          deal_id?: string
+          gerente_anterior_id?: string | null
+          gerente_novo_id?: string | null
+          id?: string
+          origem?: string
+        }
+        Relationships: []
+      }
       ghost_appointments_audit: {
         Row: {
           contact_email: string | null
@@ -28273,6 +28310,16 @@ export type Database = {
       generate_patrimonio_number: {
         Args: { p_tipo: Database["public"]["Enums"]["asset_type"] }
         Returns: string
+      }
+      gerente_primeiro_contato: {
+        Args: { _fim?: string; _inicio?: string }
+        Returns: {
+          clientes: number
+          com_contato: number
+          gerente: string
+          gerente_id: string
+          media_dias: number
+        }[]
       }
       get_a010_orphan_emails: {
         Args: { p_limit?: number; p_origin_id: string; p_since: string }
