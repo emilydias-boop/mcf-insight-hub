@@ -84,3 +84,13 @@ Entrega: tabela completa "bate / não bate / motivo", com a data do último even
 - hc_private.cliente_360_extra: acrescentar tipo/status de aporte, simulado e produtos_pos_entrada (nova chave JSON; as chaves existentes ficam iguais).
 - cliente_selo/índice: investimento por aporte só com status 'valido' (depende da sua decisão).
 - Credito360.tsx: filtro "Só pré-análise" no cliente, com numero_os nulo e tem_preanalise.
+
+## Ajustes aprovados (versão final)
+
+1. Gabarito: OS-01432, OS-01431, OS-00886, OS-01384 e OS-01959 ficam marcadas como "gabarito corrigido (HARVEY confirma o MCF Gestão)". "Trocas" = total de transferências de todas as OS do cliente. A Visão 360 mostra esse total e o número de cada OS. Conferir se o Daniel tem as 4 OS (OS-01564 como a mais recente) e explicar se faltar alguma. Investigar a fundo só Tiago Emanoel, Bruno Bastos e o produto de entrada dos 30.
+2. Investimento: só aportes "valido" contam. Os pendentes aparecem como "em andamento". Aplicar e informar, com os nomes, os clientes que mudarem de selo.
+3. Simulações: rótulo "simulação" e fora das contagens.
+4. Pendências: criar o status "ignorada", com motivo e autor, sem apagar nada. Aplicar a regra automática cpf_pos_venda a pré-análises e aportes. Nenhum outro vínculo ou "ignorada" automático: os casos de teste e os manuais ficam abertos, com o motivo sugerido no monitor.
+5. Crédito 360: filtro "Só pré-análise", colunas de validade e faixa e contador.
+6. Produtos após a entrada e cartas canceladas no ecossistema.
+Relatório final: tabela completa do gabarito, mudanças de selo e o que foi testado e o que não foi.
