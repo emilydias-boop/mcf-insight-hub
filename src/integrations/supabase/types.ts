@@ -15450,6 +15450,219 @@ export type Database = {
           },
         ]
       }
+      harvey_credito_eventos: {
+        Row: {
+          acao: string | null
+          de_nome: string | null
+          descricao: string | null
+          harvey_evento_id: string
+          harvey_os_id: string
+          id: string
+          interno: boolean | null
+          motivo: string | null
+          numero_os: string | null
+          ocorrido_em: string | null
+          para_nome: string | null
+          recebido_em: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao?: string | null
+          de_nome?: string | null
+          descricao?: string | null
+          harvey_evento_id: string
+          harvey_os_id: string
+          id?: string
+          interno?: boolean | null
+          motivo?: string | null
+          numero_os?: string | null
+          ocorrido_em?: string | null
+          para_nome?: string | null
+          recebido_em?: string
+          tipo: string
+        }
+        Update: {
+          acao?: string | null
+          de_nome?: string | null
+          descricao?: string | null
+          harvey_evento_id?: string
+          harvey_os_id?: string
+          id?: string
+          interno?: boolean | null
+          motivo?: string | null
+          numero_os?: string | null
+          ocorrido_em?: string | null
+          para_nome?: string | null
+          recebido_em?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      harvey_credito_os: {
+        Row: {
+          atribuido_em: string | null
+          atualizado_em_harvey: string | null
+          contact_id: string | null
+          cpf: string | null
+          criado_em_harvey: string | null
+          email: string | null
+          harvey_cliente_id: string | null
+          harvey_os_id: string
+          id: string
+          nome_cliente: string | null
+          numero_os: string | null
+          prazo_meses: number | null
+          recebido_em: string
+          responsavel_harvey_id: string | null
+          responsavel_nome: string | null
+          status: string | null
+          telefone: string | null
+          tipo_credito: string | null
+          updated_at: string
+          valor_imovel: number | null
+          valor_solicitado: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          atribuido_em?: string | null
+          atualizado_em_harvey?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          criado_em_harvey?: string | null
+          email?: string | null
+          harvey_cliente_id?: string | null
+          harvey_os_id: string
+          id?: string
+          nome_cliente?: string | null
+          numero_os?: string | null
+          prazo_meses?: number | null
+          recebido_em?: string
+          responsavel_harvey_id?: string | null
+          responsavel_nome?: string | null
+          status?: string | null
+          telefone?: string | null
+          tipo_credito?: string | null
+          updated_at?: string
+          valor_imovel?: number | null
+          valor_solicitado?: number | null
+        }
+        Update: {
+          atribuido_em?: string | null
+          atualizado_em_harvey?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          criado_em_harvey?: string | null
+          email?: string | null
+          harvey_cliente_id?: string | null
+          harvey_os_id?: string
+          id?: string
+          nome_cliente?: string | null
+          numero_os?: string | null
+          prazo_meses?: number | null
+          recebido_em?: string
+          responsavel_harvey_id?: string | null
+          responsavel_nome?: string | null
+          status?: string | null
+          telefone?: string | null
+          tipo_credito?: string | null
+          updated_at?: string
+          valor_imovel?: number | null
+          valor_solicitado?: number | null
+        }
+        Relationships: []
+      }
+      harvey_sync_pendencias: {
+        Row: {
+          candidatos: Json | null
+          cpf: string | null
+          criada_em: string
+          email: string | null
+          harvey_cliente_id: string | null
+          harvey_os_id: string | null
+          id: string
+          motivo: string
+          nome: string | null
+          recebido_id: string | null
+          resolvida_em: string | null
+          status: string
+          tentativas: number
+        }
+        ComputedFields: never
+        Insert: {
+          candidatos?: Json | null
+          cpf?: string | null
+          criada_em?: string
+          email?: string | null
+          harvey_cliente_id?: string | null
+          harvey_os_id?: string | null
+          id?: string
+          motivo: string
+          nome?: string | null
+          recebido_id?: string | null
+          resolvida_em?: string | null
+          status?: string
+          tentativas?: number
+        }
+        Update: {
+          candidatos?: Json | null
+          cpf?: string | null
+          criada_em?: string
+          email?: string | null
+          harvey_cliente_id?: string | null
+          harvey_os_id?: string | null
+          id?: string
+          motivo?: string
+          nome?: string | null
+          recebido_id?: string | null
+          resolvida_em?: string | null
+          status?: string
+          tentativas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "harvey_sync_pendencias_recebido_id_fkey"
+            columns: ["recebido_id"]
+            isOneToOne: false
+            referencedRelation: "harvey_sync_recebidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      harvey_sync_recebidos: {
+        Row: {
+          assinatura_ok: boolean
+          erro: string | null
+          id: string
+          payload: NonNullable<Json>
+          processado_em: string | null
+          recebido_em: string
+          status: string
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assinatura_ok?: boolean
+          erro?: string | null
+          id?: string
+          payload: NonNullable<Json>
+          processado_em?: string | null
+          recebido_em?: string
+          status?: string
+          tipo?: string | null
+        }
+        Update: {
+          assinatura_ok?: boolean
+          erro?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          processado_em?: string | null
+          recebido_em?: string
+          status?: string
+          tipo?: string | null
+        }
+        Relationships: []
+      }
       hubla_transaction_autolink_log: {
         Row: {
           attendee_id: string | null
@@ -28658,6 +28871,15 @@ export type Database = {
       gravar_snapshot_relatorio_diario: {
         Args: { p_data: string }
         Returns: number
+      }
+      harvey_credito_receber: {
+        Args: { _assinatura_ok?: boolean; _item: Json; _tipo: string }
+        Returns: Json
+      }
+      harvey_credito_reprocessar: { Args: { _id?: string }; Returns: Json }
+      harvey_pode_ler_credito: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       has_agenda_capability: {
         Args: { _capability: string; _user_id: string }
