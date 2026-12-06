@@ -63,7 +63,6 @@ Gerente, última OS, total de OS, status e analista batem com os dados gravados,
 | Alexandre Justo | status documentos_pendentes (gab. desistencia) | último evento 20/07; HARVEY pode não ter enviado a mudança |
 | Leonardo Melo | desistencia / Marceline (gab. em_analise / Vinicius) | mudança posterior ao gabarito? |
 | Magno Silva Colares | analista vazio (gab. Nathaly) | responsável não veio na OS |
-| Fernando Moraes de Melo Bondan | analista Marceline: bate | — |
 | Tiago Emanoel Souza Olivera | sem contato no CRM pelo nome | buscar por CPF/e-mail; pode ter outro nome cadastrado |
 | Bruno Bastos | OS presa a um contato diferente do contato com o mesmo nome | possível contato duplicado |
 | Joab | gerente Vitor | troca feita no teste da Sprint 3 (esperado) |
