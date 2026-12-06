@@ -27,7 +27,7 @@ export function CreditoPainel() {
       if (error) throw error; return data as Painel;
     },
   });
-  const selo = useQuery({ queryKey: ['credito-painel-selo'], staleTime: 600_000, queryFn: async () => { const { data, error } = await db.rpc('credito_painel_selo'); if (error) throw error; return data as { total: number; por_selo: Record<string, number> }; } });
+  const selo = useQuery({ queryKey: ['credito-painel-selo'], staleTime: 600_000, queryFn: async () => { const { data, error } = await db.rpc('credito_painel_selo'); if (error) throw error; return data as { total: number; por_selo: Record<string, number>; calculado_em: string } | null; } });
   const fn = q.data?.funil;
   const etapas: [string, number | undefined, string?][] = fn ? [
     ['Compra de entrada (A001–A009)', fn.entrada, 'Primeira compra sem reembolso no e-mail do contato'],
@@ -81,7 +81,7 @@ export function CreditoPainel() {
         <Card><CardHeader><CardTitle className="text-base">Distribuição por selo</CardTitle></CardHeader><CardContent>
           {selo.isLoading ? <Skeleton className="h-10" /> : selo.error ? <p className="text-destructive text-sm">{(selo.error as Error).message}</p> : (
             <div className="flex flex-wrap gap-3 text-sm">{['A+', 'A', 'B', 'C', 'D'].map((k) => <div key={k} className="rounded-lg border px-4 py-2"><div className="text-xs text-muted-foreground">Selo {k}</div><div className="text-lg font-semibold text-primary">{selo.data?.por_selo?.[k] ?? 0}</div></div>)}
-              <div className="self-center text-xs text-muted-foreground">{selo.data?.total} clientes com OS, pré-análise, aporte ou cadastro HARVEY</div></div>)}
+              <div className="self-center text-xs text-muted-foreground">{selo.data ? `${selo.data.total} clientes com OS, pré-análise, aporte ou cadastro HARVEY · calculado em ${new Date(selo.data.calculado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} (atualiza todo dia de madrugada)` : 'sem dado'}</div></div>)}
         </CardContent></Card>
       </>)}
     </div>

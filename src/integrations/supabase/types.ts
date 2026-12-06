@@ -11532,6 +11532,28 @@ export type Database = {
         }
         Relationships: []
       }
+      credito_selo_snapshot: {
+        Row: {
+          calculado_em: string
+          id: string
+          por_selo: NonNullable<Json>
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          calculado_em?: string
+          id?: string
+          por_selo: NonNullable<Json>
+          total: number
+        }
+        Update: {
+          calculado_em?: string
+          id?: string
+          por_selo?: NonNullable<Json>
+          total?: number
+        }
+        Relationships: []
+      }
       credito_vendas: {
         Row: {
           banco: string
