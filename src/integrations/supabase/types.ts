@@ -30834,6 +30834,10 @@ export type Database = {
         Args: { p_fim: string; p_ini: string }
         Returns: Json
       }
+      renovacao_oportunidades_lista: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reset_distribution_counters: {
         Args: { p_origin_id: string }
         Returns: undefined

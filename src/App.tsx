@@ -143,6 +143,7 @@ const ExamDetail = lazy(() => import("./pages/rh/ExamDetail"));
 // const Cobrancas = lazy(() => import("./pages/Cobrancas"));
 const FinanceiroAReceber = lazy(() => import("./pages/financeiro/AReceber"));
 const FinanceiroAReceberDetalhe = lazy(() => import("./pages/financeiro/AReceberDetalhe"));
+const RenovacaoOportunidades = lazy(() => import("./pages/financeiro/RenovacaoOportunidades"));
 const MeuRH = lazy(() => import("./pages/MeuRH"));
 const DocumentosInternos = lazy(() => import("./pages/DocumentosInternos"));
 const EnviarAviso = lazy(() => import("./pages/admin/EnviarAviso"));
@@ -426,6 +427,7 @@ const App = () => (
               */}
               <Route path="financeiro/a-receber" element={<ArAccessGuard><FinanceiroAReceber /></ArAccessGuard>} />
               <Route path="financeiro/a-receber/:id" element={<ArAccessGuard><FinanceiroAReceberDetalhe /></ArAccessGuard>} />
+              <Route path="financeiro/renovacoes" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador', 'financeiro']} matchAnyRole><RenovacaoOportunidades /></RoleGuard>} />
               
               <Route path="meu-rh" element={<MeuRH />} />
               <Route path="documentos-internos" element={<DocumentosInternos />} />

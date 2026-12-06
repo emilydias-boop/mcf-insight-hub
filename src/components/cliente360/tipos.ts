@@ -17,11 +17,12 @@ export interface Extra360 {
   jornada: { etapa_atual: string; historico: Record<string, string | null> } | null;
   negocios: Negocio[]; documentos: { id: string; nome: string | null; tipo: string | null; criado: string }[];
   interacoes_90d: number;
-  selo?: { selo: string; rotulo: string; motivo: string; harvey_ativo: boolean; tem_holding: boolean; tem_consorcio: boolean; em_dia: boolean; parcelas_vencidas: number; tem_os: boolean; tem_a003: boolean; dica?: string; dica_resumida?: string; cadastro_fonte?: 'harvey' | 'provisoria' } | null;
-  cadastro?: Cadastro | null; cartas?: Carta[];
+  selo?: { selo: string; rotulo: string; motivo: string; harvey_ativo: boolean; vitalicio?: boolean; tem_holding: boolean; tem_consorcio: boolean; em_dia: boolean; parcelas_vencidas: number; tem_os: boolean; tem_a003: boolean; dica?: string; dica_resumida?: string; cadastro_fonte?: 'harvey' | 'provisoria' } | null;
+  cadastro?: Cadastro | null; renovacao?: RenovacaoResumo | null; cartas?: Carta[];
   pesos: { fator: string; rotulo: string; peso: number }[] | null;
 }
 export interface Cadastro { fonte: 'harvey'; ativo: boolean; inativo: boolean; inativado_em: string | null; motivo_inativo: string | null; vitalicio: boolean; data_fim: string | null; dias_restantes: number | null; expirada_em: string | null; produto: string | null }
+export interface RenovacaoResumo { ativo: boolean; inativo: boolean; vitalicio: boolean; elegivel: boolean; inconsistencia: boolean; situacao: 'expirado' | 'inativo' | 'vence_90' | null; caso: 'inconsistencia' | 'renovou_e_expirou' | 'nunca_comprou' | 'renovacao_anterior' | 'nao_elegivel'; a006_em: string | null; expirada_em: string | null; dias_restantes: number | null }
 export interface Carta { id: string; grupo: string | null; cota: string | null; valor_credito: number | null; status: string | null; tipo_bem: 'imovel' | 'veiculo'; cancelada: boolean; cancelada_em: string | null; motivo_cancelamento: string | null; data_contratacao: string | null }
 export const TIPO_BEM = { imovel: 'Imóvel', veiculo: 'Veículo' } as const;
 export interface Evento { ts: string; tipo: string; bu: string; titulo: string; detalhe: string | null; ator: string | null; deal_id: string | null; }

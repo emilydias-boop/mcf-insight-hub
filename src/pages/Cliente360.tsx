@@ -15,9 +15,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import { EncaminharBuDialog } from '@/components/pos-venda/EncaminharBuDialog';
+import { CriarRenovacaoButton } from '@/components/cliente360/CriarRenovacaoButton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CreditoTab, compraEntrada, corStatusOS } from '@/components/cliente360/CreditoTab';
 import { brl, dt, mesAno, statusOS, type Dados360, type Extra360, type Evento, TIPO_BEM } from '@/components/cliente360/tipos';
-import { calcularIndice, PESOS_PADRAO, rotuloSaude } from '@/lib/indiceRelacionamento';
+import { calcularIndice, rotuloSaude } from '@/lib/indiceRelacionamento';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -83,8 +85,8 @@ export default function Cliente360() {
 
   if (!param && !email) return <Busca />;
   if (email && !param && resolvido.isSuccess && !resolvido.data) return <div className="p-8 text-muted-foreground">Nenhum contato do CRM encontrado com o e-mail {email}.</div>;
-  const err = dados.error ?? extra.error;
-  if (err) return <div className="p-8 text-destructive">{String((err as { message?: string }).message ?? '').replace(/^sem_permissao:\s*/, '')}</div>;
+  if (dados.error) return <div className="p-8 text-destructive">{String((dados.error as { message?: string }).message ?? '').replace(/^sem_permissao:\s*/, '')}</div>;
+  if (extra.error) return <div className="p-8"><Alert variant="destructive"><AlertTriangle /><AlertTitle>Não foi possível carregar o selo e o cadastro HARVEY</AlertTitle><AlertDescription>{String((extra.error as { message?: string }).message ?? 'Erro desconhecido').replace(/^sem_permissao:\s*/, '')}. A Visão 360 não usará o cálculo antigo como substituto.</AlertDescription></Alert></div>;
   if (!dados.data || !extra.data) return <div className="p-6 space-y-4"><Skeleton className="h-24" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
 
   return <div className="dark -m-4 md:-m-6 min-h-screen bg-background text-foreground p-4 md:p-6"><Visao d={dados.data} x={extra.data} eventos={linha.data ?? []} carregandoTl={linha.isLoading} /></div>;
@@ -141,7 +143,12 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const inicio = d.primeira_compra;
   const meses = inicio ? Math.max(0, Math.floor((Date.now() - new Date(inicio).getTime()) / (30.44 * 86400000))) : null;
   const tempo = meses == null ? 'sem dado' : meses >= 12 ? `${Math.floor(meses / 12)} ano(s) e ${meses % 12} mês(es)` : `${meses} mês(es)`;
-  const indice = calcularIndice(x.pesos?.length ? x.pesos : PESOS_PADRAO, { temHolding: x.selo ? x.selo.tem_holding : null, temConsorcio: x.selo ? x.selo.tem_consorcio : null, adimplencia, meses, harveyAtivo: x.selo ? x.selo.harvey_ativo : null });
+  const seloDisponivel = !!x.selo?.selo;
+  const indiceDisponivel = seloDisponivel && !!x.pesos?.length;
+  const indice = indiceDisponivel
+    ? calcularIndice(x.pesos!, { temHolding: x.selo!.tem_holding, temConsorcio: x.selo!.tem_consorcio, adimplencia, meses, harveyAtivo: x.selo!.harvey_ativo })
+    : { total: null, fatores: [] };
+  const erroIndice = !seloDisponivel ? 'O servidor não retornou o selo de perfil. O cálculo antigo foi desativado.' : !x.pesos?.length ? 'Os pesos do índice não foram carregados. O cálculo antigo foi desativado.' : null;
   const nota = x.selo?.selo ?? '—';
   const perfil = x.selo ? (['A+', 'A'].includes(x.selo.selo) ? x.selo.rotulo : `Perfil ${x.selo.selo}`) : null;
   const osAtual = x.os[0];
@@ -187,7 +194,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   ].filter(Boolean) as { k: string; motivo: string }[];
 
   const kpis = [
-    { i: HeartPulse, t: 'Saúde do Relacionamento', v: indice.total == null ? 'sem dado' : `${indice.total}/100`, s: `${rotuloSaude(indice.total)} · selo ${nota}`, bar: indice.total },
+    { i: HeartPulse, t: 'Saúde do Relacionamento', v: indice.total == null ? 'sem dado' : `${indice.total}/100`, s: indiceDisponivel ? `${rotuloSaude(indice.total)} · selo ${nota}` : 'Índice não calculado', bar: indice.total },
     { i: Wallet, t: 'Valor Total Investido', v: brl(investido), s: 'Compras sem reembolso + cartas + aportes' },
     { i: Package, t: 'Produtos Ativos', v: String(ativosQtd), s: `${ativosQtd} de ${adquiridos} adquiridos` },
     { i: Clock, t: 'Tempo de Relacionamento', v: tempo, s: inicio ? `Desde ${dt(inicio)}` : 'Sem compra registrada' },
@@ -197,6 +204,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   return (
     <div className="space-y-5">
       <Link to="/clientes/360" className="text-sm text-muted-foreground inline-flex items-center gap-1"><ArrowLeft className="h-4 w-4" />Buscar outro cliente</Link>
+      {erroIndice && <Alert variant="destructive"><AlertTriangle /><AlertTitle>Selo ou índice indisponível</AlertTitle><AlertDescription>{erroIndice}</AlertDescription></Alert>}
       <div className="flex flex-wrap items-start gap-4">
         <div className="relative">
           <div className="h-20 w-20 rounded-full border-2 border-primary flex items-center justify-center text-2xl font-semibold text-primary bg-card">{iniciais}</div>
@@ -257,7 +265,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
           <div className="space-y-4">
             <Card><CardHeader><CardTitle className="text-base">Índice de Relacionamento</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <Medidor valor={indice.total} rotulo={`Nota ${nota}`} sub={rotuloSaude(indice.total)} />
+                <Medidor valor={indice.total} rotulo={seloDisponivel ? `Selo ${nota}` : 'Selo indisponível'} sub={indiceDisponivel ? rotuloSaude(indice.total) : 'Índice não calculado'} />
                 <table className="w-full text-xs"><thead className="text-muted-foreground"><tr><th className="text-left py-1">Fator</th><th>Peso</th><th className="text-right">Score</th></tr></thead>
                   <tbody>{indice.fatores.map((f) => (<tr key={f.fator} className="border-t"><td className="py-1">{f.rotulo}</td>
                     <td className="text-center">{f.peso}%{f.score != null && Math.round(f.pesoEfetivo) !== Math.round(f.peso) ? ` (${Math.round(f.pesoEfetivo)}%)` : ''}</td>
@@ -443,6 +451,15 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
 
         <TabsContent value="oportunidades" className="mt-4 space-y-3">
           <div className="flex justify-end"><Button size="sm" disabled={!x.pos_venda_deal_id} onClick={() => setEncaminhar(true)}>Criar oportunidade</Button></div>
+          {x.renovacao?.elegivel && (
+            <Card><CardHeader><CardTitle className="text-base">Renovação do acesso (A006)</CardTitle></CardHeader>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-sm">
+                  <div className="font-medium">{x.renovacao.situacao === 'inativo' ? 'Cadastro inativo' : x.renovacao.situacao === 'expirado' ? 'Cadastro expirado' : `Acesso vence em ${x.renovacao.dias_restantes ?? '—'} dias`}</div>
+                  <div className="text-xs text-muted-foreground">Expiração: {dt(x.renovacao.expirada_em)}{x.renovacao.a006_em ? ` · última A006: ${dt(x.renovacao.a006_em)}` : ' · nunca comprou A006'}</div>
+                </div>
+                <CriarRenovacaoButton dealId={x.pos_venda_deal_id} />
+              </CardContent></Card>)}
           {canceladas.length > 0 && (
             <Card><CardHeader><CardTitle className="text-base">Possível reativação de carta</CardTitle></CardHeader>
               <CardContent className="overflow-x-auto"><table className="w-full text-sm">

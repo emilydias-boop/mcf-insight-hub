@@ -294,9 +294,10 @@ export const menuItems: MenuItem[] = [
     title: "Financeiro",
     icon: DollarSign,
     separator: true,
-    requiredRoles: ["admin"],
+    requiredRoles: ["admin", "manager", "coordenador", "financeiro"],
     items: [
       { title: "À Receber", url: "/financeiro/a-receber", requiredRoles: ["admin"] },
+      { title: "Oportunidades de Renovação", url: "/financeiro/renovacoes", requiredRoles: ["admin", "manager", "coordenador", "financeiro"] },
     ],
   },
 
