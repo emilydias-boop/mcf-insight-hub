@@ -58,3 +58,11 @@ export const diasEntre = (de?: string | null, ate?: string | null) => {
   const f = (d: string) => new Date(new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) + 'T00:00:00Z').getTime();
   return Math.round((f(ate) - f(de)) / 86400000);
 };
+
+export const statusAporte = (s?: string | null) => {
+  const v = (s ?? '').toLowerCase();
+  if (v === 'valido') return 'Válido';
+  if (v === 'pendente_assinatura') return 'Em andamento · aguardando assinatura';
+  if (v === 'assinado_pendente_pagamento') return 'Em andamento · aguardando pagamento';
+  return s ?? 'sem dado';
+};

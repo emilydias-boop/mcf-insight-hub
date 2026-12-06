@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { brl, dt, statusOS, FASES, type Extra360, type Dados360, type OS, type PreAnalise, type Titulo, diasEntre } from './tipos';
+import { brl, dt, statusOS, statusAporte, TIPO_BEM, FASES, type Extra360, type Dados360, type OS, type PreAnalise, type Titulo, diasEntre } from './tipos';
 
 const ENTRADA = ['A001', 'A003', 'A009'];
 export const compraEntrada = (titulos: Titulo[]) =>
@@ -87,8 +87,9 @@ function OsCard({ o }: { o: OS }) {
           contagem={o.eventos.length}
           rotulo={(n) => `${n} ${n === 1 ? 'evento' : 'eventos'}`}
           resumo={
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+            <div className="grid grid-cols-2 md:grid-cols-6 gap-3 text-sm">
               {linhaResumo('Analista', o.responsavel ?? 'sem dado')}
+              {linhaResumo('Trocas de responsável', String(o.eventos.filter((e) => e.tipo === 'transferencia').length))}
               {linhaResumo('Valor solicitado', o.valor_solicitado != null ? brl(o.valor_solicitado) : 'sem dado')}
               {linhaResumo('Valor do imóvel', o.valor_imovel != null ? brl(o.valor_imovel) : 'sem dado')}
               {linhaResumo('Prazo', o.prazo_meses ? `${o.prazo_meses} meses` : 'sem dado')}
@@ -115,6 +116,7 @@ function PreAnaliseItem({ p }: { p: PreAnalise }) {
   const comDado = detalhes.filter(([, v]) => v !== 'sem dado').length + (motivos.length ? 1 : 0);
   return (
     <div className="rounded-lg border p-3">
+      {p.simulado && <Badge variant="outline" className="mb-2 text-[10px]">simulação · não entra nas contagens</Badge>}
       <Recolhivel
         contagem={comDado}
         rotulo={(n) => `${n} ${n === 1 ? 'dado' : 'dados'}`}
@@ -139,6 +141,37 @@ function PreAnaliseItem({ p }: { p: PreAnalise }) {
         }
       />
     </div>
+  );
+}
+
+function Ecossistema({ d, x }: { d: Dados360; x: Extra360 }) {
+  const ent = compraEntrada(d.titulos);
+  const depois = d.titulos.filter((t) => !t.reembolsado && t.id !== ent?.id && t.sale_date && (!ent?.sale_date || t.sale_date >= ent.sale_date))
+    .sort((a, b) => (a.sale_date ?? '').localeCompare(b.sale_date ?? ''));
+  const cartas = x.cartas ?? [];
+  return (
+    <Card><CardHeader><CardTitle className="text-base">Ecossistema</CardTitle></CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        <div><div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Aportes na holding</div>
+          {x.aportes.length === 0 ? <p className="text-muted-foreground">Nenhum aporte.</p> : x.aportes.map((a) => (
+            <div key={a.id} className="flex flex-wrap justify-between gap-2 border-b py-1 last:border-0">
+              <span className="break-words">{brl(a.valor)} · {dt(a.data_aporte)} · {a.tipo ?? 'tipo sem dado'}</span>
+              <Badge variant="outline" className={(a.status ?? '') === 'valido' ? 'border-primary/40 text-primary' : ''}>{statusAporte(a.status)}</Badge></div>))}
+          {x.aportes.some((a) => (a.status ?? '') !== 'valido') && <p className="text-xs text-muted-foreground mt-1">Só aportes válidos contam como investimento; os demais estão em andamento.</p>}
+        </div>
+        <div><div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Cartas de consórcio</div>
+          {cartas.length === 0 ? <p className="text-muted-foreground">Nenhuma carta.</p> : cartas.map((c) => (
+            <div key={c.id} className="flex flex-wrap justify-between gap-2 border-b py-1 last:border-0">
+              <span className="break-words">{TIPO_BEM[c.tipo_bem]} · {c.grupo ?? '—'}/{c.cota ?? '—'} · {c.valor_credito != null ? brl(c.valor_credito) : 'sem dado'}</span>
+              <Badge variant="outline" className={c.cancelada ? 'border-destructive/40 text-destructive' : 'border-primary/40 text-primary'}>{c.cancelada ? 'CANCELADA' : 'ATIVA'}</Badge></div>))}
+        </div>
+        <div><div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Produtos após a entrada</div>
+          {depois.length === 0 ? <p className="text-muted-foreground">Nenhuma compra depois da entrada.</p> : depois.map((t) => (
+            <div key={t.id} className="flex flex-wrap justify-between gap-2 border-b py-1 last:border-0">
+              <span className="break-words">{t.product_code ?? t.product_name ?? 'sem dado'}{t.product_name && t.product_code ? ` · ${t.product_name}` : ''}</span>
+              <span className="text-muted-foreground">{dt(t.sale_date)}</span></div>))}
+        </div>
+      </CardContent></Card>
   );
 }
 
@@ -188,14 +221,16 @@ export function CreditoTab({ d, x }: { d: Dados360; x: Extra360 }) {
           )}
         </CardContent></Card>
 
+      {x.os.length > 0 && <p className="text-sm text-muted-foreground">{x.os.length} OS · {x.os.reduce((n, o) => n + o.eventos.filter((e) => e.tipo === 'transferencia').length, 0)} troca(s) de responsável no total (todas as OS)</p>}
       {x.os.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma OS de crédito no HARVEY para este cliente.</p>}
       {x.os.map((o) => <OsCard key={o.id} o={o} />)}
 
-      <Card><CardHeader><CardTitle className="text-base">Pré-análises</CardTitle></CardHeader>
+      <Card><CardHeader><CardTitle className="text-base">Pré-análises ({x.preanalises.filter((p) => !p.simulado).length}{x.preanalises.some((p) => p.simulado) ? ` + ${x.preanalises.filter((p) => p.simulado).length} simulação(ões)` : ''})</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {x.preanalises.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma pré-análise.</p>}
           {x.preanalises.map((p) => <PreAnaliseItem key={p.id} p={p} />)}
         </CardContent></Card>
+      <Ecossistema d={d} x={x} />
     </div>
   );
 }

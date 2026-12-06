@@ -4788,6 +4788,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bkp_selo_aporte_valido_20261206: {
+        Row: {
+          contact_id: string
+          nome: string | null
+          selo_antes: string | null
+          selo_depois: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id: string
+          nome?: string | null
+          selo_antes?: string | null
+          selo_depois?: string | null
+        }
+        Update: {
+          contact_id?: string
+          nome?: string | null
+          selo_antes?: string | null
+          selo_depois?: string | null
+        }
+        Relationships: []
+      }
       bkp_vinculo_deal_20260821: {
         Row: {
           consortium_card_id: string | null
@@ -15948,7 +15970,11 @@ export type Database = {
           harvey_cliente_id: string | null
           harvey_os_id: string | null
           id: string
+          ignorada_em: string | null
+          ignorada_por: string | null
           motivo: string
+          motivo_ignorada: string | null
+          motivo_sugerido: string | null
           nome: string | null
           recebido_id: string | null
           registro_id: string | null
@@ -15971,7 +15997,11 @@ export type Database = {
           harvey_cliente_id?: string | null
           harvey_os_id?: string | null
           id?: string
+          ignorada_em?: string | null
+          ignorada_por?: string | null
           motivo: string
+          motivo_ignorada?: string | null
+          motivo_sugerido?: never
           nome?: string | null
           recebido_id?: string | null
           registro_id?: string | null
@@ -15993,7 +16023,11 @@ export type Database = {
           harvey_cliente_id?: string | null
           harvey_os_id?: string | null
           id?: string
+          ignorada_em?: string | null
+          ignorada_por?: string | null
           motivo?: string
+          motivo_ignorada?: string | null
+          motivo_sugerido?: never
           nome?: string | null
           recebido_id?: string | null
           registro_id?: string | null
@@ -29330,6 +29364,10 @@ export type Database = {
       harvey_credito_reprocessar: { Args: { _id?: string }; Returns: Json }
       harvey_pendencia_candidatos: { Args: { _id: string }; Returns: Json }
       harvey_pendencia_criar_contato: { Args: { _id: string }; Returns: Json }
+      harvey_pendencia_ignorar: {
+        Args: { _id: string; _motivo: string }
+        Returns: undefined
+      }
       harvey_pendencia_vincular: {
         Args: { _contact_id: string; _id: string }
         Returns: Json

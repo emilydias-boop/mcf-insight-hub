@@ -1,3 +1,4 @@
+import { statusAporte } from '@/components/cliente360/tipos';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -130,7 +131,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const etiquetaCadastro = !cad ? null : cad.inativo ? `Inativa desde ${dt(cad.inativado_em)}` : cad.vitalicio ? 'Vitalício'
     : cad.ativo ? `Ativa · renova em ${cad.dias_restantes} dias` : `Expirada em ${dt(cad.expirada_em)}`;
   const ativos = d.titulos.filter((t) => !t.reembolsado);
-  const aportesValidos = x.aportes.filter((a) => (a.status ?? '').toLowerCase() !== 'cancelado');
+  const aportesValidos = x.aportes.filter((a) => (a.status ?? '').toLowerCase() === 'valido');
   const investido = ativos.reduce((s, t) => s + Number(t.contratado || 0), 0) + cotasValidas.reduce((s, c) => s + Number(c.valor_credito || 0), 0) + aportesValidos.reduce((s, a) => s + Number(a.valor || 0), 0);
   const club = x.negocios.filter((n) => /club|clube/i.test(n.pipeline ?? ''));
   const solar = x.negocios.filter((n) => /solar/i.test(n.pipeline ?? ''));
@@ -389,7 +390,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
             </CardContent></Card>))}
           {x.aportes.map((a) => (
             <Card key={a.id}><CardContent className="p-4 space-y-1">
-              <div className="flex justify-between"><span className="font-medium">Aporte holding · {a.tipo ?? 'sem dado'}</span><Badge variant="secondary">{a.status ?? 'sem dado'}</Badge></div>
+              <div className="flex justify-between"><span className="font-medium">Aporte holding · {a.tipo ?? 'sem dado'}</span><Badge variant="secondary">{statusAporte(a.status)}</Badge></div>
               <div className="text-xl font-semibold text-primary">{brl(a.valor)}</div>
               <div className="text-xs text-muted-foreground">aporte {dt(a.data_aporte)} · pago {dt(a.pago_em)}</div>
             </CardContent></Card>))}

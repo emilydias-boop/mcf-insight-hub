@@ -39,6 +39,11 @@ export function HarveyPendenciaDialog({ p, onClose }: { p: Pendencia; onClose: (
     mutationFn: async () => { const { data, error } = await db.rpc('harvey_pendencia_criar_contato', { _id: p.id }); if (error) throw error; return data; },
     onSuccess: () => fim('Contato criado e vinculado'), onError: (e: Error) => toast.error(e.message),
   });
+  const [motivoIgn, setMotivoIgn] = useState<string>(p.motivo_sugerido ?? '');
+  const ignorar = useMutation({
+    mutationFn: async () => { const { error } = await db.rpc('harvey_pendencia_ignorar', { _id: p.id, _motivo: motivoIgn }); if (error) throw error; },
+    onSuccess: () => fim('Pendência marcada como ignorada'), onError: (e: Error) => toast.error(e.message),
+  });
   const Contato = ({ c }: { c: any }) => (
     <div className="rounded-lg border p-3 space-y-2">
       <div className="flex justify-between gap-2"><div><div className="font-medium">{c.name}</div>
@@ -62,6 +67,13 @@ export function HarveyPendenciaDialog({ p, onClose }: { p: Pendencia; onClose: (
           {busca.isSuccess && !busca.data?.length && <p className="text-xs text-muted-foreground">Nenhum contato encontrado.</p>}
         </div>
         {!multi && <Button variant="outline" disabled={criar.isPending} onClick={() => criar.mutate()}>Criar contato a partir do HARVEY</Button>}
+        <div className="space-y-2 border-t pt-3">
+          <div className="text-sm font-medium">Ignorar pendência</div>
+          {p.motivo_sugerido && <p className="text-xs text-muted-foreground">Sugestão: {p.motivo_sugerido}</p>}
+          <Input placeholder="Motivo (obrigatório)" value={motivoIgn} onChange={(e) => setMotivoIgn(e.target.value)} />
+          <Button variant="outline" disabled={ignorar.isPending || !motivoIgn.trim()} onClick={() => ignorar.mutate()}>Marcar como ignorada</Button>
+          <p className="text-[11px] text-muted-foreground">Nada é apagado. Fica registrado quem ignorou e quando.</p>
+        </div>
       </DialogContent>
     </Dialog>
   );
