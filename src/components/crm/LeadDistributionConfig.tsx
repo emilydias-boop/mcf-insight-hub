@@ -28,6 +28,8 @@ import {
   DistributionConfigInput,
 } from '@/hooks/useLeadDistribution';
 import { toast } from 'sonner';
+import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
+import { BuOwnerNotice } from '@/components/crm/BuOwnerNotice';
 
 interface LocalConfig {
   user_email: string;
@@ -46,39 +48,14 @@ export const LeadDistributionConfig = ({ originId, originName }: LeadDistributio
   const [localConfigs, setLocalConfigs] = useState<LocalConfig[]>([]);
   const [hasChanges, setHasChanges] = useState(false);
 
-  // Buscar SDRs e Closers
-  const { data: availableUsers = [] } = useQuery({
-    queryKey: ["sdr-closer-users-distribution"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select(`
-          user_id,
-          role,
-          profiles:user_id (
-            id,
-            email,
-            full_name
-          )
-        `)
-        .in("role", ["sdr", "closer"]);
-      if (error) throw error;
-      
-      const uniqueUsers = new Map();
-      data?.forEach((item: any) => {
-        if (item.profiles?.email && !uniqueUsers.has(item.profiles.email)) {
-          uniqueUsers.set(item.profiles.email, {
-            email: item.profiles.email,
-            name: item.profiles.full_name || item.profiles.email,
-            role: item.role,
-          });
-        }
-      });
-      return Array.from(uniqueUsers.values());
-    },
-  });
+  // Responsáveis da BU da pipeline configurada
+  const { data: buOpts } = useBuOwnerOptions(originId);
+  const availableUsers = (buOpts || []).map((o) => ({
+    email: o.email,
+    name: o.full_name || o.email,
+    role: o.fora_da_bu ? 'Fora da BU' : (tipoLabel(o.tipo) || o.role.split(',')[0] || '-'),
+  }));
 
-  // Buscar configuração existente
   const { data: existingConfigs = [], isLoading } = useDistributionConfig(originId);
   const saveConfig = useSaveDistributionConfig();
   const resetCounters = useResetDistributionCounters();
@@ -199,6 +176,8 @@ export const LeadDistributionConfig = ({ originId, originName }: LeadDistributio
           {totalPercentage}%
         </Badge>
       </div>
+
+      <BuOwnerNotice options={buOpts} />
 
       {/* Ações */}
       <div className="flex gap-2 flex-wrap">

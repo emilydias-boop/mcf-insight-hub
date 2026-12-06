@@ -8,6 +8,7 @@ import { Loader2, FolderOutput, Users, AlertTriangle } from 'lucide-react';
 import { useCRMOrigins, useCRMStages } from '@/hooks/useCRMData';
 import { useDistributionConfig } from '@/hooks/useLeadDistribution';
 import { useQueryClient } from '@tanstack/react-query';
+import { useBuOwnerOptions } from '@/hooks/useBuOwnerOptions';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { LossReasonDialog } from './LossReasonDialog';
@@ -36,9 +37,17 @@ export const BulkMovePipelineDialog = ({
   const { data: distributionConfig } = useDistributionConfig(selectedOriginId || null);
   const queryClient = useQueryClient();
 
+  // Responsáveis permitidos pela BU da pipeline de DESTINO
+  const { data: buOpts } = useBuOwnerOptions(selectedOriginId || null, open);
+  const buEmails = useMemo(() => new Set((buOpts || []).filter(o => !o.fora_da_bu).map(o => o.email?.toLowerCase())), [buOpts]);
+  const configuredActive = useMemo(() => distributionConfig?.filter(c => c.is_active) || [], [distributionConfig]);
   const activeSDRs = useMemo(() => {
-    return distributionConfig?.filter(c => c.is_active) || [];
-  }, [distributionConfig]);
+    if (!buOpts) return configuredActive;
+    const isAdmin = buOpts.some(o => o.fora_da_bu);
+    // admin vê todos (com aviso); demais só a BU do destino
+    return isAdmin ? configuredActive : configuredActive.filter(c => buEmails.has(c.user_email?.toLowerCase()));
+  }, [configuredActive, buOpts, buEmails]);
+  const foraDaBu = useMemo(() => configuredActive.filter(c => buOpts && !buEmails.has(c.user_email?.toLowerCase())), [configuredActive, buOpts, buEmails]);
 
   const leadsPerSDR = activeSDRs.length > 0
     ? Math.floor(selectedDealIds.length / activeSDRs.length)
@@ -327,6 +336,14 @@ export const BulkMovePipelineDialog = ({
                 </label>
               </div>
 
+              {foraDaBu.length > 0 && (
+                <div className="flex items-start gap-2 text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/30 p-2 rounded">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                  {buOpts?.some(o => o.fora_da_bu)
+                    ? `Você é admin: a distribuição inclui ${foraDaBu.length} pessoa(s) de fora da BU da pipeline destino.`
+                    : `${foraDaBu.length} pessoa(s) da roleta são de outra BU e foram retiradas da distribuição.`}
+                </div>
+              )}
               {activeSDRs.length === 0 && (
                 <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/30 p-2 rounded">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />

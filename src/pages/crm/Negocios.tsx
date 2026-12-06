@@ -642,6 +642,14 @@ const Negocios = () => {
   };
   
   
+  // Pipelines dos cartões selecionados: effectiveOriginId é só a 1ª pipeline do grupo
+  const selectedOriginIds = useMemo(() => {
+    const ids = new Set<string>();
+    (dealsData || []).forEach((d: any) => { if (selectedDealIds.has(d.id) && d.origin_id) ids.add(d.origin_id); });
+    if (ids.size === 0 && selectedPipelineId) ids.add(selectedPipelineId); // grupo/pipeline como fallback
+    return Array.from(ids);
+  }, [dealsData, selectedDealIds, selectedPipelineId]);
+
   const filteredDeals = useMemo(() => {
     return (dealsData || []).filter((deal: any) => {
       if (!deal || !deal.id || !deal.name) return false;
@@ -1505,6 +1513,7 @@ const Negocios = () => {
         onOpenChange={setDistributeSdrsDialogOpen}
         selectedDealIds={Array.from(selectedDealIds)}
         originId={effectiveOriginId}
+        originIds={selectedOriginIds}
         onSuccess={handleClearSelection}
       />
 

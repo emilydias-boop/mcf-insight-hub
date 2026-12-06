@@ -12,6 +12,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, Search, Shuffle, Users } from 'lucide-react';
+import { useBuOwnerOptionsMulti, tipoLabel } from '@/hooks/useBuOwnerOptions';
+import { BuOwnerNotice } from '@/components/crm/BuOwnerNotice';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -22,6 +24,8 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   selectedDealIds: string[];
   originId?: string | null;
+  /** Pipelines dos cartões selecionados (preferido a originId) */
+  originIds?: string[];
   onSuccess: () => void;
 }
 
@@ -29,6 +33,7 @@ interface SdrUser {
   id: string;
   email: string;
   full_name: string | null;
+  tipo?: 'gerente' | 'onboarding' | 'bu' | 'fora';
 }
 
 export const BulkDistributeSdrsDialog = ({
@@ -36,6 +41,7 @@ export const BulkDistributeSdrsDialog = ({
   onOpenChange,
   selectedDealIds,
   originId,
+  originIds,
   onSuccess,
 }: Props) => {
   const qc = useQueryClient();
@@ -45,20 +51,15 @@ export const BulkDistributeSdrsDialog = ({
   const [shuffle, setShuffle] = useState(true);
   const [running, setRunning] = useState(false);
 
-  const { data: sdrs = [], isLoading } = useQuery({
-    queryKey: ['bulk-distribute-sdrs'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, email, full_name, user_roles!inner(role)')
-        .eq('access_status', 'ativo')
-        .in('user_roles.role', ['sdr', 'closer', 'coordenador', 'manager', 'admin'])
-        .order('full_name');
-      if (error) throw error;
-      return (data || []) as unknown as (SdrUser & { user_roles: any })[];
-    },
-    enabled: open,
-  });
+  // Lista filtrada pela BU de cada cartão selecionado (união se forem BUs diferentes)
+  const { data: buOpts, isLoading } = useBuOwnerOptionsMulti(
+    originIds && originIds.length > 0 ? originIds : [originId],
+    open,
+  );
+  const sdrs = useMemo<SdrUser[]>(
+    () => (buOpts || []).map((o) => ({ ...(o as any), full_name: o.full_name || o.email, fora: o.fora_da_bu }) as any),
+    [buOpts],
+  );
 
   useEffect(() => {
     if (!open) {
@@ -213,6 +214,7 @@ export const BulkDistributeSdrsDialog = ({
             </div>
           </div>
 
+          <BuOwnerNotice options={buOpts} />
           <ScrollArea className="h-56 border rounded-md">
             <div className="p-1">
               {isLoading ? (
@@ -236,6 +238,9 @@ export const BulkDistributeSdrsDialog = ({
                     <div className="flex-1 min-w-0">
                       <div className="text-sm truncate">
                         {s.full_name || s.email}
+                        {s.tipo && tipoLabel(s.tipo) && (
+                          <span className="ml-1 text-[10px] text-muted-foreground">· {tipoLabel(s.tipo)}</span>
+                        )}
                       </div>
                       <div className="text-[11px] text-muted-foreground truncate">
                         {s.email}

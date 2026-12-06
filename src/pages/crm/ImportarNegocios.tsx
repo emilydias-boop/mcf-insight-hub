@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
+import { BuOwnerNotice } from '@/components/crm/BuOwnerNotice';
 import { Upload, FileText, CheckCircle, XCircle, AlertCircle, Download, Loader2, ChevronDown } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -125,18 +127,9 @@ const ImportarNegocios = () => {
     }
   });
 
-  // Buscar usuários ativos para atribuição
-  const { data: activeUsers, isLoading: usersLoading } = useQuery({
-    queryKey: ['active-users-for-import'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, email')
-        .order('email');
-      if (error) throw error;
-      return data || [];
-    }
-  });
+  // Responsáveis da BU da pipeline escolhida na importação
+  const { data: buOpts, isLoading: usersLoading } = useBuOwnerOptions(selectedOriginId || null);
+  const activeUsers = buOpts;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -433,6 +426,7 @@ const ImportarNegocios = () => {
             <Label htmlFor="owner-select" className="text-sm font-medium">
               Atribuir a (opcional)
             </Label>
+            <BuOwnerNotice options={buOpts} />
             <Select 
               value={selectedOwnerProfileId || ''} 
               onValueChange={(value) => {
@@ -448,7 +442,7 @@ const ImportarNegocios = () => {
               <SelectContent>
                 {activeUsers?.map(user => (
                   <SelectItem key={user.id} value={user.id}>
-                    {user.email}
+                    {user.email}{user.fora_da_bu ? ' · Fora da BU' : tipoLabel(user.tipo) ? ` · ${tipoLabel(user.tipo)}` : ''}
                   </SelectItem>
                 ))}
               </SelectContent>

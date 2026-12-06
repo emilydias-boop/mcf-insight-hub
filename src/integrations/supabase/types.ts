@@ -28179,6 +28179,18 @@ export type Database = {
           tipo: string
         }[]
       }
+      crm_owner_opcoes_ids: {
+        Args: { _ids: string[] }
+        Returns: {
+          bus: string[]
+          email: string
+          fora_da_bu: boolean
+          full_name: string
+          id: string
+          role: string
+          tipo: string
+        }[]
+      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       deal_eh_pos_venda: { Args: { _deal_id: string }; Returns: boolean }
       deal_situacao_contrato: { Args: { p_deal_id: string }; Returns: Json }

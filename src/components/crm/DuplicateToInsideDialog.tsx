@@ -6,6 +6,8 @@ import { Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCRMOrigins } from '@/hooks/useCRMData';
+import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
+import { BuOwnerNotice } from '@/components/crm/BuOwnerNotice';
 
 interface DuplicateToInsideDialogProps {
   open: boolean;
@@ -26,27 +28,12 @@ export const DuplicateToInsideDialog = ({
   const [selectedStage, setSelectedStage] = useState('');
   const [selectedOrigin, setSelectedOrigin] = useState('');
 
-  // Fetch profiles with roles via join
-  const { data: sdrs = [] } = useQuery({
-    queryKey: ['sdr-profiles-for-duplicate'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_roles')
-        .select('user_id, role, profiles!user_roles_user_id_profiles_fkey(id, full_name, email)')
-        .in('role', ['sdr', 'closer', 'admin', 'manager']);
-      if (error) throw error;
-      return (data || [])
-        .filter((r: any) => r.profiles?.full_name)
-        .map((r: any) => ({
-          id: r.profiles.id as string,
-          name: r.profiles.full_name as string,
-          email: r.profiles.email as string,
-          role: r.role as string,
-        }))
-        .sort((a: any, b: any) => a.name.localeCompare(b.name));
-    },
-    enabled: open,
-  });
+  // Responsáveis da BU da pipeline de destino
+  const { data: buOpts } = useBuOwnerOptions(selectedOrigin || null, open);
+  const sdrs = (buOpts || []).map((o) => ({
+    id: o.id, name: o.full_name || o.email, email: o.email,
+    role: o.fora_da_bu ? 'Fora da BU' : (tipoLabel(o.tipo) || o.role.split(',')[0] || '-'),
+  }));
 
   // Fetch all pipelines (origins) — flattened
   const { data: originsTree } = useCRMOrigins();
@@ -122,9 +109,10 @@ export const DuplicateToInsideDialog = ({
 
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-foreground">Responsável</label>
-            <Select value={selectedSdr} onValueChange={setSelectedSdr}>
+            <BuOwnerNotice options={buOpts} />
+            <Select value={selectedSdr} onValueChange={setSelectedSdr} disabled={!selectedOrigin}>
               <SelectTrigger>
-                <SelectValue placeholder="Selecione o responsável..." />
+                <SelectValue placeholder={selectedOrigin ? "Selecione o responsável..." : "Escolha a pipeline primeiro"} />
               </SelectTrigger>
               <SelectContent>
                 {sdrs.map((sdr: any) => (
