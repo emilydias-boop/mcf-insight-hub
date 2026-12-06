@@ -31696,6 +31696,7 @@ export type Database = {
         | "assistente_administrativo"
         | "cobranca_consorcio"
         | "gerente_relacionamento"
+        | "moderador_sala_crise"
       asset_event_type:
         | "comprado"
         | "liberado"
@@ -32069,6 +32070,7 @@ export const Constants = {
         "assistente_administrativo",
         "cobranca_consorcio",
         "gerente_relacionamento",
+        "moderador_sala_crise",
       ],
       asset_event_type: [
         "comprado",
