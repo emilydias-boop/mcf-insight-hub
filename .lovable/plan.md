@@ -37,7 +37,7 @@ Regras mantidas: nada muda no funcionamento atual; Jornada pública, consulta po
 - Status: novo → delegado → em_tratativa → aguardando_cliente → resolvido → encerrado; reaberto volta para em_tratativa. Também existe mesclado.
 - Interações: nota, contato feito, ação tomada, com anexos. São só de inclusão; não há edição nem exclusão.
 - Histórico imutável em `sala_crise_eventos`, gravado por gatilho a cada mudança (quem, quando, de/para).
-- Prazo de solução com cor de SLA. A contagem pausa em "aguardando cliente"? É uma decisão sua; padrão proposto: não pausa.
+- Prazo de solução com cor de SLA. O SLA de solução pausa em "aguardando_cliente": tempo pausado acumulado em `sla_pausado_segundos`, `prazo_solucao` recalculado ao sair do status; indicadores de % dentro do SLA descontam a pausa.
 
 ### Encerramento e indicadores
 - Para resolver, são obrigatórios: causa raiz (catálogo + texto), solução aplicada, cliente satisfeito (sim/não/sem retorno, registrado pelo responsável ou moderador) e desfecho (retido/perdido/indefinido). O moderador ou o admin encerra.
@@ -45,7 +45,7 @@ Regras mantidas: nada muda no funcionamento atual; Jornada pública, consulta po
 
 ### Integração com o Cliente 360
 - Bloco "Sala de crise" e eventos na linha do tempo: todo leitor da Visão 360 vê protocolo, status, gravidade, BU e datas.
-- Descrição, interações e anexos ficam só para moderador, responsável, admin, manager e coordenador.
+- Descrição, interações e anexos ficam só para moderador, responsável, BU do responsável, admin, manager e coordenador.
 
 ### Permissões
 | Ação | Quem |
@@ -55,13 +55,13 @@ Regras mantidas: nada muda no funcionamento atual; Jornada pública, consulta po
 | Ver a fila completa | Moderador, admin |
 | Delegar, redelegar, mesclar, vincular cliente | Moderador, admin |
 | Tratar (interações, status até "resolvido") | Responsável delegado; moderador e admin |
-| Ver detalhe do caso | Moderador, admin, responsável, manager, coordenador |
+| Ver detalhe do caso (descrição, interações, anexos) | Moderador, admin, responsável, manager, coordenador e toda a BU do responsável (responsavel_bu = profiles.squad), só leitura |
 | Encerrar e reabrir | Moderador, admin |
 | Editar SLAs e catálogo de tipos | Admin |
 | Atribuir o papel de moderador | Admin |
 | Auditoria (eventos) | Leitura para moderador e admin; ninguém edita |
 
-A BU do responsável não recebe acesso automático, só o responsável nomeado. Se quiser que toda a BU veja, isso fica como opção.
+A BU do responsável vê, mas não edita; tratar continua restrito ao responsável nomeado, moderador e admin.
 
 ### Modelo de dados (aditivo)
 - Enum `app_role`: novo valor `moderador_sala_crise` (atribuído em `user_roles`, verificado com `has_role`).
@@ -113,7 +113,10 @@ A BU do responsável não recebe acesso automático, só o responsável nomeado.
   - Edge function `harvey-credito-sync`
 - Esta etapa: `/sala-crise`, `/sala-crise/caso/:id`, `/sala-crise/config`, `/reclamacao` e a edge function `sala-crise-publico`.
 
-## Decisões em aberto
-1. Pausar o SLA de solução em "aguardando cliente" (padrão: não pausa).
-2. Toda a BU do responsável vê o caso, ou só o responsável (padrão: só o responsável).
-3. Compradores do War Room sem contato aparecem na busca sem criar contato (padrão: sim).
+## Decisões tomadas
+1. SLA de solução pausa em "aguardando_cliente".
+2. Toda a BU do responsável vê o detalhe (só leitura).
+3. Compradores do War Room sem contato aparecem na busca como "Comprador sem contato no CRM", sem criar contato.
+
+## Relatório final deve incluir
+Números reais, testes por perfil, link público final (https://mcfgestao.com/reclamacao), o que não foi testado, confirmação de que nenhum selo mudou com o War Room e se o logo é da MCF Capital, com URL pública da imagem.
