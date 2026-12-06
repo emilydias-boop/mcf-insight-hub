@@ -54,4 +54,4 @@
 - HARVEY: ingest only harvey-credito-sync (HMAC)→hc_private; unmatched→harvey_sync_pendencias; seal=hc_private.cliente_selo; cadastro evaluated on read.
 - PV manager history: gerente_historico via error-swallowing PV trigger; backfill only real dates. Visão 360 phases via hc_private.cliente_gerente_onboarding (f7=1st OS, f8=1st aport); public jornada untouched.
 - Card owner options: useBuOwnerOptions→crm_owner_opcoes (BU via bu_origin_mapping); out-of-BU changes only logged, never blocked, to spare webhooks.
-- Owner pickers in bulk/import/roleta screens use useBuOwnerOptions(Multi) → crm_owner_opcoes(_ids), resolving pipelines or groups per selected card (union across BUs); Bulk move filters the destination roleta by BU without touching distribution configs.
+- Bulk/import/roleta owner pickers: useBuOwnerOptions(Multi), per-card pipelines, union across BUs.
