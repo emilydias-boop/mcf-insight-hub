@@ -1,0 +1,37 @@
+// Isolated PostgreSQL regression checks; never writes to the connected database.
+import { PGlite } from '@electric-sql/pglite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const db=new PGlite();
+const pv='b05a0000-0000-4000-8000-000000000002', manager='00000000-0000-4000-8000-000000000001', admin='00000000-0000-4000-8000-000000000002', gr='00000000-0000-4000-8000-000000000003', onboarding='00000000-0000-4000-8000-000000000004', other='00000000-0000-4000-8000-000000000005',unknown='00000000-0000-4000-8000-000000000009';
+await db.exec(`CREATE ROLE authenticated; CREATE ROLE service_role; CREATE ROLE anon; CREATE SCHEMA auth; CREATE SCHEMA crm_private; CREATE SCHEMA hc_private;
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('test.uid',true),'')::uuid$$;
+CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$SELECT current_setting('test.role',true)$$;
+CREATE TABLE profiles(id uuid,email text,full_name text,squad text[],access_status text);
+CREATE TABLE user_roles(user_id uuid,role text);
+CREATE FUNCTION has_role(u uuid,r text) RETURNS boolean LANGUAGE sql STABLE AS $$SELECT EXISTS(SELECT 1 FROM user_roles WHERE user_id=u AND role=r)$$;
+CREATE TABLE crm_origins(id uuid,group_id uuid); CREATE TABLE bu_origin_mapping(entity_type text,entity_id uuid,bu text);
+CREATE TABLE pos_venda_gerente_contato(profile_id uuid);
+INSERT INTO crm_origins VALUES('${pv}',null),('${unknown}',null); INSERT INTO bu_origin_mapping VALUES('origin','${pv}','pos_venda');
+INSERT INTO profiles VALUES('${gr}','gr@example.com','Gerente',ARRAY['pos_venda'],'ativo'),('${onboarding}','agenda@example.com','Onboarding',ARRAY['pos_venda'],'ativo'),('${other}','outside@example.com','Outra BU',ARRAY['credito'],'ativo');
+INSERT INTO user_roles VALUES('${admin}','admin'),('${manager}','manager'),('${gr}','gerente_relacionamento'),('${onboarding}','gerente_relacionamento'); INSERT INTO pos_venda_gerente_contato VALUES('${gr}');
+CREATE TABLE crm_deals(id uuid,contact_id uuid,origin_id uuid,owner_profile_id uuid);
+CREATE TABLE gerente_historico(deal_id uuid,contact_id uuid,gerente_anterior_id uuid,gerente_novo_id uuid,alterado_em timestamptz,alterado_por uuid,origem text);
+CREATE TABLE crm_owner_fora_bu_log(deal_id uuid,origin_id uuid,bus text[],owner_anterior uuid,owner_novo uuid,alterado_por uuid);
+`);
+const read=(f:string)=>readFileSync(new URL('../../supabase/migrations/'+f,import.meta.url),'utf8');
+await db.exec(read('20261206220132_d2cf1240-d6c9-41a6-8fd6-5531ad2872f4.sql'));
+const base=read('20261206215715_6f687a03-14a8-419e-8424-6e3636d8cc18.sql');
+await db.exec(base.match(/CREATE OR REPLACE FUNCTION public.crm_bus_da_origem[\s\S]*?\$\$;/)![0]);
+await db.exec(base.match(/CREATE OR REPLACE FUNCTION public.tg_crm_owner_fora_bu_log[\s\S]*?\$\$;/)![0]);
+const hist=read('20261206213649_a6a82891-fb31-46c0-b642-d5a1fe94110f.sql');
+await db.exec(hist.match(/CREATE OR REPLACE FUNCTION hc_private.tg_gerente_historico[\s\S]*?\$\$;/)![0]);
+await db.exec(`CREATE TRIGGER audit AFTER UPDATE ON crm_deals FOR EACH ROW EXECUTE FUNCTION tg_crm_owner_fora_bu_log(); CREATE TRIGGER hist AFTER UPDATE ON crm_deals FOR EACH ROW WHEN(NEW.origin_id='${pv}' AND OLD.owner_profile_id IS DISTINCT FROM NEW.owner_profile_id) EXECUTE FUNCTION hc_private.tg_gerente_historico();
+GRANT USAGE ON SCHEMA public,auth,crm_private,hc_private TO authenticated,service_role; GRANT SELECT ON profiles,user_roles,crm_origins,bu_origin_mapping,pos_venda_gerente_contato TO authenticated; GRANT SELECT,UPDATE ON crm_deals TO authenticated,service_role;
+INSERT INTO crm_deals VALUES('${unknown}',null,'${pv}','${gr}');`);
+async function login(id:string,role='authenticated'){await db.exec('RESET ROLE');await db.query("SELECT set_config('test.uid',$1,false),set_config('test.role',$2,false)",[id,role]);await db.exec('SET ROLE '+role);}
+await login(manager);let rows=(await db.query<any>('SELECT * FROM crm_owner_opcoes($1)',[pv])).rows;assert.equal(rows.length,2);assert.equal(rows.filter(r=>r.fora_da_bu||r.tipo==='fora').length,0);console.log('PASS authenticated não-admin: gerente + onboarding, 0 fora');
+await login(admin);rows=(await db.query<any>('SELECT * FROM crm_owner_opcoes($1)',[pv])).rows;assert.equal(rows.filter(r=>r.tipo==='fora').length,1);console.log('PASS admin: fora somente para admin');
+await login(manager);rows=(await db.query<any>('SELECT * FROM crm_owner_opcoes($1)',[unknown])).rows;assert.equal(rows.length,3);console.log('PASS pipeline sem BU: todos');
+await login('', 'service_role');await db.query('UPDATE crm_deals SET owner_profile_id=$1',[other]);await db.exec('RESET ROLE');assert.equal((await db.query<any>('SELECT count(*)::int n FROM crm_owner_fora_bu_log')).rows[0].n,0);assert.equal((await db.query<any>('SELECT count(*)::int n FROM gerente_historico')).rows[0].n,1);console.log('PASS service_role: auditoria ignora; histórico registra, sem bloquear');
+await db.exec('DROP TABLE crm_owner_fora_bu_log;DROP TABLE gerente_historico;');await login(manager);await db.query('UPDATE crm_deals SET owner_profile_id=$1',[gr]);assert.equal((await db.query<any>('SELECT owner_profile_id FROM crm_deals')).rows[0].owner_profile_id,gr);console.log('PASS falha dos dois logs não bloqueia cartão');await db.close();

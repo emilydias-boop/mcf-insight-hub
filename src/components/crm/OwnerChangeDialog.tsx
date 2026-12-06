@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { BuOwnerText } from "@/components/crm/BuOwnerText";
 import { Loader2, Search, User, ArrowRight } from "lucide-react";
 import { useTransferDealOwner } from "@/hooks/useLeadDistribution";
 import { useQuery } from "@tanstack/react-query";
@@ -132,7 +132,7 @@ export function OwnerChangeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-[calc(100vw-2rem)] sm:max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="h-5 w-5" />
@@ -152,7 +152,7 @@ export function OwnerChangeDialog({
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{currentOwner}</p>
+              <p className="text-sm font-medium whitespace-normal break-words [overflow-wrap:anywhere]">{currentOwner}</p>
               <p className="text-xs text-muted-foreground">Responsável atual</p>
             </div>
             <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -177,7 +177,7 @@ export function OwnerChangeDialog({
         </div>
 
         {/* User List */}
-        <ScrollArea className="h-[240px] rounded-md border">
+        <div className="h-[240px] min-w-0 overflow-y-auto rounded-md border">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -212,7 +212,7 @@ export function OwnerChangeDialog({
                         : "hover:bg-muted"
                     }`}
                   >
-                    <Avatar className="h-8 w-8">
+                    <Avatar className="h-8 w-8 shrink-0">
                       <AvatarFallback
                         className={`text-xs ${
                           isSelected ? "bg-primary text-primary-foreground" : "bg-muted"
@@ -222,26 +222,15 @@ export function OwnerChangeDialog({
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{user.name}</p>
-                      <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                      <BuOwnerText name={user.name} email={user.email} label={(user.tipo && tipoLabel(user.tipo as any)) || (user.role || "").toUpperCase()} />
+                      {isCurrent && <Badge variant="outline" className="mt-1 text-[10px]">Atual</Badge>}
                     </div>
-                    <Badge
-                      variant={user.role === "closer" ? "default" : "secondary"}
-                      className="text-[10px]"
-                    >
-                      {(user.tipo && tipoLabel(user.tipo as any)) || (user.role || "").toUpperCase()}
-                    </Badge>
-                    {isCurrent && (
-                      <Badge variant="outline" className="text-[10px]">
-                        Atual
-                      </Badge>
-                    )}
                   </button>
                 );
               })}
             </div>
           )}
-        </ScrollArea>
+        </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

@@ -1,3 +1,4 @@
+import { BuOwnerText, ownerTriggerClass, ownerContentClass, ownerItemClass } from '@/components/crm/BuOwnerText';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,7 @@ export const DuplicateToInsideDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-[calc(100vw-2rem)] sm:max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Duplicar para outra Pipeline</DialogTitle>
           <DialogDescription>
@@ -111,13 +112,13 @@ export const DuplicateToInsideDialog = ({
             <label className="text-sm font-medium text-foreground">Responsável</label>
             <BuOwnerNotice options={buOpts} />
             <Select value={selectedSdr} onValueChange={setSelectedSdr} disabled={!selectedOrigin}>
-              <SelectTrigger>
+              <SelectTrigger className={ownerTriggerClass}>
                 <SelectValue placeholder={selectedOrigin ? "Selecione o responsável..." : "Escolha a pipeline primeiro"} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={ownerContentClass}>
                 {sdrs.map((sdr: any) => (
-                  <SelectItem key={sdr.id} value={sdr.id}>
-                    {sdr.name} ({sdr.role})
+                  <SelectItem key={sdr.id} value={sdr.id} className={ownerItemClass}>
+                    <BuOwnerText name={sdr.name} email={sdr.email} label={sdr.role} />
                   </SelectItem>
                 ))}
               </SelectContent>

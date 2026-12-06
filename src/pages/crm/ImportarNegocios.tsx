@@ -1,3 +1,4 @@
+import { BuOwnerText, ownerTriggerClass, ownerContentClass, ownerItemClass } from '@/components/crm/BuOwnerText';
 import { useState, useEffect } from 'react';
 import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
 import { BuOwnerNotice } from '@/components/crm/BuOwnerNotice';
@@ -436,13 +437,13 @@ const ImportarNegocios = () => {
               }}
               disabled={isImporting}
             >
-              <SelectTrigger id="owner-select" className="w-full">
+              <SelectTrigger id="owner-select" className={ownerTriggerClass}>
                 <SelectValue placeholder={usersLoading ? "Carregando..." : "Selecione um responsável"} />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={ownerContentClass}>
                 {activeUsers?.map(user => (
-                  <SelectItem key={user.id} value={user.id}>
-                    {user.email}{user.fora_da_bu ? ' · Fora da BU' : tipoLabel(user.tipo) ? ` · ${tipoLabel(user.tipo)}` : ''}
+                  <SelectItem key={user.id} value={user.id} className={ownerItemClass}>
+                    <BuOwnerText name={user.full_name || user.email} email={user.email} label={user.fora_da_bu ? 'Fora da BU' : tipoLabel(user.tipo)} />
                   </SelectItem>
                 ))}
               </SelectContent>

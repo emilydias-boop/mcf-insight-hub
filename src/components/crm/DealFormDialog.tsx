@@ -1,3 +1,4 @@
+import { BuOwnerText, ownerTriggerClass, ownerContentClass, ownerItemClass } from '@/components/crm/BuOwnerText';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -340,14 +341,14 @@ export function DealFormDialog({
                   <FormLabel>Dono do negócio</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className={ownerTriggerClass}>
                         <SelectValue placeholder="Selecione o responsável" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className={ownerContentClass}>
                       {dealOwners.map((user: any) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          {user.full_name}{user.tipo && tipoLabel(user.tipo) ? ` · ${tipoLabel(user.tipo)}` : ''}
+                        <SelectItem key={user.id} value={user.id} className={ownerItemClass}>
+                          <BuOwnerText name={user.full_name || user.email} email={user.email} label={user.tipo ? tipoLabel(user.tipo) : undefined} />
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -1,3 +1,4 @@
+import { BuOwnerText, ownerTriggerClass, ownerContentClass, ownerItemClass } from '@/components/crm/BuOwnerText';
 import { useState } from 'react';
 import {
   Dialog,
@@ -82,7 +83,7 @@ export const BulkTransferDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-[calc(100vw-2rem)] sm:max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="h-5 w-5" />
@@ -103,23 +104,18 @@ export const BulkTransferDialog = ({
             </p>
           )}
           <Select value={selectedUser || ''} onValueChange={setSelectedUser}>
-            <SelectTrigger>
+            <SelectTrigger className={ownerTriggerClass}>
               <SelectValue placeholder="Selecione o responsável" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={ownerContentClass}>
               {loadingUsers ? (
                 <div className="flex items-center justify-center py-4">
                   <Loader2 className="h-4 w-4 animate-spin" />
                 </div>
               ) : (
                 availableUsers?.map((user: any) => (
-                  <SelectItem key={user.id} value={user.email}>
-                    <span className="flex items-center gap-2">
-                      {user.full_name || user.email}
-                      <span className="text-muted-foreground text-xs">
-                        ({(user.role || '').toUpperCase()})
-                      </span>
-                    </span>
+                  <SelectItem key={user.id} value={user.email} className={ownerItemClass}>
+                    <BuOwnerText name={user.full_name || user.email} email={user.email} label={user.role || ''} />
                   </SelectItem>
                 ))
               )}

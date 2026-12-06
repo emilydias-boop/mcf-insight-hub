@@ -1,3 +1,4 @@
+import { BuOwnerText } from '@/components/crm/BuOwnerText';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Dialog,
@@ -10,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, Search, Shuffle, Users } from 'lucide-react';
 import { useBuOwnerOptionsMulti, tipoLabel } from '@/hooks/useBuOwnerOptions';
 import { BuOwnerNotice } from '@/components/crm/BuOwnerNotice';
@@ -170,7 +170,7 @@ export const BulkDistributeSdrsDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-[calc(100vw-2rem)] sm:max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shuffle className="h-5 w-5" /> Distribuir entre SDRs
@@ -191,7 +191,7 @@ export const BulkDistributeSdrsDialog = ({
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-muted-foreground flex items-center gap-1">
               <Users className="h-3.5 w-3.5" />
               {pickedList.length} selecionado(s) · {filtered.length} disponíveis
@@ -215,7 +215,7 @@ export const BulkDistributeSdrsDialog = ({
           </div>
 
           <BuOwnerNotice options={buOpts} />
-          <ScrollArea className="h-56 border rounded-md">
+          <div className="h-56 min-w-0 overflow-y-auto border rounded-md">
             <div className="p-1">
               {isLoading ? (
                 <div className="text-center py-6 text-xs text-muted-foreground">
@@ -236,21 +236,13 @@ export const BulkDistributeSdrsDialog = ({
                       onCheckedChange={() => togglePick(s.id)}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm truncate">
-                        {s.full_name || s.email}
-                        {s.tipo && tipoLabel(s.tipo) && (
-                          <span className="ml-1 text-[10px] text-muted-foreground">· {tipoLabel(s.tipo)}</span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground truncate">
-                        {s.email}
-                      </div>
+                      <BuOwnerText name={s.full_name || s.email} email={s.email} label={s.tipo ? tipoLabel(s.tipo) : undefined} />
                     </div>
                   </label>
                 ))
               )}
             </div>
-          </ScrollArea>
+          </div>
 
           {pickedList.length > 0 && (
             <div className="bg-muted/50 rounded-md p-3 space-y-2">
@@ -264,7 +256,7 @@ export const BulkDistributeSdrsDialog = ({
                   return (
                     <span
                       key={s.id}
-                      className="inline-flex items-center gap-1 text-xs bg-background border rounded-full px-2 py-0.5"
+                      className="inline-flex max-w-full flex-wrap break-words [overflow-wrap:anywhere] items-center gap-1 text-xs bg-background border rounded-full px-2 py-0.5"
                     >
                       {s.full_name || s.email.split('@')[0]}
                       <span className="text-muted-foreground">({count})</span>

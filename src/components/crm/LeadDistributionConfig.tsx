@@ -1,3 +1,4 @@
+import { BuOwnerText, ownerTriggerClass, ownerContentClass, ownerItemClass } from '@/components/crm/BuOwnerText';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -182,18 +183,18 @@ export const LeadDistributionConfig = ({ originId, originName }: LeadDistributio
       {/* Ações */}
       <div className="flex gap-2 flex-wrap">
         <Select onValueChange={handleAddUser}>
-          <SelectTrigger className="w-[200px]">
+          <SelectTrigger className={`${ownerTriggerClass} w-full sm:w-80`}>
             <SelectValue placeholder="Adicionar usuário..." />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={ownerContentClass}>
             {availableToAdd.length === 0 ? (
               <div className="px-2 py-4 text-sm text-muted-foreground text-center">
                 Todos os usuários já foram adicionados
               </div>
             ) : (
               availableToAdd.map((user) => (
-                <SelectItem key={user.email} value={user.email}>
-                  {user.name} ({user.role})
+                <SelectItem key={user.email} value={user.email} className={ownerItemClass}>
+                  <BuOwnerText name={user.name} email={user.email} label={user.role} />
                 </SelectItem>
               ))
             )}
