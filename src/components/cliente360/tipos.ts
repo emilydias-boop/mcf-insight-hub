@@ -16,7 +16,9 @@ export interface Extra360 {
   pos_venda_deal_id: string | null; pos_venda_entrada: string | null; gerente_atribuido_em: string | null;
   jornada: { etapa_atual: string; historico: Record<string, string | null> } | null;
   negocios: Negocio[]; documentos: { id: string; nome: string | null; tipo: string | null; criado: string }[];
-  interacoes_90d: number; pesos: { fator: string; rotulo: string; peso: number }[] | null;
+  interacoes_90d: number;
+  selo?: { selo: string; rotulo: string; motivo: string; harvey_ativo: boolean; tem_holding: boolean; tem_consorcio: boolean; em_dia: boolean; parcelas_vencidas: number; tem_os: boolean; tem_a003: boolean } | null;
+  pesos: { fator: string; rotulo: string; peso: number }[] | null;
 }
 export interface Evento { ts: string; tipo: string; bu: string; titulo: string; detalhe: string | null; ator: string | null; deal_id: string | null; }
 

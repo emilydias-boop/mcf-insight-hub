@@ -52,3 +52,4 @@
 - Grouped Newcon boletos: consorcio_boleto_itens is the source of which installments a boleto pays; consorcio_boletos.card_id/installment_id keep the first item for legacy screens. Newcon boletos are written only via the registrar-boleto-newcon edge function (no messaging), and settling a grouped boleto is a manual, confirmed bulk update using dadosConfirmacaoManual.
 - Boletos do mês: read-only via invoker RPCs consorcio_boletos_vencimento(s); copy/open only.
 - HARVEY data enters only via harvey-credito-sync (HMAC) → hc_private; unmatched goes to harvey_sync_pendencias, resolved only by hc_private.aplicar_contato. Visão 360 reads it via cliente_360_extra.
+- Client profile seal (A+…D) is computed only in hc_private.cliente_selo and returned by cliente_360_extra, so the 360 page and bulk classification share one rule.

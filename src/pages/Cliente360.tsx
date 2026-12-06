@@ -134,8 +134,9 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const inicio = d.primeira_compra;
   const meses = inicio ? Math.max(0, Math.floor((Date.now() - new Date(inicio).getTime()) / (30.44 * 86400000))) : null;
   const tempo = meses == null ? 'sem dado' : meses >= 12 ? `${Math.floor(meses / 12)} ano(s) e ${meses % 12} mês(es)` : `${meses} mês(es)`;
-  const indice = calcularIndice(x.pesos?.length ? x.pesos : PESOS_PADRAO, { meses, investido: inicio || investido ? investido : null, produtos: ativosQtd, interacoes90d: x.interacoes_90d, adimplencia });
-  const perfil = indice.nota === 'A+' ? 'Cliente Premium' : indice.nota === 'A' ? 'Cliente Ouro' : null;
+  const indice = calcularIndice(x.pesos?.length ? x.pesos : PESOS_PADRAO, { temHolding: x.selo ? x.selo.tem_holding : null, temConsorcio: x.selo ? x.selo.tem_consorcio : null, adimplencia, meses, harveyAtivo: x.selo ? x.selo.harvey_ativo : null });
+  const nota = x.selo?.selo ?? '—';
+  const perfil = x.selo ? (['A+', 'A'].includes(x.selo.selo) ? x.selo.rotulo : `Perfil ${x.selo.selo}`) : null;
   const osAtual = x.os[0];
   const ent = compraEntrada(d.titulos);
 
@@ -179,7 +180,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   ].filter(Boolean) as { k: string; motivo: string }[];
 
   const kpis = [
-    { i: HeartPulse, t: 'Saúde do Relacionamento', v: indice.total == null ? 'sem dado' : `${indice.total}/100`, s: `${rotuloSaude(indice.total)} · nota ${indice.nota}`, bar: indice.total },
+    { i: HeartPulse, t: 'Saúde do Relacionamento', v: indice.total == null ? 'sem dado' : `${indice.total}/100`, s: `${rotuloSaude(indice.total)} · selo ${nota}`, bar: indice.total },
     { i: Wallet, t: 'Valor Total Investido', v: brl(investido), s: 'Compras sem reembolso + cartas + aportes' },
     { i: Package, t: 'Produtos Ativos', v: String(ativosQtd), s: `${ativosQtd} de ${adquiridos} adquiridos` },
     { i: Clock, t: 'Tempo de Relacionamento', v: tempo, s: inicio ? `Desde ${dt(inicio)}` : 'Sem compra registrada' },
@@ -192,7 +193,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
       <div className="flex flex-wrap items-start gap-4">
         <div className="relative">
           <div className="h-20 w-20 rounded-full border-2 border-primary flex items-center justify-center text-2xl font-semibold text-primary bg-card">{iniciais}</div>
-          {perfil && <Badge className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px]">{perfil}</Badge>}
+          {perfil && <Badge title={x.selo?.motivo} className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px]">{perfil}</Badge>}
         </div>
         <div className="space-y-2 flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap"><h1 className="text-3xl font-semibold">{d.contato.name}</h1>
@@ -247,7 +248,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
           <div className="space-y-4">
             <Card><CardHeader><CardTitle className="text-base">Índice de Relacionamento</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <Medidor valor={indice.total} rotulo={`Nota ${indice.nota}`} sub={rotuloSaude(indice.total)} />
+                <Medidor valor={indice.total} rotulo={`Nota ${nota}`} sub={rotuloSaude(indice.total)} />
                 <table className="w-full text-xs"><thead className="text-muted-foreground"><tr><th className="text-left py-1">Fator</th><th>Peso</th><th className="text-right">Score</th></tr></thead>
                   <tbody>{indice.fatores.map((f) => (<tr key={f.fator} className="border-t"><td className="py-1">{f.rotulo}</td>
                     <td className="text-center">{f.peso}%{f.score != null && Math.round(f.pesoEfetivo) !== Math.round(f.peso) ? ` (${Math.round(f.pesoEfetivo)}%)` : ''}</td>
