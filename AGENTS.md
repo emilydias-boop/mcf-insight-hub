@@ -55,5 +55,5 @@
 - PV manager history: gerente_historico via error-swallowing PV trigger; backfill only real dates. Visão 360 phases via hc_private.cliente_gerente_onboarding (f7=1st OS, f8=1st aport); public jornada untouched.
 - Card owner options: useBuOwnerOptions→crm_owner_opcoes (BU via bu_origin_mapping); out-of-BU changes only logged, never blocked, to spare webhooks.
 - Bulk/import/roleta owner pickers: useBuOwnerOptions(Multi), per-card pipelines, union across BUs.
-- Visão 360 read access uses c360_pode_ler (active user OR _c360_pode_ver) only inside cliente_360/cliente_360_extra/cliente_timeline; _c360_pode_ver stays unchanged for other callers. Edit actions are gated by c360_permissoes in UI and by guarded RPCs (c360_criar_renovacao) in DB.
-- Crédito 360 painel/alertas are read-only RPCs guarded by hc_private.pode_ler_credito; the selo distribution is a daily snapshot (credito_selo_snapshot, pg_cron 06:00 UTC) because per-contact selo takes ~40 s.
+- Visão 360 reads: c360_pode_ler (active user or _c360_pode_ver, which stays unchanged); edits gated by c360_permissoes + guarded RPCs.
+- Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
