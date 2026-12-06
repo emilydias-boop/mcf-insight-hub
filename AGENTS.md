@@ -27,7 +27,7 @@
 - CRM timeline, notes, and call history share presentation-only recording and note renderers under timeline/; data fetching and mutations stay in their original hooks so legacy tabs keep their behavior.
 - Deal drawer contact logging goes only through the registrar_contato RPC (src/components/crm/drawer/); next-action reminders come from the DB cron, so the front end never inserts into alertas for them.
 - CRM Overview classifies stage moves via src/lib/crmStageClassification.ts (metadata.to_stage_id > UUID to_stage > name resolved in crm_stages), because trigger rows store stage names.
-- Consórcio "Relatório da Cota" reads only through consorcio_relatorio_cota (shows only recorded data, never recomputes); outbound delivery to HARVEY goes only through the harvey-relatorio-cota edge function, logged one row per card+month in consorcio_harvey_envios to avoid duplicate sends.
+- Consórcio "Relatório da Cota" reads only through consorcio_relatorio_cota (shows only recorded data, never recomputes); outbound delivery to HARVEY goes only through the harvey-relatorio-cota edge function (one row per card+month in consorcio_harvey_envios, no duplicates).
 - Agenda grids/lists read briefing only via the batched useBriefingsResumo (one query per screen); full BriefingLeadCard/ResumoAnamneseCard mount only inside meeting details via MeetingBriefingSection, to avoid per-card fetches.
 - Daily presence/capacity is derived on read by capacidade_dia/equipe_agora from page_access_log plus leader corrections (presenca_correcoes); person exceptions live only in presenca_config_pessoas, so closer/sdr records are never edited for capacity rules. FinanceHub reads them only via the external-query whitelist.
 
@@ -52,4 +52,4 @@
 - Grouped Newcon boletos: consorcio_boleto_itens is the source of which installments a boleto pays; consorcio_boletos.card_id/installment_id keep the first item for legacy screens. Newcon boletos are written only via the registrar-boleto-newcon edge function (no messaging), and settling a grouped boleto is a manual, confirmed bulk update using dadosConfirmacaoManual.
 - Boletos do mês: read-only via invoker RPCs consorcio_boletos_vencimento(s); copy/open only.
 - HARVEY data enters only via harvey-credito-sync (HMAC) → hc_private; unmatched goes to harvey_sync_pendencias, resolved only by hc_private.aplicar_contato. Visão 360 reads it via cliente_360_extra.
-- Client profile seal (A+…D) is computed only in hc_private.cliente_selo and returned by cliente_360_extra, so the 360 page and bulk classification share one rule.
+- Client seal (A+…D): only hc_private.cliente_selo, via cliente_360_extra.
