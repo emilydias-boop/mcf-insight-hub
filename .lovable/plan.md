@@ -40,11 +40,12 @@ Crédito (squad credito): Fabio Motta (coordenador), Raquel Peclat, João Pedro,
 
 ## 3. Regras de borda
 
-- Pipeline sem BU: mostra todos, como hoje.
+- Pipeline sem BU (inclusive 00 - GERENTES DE RELACIONAMENTO e INSIDE SALES - VIVER DE ALUGUEL): mostra todos, como hoje.
 - Pipeline com duas BUs: une as pessoas das duas.
 - Dono atual de outra BU: aparece como valor atual, com aviso "fora da BU", mas não entre as opções.
 - Admin: vê todos, com aviso "Você está vendo pessoas de outras BUs"; as pessoas da BU vêm primeiro.
-- Pós-Venda: a lista mostra só os gerentes cadastrados com telefone (`pos_venda_gerente_contato`): William, Rebeca, Kalyanne e Vitor. A Karen não aparece, porque pela regra ela não é gerente. Os 39 cartões dela continuam com ela como valor atual, até alguém trocar.
+- Pós-Venda: a lista tem os 4 gerentes de `pos_venda_gerente_contato` (William, Rebeca, Kalyanne, Vitor) e a Karen, com o rótulo "Onboarding / agendadora". Ela recebe o cliente no onboarding e depois o cartão passa para o gerente. Na Visão 360 nada muda: ela continua sem contar como gerente de contas.
+- Critério da agendadora, sem nome fixo no código: perfil ativo com squad pos_venda e papel gerente_relacionamento que não está em `pos_venda_gerente_contato`. Hoje só a Karen atende a esse critério. A mesma regra vale para quem entrar nessa função no futuro.
 - Crédito: pessoas com squad credito (a Karen aparece aqui, porque também é do Crédito).
 - Demais BUs: pessoas ativas com aquele squad. Os SDR/Closer de hoje continuam aparecendo, desde que sejam da BU.
 - Pessoas sem BU (12): só aparecem para admin ou em pipeline sem BU. Proponho dar a BU certa a elas antes no RH/Usuários.
@@ -54,12 +55,12 @@ Crédito (squad credito): Fabio Motta (coordenador), Raquel Peclat, João Pedro,
 Proposta: uma validação leve que bloqueia só quando todas estas condições valem ao mesmo tempo: a troca é feita por um usuário logado na tela, sem service role; o usuário não é admin; a pipeline tem BU; o novo dono não é da BU. Webhooks, Edge Functions e a distribuição do Pós-Venda rodam pela service role ou dentro de gatilhos do servidor, então ficam de fora.
 
 Risco: a distribuição em massa e a roleta de outras BUs são chamadas por usuários logados que não são admin (coordenador). Se a roleta tiver alguém de fora da BU, o lote falharia. Por isso o plano é:
-1. Agora: filtro só na tela, e o gatilho em modo "registrar". Ele grava cada troca fora da BU numa tabela de auditoria nova, sem bloquear.
+1. Agora (aprovado): filtro só na tela, e o gatilho em modo "registrar". Ele grava cada troca fora da BU numa tabela de auditoria nova, sem bloquear.
 2. Depois de uma semana sem registros inesperados, ligar o bloqueio com sua aprovação.
 
 ## 5. Testes
 
-- Pós-Venda, cartão do Joab: a lista mostra só os 4 gerentes; a Karen não aparece; trocar para outro gerente atualiza a rastreabilidade da Visão 360.
+- Pós-Venda, cartão do Joab: a lista mostra os 4 gerentes e a Karen, com o rótulo "Onboarding / agendadora"; a rastreabilidade não a conta como gerente; trocar para outro gerente atualiza a rastreabilidade da Visão 360.
 - Cartão da BU Crédito (PIPELINE CRÉDITO IMOBILIÁRIO): só o time de crédito.
 - Cartão do Inside Sales (Incorporador): só a BU Incorporador; dono antigo de outra BU aparece como atual com aviso.
 - Admin: vê todos, com o aviso.
@@ -72,13 +73,8 @@ Não atrapalha: o ajuste só limita a escolha de responsável, não quem lê a V
 
 ## Detalhes técnicos
 
-- Novo hook `useBuOwnerOptions(originId)`: resolve a BU por origin → group em `bu_origin_mapping`, busca perfis ativos com `squad && bus`. No Pós-Venda, usa a interseção com `pos_venda_gerente_contato`. Admin recebe todos com `foraDaBu=true`. Função SQL invoker `crm_bus_da_origem(origin_id)` para uma resolução única.
+- Novo hook `useBuOwnerOptions(originId)`: resolve a BU por origin → group em `bu_origin_mapping`, busca perfis ativos com `squad && bus`. No Pós-Venda: gerentes = interseção com `pos_venda_gerente_contato`; agendadora = squad pos_venda + gerente_relacionamento fora dessa tabela (papel `onboarding`). Admin recebe todos com `foraDaBu=true`. Função SQL invoker `crm_bus_da_origem(origin_id)` para uma resolução única.
 - Os diálogos listados no item 2 passam a usar o hook, que recebe a origin do cartão ou do destino.
 - Migração aditiva: tabela `crm_owner_fora_bu_log` (deal, origem, antigo, novo, autor, quando), com RLS de leitura para gestão e grants; gatilho AFTER UPDATE OF owner_profile_id em crm_deals que nunca lança erro (EXCEPTION → ignora) e ignora a service role.
-- Regra no AGENTS.md: as opções de responsável vêm de `useBuOwnerOptions`; o Pós-Venda usa `pos_venda_gerente_contato`.
+- Regra no AGENTS.md: as opções de responsável vêm de `useBuOwnerOptions`; o Pós-Venda usa `pos_venda_gerente_contato` mais a agendadora derivada por dados.
 - Sem alterar a Jornada pública, a consulta por CPF nem os webhooks.
-
-## Decisões em aberto
-
-- Karen fora da lista do Pós-Venda (proposto) ou dentro?
-- Mostrar a lista completa para admin (proposto) ou filtrar também para admin?
