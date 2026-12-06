@@ -5881,6 +5881,34 @@ export type Database = {
           },
         ]
       }
+      cliente_indice_pesos: {
+        Row: {
+          fator: string
+          ordem: number
+          peso: number
+          rotulo: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          fator: string
+          ordem: number
+          peso: number
+          rotulo: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          fator?: string
+          ordem?: number
+          peso?: number
+          rotulo?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       clima_perguntas: {
         Row: {
           created_at: string
@@ -27643,6 +27671,7 @@ export type Database = {
         Returns: number
       }
       cliente_360: { Args: { _contact_id: string }; Returns: Json }
+      cliente_360_extra: { Args: { _contact_id: string }; Returns: Json }
       cliente_timeline: {
         Args: { _contact_id: string }
         Returns: {
@@ -27963,6 +27992,23 @@ export type Database = {
       corrigir_agendador_reuniao: {
         Args: { p_attendee_id: string; p_booked_by: string }
         Returns: Json
+      }
+      credito_360_lista: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          analista: string
+          contact_id: string
+          data_ref: string
+          entrada_em: string
+          faixa: string
+          gerente: string
+          nome: string
+          numero_os: string
+          produto_entrada: string
+          status_os: string
+          tem_preanalise: boolean
+          valor: number
+        }[]
       }
       credito_avancar_etapa: {
         Args: { p_acao: string; p_deal_id: string; p_motivo?: string }
