@@ -206,7 +206,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
           <div className="flex items-center gap-3 flex-wrap"><h1 className="text-3xl font-semibold">{d.contato.name}</h1>
             {d.pos_venda && <Badge variant="outline" className="border-primary/40 text-primary">Pós Venda · {d.pos_venda.stage_name}</Badge>}
             {etiquetaCadastro && <Badge variant="outline" title={cad?.produto ? `Assinatura liberada por ${cad.produto}` : undefined} className={cad?.ativo ? 'border-primary/40 text-primary' : 'border-amber-500/50 text-amber-500'}>Cadastro HARVEY: {etiquetaCadastro}</Badge>}</div>
-          {(x.selo?.dica ?? x.selo?.motivo) && <p className="text-xs text-muted-foreground">{perfil}: {x.selo?.dica ?? x.selo?.motivo}</p>}
+          {(x.selo?.dica ?? x.selo?.motivo) && <p className="text-xs text-muted-foreground">{perfil}: {x.selo?.dica_resumida ?? x.selo?.dica ?? x.selo?.motivo}</p>}
           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1"><Phone className="h-4 w-4" />{d.contato.phone ?? 'sem dado'}</span>
             <span className="flex items-center gap-1"><Mail className="h-4 w-4" />{d.contato.email ?? 'sem dado'}</span>

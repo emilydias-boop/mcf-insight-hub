@@ -17,7 +17,7 @@ export interface Extra360 {
   jornada: { etapa_atual: string; historico: Record<string, string | null> } | null;
   negocios: Negocio[]; documentos: { id: string; nome: string | null; tipo: string | null; criado: string }[];
   interacoes_90d: number;
-  selo?: { selo: string; rotulo: string; motivo: string; harvey_ativo: boolean; tem_holding: boolean; tem_consorcio: boolean; em_dia: boolean; parcelas_vencidas: number; tem_os: boolean; tem_a003: boolean; dica?: string; cadastro_fonte?: 'harvey' | 'provisoria' } | null;
+  selo?: { selo: string; rotulo: string; motivo: string; harvey_ativo: boolean; tem_holding: boolean; tem_consorcio: boolean; em_dia: boolean; parcelas_vencidas: number; tem_os: boolean; tem_a003: boolean; dica?: string; dica_resumida?: string; cadastro_fonte?: 'harvey' | 'provisoria' } | null;
   cadastro?: Cadastro | null; cartas?: Carta[];
   pesos: { fator: string; rotulo: string; peso: number }[] | null;
 }
