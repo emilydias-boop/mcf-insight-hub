@@ -48,9 +48,9 @@
 - Phase 5 signing (gov_assinatura_versoes/etapas) is started by triggers on submission and decided only through the gov-assinar edge function (password re-auth or Google account + explicit confirmation) calling the service-only gov_assinatura_decidir_servico; steps are sequential, one per person, and resubmission creates a new hashed version, so no client can approve directly.
 - Pós-Venda Backlog stage (b05a0001-...-000000000004) holds the 08/10 migrated portfolio for later reactivation; ingestion never targets it and it maps to the Novos licenciados Jornada phase, so backlog clients never look advanced.
 - Pós-Venda lost clients go to its 'Perdido' stage via MarkAsLostModal; DealKanbanBoard hides lost-status columns for that origin unless the Perdidos status filter is on, so other BUs' boards are unchanged.
-- Pós-Venda third-party cards come only from harvey-vinculo-terceiro (shared secret) via pv_private.registrar_vinculo_terceiro, logged in pos_venda_vinculos_terceiros; revocation never deletes cards.
+- Pós-Venda third-party cards come only from harvey-vinculo-terceiro via pv_private.registrar_vinculo_terceiro; revocation never deletes cards.
 - Grouped Newcon boletos: consorcio_boleto_itens is the source of which installments a boleto pays; consorcio_boletos.card_id/installment_id keep the first item for legacy screens. Newcon boletos are written only via the registrar-boleto-newcon edge function (no messaging), and settling a grouped boleto is a manual, confirmed bulk update using dadosConfirmacaoManual.
-- Boletos do mês: read-only via invoker RPCs consorcio_boletos_vencimento(s); copy/open only.
+- Boletos do mês: read-only invoker RPCs.
 - HARVEY data enters only via harvey-credito-sync (HMAC) → hc_private; unmatched → harvey_sync_pendencias, resolved by hc_private.aplicar_contato.
 - Client seal (A+…D): only hc_private.cliente_selo, via cliente_360_extra.
-- HARVEY cadastro status (cliente.cadastro.v1) is stored raw in harvey_cliente_cadastro and evaluated on read by hc_private.cadastro_status (São Paulo date), never persisted as active/inactive, so expiry needs no job.
+- HARVEY cadastro (harvey_cliente_cadastro) is evaluated on read by hc_private.cadastro_status, never stored as active.
