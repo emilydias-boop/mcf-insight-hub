@@ -51,5 +51,5 @@
 - Pós-Venda third-party cards come only from harvey-vinculo-terceiro (shared secret) via pv_private.registrar_vinculo_terceiro, logged in pos_venda_vinculos_terceiros; revocation never deletes cards.
 - Grouped Newcon boletos: consorcio_boleto_itens is the source of which installments a boleto pays; consorcio_boletos.card_id/installment_id keep the first item for legacy screens. Newcon boletos are written only via the registrar-boleto-newcon edge function (no messaging), and settling a grouped boleto is a manual, confirmed bulk update using dadosConfirmacaoManual.
 - Boletos do mês: read-only via invoker RPCs consorcio_boletos_vencimento(s); copy/open only.
-- HARVEY data enters only via harvey-credito-sync (HMAC) → hc_private; unmatched goes to harvey_sync_pendencias, resolved only by hc_private.aplicar_contato. Visão 360 reads it via cliente_360_extra.
+- HARVEY data enters only via harvey-credito-sync (HMAC) → hc_private; unmatched → harvey_sync_pendencias, resolved by hc_private.aplicar_contato.
 - Client seal (A+…D): only hc_private.cliente_selo, via cliente_360_extra.
