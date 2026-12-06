@@ -1,7 +1,8 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { brl, dt, statusOS, FASES, type Extra360, type Dados360, type Titulo } from './tipos';
+import { brl, dt, statusOS, FASES, type Extra360, type Dados360, type OS, type PreAnalise, type Titulo } from './tipos';
 
 const ENTRADA = ['A001', 'A003', 'A009'];
 export const compraEntrada = (titulos: Titulo[]) =>
@@ -20,6 +21,123 @@ function Etapa({ titulo, nome, data, extra }: { titulo: string; nome: string; da
       <div className="font-medium">{nome}</div>
       <div className="text-xs text-primary">{data}</div>
       {extra && <div className="text-xs text-muted-foreground">{extra}</div>}
+    </div>
+  );
+}
+
+/** Bloco de detalhes sempre recolhido: só a linha de resumo aparece, os detalhes abrem no clique. */
+function Recolhivel({ contagem, rotulo, resumo, detalhes }: {
+  contagem: number;
+  rotulo: (n: number) => string;
+  resumo: ReactNode;
+  detalhes: ReactNode;
+}) {
+  const [aberto, setAberto] = useState(false);
+  const id = useId();
+  return (
+    <div className="space-y-3">
+      {resumo}
+      {contagem > 0 ? (
+        <button
+          type="button"
+          onClick={() => setAberto((v) => !v)}
+          aria-expanded={aberto}
+          aria-controls={id}
+          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+        >
+          {aberto ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+          <span>{aberto ? 'Ocultar detalhes' : 'Clique para ver os detalhes'} <span className="text-muted-foreground">· {rotulo(contagem)}</span></span>
+        </button>
+      ) : (
+        <p className="text-xs text-muted-foreground">Sem eventos recebidos.</p>
+      )}
+      {aberto && <div id={id}>{detalhes}</div>}
+    </div>
+  );
+}
+
+const eventosDe = (o: OS) => (
+  <div className="space-y-2 border-l-2 border-primary/40 pl-4">
+    {o.eventos.map((e, i) => (
+      <div key={i} className="text-sm">
+        <div className="text-xs text-muted-foreground">{dt(e.ts, true)}{e.autor ? ` · ${e.autor}` : ''}</div>
+        {e.tipo === 'transferencia' ? (
+          <div className="flex items-center gap-2 flex-wrap"><Badge variant="outline" className="border-[hsl(var(--warning)/0.5)] text-[hsl(var(--warning))]">Troca de responsável</Badge>
+            {e.de ?? '—'} <ArrowRight className="h-3 w-3" /> {e.para ?? '—'}{e.motivo ? <span className="text-xs text-muted-foreground">· {e.motivo}</span> : null}</div>
+        ) : (
+          <div><span className="font-medium">{e.acao ? statusOS(e.acao).replace(/_/g, ' ') : 'Evento'}</span>{e.descricao ? <span className="text-muted-foreground"> — {e.descricao}</span> : null}</div>
+        )}
+      </div>))}
+  </div>
+);
+
+const linhaResumo = (rotulo: string, valor: ReactNode) => (
+  <div><div className="text-xs text-muted-foreground">{rotulo}</div>{valor}</div>
+);
+
+function OsCard({ o }: { o: OS }) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap">
+        <CardTitle className="text-base">{o.numero_os} · {o.tipo_credito ?? 'sem dado'}</CardTitle>
+        <Badge variant="outline" className={corStatusOS(o.status)}>{statusOS(o.status)}</Badge>
+      </CardHeader>
+      <CardContent>
+        <Recolhivel
+          contagem={o.eventos.length}
+          rotulo={(n) => `${n} ${n === 1 ? 'evento' : 'eventos'}`}
+          resumo={
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+              {linhaResumo('Analista', o.responsavel ?? 'sem dado')}
+              {linhaResumo('Valor solicitado', o.valor_solicitado != null ? brl(o.valor_solicitado) : 'sem dado')}
+              {linhaResumo('Valor do imóvel', o.valor_imovel != null ? brl(o.valor_imovel) : 'sem dado')}
+              {linhaResumo('Prazo', o.prazo_meses ? `${o.prazo_meses} meses` : 'sem dado')}
+              {linhaResumo('Aberta em', dt(o.criado_em))}
+            </div>
+          }
+          detalhes={eventosDe(o)}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+function PreAnaliseItem({ p }: { p: PreAnalise }) {
+  const vencida = p.expira_em && new Date(p.expira_em) < new Date();
+  const motivos = p.motivos ?? [];
+  const detalhes: [string, ReactNode][] = [
+    ['Score', p.score ?? 'sem dado'],
+    ['Taxa / prazo', p.taxa_anual != null ? `${(p.taxa_anual * 100).toFixed(2)}% a.a.` : 'sem dado'],
+    ['Renda considerada', p.renda_considerada != null ? brl(p.renda_considerada) : 'sem dado'],
+    ['Parcela máxima', p.parcela_max != null ? brl(p.parcela_max) : 'sem dado'],
+    ['Feita em', `${dt(p.criado_em)}${p.simulado ? ' (simulação)' : ''}`],
+  ];
+  const comDado = detalhes.filter(([, v]) => v !== 'sem dado').length + (motivos.length ? 1 : 0);
+  return (
+    <div className="rounded-lg border p-3">
+      <Recolhivel
+        contagem={comDado}
+        rotulo={(n) => `${n} ${n === 1 ? 'dado' : 'dados'}`}
+        resumo={
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+            <div><div className="text-xs text-muted-foreground">Faixa</div><span className="text-lg font-semibold text-primary">{p.faixa ?? 'sem dado'}</span></div>
+            {linhaResumo('Valor aprovado', p.valor_aprovado != null ? brl(p.valor_aprovado) : 'sem dado')}
+            {linhaResumo('Validade', <span className={vencida ? 'text-destructive' : ''}>{dt(p.expira_em)}{vencida ? ' · vencida' : ''}</span>)}
+          </div>
+        }
+        detalhes={
+          <div className="space-y-2 border-l-2 border-primary/40 pl-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+              {detalhes.map(([r, v]) => <div key={r}><div className="text-xs text-muted-foreground">{r}</div>{v}</div>)}
+            </div>
+            {motivos.length > 0 && (
+              <div className="text-sm"><div className="text-xs text-muted-foreground">Motivos</div>
+                <ul className="list-disc pl-4 text-muted-foreground">{motivos.map((m, i) => <li key={i}>{m}</li>)}</ul></div>
+            )}
+            {p.restricao_ativa && <div className="text-xs text-destructive">Restrição ativa no CPF</div>}
+          </div>
+        }
+      />
     </div>
   );
 }
@@ -49,50 +167,12 @@ export function CreditoTab({ d, x }: { d: Dados360; x: Extra360 }) {
         </CardContent></Card>
 
       {x.os.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma OS de crédito no HARVEY para este cliente.</p>}
-      {x.os.map((o) => (
-        <Card key={o.id}><CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap">
-          <CardTitle className="text-base">{o.numero_os} · {o.tipo_credito ?? 'sem dado'}</CardTitle>
-          <Badge variant="outline" className={corStatusOS(o.status)}>{statusOS(o.status)}</Badge>
-        </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-              <div><div className="text-xs text-muted-foreground">Analista</div>{o.responsavel ?? 'sem dado'}</div>
-              <div><div className="text-xs text-muted-foreground">Valor solicitado</div>{o.valor_solicitado != null ? brl(o.valor_solicitado) : 'sem dado'}</div>
-              <div><div className="text-xs text-muted-foreground">Valor do imóvel</div>{o.valor_imovel != null ? brl(o.valor_imovel) : 'sem dado'}</div>
-              <div><div className="text-xs text-muted-foreground">Prazo</div>{o.prazo_meses ? `${o.prazo_meses} meses` : 'sem dado'}</div>
-              <div><div className="text-xs text-muted-foreground">Aberta em</div>{dt(o.criado_em)}</div>
-            </div>
-            <div className="space-y-2 border-l-2 border-primary/40 pl-4">
-              {o.eventos.length === 0 && <p className="text-xs text-muted-foreground">Sem eventos recebidos.</p>}
-              {o.eventos.map((e, i) => (
-                <div key={i} className="text-sm">
-                  <div className="text-xs text-muted-foreground">{dt(e.ts, true)}{e.autor ? ` · ${e.autor}` : ''}</div>
-                  {e.tipo === 'transferencia' ? (
-                    <div className="flex items-center gap-2 flex-wrap"><Badge variant="outline" className="border-[hsl(var(--warning)/0.5)] text-[hsl(var(--warning))]">Troca de responsável</Badge>
-                      {e.de ?? '—'} <ArrowRight className="h-3 w-3" /> {e.para ?? '—'}{e.motivo ? <span className="text-xs text-muted-foreground">· {e.motivo}</span> : null}</div>
-                  ) : (
-                    <div><span className="font-medium">{e.acao ? statusOS(e.acao).replace(/_/g, ' ') : 'Evento'}</span>{e.descricao ? <span className="text-muted-foreground"> — {e.descricao}</span> : null}</div>
-                  )}
-                </div>))}
-            </div>
-          </CardContent></Card>))}
+      {x.os.map((o) => <OsCard key={o.id} o={o} />)}
 
       <Card><CardHeader><CardTitle className="text-base">Pré-análises</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {x.preanalises.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma pré-análise.</p>}
-          {x.preanalises.map((p) => {
-            const vencida = p.expira_em && new Date(p.expira_em) < new Date();
-            return (
-              <div key={p.id} className="rounded-lg border p-3 grid grid-cols-2 md:grid-cols-6 gap-3 text-sm">
-                <div><div className="text-xs text-muted-foreground">Faixa</div><span className="text-lg font-semibold text-primary">{p.faixa ?? 'sem dado'}</span></div>
-                <div><div className="text-xs text-muted-foreground">Valor aprovado</div>{p.valor_aprovado != null ? brl(p.valor_aprovado) : 'sem dado'}</div>
-                <div><div className="text-xs text-muted-foreground">Score</div>{p.score ?? 'sem dado'}</div>
-                <div><div className="text-xs text-muted-foreground">Taxa / prazo</div>{p.taxa_anual != null ? `${(p.taxa_anual * 100).toFixed(2)}% a.a.` : 'sem dado'} · {p.prazo_meses ?? '—'} m</div>
-                <div><div className="text-xs text-muted-foreground">Feita em</div>{dt(p.criado_em)}{p.simulado ? ' (simulação)' : ''}</div>
-                <div><div className="text-xs text-muted-foreground">Validade</div><span className={vencida ? 'text-destructive' : ''}>{dt(p.expira_em)}{vencida ? ' · vencida' : ''}</span></div>
-                {p.restricao_ativa && <div className="col-span-full text-xs text-destructive">Restrição ativa no CPF</div>}
-              </div>);
-          })}
+          {x.preanalises.map((p) => <PreAnaliseItem key={p.id} p={p} />)}
         </CardContent></Card>
     </div>
   );
