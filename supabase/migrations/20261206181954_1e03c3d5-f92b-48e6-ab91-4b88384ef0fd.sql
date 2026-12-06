@@ -1,0 +1,12 @@
+DROP INDEX IF EXISTS public.harvey_credito_os_cli_idx;
+ALTER FUNCTION public.harvey_pendencia_candidatos(uuid) SET SCHEMA hc_private;
+ALTER FUNCTION public.harvey_buscar_contatos(text) SET SCHEMA hc_private;
+ALTER FUNCTION public.harvey_pendencia_vincular(uuid,uuid) SET SCHEMA hc_private;
+ALTER FUNCTION public.harvey_pendencia_criar_contato(uuid) SET SCHEMA hc_private;
+GRANT USAGE ON SCHEMA hc_private TO authenticated;
+CREATE FUNCTION public.harvey_pendencia_candidatos(_id uuid) RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path TO 'public' AS $$ SELECT hc_private.harvey_pendencia_candidatos(_id) $$;
+CREATE FUNCTION public.harvey_buscar_contatos(_q text) RETURNS TABLE(id uuid, name text, email text, phone text, cpf text, created_at timestamptz) LANGUAGE sql STABLE SECURITY INVOKER SET search_path TO 'public' AS $$ SELECT * FROM hc_private.harvey_buscar_contatos(_q) $$;
+CREATE FUNCTION public.harvey_pendencia_vincular(_id uuid, _contact_id uuid) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path TO 'public' AS $$ SELECT hc_private.harvey_pendencia_vincular(_id,_contact_id) $$;
+CREATE FUNCTION public.harvey_pendencia_criar_contato(_id uuid) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path TO 'public' AS $$ SELECT hc_private.harvey_pendencia_criar_contato(_id) $$;
+REVOKE ALL ON FUNCTION public.harvey_pendencia_candidatos(uuid), public.harvey_buscar_contatos(text), public.harvey_pendencia_vincular(uuid,uuid), public.harvey_pendencia_criar_contato(uuid) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.harvey_pendencia_candidatos(uuid), public.harvey_buscar_contatos(text), public.harvey_pendencia_vincular(uuid,uuid), public.harvey_pendencia_criar_contato(uuid) TO authenticated;
