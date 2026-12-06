@@ -240,7 +240,16 @@ export const menuItems: MenuItem[] = [
     items: [
       { title: "Painel Comercial", url: "/credito/painel-comercial" },
       { title: "CRM", url: "/credito/crm" },
+      { title: "Crédito 360", url: "/credito/360" },
     ],
+  },
+
+  // Crédito 360 para membros da BU Crédito
+  {
+    title: "Crédito 360",
+    url: "/credito/360",
+    icon: BarChart3,
+    requiredBU: ["credito"],
   },
 
   // BU - PÓS VENDA (criada 2026-10-08)

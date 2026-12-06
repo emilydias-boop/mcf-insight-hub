@@ -6,6 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
+import { HarveyPendenciaDialog, motivoSimples } from "@/components/admin/HarveyPendenciaDialog";
 
 const db = supabase as any;
 const STATUS = ["ok", "pendente", "adiado", "erro"] as const;
@@ -14,6 +16,7 @@ const cor = (s: string) => (s === "ok" ? "default" : s === "erro" ? "destructive
 
 export default function IntegracaoHarveyCredito() {
   const qc = useQueryClient();
+  const [abrir, setAbrir] = useState<any>(null);
 
   const contagens = useQuery({
     queryKey: ["harvey-sync-contagens"],
@@ -100,7 +103,7 @@ export default function IntegracaoHarveyCredito() {
           {pendencias.data?.length ? (
             <Table>
               <TableHeader><TableRow>
-                <TableHead>Cliente</TableHead><TableHead>CPF / e-mail</TableHead><TableHead>OS</TableHead>
+                <TableHead>Cliente</TableHead><TableHead>CPF / e-mail</TableHead><TableHead>Registro</TableHead>
                 <TableHead>Motivo</TableHead><TableHead>Tentativas</TableHead><TableHead>Criada</TableHead><TableHead />
               </TableRow></TableHeader>
               <TableBody>
@@ -108,14 +111,12 @@ export default function IntegracaoHarveyCredito() {
                   <TableRow key={p.id}>
                     <TableCell>{p.nome ?? "—"}</TableCell>
                     <TableCell className="text-xs">{p.cpf ?? "—"}<br />{p.email ?? ""}</TableCell>
-                    <TableCell className="text-xs">{p.harvey_os_id}</TableCell>
-                    <TableCell>
-                      {p.motivo === "multiplos_candidatos" ? `Vários contatos (${(p.candidatos ?? []).length})` : "Sem contato no CRM"}
-                    </TableCell>
+                    <TableCell className="text-xs">{p.tipo_registro === "os" ? "OS" : p.tipo_registro === "preanalise" ? "Pré-análise" : "Aporte"}<br />{p.registro_id}</TableCell>
+                    <TableCell className="max-w-xs text-xs">{motivoSimples(p)}</TableCell>
                     <TableCell>{p.tentativas}</TableCell>
                     <TableCell className="text-xs">{fmt(p.criada_em)}</TableCell>
                     <TableCell>
-                      <Button size="sm" variant="outline" disabled={reprocessar.isPending} onClick={() => reprocessar.mutate(p.id)}>Reprocessar</Button>
+                      <div className="flex gap-2"><Button size="sm" onClick={() => setAbrir(p)}>Resolver</Button><Button size="sm" variant="outline" disabled={reprocessar.isPending} onClick={() => reprocessar.mutate(p.id)}>Reprocessar</Button></div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -147,6 +148,7 @@ export default function IntegracaoHarveyCredito() {
           ) : <p className="text-sm text-muted-foreground">Nenhum aviso recebido ainda.</p>}
         </CardContent>
       </Card>
+      {abrir && <HarveyPendenciaDialog p={abrir} onClose={() => setAbrir(null)} />}
     </div>
   );
 }

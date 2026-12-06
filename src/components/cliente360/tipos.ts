@@ -1,0 +1,39 @@
+export interface Titulo { id: string; product_code: string | null; product_name: string | null; sale_date: string | null; contratado: number; pago: number; n_parc: number; n_pagas: number; n_atras: number; prox: string | null; reembolsado: boolean; }
+export interface Cota { id: string; grupo: string | null; cota: string | null; valor_credito: number | null; status: string | null; data_contratacao: string | null; n_pagas: number; n_atras: number; prox: string | null; }
+export interface Dados360 {
+  contato: { id: string; name: string; email: string | null; phone: string | null; created_at: string; tags: string[] | null };
+  registros_unificados: number; primeiro_contato: string | null; primeira_compra: string | null;
+  sdr: string | null; closer: string | null; pos_venda: { id: string; stage_name: string; gerente: string | null } | null;
+  titulos: Titulo[]; cotas: Cota[]; creditos: { id: string; banco: string; modalidade: string; valor_credito: number; status: string; data_assinatura: string }[];
+}
+export interface EventoOS { tipo: string; acao: string | null; descricao: string | null; de: string | null; para: string | null; motivo: string | null; autor: string | null; ts: string | null }
+export interface OS { id: string; numero_os: string | null; tipo_credito: string | null; status: string | null; valor_solicitado: number | null; valor_imovel: number | null; prazo_meses: number | null; responsavel: string | null; atribuido_em: string | null; criado_em: string | null; atualizado_em: string | null; eventos: EventoOS[] }
+export interface PreAnalise { id: string; faixa: string | null; score: number | null; valor_aprovado: number | null; taxa_anual: number | null; prazo_meses: number | null; parcela_max: number | null; renda_considerada: number | null; restricao_ativa: boolean | null; motivos: string[] | null; simulado: boolean | null; expira_em: string | null; criado_em: string | null }
+export interface Aporte { id: string; investimento_id: string | null; valor: number | null; data_aporte: string | null; tipo: string | null; status: string | null; assinado_em: string | null; pago_em: string | null }
+export interface Negocio { id: string; pipeline: string | null; etapa: string | null; valor: number | null; dono: string | null; criado: string; atualizado: string; arquivado: boolean }
+export interface Extra360 {
+  os: OS[]; preanalises: PreAnalise[]; aportes: Aporte[];
+  pos_venda_deal_id: string | null; pos_venda_entrada: string | null; gerente_atribuido_em: string | null;
+  jornada: { etapa_atual: string; historico: Record<string, string | null> } | null;
+  negocios: Negocio[]; documentos: { id: string; nome: string | null; tipo: string | null; criado: string }[];
+  interacoes_90d: number; pesos: { fator: string; rotulo: string; peso: number }[] | null;
+}
+export interface Evento { ts: string; tipo: string; bu: string; titulo: string; detalhe: string | null; ator: string | null; deal_id: string | null; }
+
+export const brl = (v: number | null | undefined) => (Number(v ?? 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+export const dt = (d?: string | null, hora = false) =>
+  d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleString('pt-BR', hora
+    ? { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+    : { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }) : 'sem dado';
+export const mesAno = (d?: string | null) => d ? new Date(d).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' }) : 'sem dado';
+
+export const STATUS_OS: Record<string, string> = {
+  ficha_pendente: 'Ficha pendente', documentos_pendentes: 'Documentos pendentes', docs_aprovados: 'Documentos aprovados',
+  em_analise: 'Em análise', revisao_solicitada: 'Revisão solicitada', aprovado: 'Aprovado', contrato_assinado: 'Contrato assinado',
+  rejeitado: 'Rejeitado', desistencia: 'Desistência',
+};
+export const statusOS = (s?: string | null) => (s ? STATUS_OS[s] ?? s : 'sem dado');
+export const FASES: { k: string; n: string }[] = [
+  { k: 'f3', n: 'Onboarding & Boas-vindas' }, { k: 'f4', n: 'Acesso ao HARVEY' }, { k: 'f5', n: 'Gerentes de Conta' },
+  { k: 'f6', n: 'Projeto Imobiliário' }, { k: 'f7', n: 'Crédito & Recursos' }, { k: 'f8', n: 'MCF Alavancagem' },
+];
