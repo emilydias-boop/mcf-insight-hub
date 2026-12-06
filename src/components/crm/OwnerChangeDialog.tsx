@@ -16,6 +16,7 @@ import { Loader2, Search, User, ArrowRight } from "lucide-react";
 import { useTransferDealOwner } from "@/hooks/useLeadDistribution";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useBuOwnerOptions, tipoLabel } from "@/hooks/useBuOwnerOptions";
 
 interface OwnerChangeDialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ interface OwnerChangeDialogProps {
   dealId: string;
   dealName: string;
   currentOwner?: string | null;
+  originId?: string | null;
 }
 
 interface UserOption {
@@ -30,6 +32,8 @@ interface UserOption {
   email: string;
   name: string;
   role: string;
+  tipo?: string;
+  foraDaBu?: boolean;
 }
 
 export function OwnerChangeDialog({
@@ -38,13 +42,15 @@ export function OwnerChangeDialog({
   dealId,
   dealName,
   currentOwner,
+  originId,
 }: OwnerChangeDialogProps) {
   const [search, setSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState<UserOption | null>(null);
   const transferMutation = useTransferDealOwner();
 
   // Buscar SDRs e Closers disponíveis (ativos)
-  const { data: users = [], isLoading, error, refetch } = useQuery({
+  const buQuery = useBuOwnerOptions(originId, open);
+  const legacyQuery = useQuery({
     queryKey: ["sdr-closer-users-active"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -69,8 +75,14 @@ export function OwnerChangeDialog({
         role: ur.role,
       })) as UserOption[];
     },
-    enabled: open,
+    enabled: open && !originId,
   });
+  const active = originId ? buQuery : legacyQuery;
+  const { isLoading, error, refetch } = active;
+  const users: UserOption[] = useMemo(() => originId
+    ? (buQuery.data || []).map((u) => ({ id: u.id, email: u.email, name: u.full_name || u.email.split("@")[0], role: u.role.split(",").find((r) => ["gerente_relacionamento","closer","sdr","coordenador"].includes(r)) || u.role.split(",")[0] || "", tipo: u.tipo, foraDaBu: u.fora_da_bu }))
+    : (legacyQuery.data || []), [originId, buQuery.data, legacyQuery.data]);
+  const hasFora = users.some((u) => u.foraDaBu);
 
   // Filtrar usuários pela busca
   const filteredUsers = useMemo(() => {
@@ -147,6 +159,12 @@ export function OwnerChangeDialog({
           </div>
         )}
 
+        {hasFora && (
+          <p className="text-xs text-amber-600 bg-amber-500/10 rounded-md p-2">
+            Você está vendo pessoas de outras BUs (acesso de admin). As da BU desta pipeline aparecem primeiro.
+          </p>
+        )}
+
         {/* Search Input */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -211,7 +229,7 @@ export function OwnerChangeDialog({
                       variant={user.role === "closer" ? "default" : "secondary"}
                       className="text-[10px]"
                     >
-                      {user.role.toUpperCase()}
+                      {(user.tipo && tipoLabel(user.tipo as any)) || (user.role || "").toUpperCase()}
                     </Badge>
                     {isCurrent && (
                       <Badge variant="outline" className="text-[10px]">

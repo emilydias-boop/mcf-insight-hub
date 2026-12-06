@@ -1462,6 +1462,7 @@ const Negocios = () => {
         onOpenChange={setTransferDialogOpen}
         selectedDealIds={Array.from(selectedDealIds)}
         onSuccess={handleClearSelection}
+        originId={effectiveOriginId}
       />
 
       {/* Dialog de transferência entre BUs */}

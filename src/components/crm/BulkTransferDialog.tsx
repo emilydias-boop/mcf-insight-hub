@@ -19,12 +19,14 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, UserPlus } from 'lucide-react';
 import { useBulkTransfer } from '@/hooks/useBulkTransfer';
+import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
 
 interface BulkTransferDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedDealIds: string[];
   onSuccess: () => void;
+  originId?: string | null;
 }
 
 export const BulkTransferDialog = ({
@@ -32,12 +34,14 @@ export const BulkTransferDialog = ({
   onOpenChange,
   selectedDealIds,
   onSuccess,
+  originId,
 }: BulkTransferDialogProps) => {
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const bulkTransfer = useBulkTransfer();
 
   // Buscar usuários elegíveis para transferência (mesma BU/squad para SDR/Closer)
-  const { data: availableUsers, isLoading: loadingUsers } = useQuery({
+  const buQuery = useBuOwnerOptions(originId, open);
+  const legacy = useQuery({
     queryKey: ['transfer-users-eligible'],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('list_transferable_users');
@@ -50,8 +54,13 @@ export const BulkTransferDialog = ({
         squad: string[] | null;
       }>;
     },
-    enabled: open,
+    enabled: open && !originId,
   });
+  const availableUsers: any[] | undefined = originId
+    ? buQuery.data?.map((u) => ({ ...u, role: tipoLabel(u.tipo) || u.role.split(',')[0] }))
+    : legacy.data;
+  const loadingUsers = originId ? buQuery.isLoading : legacy.isLoading;
+  const hasFora = !!buQuery.data?.some((u) => u.fora_da_bu) && !!originId;
 
   const handleTransfer = async () => {
     if (!selectedUser) return;
@@ -88,6 +97,11 @@ export const BulkTransferDialog = ({
           <label className="text-sm font-medium mb-2 block">
             Novo responsável
           </label>
+          {hasFora && (
+            <p className="text-xs text-amber-600 bg-amber-500/10 rounded-md p-2 mb-2">
+              Você está vendo pessoas de outras BUs (acesso de admin).
+            </p>
+          )}
           <Select value={selectedUser || ''} onValueChange={setSelectedUser}>
             <SelectTrigger>
               <SelectValue placeholder="Selecione o responsável" />

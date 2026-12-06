@@ -691,6 +691,7 @@ export const DealKanbanCard = ({
         dealId={deal.id}
         dealName={contactName || deal.name}
         currentOwner={deal.owner_id}
+        originId={deal.origin_id}
       />
     </TooltipProvider>
   );

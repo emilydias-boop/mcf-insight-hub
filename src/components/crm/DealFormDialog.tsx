@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
 import { useCreateCRMDeal, useCRMStages } from '@/hooks/useCRMData';
 import { useCreateDealActivity } from '@/hooks/useDealActivities';
 import { useActiveBU } from '@/hooks/useActiveBU';
@@ -95,7 +96,8 @@ export function DealFormDialog({
   const stages = pipelineStages.length > 0 ? pipelineStages : globalStages;
 
   // Fetch SDRs/Closers filtered by active BU squad
-  const { data: dealOwners = [] } = useQuery({
+  const buOwners = useBuOwnerOptions(defaultOriginId, open);
+  const { data: legacyOwners = [] } = useQuery({
     queryKey: ['deal-owners-by-bu', activeBU],
     queryFn: async () => {
       // 1. Buscar profiles do squad da BU ativa (ou todos SDRs como fallback)
@@ -127,8 +129,10 @@ export function DealFormDialog({
       const validUserIds = new Set((roles || []).map(r => r.user_id));
       return profiles.filter(p => validUserIds.has(p.id));
     },
-    enabled: open,
+    enabled: open && !defaultOriginId,
   });
+
+  const dealOwners: any[] = defaultOriginId ? (buOwners.data || []) : legacyOwners;
 
   const form = useForm<DealFormValues>({
     resolver: zodResolver(dealSchema),
@@ -343,7 +347,7 @@ export function DealFormDialog({
                     <SelectContent>
                       {dealOwners.map((user: any) => (
                         <SelectItem key={user.id} value={user.id}>
-                          {user.full_name}
+                          {user.full_name}{user.tipo && tipoLabel(user.tipo) ? ` · ${tipoLabel(user.tipo)}` : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>
