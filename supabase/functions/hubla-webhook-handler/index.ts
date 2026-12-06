@@ -516,6 +516,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
   const targetStageName = data.targetStageName || 'Novo Lead';
   const targetTags = data.extraTags && data.extraTags.length > 0 ? data.extraTags : ['A010', 'Hubla'];
   const isAbandoned = targetTags.some(t => /a010 em aberto/i.test(t));
+  const isMcmv = targetTags.includes('MCMV');
   
   // CORREÇÃO: Sempre usar PIPELINE INSIDE SALES para A010 (evitar criar origens duplicadas)
   const targetOriginName = data.originName === 'A010 Hubla' ? PIPELINE_INSIDE_SALES_ORIGIN : data.originName;
@@ -755,13 +756,23 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
           : [...currentTags, 'A010 Em Aberto'];
       } else {
         newTags = currentTags.filter(t => !/^a010 em aberto$/i.test(t));
-        if (!newTags.includes('A010')) newTags.push('A010');
-        if (!newTags.includes('Hubla')) newTags.push('Hubla');
+        if (isMcmv) {
+          if (!newTags.includes('MCMV')) newTags.push('MCMV');
+          if (!newTags.includes('Hubla')) newTags.push('Hubla');
+        } else {
+          if (!newTags.includes('A010')) newTags.push('A010');
+          if (!newTags.includes('Hubla')) newTags.push('Hubla');
+        }
       }
 
       // Merge custom_fields preservando dados existentes
       const currentCustomFields = existingDeal.custom_fields || {};
-      const updatedCustomFields = {
+      const updatedCustomFields = isMcmv ? {
+        ...currentCustomFields,
+        mcmv_compra: true,
+        mcmv_produto: data.productName,
+        mcmv_data: new Date().toISOString(),
+      } : {
         ...currentCustomFields,
         a010_compra: isAbandoned ? (currentCustomFields.a010_compra || false) : true,
         ...(isAbandoned ? { a010_abandono: true, a010_abandono_data: new Date().toISOString() } : {}),
@@ -815,7 +826,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
 
       // Recompra em deal antigo: redistribui dono inválido e reativa etapa parada (regra no banco).
       // Abandono de carrinho ("A010 Em Aberto") não é compra: não reativa.
-      if (!isAbandoned && !data.isLateInstallment) {
+      if (!isAbandoned && !data.isLateInstallment && !isMcmv) {
         try {
           const { data: reativacao, error: reativacaoError } = await supabase.rpc('reativar_recompra_a010', {
             p_deal_id: existingDeal.id,
@@ -939,7 +950,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
       // 7.3 Usar UPSERT atômico
       const dealData = {
         clint_id: `hubla-deal-${Date.now()}-${Math.random().toString(36).substring(7)}`,
-        name: `${data.name || 'Cliente'} - A010`,
+        name: isMcmv ? `${data.name || 'Cliente'} - MCMV` : `${data.name || 'Cliente'} - A010`,
         value: data.value || 0,
         contact_id: contactId,
         origin_id: originId,
@@ -948,7 +959,13 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
         owner_profile_id: finalOwnerProfileId,
         product_name: data.productName,
         tags: targetTags,
-        custom_fields: { 
+        custom_fields: isMcmv ? {
+          source: 'hubla',
+          product: data.productName,
+          mcmv_compra: true,
+          mcmv_data: new Date().toISOString(),
+          ...(wasDistributed ? { distributed: true, owner_original: inheritedOwnerId || null } : {})
+        } : {
           source: 'hubla', 
           product: data.productName,
           a010_compra: !isAbandoned,
@@ -983,7 +1000,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
           console.error('[CRM] Erro ao criar deal:', dealError);
         }
       } else if (newDeal) {
-        console.log(`[CRM] Deal criado: ${data.name} - A010 (${newDeal.id}) com owner: ${inheritedOwnerId || 'nenhum'}`);
+        console.log(`[CRM] Deal criado: ${data.name} - ${isMcmv ? 'MCMV' : 'A010'} (${newDeal.id}) com owner: ${inheritedOwnerId || 'nenhum'}`);
       }
       
       // 8. Gerar tarefas automáticas baseadas nos templates do estágio
@@ -1462,6 +1479,11 @@ function isMapaMercadoProduct(productName: string | null | undefined): boolean {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
   return n.includes('mapa do mercado');
+}
+
+// MCMV low-ticket: detector próprio, NÃO altera product_category (continua 'outros')
+function isMcmvProduct(productName: string | null | undefined): boolean {
+  return (productName || '').toUpperCase().includes('MCMV');
 }
 
 /**
@@ -3285,6 +3307,22 @@ Deno.serve(async (req) => {
             });
           }
 
+          // 🏠 MCMV: infoproduto Hubla que alimenta Inside Sales (Novo Lead), tag MCMV
+          if (isMcmvProduct(productName) && productCategory !== 'a010' && installment === 1) {
+            console.log(`🏠 [MCMV] Criando lead em Inside Sales: ${productName} (${transactionData.customer_email})`);
+            await createOrUpdateCRMContact(supabase, {
+              email: transactionData.customer_email,
+              phone: transactionData.customer_phone,
+              name: transactionData.customer_name,
+              originName: PIPELINE_INSIDE_SALES_ORIGIN,
+              productName: productName,
+              value: netValue,
+              hublaId: transactionData.hubla_id ?? invoice?.id ?? null,
+              targetStageName: 'Novo Lead',
+              extraTags: ['MCMV', 'Hubla'],
+            });
+          }
+
           // 🗺️ [MAPA DO MERCADO] comprador sempre veio do quiz — só atualiza o negócio existente
           if (isMapaMercadoProduct(productName) && installment === 1) {
             await handleMapaMercadoSale(supabase, {
@@ -3497,6 +3535,22 @@ Deno.serve(async (req) => {
               hublaId,
               targetStageName: 'Novo Lead',
               extraTags: ['Guia', 'Hubla'],
+            });
+          }
+
+          // 🏠 MCMV (item): lead em Inside Sales (Novo Lead), tag MCMV
+          if (isMcmvProduct(productName) && productCategory !== 'a010' && !isOffer && installment === 1) {
+            console.log(`🏠 [MCMV][item] Criando lead em Inside Sales: ${productName} (${transactionData.customer_email})`);
+            await createOrUpdateCRMContact(supabase, {
+              email: transactionData.customer_email,
+              phone: transactionData.customer_phone,
+              name: transactionData.customer_name,
+              originName: PIPELINE_INSIDE_SALES_ORIGIN,
+              productName: productName,
+              value: itemNetValue,
+              hublaId,
+              targetStageName: 'Novo Lead',
+              extraTags: ['MCMV', 'Hubla'],
             });
           }
 
