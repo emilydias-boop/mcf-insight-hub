@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { brl, dt, statusOS } from '@/components/cliente360/tipos';
 import { corStatusOS } from '@/components/cliente360/CreditoTab';
+import { CreditoPainel } from '@/components/cliente360/CreditoPainel';
+import { CreditoAlertas } from '@/components/cliente360/CreditoAlertas';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -20,6 +23,7 @@ const TODOS = '__todos';
 export default function Credito360() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
+  const aba = sp.get('aba') ?? 'clientes';
   const f = { q: sp.get('q') ?? '', analista: sp.get('analista') ?? TODOS, status: sp.get('status') ?? TODOS, produto: sp.get('produto') ?? TODOS, so: sp.get('so') ?? '', gerente: sp.get('gerente') ?? TODOS };
   const set = (k: string, v: string) => setSp((p) => { const n = new URLSearchParams(p); if (!v || v === TODOS) n.delete(k); else n.set(k, v); return n; }, { replace: true });
 
@@ -53,6 +57,10 @@ export default function Credito360() {
     <div className="dark -m-4 md:-m-6 min-h-screen bg-background text-foreground p-4 md:p-6 space-y-4">
       <div><h1 className="text-2xl font-semibold">Crédito 360</h1>
         <p className="text-sm text-muted-foreground">Clientes com OS de crédito ou pré-análise no HARVEY. Clique para abrir a Visão 360 na aba Crédito.</p></div>
+      <Tabs value={aba} onValueChange={(v) => setSp((p) => { const n = new URLSearchParams(); if (v !== 'clientes') n.set('aba', v); return n; }, { replace: true })}>
+        <TabsList><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="painel">Painel</TabsTrigger><TabsTrigger value="alertas">Alertas</TabsTrigger></TabsList>
+      </Tabs>
+      {aba === 'painel' ? <CreditoPainel /> : aba === 'alertas' ? <CreditoAlertas /> : (<>
       <div className="flex flex-wrap gap-2">
         <Input className="w-64" placeholder="Buscar nome ou nº da OS" value={f.q} onChange={(e) => set('q', e.target.value)} />
         <Filtro k="analista" rot="Analista" ops={opc('analista')} />
@@ -79,6 +87,7 @@ export default function Credito360() {
                 <TableCell className="text-xs">{dt(l.data_ref)}</TableCell>
               </TableRow>))}</TableBody></Table>
         </CardContent></Card>)}
+      </>)}
     </div>
   );
 }

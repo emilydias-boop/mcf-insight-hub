@@ -18,7 +18,7 @@ export function CriarRenovacaoButton({ dealId, onConcluido, size = 'sm', variant
   const mutation = useMutation({
     mutationFn: async () => {
       if (!dealId) throw new Error('Cliente sem cartão no Pós-Venda para usar o encaminhamento existente.');
-      const { data, error } = await db.rpc('pos_venda_encaminhar_bu', { p_deal_id: dealId, p_bu: 'renovacao' });
+      const { data, error } = await db.rpc('c360_criar_renovacao', { p_deal_id: dealId });
       if (error) throw error;
       return data as string;
     },

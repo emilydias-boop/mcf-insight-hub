@@ -1,5 +1,5 @@
 import { statusAporte } from '@/components/cliente360/tipos';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Phone, Mail, MapPin, Wallet, Package, Clock, AlertTriangle, Search, ArrowLeft, HeartPulse, Check, Pencil, MoreHorizontal, Copy, Sparkles } from 'lucide-react';
@@ -34,20 +34,17 @@ function Busca() {
   const res = useQuery({
     queryKey: ['c360-busca', q], enabled: q.trim().length >= 3,
     queryFn: async () => {
-      const t = q.trim().replace(/[,()]/g, ' ');
-      const dig = t.replace(/\D/g, '');
-      const ors = [`name.ilike.%${t}%`, `email.ilike.%${t}%`];
-      if (dig.length >= 8) ors.push(`phone.ilike.%${dig.slice(-9)}%`);
-      const { data, error } = await db.from('crm_contacts').select('id,name,email,phone').or(ors.join(',')).is('merged_into_contact_id', null).limit(20);
+      const { data, error } = await db.rpc('c360_buscar', { _q: q.trim() });
       if (error) throw error;
       return data as { id: string; name: string; email: string; phone: string }[];
     },
   });
   return (
     <div className="max-w-2xl mx-auto space-y-4 py-8">
-      <h1 className="text-2xl font-semibold">Visão 360 do Cliente</h1>
+      <h1 className="text-2xl font-semibold">Cliente 360 - Consulta</h1>
+      <p className="text-sm text-muted-foreground">Busque por nome, CPF, e-mail ou telefone. <Link to="/cliente-360/ajuda" className="text-primary underline">Como ler a Visão 360</Link></p>
       <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-        <Input className="pl-9" placeholder="Nome, e-mail ou telefone" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <Input className="pl-9" placeholder="Nome, CPF, e-mail ou telefone" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       {res.data?.map((c) => (
         <button key={c.id} onClick={() => nav(`/clientes/${c.id}/360`)} className="w-full text-left rounded-lg border p-3 hover:bg-muted">
           <div className="font-medium">{c.name}</div><div className="text-sm text-muted-foreground">{c.email} · {c.phone}</div>
@@ -55,6 +52,24 @@ function Busca() {
       ))}
     </div>
   );
+}
+
+function useRegistrarConsulta(contactId?: string) {
+  useEffect(() => {
+    if (!contactId) return;
+    // Auditoria tolerante a falhas: nunca bloqueia a tela.
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) return;
+      db.from('c360_consultas').insert({ contact_id: contactId, user_id: data.user.id, origem: 'visao_360' }).then(() => undefined, () => undefined);
+    }, () => undefined);
+  }, [contactId]);
+}
+
+export function usePermissoes360() {
+  return useQuery({
+    queryKey: ['c360-permissoes'], staleTime: 300_000,
+    queryFn: async () => { const { data, error } = await db.rpc('c360_permissoes'); if (error) throw error; return data as { pode_editar: boolean; pode_renovar: boolean }; },
+  });
 }
 
 export default function Cliente360() {
@@ -84,6 +99,7 @@ export default function Cliente360() {
     queryFn: async () => { const { data, error } = await db.rpc('cliente_timeline', { _contact_id: contactId }); if (error) throw error; return (data as Evento[]).filter((e) => e.ts).sort((a, b) => b.ts.localeCompare(a.ts)); },
   });
 
+  useRegistrarConsulta(contactId);
   if (!param && !email) return <Busca />;
   if (email && !param && resolvido.isSuccess && !resolvido.data) return <div className="p-8 text-muted-foreground">Nenhum contato do CRM encontrado com o e-mail {email}.</div>;
   if (dados.error) return <div className="p-8 text-destructive">{String((dados.error as { message?: string }).message ?? '').replace(/^sem_permissao:\s*/, '')}</div>;
@@ -122,6 +138,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const [fBu, setFBu] = useState('todas');
   const [fTipo, setFTipo] = useState('todos');
   const [encaminhar, setEncaminhar] = useState(false);
+  const perm = usePermissoes360().data;
 
   const cartaInfo = new Map((x.cartas ?? []).map((c) => [c.id, c]));
   const cotasValidas = d.cotas.filter((c) => !(cartaInfo.get(c.id)?.cancelada ?? c.status === 'cancelado'));
@@ -232,11 +249,11 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
           </div>
         </div>
         <div className="flex gap-2">
-          {d.pos_venda ? <Button asChild variant="outline" size="sm"><Link to={`/crm/negocios?deal=${d.pos_venda.id}`}><Pencil className="h-4 w-4 mr-1" />Editar</Link></Button>
-            : <Button variant="outline" size="sm" disabled title="Sem cartão no Pós-Venda"><Pencil className="h-4 w-4 mr-1" />Editar</Button>}
+          {perm?.pode_editar && (d.pos_venda ? <Button asChild variant="outline" size="sm"><Link to={`/crm/negocios?deal=${d.pos_venda.id}`}><Pencil className="h-4 w-4 mr-1" />Editar</Link></Button>
+            : <Button variant="outline" size="sm" disabled title="Sem cartão no Pós-Venda"><Pencil className="h-4 w-4 mr-1" />Editar</Button>)}
           <DropdownMenu><DropdownMenuTrigger asChild><Button size="sm"><MoreHorizontal className="h-4 w-4 mr-1" />Ações</Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem disabled={!x.pos_venda_deal_id} onClick={() => setEncaminhar(true)}><Sparkles className="h-4 w-4 mr-2" />Criar oportunidade</DropdownMenuItem>
+              {perm?.pode_renovar && <DropdownMenuItem disabled={!x.pos_venda_deal_id} onClick={() => setEncaminhar(true)}><Sparkles className="h-4 w-4 mr-2" />Criar oportunidade</DropdownMenuItem>}
               <DropdownMenuItem onClick={() => setAba('credito')}>Ver crédito</DropdownMenuItem>
               <DropdownMenuItem onClick={() => { navigator.clipboard.writeText(d.contato.id); toast.success('ID copiado'); }}><Copy className="h-4 w-4 mr-2" />Copiar ID do cliente</DropdownMenuItem>
             </DropdownMenuContent></DropdownMenu>
@@ -459,7 +476,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                   <div className="font-medium">{x.renovacao.situacao === 'inativo' ? 'Cadastro inativo' : x.renovacao.situacao === 'expirado' ? 'Cadastro expirado' : `Acesso vence em ${x.renovacao.dias_restantes ?? '—'} dias`}</div>
                   <div className="text-xs text-muted-foreground">Expiração: {dt(x.renovacao.expirada_em)}{x.renovacao.a006_em ? ` · última A006: ${dt(x.renovacao.a006_em)}` : ' · nunca comprou A006'}</div>
                 </div>
-                <CriarRenovacaoButton dealId={x.pos_venda_deal_id} />
+                {perm?.pode_renovar ? <CriarRenovacaoButton dealId={x.pos_venda_deal_id} /> : <span className="text-xs text-muted-foreground">Somente leitura</span>}
               </CardContent></Card>)}
           {canceladas.length > 0 && (
             <Card><CardHeader><CardTitle className="text-base">Possível reativação de carta</CardTitle></CardHeader>

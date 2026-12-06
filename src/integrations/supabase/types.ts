@@ -1275,6 +1275,28 @@ export type Database = {
         }
         Relationships: []
       }
+      alerta_os_parada_config: {
+        Row: {
+          dias: number
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dias: number
+          status: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          dias?: number
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       alertas: {
         Row: {
           created_at: string
@@ -4995,6 +5017,31 @@ export type Database = {
           processed_at?: string | null
           record_id?: string | null
           status?: string | null
+        }
+        Relationships: []
+      }
+      c360_consultas: {
+        Row: {
+          aberto_em: string
+          contact_id: string
+          id: string
+          origem: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberto_em?: string
+          contact_id: string
+          id?: string
+          origem?: string | null
+          user_id?: string
+        }
+        Update: {
+          aberto_em?: string
+          contact_id?: string
+          id?: string
+          origem?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -27483,6 +27530,19 @@ export type Database = {
         }
         Returns: Json
       }
+      c360_buscar: {
+        Args: { _q: string }
+        Returns: {
+          email: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
+      c360_criar_renovacao: { Args: { p_deal_id: string }; Returns: string }
+      c360_permissoes: { Args: Record<PropertyKey, never>; Returns: Json }
+      c360_pode_ler: { Args: { _ids: string[] }; Returns: boolean }
+      c360_usuario_ativo: { Args: Record<PropertyKey, never>; Returns: boolean }
       call_is_visible: {
         Args: { _created_at: string; _user_id: string }
         Returns: boolean
@@ -28185,6 +28245,19 @@ export type Database = {
           valor: number
         }[]
       }
+      credito_alertas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          contact_id: string
+          data_ref: string
+          detalhe: string
+          dias: number
+          nivel: string
+          nome: string
+          responsavel: string
+          tipo: string
+        }[]
+      }
       credito_avancar_etapa: {
         Args: { p_acao: string; p_deal_id: string; p_motivo?: string }
         Returns: Json
@@ -28195,6 +28268,17 @@ export type Database = {
         Args: { p_answers: Json; p_deal_id: string }
         Returns: Json
       }
+      credito_painel: {
+        Args: {
+          _analista?: string
+          _fim?: string
+          _gerente?: string
+          _ini?: string
+          _produto?: string
+        }
+        Returns: Json
+      }
+      credito_painel_selo: { Args: Record<PropertyKey, never>; Returns: Json }
       credito_renda_total: { Args: { p_answers: Json }; Returns: number }
       crm_bus_da_origem: { Args: { _origin_id: string }; Returns: string[] }
       crm_deal_merge_custom_fields: {

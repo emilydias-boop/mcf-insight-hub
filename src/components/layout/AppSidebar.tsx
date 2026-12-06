@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const CREDITO_IMOBILIARIO_ORIGIN_ID = 'c4ed1700-0000-4000-8000-000000000002';
 import {
+  Search,
   LayoutDashboard,
   DollarSign,
   FileText,
@@ -242,6 +243,13 @@ export const menuItems: MenuItem[] = [
       { title: "CRM", url: "/credito/crm" },
       { title: "Crédito 360", url: "/credito/360" },
     ],
+  },
+
+  // Consulta da Visão 360: leitura para qualquer usuário ativo
+  {
+    title: "Cliente 360 - Consulta",
+    url: "/cliente-360/consulta",
+    icon: Search,
   },
 
   // Crédito 360 para membros da BU Crédito
