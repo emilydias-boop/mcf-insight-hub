@@ -17,6 +17,7 @@ export interface Extra360 {
   jornada: { etapa_atual: string; historico: Record<string, string | null> } | null;
   negocios: Negocio[]; documentos: { id: string; nome: string | null; tipo: string | null; criado: string }[];
   interacoes_90d: number;
+  gerente_onboarding?: GerenteOnboarding | null;
   selo?: { selo: string; rotulo: string; motivo: string; harvey_ativo: boolean; vitalicio?: boolean; tem_holding: boolean; tem_consorcio: boolean; em_dia: boolean; parcelas_vencidas: number; tem_os: boolean; tem_a003: boolean; dica?: string; dica_resumida?: string; cadastro_fonte?: 'harvey' | 'provisoria' } | null;
   cadastro?: Cadastro | null; renovacao?: RenovacaoResumo | null; cartas?: Carta[];
   pesos: { fator: string; rotulo: string; peso: number }[] | null;
@@ -44,3 +45,16 @@ export const FASES: { k: string; n: string }[] = [
   { k: 'f3', n: 'Onboarding & Boas-vindas' }, { k: 'f4', n: 'Acesso ao HARVEY' }, { k: 'f5', n: 'Gerentes de Conta' },
   { k: 'f6', n: 'Projeto Imobiliário' }, { k: 'f7', n: 'Crédito & Recursos' }, { k: 'f8', n: 'MCF Alavancagem' },
 ];
+
+export interface TrocaGerente { de: string | null; para: string | null; em: string; por: string | null; origem: string }
+export interface GerenteOnboarding {
+  gerente: { nome: string | null; dono_nao_gerente: string | null; desde: string | null; historico: TrocaGerente[] };
+  primeiro_contato: { em: string; tipo: string; dias_desde_compra: number | null; dias_desde_atribuicao: number | null } | null;
+  onboarding: { etapa_atual: string; historico: Record<string, string | null>; fonte: Record<string, string>; harvey_confirmado: boolean; perdido: boolean };
+}
+/** Dias corridos (São Paulo) entre duas datas; null se faltar alguma. */
+export const diasEntre = (de?: string | null, ate?: string | null) => {
+  if (!de || !ate) return null;
+  const f = (d: string) => new Date(new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) + 'T00:00:00Z').getTime();
+  return Math.round((f(ate) - f(de)) / 86400000);
+};

@@ -24,7 +24,7 @@ import { calcularIndice, rotuloSaude } from '@/lib/indiceRelacionamento';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 
-const TIPOS: Record<string, string> = { lead: 'Lead', atividade: 'Atividade', etapa: 'Etapa', ligacao: 'Ligação', reuniao: 'Reunião', contrato: 'Contrato A000', venda: 'Compra', reembolso: 'Reembolso', consorcio: 'Consórcio', credito: 'Crédito (operação)', credito_os: 'OS aberta', credito_status: 'Mudança de status da OS', credito_transf: 'Troca de responsável', preanalise: 'Pré-análise', aporte: 'Aporte holding' };
+const TIPOS: Record<string, string> = { lead: 'Lead', atividade: 'Atividade', etapa: 'Etapa', ligacao: 'Ligação', reuniao: 'Reunião', contrato: 'Contrato A000', venda: 'Compra', reembolso: 'Reembolso', consorcio: 'Consórcio', credito: 'Crédito (operação)', credito_os: 'OS aberta', credito_status: 'Mudança de status da OS', credito_transf: 'Troca de responsável', preanalise: 'Pré-análise', aporte: 'Aporte holding', troca_gerente: 'Troca de gerente' };
 const ABAS = ['visao', 'produtos', 'financeiro', 'interacoes', 'documentos', 'historico', 'oportunidades', 'credito'] as const;
 
 function Busca() {
@@ -171,7 +171,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const marcos = [
     { t: 'Primeira compra', d: ent?.sale_date ?? null, p: ent?.product_code ?? ent?.product_name },
     { t: 'Entrou no Pós-Venda', d: x.pos_venda_entrada, p: 'Onboarding' },
-    { t: 'Gerente atribuído', d: x.gerente_atribuido_em, p: d.pos_venda?.gerente },
+    { t: 'Gerente atribuído', d: x.gerente_onboarding?.gerente.desde ?? x.gerente_atribuido_em, p: x.gerente_onboarding ? (x.gerente_onboarding.gerente.nome ?? undefined) : d.pos_venda?.gerente },
     { t: 'Abriu OS de crédito', d: primeiro(x.os, (o) => o.criado_em), p: x.os[x.os.length - 1]?.numero_os },
     { t: 'Crédito aprovado / contrato', d: osAprov, p: x.os.find((o) => o.status === 'contrato_assinado') ? 'Contrato assinado' : 'Aprovado' },
     { t: 'Comprou consórcio', d: primeiro(d.cotas, (c) => c.data_contratacao), p: d.cotas[0] ? `Grupo ${d.cotas[0].grupo}` : undefined },

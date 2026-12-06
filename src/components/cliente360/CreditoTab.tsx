@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { brl, dt, statusOS, FASES, type Extra360, type Dados360, type OS, type PreAnalise, type Titulo } from './tipos';
+import { brl, dt, statusOS, FASES, type Extra360, type Dados360, type OS, type PreAnalise, type Titulo, diasEntre } from './tipos';
 
 const ENTRADA = ['A001', 'A003', 'A009'];
 export const compraEntrada = (titulos: Titulo[]) =>
@@ -145,7 +145,15 @@ function PreAnaliseItem({ p }: { p: PreAnalise }) {
 export function CreditoTab({ d, x }: { d: Dados360; x: Extra360 }) {
   const os = x.os[0];
   const ent = compraEntrada(d.titulos);
-  const fases = FASES.filter((f) => x.jornada?.historico?.[f.k]);
+  const go = x.gerente_onboarding;
+  const onb = go?.onboarding ?? (x.jornada ? { ...x.jornada, fonte: {} as Record<string, string>, perdido: false } : null);
+  const ger = go?.gerente;
+  const pc = go?.primeiro_contato;
+  const diasPc = pc ? diasEntre(ent?.sale_date, pc.em) : null;
+  const gerNome = ger ? (ger.nome ?? (ger.dono_nao_gerente ? `sem dado (cartão com ${ger.dono_nao_gerente.split(' ')[0]})` : 'sem dado')) : (d.pos_venda?.gerente ?? 'sem dado');
+  const gerExtra = pc
+    ? `1º contato em ${dt(pc.em)}${diasPc != null ? ` · ${diasPc} dia(s) após a compra` : ''}${pc.dias_desde_atribuicao != null ? ` · ${pc.dias_desde_atribuicao} após a atribuição` : ''}`
+    : x.pos_venda_deal_id ? '1º contato: sem dado' : undefined;
   return (
     <div className="space-y-4">
       <Card><CardHeader><CardTitle className="text-base">Rastreabilidade do cliente (de trás para frente)</CardTitle></CardHeader>
@@ -153,17 +161,31 @@ export function CreditoTab({ d, x }: { d: Dados360; x: Extra360 }) {
           <div className="flex items-stretch gap-2 overflow-x-auto pb-2">
             <Etapa titulo="Analista de crédito" nome={os?.responsavel ?? 'sem dado'} data={os ? `desde ${dt(os.atribuido_em ?? os.criado_em)}` : 'sem OS'} extra={os ? `${os.numero_os} · ${statusOS(os.status)}` : undefined} />
             <ArrowLeft className="h-5 w-5 self-center text-primary shrink-0" />
-            <Etapa titulo="Gerente de contas" nome={d.pos_venda?.gerente ?? 'sem dado'} data={x.gerente_atribuido_em ? `desde ${dt(x.gerente_atribuido_em)}` : 'sem dado'} />
+            <Etapa titulo="Gerente de contas" nome={gerNome} data={ger?.desde ? `desde ${dt(ger.desde)}` : 'desde: sem dado'} extra={gerExtra} />
             <ArrowLeft className="h-5 w-5 self-center text-primary shrink-0" />
             <div className="min-w-[220px] rounded-lg border bg-card p-3 space-y-1">
               <div className="text-xs uppercase tracking-wide text-muted-foreground">Onboarding</div>
-              {x.jornada ? (fases.length ? fases.map((f) => (
-                <div key={f.k} className="text-xs flex justify-between gap-2"><span>{f.k.toUpperCase()} · {f.n}</span><span className="text-primary">{dt(x.jornada!.historico[f.k])}</span></div>
-              )) : <div className="text-xs text-muted-foreground">sem dado</div>) : <div className="text-xs text-muted-foreground">{x.pos_venda_deal_id ? 'sem dado (sem acesso à jornada)' : 'sem dado (fora do Pós-Venda)'}</div>}
+              {onb ? (<>
+                <div className="text-xs">Fase atual: <span className="text-primary font-medium">{onb.etapa_atual.toUpperCase()} · {FASES.find((f) => f.k === onb.etapa_atual)?.n}</span>{onb.perdido && <Badge variant="outline" className="ml-1 border-destructive/40 text-destructive">Perdido</Badge>}</div>
+                {FASES.map((f) => (
+                  <div key={f.k} className="text-xs flex justify-between gap-2"><span className={onb.historico[f.k] ? '' : 'text-muted-foreground'}>{f.k.toUpperCase()} · {f.n}</span>
+                    <span className={onb.historico[f.k] ? 'text-primary' : 'text-muted-foreground'} title={onb.fonte[f.k] === 'harvey_os' ? 'Data da 1ª OS no HARVEY' : onb.fonte[f.k] === 'harvey_aporte' ? 'Data do 1º aporte na holding' : undefined}>
+                      {onb.historico[f.k] ? dt(onb.historico[f.k]) + (onb.fonte[f.k]?.startsWith('harvey') ? ' (HARVEY)' : '') : 'sem data'}</span></div>
+                ))}</>) : <div className="text-xs text-muted-foreground">{x.pos_venda_deal_id ? 'sem dado (sem acesso à jornada)' : 'sem dado (fora do Pós-Venda)'}</div>}
             </div>
             <ArrowLeft className="h-5 w-5 self-center text-primary shrink-0" />
             <Etapa titulo="Compra de entrada" nome={ent ? (ent.product_code ?? ent.product_name ?? 'sem dado') : 'sem dado'} data={ent ? dt(ent.sale_date) : 'sem dado'} extra={ent?.product_name ?? undefined} />
           </div>
+          {ger && ger.historico.length > 0 && (
+            <div className="mt-3 space-y-1">
+              <div className="text-xs uppercase tracking-wide text-muted-foreground">Trocas de gerente</div>
+              {ger.historico.map((h, i) => (
+                <div key={i} className="text-xs flex flex-wrap gap-x-2"><span className="text-primary">{dt(h.em, true)}</span>
+                  <span>{h.de ?? 'sem gerente'} <ArrowRight className="inline h-3 w-3" /> {h.para ?? 'sem gerente'}</span>
+                  <span className="text-muted-foreground">{h.por ? `por ${h.por}` : h.origem === 'backfill_entrada' ? 'na criação do cartão' : 'autor sem dado'}</span></div>
+              ))}
+            </div>
+          )}
         </CardContent></Card>
 
       {x.os.length === 0 && <p className="text-sm text-muted-foreground">Nenhuma OS de crédito no HARVEY para este cliente.</p>}
