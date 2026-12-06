@@ -122,3 +122,25 @@ Página /cliente-360/ajuda (link no menu e na Visão 360), com texto curto sobre
   - RPCs invoker com núcleo em hc_private: credito_painel(filtros), credito_alertas(filtros), cliente_360_busca(q) e cliente_360_resumo(id). A busca devolve dados mascarados para quem não tem a visão completa.
 - Cliente360.tsx: quando a função completa recusa o acesso, usa o resumo e esconde as abas e ações não permitidas.
 - O registro de consulta é tolerante a falhas: se não gravar, a tela abre mesmo assim.
+
+## Decisões finais do usuário (substituem os itens correspondentes acima)
+
+1. Leitura completa para todos
+- Todo usuário logado e ativo vê a Visão 360 inteira, sem máscara e sem resumo. A função "resumo" e as máscaras estão descartadas.
+- A Visão 360 passa a usar uma checagem nova, c360_pode_ler: usuário ativo OU _c360_pode_ver. _c360_pode_ver fica intacta para as outras telas e funções que já a usam.
+- Edição: toda ação fica escondida na tela e bloqueada no banco para quem não tem permissão.
+- Continuam restritos como hoje: Crédito 360, monitor, painel e alertas.
+- Auditoria: tabela c360_consultas, tolerante a falhas.
+
+2. OS parada: como proposto. A lista mostra as OS paradas há até 90 dias, com um contador separado para as mais antigas. Os prazos por status ficam editáveis pelo admin.
+
+3. Criar oportunidade de renovação: admin, manager, coordenador, financeiro e gerente_relacionamento. Para os demais, o botão fica escondido e o banco recusa a ação (checagem na função de criação usada pela Visão 360; o pos_venda_encaminhar_bu original não muda).
+
+4. Pós-Venda sem 1º contato: o prazo é de 2 dias úteis após a atribuição, só para atribuições confiáveis (a partir de 12/11). Uma reunião em pos_venda_reunioes, não cancelada, conta como contato. Hoje, em 228 cartões com gerente atribuído desde 12/11:
+- 114 já têm contato registrado pelo gerente: sem alerta.
+- 51 têm reunião futura: aviso informativo "reunião marcada para dd/mm".
+- 55 têm reunião realizada: sem alerta.
+- 5 tiveram reunião no passado sem registro de realização: aparecem como pendência.
+- 2 não têm contato nem reunião depois do prazo: alerta "sem 1º contato".
+- 1 ainda está dentro do prazo.
+Nesta prévia o prazo foi contado em dias corridos. Na execução será em dias úteis de São Paulo.
