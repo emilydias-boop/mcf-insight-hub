@@ -16,7 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import { EncaminharBuDialog } from '@/components/pos-venda/EncaminharBuDialog';
 import { CreditoTab, compraEntrada, corStatusOS } from '@/components/cliente360/CreditoTab';
-import { brl, dt, mesAno, statusOS, type Dados360, type Extra360, type Evento } from '@/components/cliente360/tipos';
+import { brl, dt, mesAno, statusOS, type Dados360, type Extra360, type Evento, TIPO_BEM } from '@/components/cliente360/tipos';
 import { calcularIndice, PESOS_PADRAO, rotuloSaude } from '@/lib/indiceRelacionamento';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -93,7 +93,7 @@ export default function Cliente360() {
 const SELO: Record<string, string> = {
   ATIVO: 'bg-primary/15 text-primary border-primary/40', ADIMPLENTE: 'bg-primary/15 text-primary border-primary/40',
   VIP: 'bg-primary text-primary-foreground border-primary', PARCELADO: 'bg-secondary text-secondary-foreground',
-  ATRASADO: 'bg-destructive/15 text-destructive border-destructive/40', REEMBOLSADO: 'bg-destructive/15 text-destructive border-destructive/40',
+  ATRASADO: 'bg-destructive/15 text-destructive border-destructive/40', REEMBOLSADO: 'bg-destructive/15 text-destructive border-destructive/40', CANCELADA: 'bg-muted text-muted-foreground border-border',
   QUITADO: 'bg-primary/15 text-primary border-primary/40', ALERTA: 'bg-[hsl(var(--warning)/0.15)] text-[hsl(var(--warning))] border-[hsl(var(--warning)/0.4)]',
 };
 const Selo = ({ s }: { s: string }) => <Badge variant="outline" className={`text-[10px] ${SELO[s] ?? ''}`}>{s}</Badge>;
@@ -120,16 +120,23 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const [fTipo, setFTipo] = useState('todos');
   const [encaminhar, setEncaminhar] = useState(false);
 
+  const cartaInfo = new Map((x.cartas ?? []).map((c) => [c.id, c]));
+  const cotasValidas = d.cotas.filter((c) => !(cartaInfo.get(c.id)?.cancelada ?? c.status === 'cancelado'));
+  const canceladas = (x.cartas ?? []).filter((c) => c.cancelada);
+  const bem = (id: string) => { const c = cartaInfo.get(id); return c ? TIPO_BEM[c.tipo_bem] : null; };
+  const cad = x.cadastro;
+  const etiquetaCadastro = !cad ? null : cad.inativo ? `Inativa desde ${dt(cad.inativado_em)}` : cad.vitalicio ? 'Vitalício'
+    : cad.ativo ? `Ativa · renova em ${cad.dias_restantes} dias` : `Expirada em ${dt(cad.expirada_em)}`;
   const ativos = d.titulos.filter((t) => !t.reembolsado);
   const aportesValidos = x.aportes.filter((a) => (a.status ?? '').toLowerCase() !== 'cancelado');
-  const investido = ativos.reduce((s, t) => s + Number(t.contratado || 0), 0) + d.cotas.reduce((s, c) => s + Number(c.valor_credito || 0), 0) + aportesValidos.reduce((s, a) => s + Number(a.valor || 0), 0);
+  const investido = ativos.reduce((s, t) => s + Number(t.contratado || 0), 0) + cotasValidas.reduce((s, c) => s + Number(c.valor_credito || 0), 0) + aportesValidos.reduce((s, a) => s + Number(a.valor || 0), 0);
   const club = x.negocios.filter((n) => /club|clube/i.test(n.pipeline ?? ''));
   const solar = x.negocios.filter((n) => /solar/i.test(n.pipeline ?? ''));
   const codigos = new Set(ativos.map((t) => t.product_code).filter(Boolean));
   const adquiridos = d.titulos.length + d.cotas.length + d.creditos.length + (aportesValidos.length ? 1 : 0) + x.os.length;
-  const ativosQtd = codigos.size + d.cotas.length + d.creditos.length + (aportesValidos.length ? 1 : 0) + x.os.filter((o) => !['rejeitado', 'desistencia'].includes(o.status ?? '')).length;
-  const totalParc = ativos.reduce((s, t) => s + t.n_pagas + t.n_atras, 0) + d.cotas.reduce((s, c) => s + c.n_pagas + c.n_atras, 0);
-  const atrasadas = ativos.reduce((s, t) => s + t.n_atras, 0) + d.cotas.reduce((s, c) => s + c.n_atras, 0);
+  const ativosQtd = codigos.size + cotasValidas.length + d.creditos.length + (aportesValidos.length ? 1 : 0) + x.os.filter((o) => !['rejeitado', 'desistencia'].includes(o.status ?? '')).length;
+  const totalParc = ativos.reduce((s, t) => s + t.n_pagas + t.n_atras, 0) + cotasValidas.reduce((s, c) => s + c.n_pagas + c.n_atras, 0);
+  const atrasadas = ativos.reduce((s, t) => s + t.n_atras, 0) + cotasValidas.reduce((s, c) => s + c.n_atras, 0);
   const adimplencia = totalParc ? Math.round(((totalParc - atrasadas) / totalParc) * 100) : null;
   const inicio = d.primeira_compra;
   const meses = inicio ? Math.max(0, Math.floor((Date.now() - new Date(inicio).getTime()) / (30.44 * 86400000))) : null;
@@ -143,7 +150,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const patrimonio = useMemo(() => {
     const ev = [
       ...ativos.filter((t) => t.sale_date).map((t) => ({ d: t.sale_date!, v: Number(t.contratado) })),
-      ...d.cotas.filter((c) => c.data_contratacao).map((c) => ({ d: c.data_contratacao!, v: Number(c.valor_credito || 0) })),
+      ...cotasValidas.filter((c) => c.data_contratacao).map((c) => ({ d: c.data_contratacao!, v: Number(c.valor_credito || 0) })),
       ...aportesValidos.filter((a) => a.data_aporte).map((a) => ({ d: a.data_aporte!, v: Number(a.valor || 0) })),
     ].sort((a, b) => a.d.localeCompare(b.d));
     let acc = 0; const m = new Map<string, number>();
@@ -169,11 +176,11 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const interacoes = eventos.filter((e) => ['atividade', 'ligacao', 'reuniao'].includes(e.tipo));
   const iniciais = d.contato.name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   const proxParc = [...ativos.map((t) => t.prox), ...d.cotas.map((c) => c.prox)].filter(Boolean).sort()[0] ?? null;
-  const cotasParc = d.cotas.reduce((s, c) => s + c.n_pagas + c.n_atras, 0);
-  const cotasEmDia = cotasParc ? Math.round(((cotasParc - d.cotas.reduce((s, c) => s + c.n_atras, 0)) / cotasParc) * 100) : null;
+  const cotasParc = cotasValidas.reduce((s, c) => s + c.n_pagas + c.n_atras, 0);
+  const cotasEmDia = cotasParc ? Math.round(((cotasParc - cotasValidas.reduce((s, c) => s + c.n_atras, 0)) / cotasParc) * 100) : null;
 
   const upsell = [
-    !d.cotas.length && { k: 'Consórcio', motivo: 'Ainda não tem carta de consórcio' },
+    !cotasValidas.length && { k: 'Consórcio', motivo: 'Ainda não tem carta de consórcio' },
     !x.os.length && { k: 'Crédito Imobiliário', motivo: x.preanalises.length ? 'Tem pré-análise mas nenhuma OS aberta' : 'Nenhuma OS de crédito' },
     !aportesValidos.length && { k: 'Sócio Investidor Holding', motivo: 'Nenhum aporte registrado' },
     !solar.length && { k: 'Solar', motivo: 'Sem negócio na pipeline Solar' },
@@ -193,11 +200,13 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
       <div className="flex flex-wrap items-start gap-4">
         <div className="relative">
           <div className="h-20 w-20 rounded-full border-2 border-primary flex items-center justify-center text-2xl font-semibold text-primary bg-card">{iniciais}</div>
-          {perfil && <Badge title={x.selo?.motivo} className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px]">{perfil}</Badge>}
+          {perfil && <Badge title={x.selo?.dica ?? x.selo?.motivo} className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px]">{perfil}</Badge>}
         </div>
         <div className="space-y-2 flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap"><h1 className="text-3xl font-semibold">{d.contato.name}</h1>
-            {d.pos_venda && <Badge variant="outline" className="border-primary/40 text-primary">Pós Venda · {d.pos_venda.stage_name}</Badge>}</div>
+            {d.pos_venda && <Badge variant="outline" className="border-primary/40 text-primary">Pós Venda · {d.pos_venda.stage_name}</Badge>}
+            {etiquetaCadastro && <Badge variant="outline" title={cad?.produto ? `Assinatura liberada por ${cad.produto}` : undefined} className={cad?.ativo ? 'border-primary/40 text-primary' : 'border-amber-500/50 text-amber-500'}>Cadastro HARVEY: {etiquetaCadastro}</Badge>}</div>
+          {(x.selo?.dica ?? x.selo?.motivo) && <p className="text-xs text-muted-foreground">{perfil}: {x.selo?.dica ?? x.selo?.motivo}</p>}
           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1"><Phone className="h-4 w-4" />{d.contato.phone ?? 'sem dado'}</span>
             <span className="flex items-center gap-1"><Mail className="h-4 w-4" />{d.contato.email ?? 'sem dado'}</span>
@@ -280,7 +289,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                   <div className="text-xs text-muted-foreground">{n.etapa ?? 'sem dado'} · {dt(n.criado)}</div></div>))}
                 {d.cotas.map((c) => (
                   <div key={c.id} className="rounded-lg border p-3 space-y-1">
-                    <div className="flex justify-between gap-2"><span className="text-sm font-medium">Consórcio · {c.grupo}/{c.cota}</span><Selo s={c.n_atras ? 'ATRASADO' : 'ADIMPLENTE'} /></div>
+                    <div className="flex justify-between gap-2"><span className="text-sm font-medium">Consórcio{bem(c.id) ? ` ${bem(c.id)}` : ''} · {c.grupo}/{c.cota}</span><Selo s={cartaInfo.get(c.id)?.cancelada ? 'CANCELADA' : c.n_atras ? 'ATRASADO' : 'ADIMPLENTE'} /></div>
                     <div className="text-lg font-semibold text-primary">{brl(Number(c.valor_credito || 0))}</div>
                     <div className="text-xs text-muted-foreground">{c.n_pagas} parcelas pagas · próx. venc. {dt(c.prox)}</div>
                   </div>))}
@@ -359,7 +368,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
             </CardContent></Card>))}
           {d.cotas.map((c) => (
             <Card key={c.id}><CardContent className="p-4 space-y-1">
-              <div className="flex justify-between gap-2"><span className="font-medium">Consórcio · grupo {c.grupo} cota {c.cota}</span><Selo s={c.n_atras ? 'ATRASADO' : 'ADIMPLENTE'} /></div>
+              <div className="flex justify-between gap-2"><span className="font-medium">Consórcio{bem(c.id) ? ` ${bem(c.id)}` : ''} · grupo {c.grupo} cota {c.cota}</span><Selo s={cartaInfo.get(c.id)?.cancelada ? 'CANCELADA' : c.n_atras ? 'ATRASADO' : 'ADIMPLENTE'} /></div>
               <div className="text-xl font-semibold text-primary">{brl(Number(c.valor_credito || 0))}</div>
               <div className="text-xs text-muted-foreground">{c.n_pagas} parcelas pagas · contratada {dt(c.data_contratacao)}</div>
               {c.prox && <div className="text-xs">Próx. venc.: {dt(c.prox)}</div>}
@@ -434,6 +443,14 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
 
         <TabsContent value="oportunidades" className="mt-4 space-y-3">
           <div className="flex justify-end"><Button size="sm" disabled={!x.pos_venda_deal_id} onClick={() => setEncaminhar(true)}>Criar oportunidade</Button></div>
+          {canceladas.length > 0 && (
+            <Card><CardHeader><CardTitle className="text-base">Possível reativação de carta</CardTitle></CardHeader>
+              <CardContent className="overflow-x-auto"><table className="w-full text-sm">
+                <thead className="text-muted-foreground text-left"><tr><th className="py-2">Grupo/cota</th><th>Bem</th><th>Valor</th><th>Cancelada em</th><th>Motivo</th><th /></tr></thead>
+                <tbody>{canceladas.map((c) => (<tr key={c.id} className="border-t"><td className="py-2">{c.grupo ?? '—'}/{c.cota ?? '—'}</td><td>{TIPO_BEM[c.tipo_bem]}</td>
+                  <td>{c.valor_credito != null ? brl(c.valor_credito) : 'sem dado'}</td><td>{c.cancelada_em ? dt(c.cancelada_em) : 'sem dado'}</td><td>{c.motivo_cancelamento ?? 'sem dado'}</td>
+                  <td><Button size="sm" variant="outline" disabled={!x.pos_venda_deal_id} title={x.pos_venda_deal_id ? 'Encaminhar para Consórcio' : 'Cliente sem cartão no Pós-Venda'} onClick={() => setEncaminhar(true)}>Criar oportunidade</Button></td></tr>))}</tbody>
+              </table></CardContent></Card>)}
           <Card><CardContent className="p-4 overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-muted-foreground text-left"><tr><th className="py-2">Pipeline</th><th>Etapa</th><th>Responsável</th><th>Criado</th><th /></tr></thead>
             <tbody>{x.negocios.filter((n) => !n.arquivado).map((n) => (<tr key={n.id} className="border-t"><td className="py-2">{n.pipeline ?? 'sem dado'}</td><td>{n.etapa ?? 'sem dado'}</td><td>{n.dono ?? 'sem dado'}</td><td>{dt(n.criado)}</td>

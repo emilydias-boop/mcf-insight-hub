@@ -1,0 +1,1 @@
+ALTER FUNCTION hc_private.fmt_brl(numeric) SET search_path = public;

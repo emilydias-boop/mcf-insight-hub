@@ -4,7 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { assinaturaValida } from "./hmac.ts";
 
-const TIPOS = ["credito.os.v1", "credito.os_transferencia.v1", "credito.os_evento.v1", "credito.preanalise.v1", "holding.aporte.v1"] as const;
+const TIPOS = ["credito.os.v1", "credito.os_transferencia.v1", "credito.os_evento.v1", "credito.preanalise.v1", "holding.aporte.v1", "cliente.cadastro.v1"] as const;
 const MAX_BYTES = 5_000_000;
 const MAX_ITENS = 500;
 

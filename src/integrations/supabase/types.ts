@@ -15478,6 +15478,76 @@ export type Database = {
           },
         ]
       }
+      harvey_cliente_cadastro: {
+        Row: {
+          assinaturas: NonNullable<Json>
+          atualizado_em_harvey: string | null
+          casamento_via: string | null
+          contact_id: string | null
+          cpf: string | null
+          created_at: string
+          email: string | null
+          enviado_em: string | null
+          harvey_cliente_id: string
+          id: string
+          inativado_em: string | null
+          inativo: boolean
+          membro_vitalicio: boolean
+          motivo_inativo: string | null
+          nome_cliente: string | null
+          recebido_em: string
+          telefone: string | null
+          updated_at: string
+          vinculado_em: string | null
+          vinculado_por: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assinaturas?: NonNullable<Json>
+          atualizado_em_harvey?: string | null
+          casamento_via?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          created_at?: string
+          email?: string | null
+          enviado_em?: string | null
+          harvey_cliente_id: string
+          id?: string
+          inativado_em?: string | null
+          inativo?: boolean
+          membro_vitalicio?: boolean
+          motivo_inativo?: string | null
+          nome_cliente?: string | null
+          recebido_em?: string
+          telefone?: string | null
+          updated_at?: string
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+        }
+        Update: {
+          assinaturas?: NonNullable<Json>
+          atualizado_em_harvey?: string | null
+          casamento_via?: string | null
+          contact_id?: string | null
+          cpf?: string | null
+          created_at?: string
+          email?: string | null
+          enviado_em?: string | null
+          harvey_cliente_id?: string
+          id?: string
+          inativado_em?: string | null
+          inativo?: boolean
+          membro_vitalicio?: boolean
+          motivo_inativo?: string | null
+          nome_cliente?: string | null
+          recebido_em?: string
+          telefone?: string | null
+          updated_at?: string
+          vinculado_em?: string | null
+          vinculado_por?: string | null
+        }
+        Relationships: []
+      }
       harvey_credito_eventos: {
         Row: {
           acao: string | null

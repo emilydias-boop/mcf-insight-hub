@@ -53,3 +53,4 @@
 - Boletos do mês: read-only via invoker RPCs consorcio_boletos_vencimento(s); copy/open only.
 - HARVEY data enters only via harvey-credito-sync (HMAC) → hc_private; unmatched → harvey_sync_pendencias, resolved by hc_private.aplicar_contato.
 - Client seal (A+…D): only hc_private.cliente_selo, via cliente_360_extra.
+- HARVEY cadastro status (cliente.cadastro.v1) is stored raw in harvey_cliente_cadastro and evaluated on read by hc_private.cadastro_status (São Paulo date), never persisted as active/inactive, so expiry needs no job.
