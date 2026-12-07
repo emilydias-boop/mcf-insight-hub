@@ -9,7 +9,31 @@ import {
 } from "./useNatal";
 import "./natal.css";
 
-const FRASES = ["Ho ho ho! Mais uma casa financiada!", "Entrega da MCF chegando!"];
+const FRASES = [
+  "Ho ho ho! Mais um contratinho!",
+  "Ho ho ho! Eu vou cantar na CONFRA!",
+  "Ho ho ho! MCF deseja Feliz Natal!",
+];
+const CHAVE_PROXIMA_FRASE = "mcf_natal_papai_noel_frase";
+const BALAO_S = 2.4;
+
+/** Índice da próxima frase (sequência 1 → 2 → 3 → 1…); sem leitura, começa pela 1. */
+function lerIndiceFrase(): number {
+  try {
+    const n = Number(window.localStorage.getItem(CHAVE_PROXIMA_FRASE));
+    return Number.isInteger(n) && n >= 0 && n < FRASES.length ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function salvarProximaFrase(indiceAtual: number): void {
+  try {
+    window.localStorage.setItem(CHAVE_PROXIMA_FRASE, String((indiceAtual + 1) % FRASES.length));
+  } catch {
+    /* sem localStorage: segue sem guardar */
+  }
+}
 const CORES_CASA = ["#f4e3c1", "#C0F325", "#fbd5d5", "#cfe8ff", "#ffe08a"];
 const CORES_TELHADO = ["#b3142f", "#14532d", "#7c2d12", "#1e3a5f"];
 const VOO_S = 7; // travessia do trenó (6 a 8 s)
@@ -26,7 +50,7 @@ type Casa = {
   telhado: string;
   laco: boolean;
 };
-type Rodada = { id: number; frase: string; casas: Casa[]; total: number };
+type Rodada = { id: number; indiceFrase: number; frase: string; atrasoBalao: number; casas: Casa[]; total: number };
 
 function novaRodada(): Rodada {
   const largura = Math.max(320, window.innerWidth || 1024);
@@ -48,7 +72,12 @@ function novaRodada(): Rodada {
     };
   });
   const total = Math.max(VOO_S, ...casas.map((c) => c.atraso + QUEDA_S)) + 0.3;
-  return { id: Date.now(), frase: FRASES[Math.floor(Math.random() * FRASES.length)], casas, total };
+  // O balão fica centralizado na tela (nunca corta) e aparece quando o trenó passa pelo meio.
+  const larguraTreno = Math.min(230, Math.max(150, largura * 0.22));
+  const meio = (VOO_S * (260 + largura / 2 - larguraTreno / 2)) / (largura + 260);
+  const atrasoBalao = Number(Math.max(0, meio - BALAO_S / 2).toFixed(2));
+  const indiceFrase = lerIndiceFrase();
+  return { id: Date.now(), indiceFrase, frase: FRASES[indiceFrase], atrasoBalao, casas, total };
 }
 
 function CasinhaSvg({ casa }: { casa: Casa }) {
@@ -140,6 +169,13 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
     return () => window.removeEventListener(EVENTO_PAPAI_NOEL, aoDisparar);
   }, [ativo]);
 
+  // Cada aparição (automática ou clique triplo) avança a sequência de frases.
+  const rodadaId = rodada?.id;
+  const indiceFrase = rodada?.indiceFrase;
+  useEffect(() => {
+    if (rodadaId != null && indiceFrase != null) salvarProximaFrase(indiceFrase);
+  }, [rodadaId, indiceFrase]);
+
   // Pausa enquanto a aba estiver oculta.
   useEffect(() => {
     const aoMudar = () => setAbaOculta(document.hidden);
@@ -191,9 +227,9 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
         <div className="natal-treno-balanco">
           <TrenoSvg />
         </div>
-        <div className="natal-balao" style={{ animationDelay: `${(VOO_S * 0.33).toFixed(2)}s` }}>
-          {rodada.frase}
-        </div>
+      </div>
+      <div className="natal-balao" style={{ animationDelay: `${rodada.atrasoBalao}s` }}>
+        {rodada.frase}
       </div>
       {rodada.casas.map((casa, i) => (
         <div

@@ -167,11 +167,13 @@
 }
 .natal-balao {
   position: absolute;
-  top: 100%;
-  left: 10%;
-  margin-top: 2px;
+  top: calc(14px + clamp(150px, 22vw, 230px) * 0.435 + 12px);
+  left: 12px;
+  right: 12px;
+  margin: 0 auto;
   width: max-content;
-  max-width: 190px;
+  max-width: min(300px, calc(100vw - 24px));
+  text-align: center;
   padding: 6px 10px;
   border-radius: 12px;
   border-top-left-radius: 2px;
