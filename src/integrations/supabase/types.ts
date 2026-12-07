@@ -27141,6 +27141,34 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      mkt_jornada_pessoa: {
+        Row: {
+          ancora_at: string | null
+          canal: string | null
+          contrato_at: string | null
+          contrato_estornado: boolean | null
+          cota_at: string | null
+          credito_at: string | null
+          entrada_at: string | null
+          entrada_pago: boolean | null
+          fechou_at: string | null
+          origem: string | null
+          parceria_at: string | null
+          parceria_estornada: boolean | null
+          person: string | null
+          porta: string | null
+          pv_carga: boolean | null
+          pv_entrada_at: string | null
+          r1a_at: string | null
+          r1r_at: string | null
+          r2a_at: string | null
+          r2r_at: string | null
+          rv1r_at: string | null
+          rv2r_at: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       mkt_paid_touch_person: {
         Row: {
           ad_id: string | null
@@ -31026,6 +31054,43 @@ export type Database = {
       mkt_impressao_fontes: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      mkt_jornada_leads_v1: {
+        Args: {
+          p_etapa: string
+          p_from: string
+          p_origem: string
+          p_porta: string
+          p_to: string
+        }
+        Returns: {
+          canal: string
+          contact_id: string
+          contrato_estornado: boolean
+          email: string
+          entrada_em: string
+          etapa_em: string
+          nome: string
+          origem: string
+          parceria_estornada: boolean
+          person: string
+          porta: string
+          telefone: string
+          ultima_etapa: string
+          ultima_etapa_em: string
+        }[]
+      }
+      mkt_jornada_v1: {
+        Args: { p_from: string; p_origem?: string; p_to: string }
+        Returns: {
+          bloco: string
+          etapa: string
+          mediana_dias: number
+          ordem: number
+          perdas: number
+          pessoas: number
+          porta: string
+        }[]
       }
       mkt_meta_id: { Args: { p: string }; Returns: string }
       mkt_norm_phone: { Args: { p: string }; Returns: string }
