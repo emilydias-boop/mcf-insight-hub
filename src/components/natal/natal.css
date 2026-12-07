@@ -1,0 +1,206 @@
+/* Tema de Natal — só decoração. Nada aqui recebe clique (exceto o botão de desligar). */
+
+.natal-sidebar {
+  background-image:
+    radial-gradient(130% 38% at 50% 0%, rgba(225, 29, 72, 0.1), transparent 70%),
+    radial-gradient(90% 26% at 0% 100%, rgba(192, 243, 37, 0.08), transparent 70%),
+    linear-gradient(180deg, transparent 55%, rgba(22, 163, 74, 0.09) 100%);
+}
+
+.natal-luzes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  flex-shrink: 0;
+  padding: 0 4px;
+  pointer-events: none;
+  user-select: none;
+}
+.natal-fio {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding-top: 5px;
+}
+.natal-fio::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  border-top: 1px solid hsl(var(--sidebar-foreground) / 0.35);
+}
+.natal-luz {
+  position: relative;
+  width: 6px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--cor);
+  box-shadow: 0 0 6px 1px var(--cor);
+  animation: natal-pisca 2.6s ease-in-out infinite;
+}
+.natal-luz:nth-child(even) {
+  animation-delay: -1.3s;
+}
+@keyframes natal-pisca {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.natal-botao {
+  pointer-events: auto;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: hsl(var(--sidebar-foreground) / 0.6);
+  background: transparent;
+  cursor: pointer;
+}
+.natal-botao:hover,
+.natal-botao:focus-visible {
+  color: hsl(var(--sidebar-foreground));
+  background: hsl(var(--sidebar-accent));
+  outline: none;
+}
+
+.natal-neve {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.natal-floco {
+  position: absolute;
+  top: -8px;
+  border-radius: 9999px;
+  background: #8fa9c4;
+  opacity: 0.55;
+  will-change: transform;
+  animation: natal-neve linear infinite;
+}
+.dark .natal-floco {
+  background: #ffffff;
+  opacity: 0.5;
+}
+@keyframes natal-neve {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--desvio, 6px), 52vh, 0); }
+  100% { transform: translate3d(0, 104vh, 0); }
+}
+
+.natal-gorro {
+  position: absolute;
+  top: -22%;
+  left: -20%;
+  width: 58%;
+  height: 58%;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-luz,
+  .natal-floco {
+    animation: none;
+  }
+}
+
+/* ---------- Papai Noel entregando casinhas ---------- */
+.natal-ceu {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* acima do conteúdo, abaixo de diálogos (50) e toasts (100) */
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+.natal-ceu * {
+  pointer-events: none;
+}
+.natal-ceu.natal-pausado,
+.natal-ceu.natal-pausado * {
+  animation-play-state: paused !important;
+}
+.natal-relogio {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: natal-relogio linear 1 both;
+}
+@keyframes natal-relogio {
+  from { opacity: 0; }
+  to { opacity: 0.01; }
+}
+.natal-treno {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: clamp(150px, 22vw, 230px);
+  will-change: transform;
+  animation: natal-voo linear 1 both;
+}
+@keyframes natal-voo {
+  from { transform: translate3d(-260px, 0, 0); }
+  to { transform: translate3d(100vw, 0, 0); }
+}
+.natal-treno-balanco {
+  animation: natal-balanco 1.6s ease-in-out infinite;
+}
+@keyframes natal-balanco {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(8px) rotate(2deg); }
+}
+.natal-balao {
+  position: absolute;
+  top: 100%;
+  left: 10%;
+  margin-top: 2px;
+  width: max-content;
+  max-width: 190px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border-top-left-radius: 2px;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  animation: natal-balao 2.4s ease-in-out 1 both;
+}
+@keyframes natal-balao {
+  0% { opacity: 0; transform: scale(0.8); }
+  10%, 88% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+.natal-casa {
+  position: absolute;
+  top: 64px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: natal-queda 2.6s linear 1 both;
+}
+@keyframes natal-queda {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--giro-a)); animation-timing-function: ease-in; }
+  8% { opacity: 1; }
+  62% { opacity: 1; transform: translate3d(0, calc(100vh - 64px - var(--alt)), 0) rotate(var(--giro-b)); animation-timing-function: ease-out; }
+  75% { opacity: 1; transform: translate3d(0, calc(100vh - 64px - var(--alt) - 46px), 0) rotate(calc(var(--giro-b) * -0.5)); animation-timing-function: ease-in; }
+  88% { opacity: 1; transform: translate3d(0, calc(100vh - 64px - var(--alt)), 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(0, calc(100vh - 64px - var(--alt)), 0) rotate(0deg); }
+}

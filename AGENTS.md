@@ -58,3 +58,4 @@
 - Visão 360 reads: c360_pode_ler (active user or _c360_pode_ver, which stays unchanged); edits gated by c360_permissoes + guarded RPCs.
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
+- Seasonal decorations live in src/components/natal and gate themselves by São Paulo date; MainLayout/AppSidebar only mount them (lines marked NATAL), so removal is deleting the folder plus those lines and no public page is ever touched.

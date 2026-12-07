@@ -23,6 +23,8 @@ import { PresencaAvisoBanner } from "@/components/presenca/PresencaAvisoBanner";
 import { useAuth } from "@/contexts/AuthContext";
 
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
+// NATAL: decoração temporária (remover junto com src/components/natal)
+import { PapaiNoelEasterEgg } from "@/components/natal/PapaiNoelEasterEgg";
 
 function GlobalQualificationModal() {
   const { 
@@ -46,7 +48,7 @@ function GlobalQualificationModal() {
 }
 
 export function MainLayout() {
-  const { allRoles } = useAuth();
+  const { allRoles, user } = useAuth();
   usePageAccessLog();
   // Quem tem papel operacional de telefone (SDR, closer, closer sombra e cobrança do consórcio) recebe softphone e discador. Admin e manager não ligam pelo sistema.
   const roles = (allRoles as string[] | undefined) ?? [];
@@ -91,6 +93,7 @@ export function MainLayout() {
           <AvisosGeraisOverlay />
           <CloserPendingDocsAlert />
           <GlobalQualificationModal />
+          <PapaiNoelEasterEgg usuarioId={user?.id} />{/* NATAL */}
         </div>
         </DialerLauncherProvider>
         </AutoDialerProvider>
