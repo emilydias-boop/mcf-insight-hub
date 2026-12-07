@@ -49,7 +49,7 @@
 - Pós-Venda Backlog stage (b05a0001-...-000000000004) holds the 08/10 migrated portfolio; ingestion never targets it and it maps to the Novos licenciados phase.
 - Pós-Venda lost clients go to its 'Perdido' stage via MarkAsLostModal; DealKanbanBoard hides lost-status columns for that origin unless the Perdidos status filter is on, so other BUs' boards are unchanged.
 - Pós-Venda third-party cards come only from harvey-vinculo-terceiro via pv_private.registrar_vinculo_terceiro; revocation never deletes cards.
-- Grouped Newcon boletos: consorcio_boleto_itens is the source of which installments a boleto pays; consorcio_boletos.card_id/installment_id keep the first item for legacy screens. Newcon boletos are written only via the registrar-boleto-newcon edge function (no messaging), and settling a grouped boleto is a manual, confirmed bulk update using dadosConfirmacaoManual.
+- Grouped Newcon boletos: consorcio_boleto_itens = installments a boleto pays (card_id/installment_id keep the first); written only by registrar-boleto-newcon, no messaging; settling is a manual confirmed bulk update.
 - Boletos do mês: read-only invoker RPCs.
 - HARVEY: ingest only harvey-credito-sync (HMAC)→hc_private; unmatched→harvey_sync_pendencias; seal=hc_private.cliente_selo; cadastro evaluated on read.
 - PV manager history: gerente_historico via error-swallowing PV trigger; backfill only real dates. Visão 360 phases via hc_private.cliente_gerente_onboarding (f7=1st OS, f8=1st aport); public jornada untouched.
@@ -58,4 +58,5 @@
 - Visão 360 reads: c360_pode_ler (active user or _c360_pode_ver, which stays unchanged); edits gated by c360_permissoes + guarded RPCs.
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
-- Natal decor: self-gated in src/components/natal; layout only mounts it (NATAL marks).
+- Natal decor: self-gated in src/components/natal; layout only mounts it.
+- Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.

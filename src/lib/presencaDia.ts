@@ -39,6 +39,14 @@ export function deveMostrarAviso(agora: Date, horarioAviso: string, confirmado: 
   return minutosSP(agora) >= h * 60 + m;
 }
 
+/**
+ * A barra de aviso só some quando a consulta de isenção respondeu com sucesso E encontrou o usuário.
+ * Carregando, erro ou sem resposta => não isento (a barra aparece como sempre).
+ */
+export function avisoIsento(consulta: { isSuccess: boolean; data?: boolean | null }): boolean {
+  return consulta.isSuccess === true && consulta.data === true;
+}
+
 /** Prévia local da capacidade (mesma regra da função do banco). */
 export function previaCapacidade(pessoas: PessoaPresenca[], reunioesPorCloser: number, leadsPorReuniao: number) {
   const contam = pessoas.filter((p) => p.conta && p.presente);

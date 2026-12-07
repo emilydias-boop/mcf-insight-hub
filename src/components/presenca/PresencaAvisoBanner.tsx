@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
-import { usePresencaConfig, useConfirmacoesDia } from '@/hooks/usePresencaDia';
-import { deveMostrarAviso, hojeSP, ROTULO_BU } from '@/lib/presencaDia';
+import { usePresencaConfig, useConfirmacoesDia, useAvisoPresencaIsento } from '@/hooks/usePresencaDia';
+import { useAuth } from '@/contexts/AuthContext';
+import { avisoIsento, deveMostrarAviso, hojeSP, ROTULO_BU } from '@/lib/presencaDia';
 
 /** Aviso interno (sem WhatsApp/e-mail/notificações): só para líder/admin, a partir do horário configurado. */
 export function PresencaAvisoBanner() {
@@ -12,10 +13,14 @@ export function PresencaAvisoBanner() {
   const data = hojeSP(agora);
   const { data: configs } = usePresencaConfig();
   const { data: confs } = useConfirmacoesDia(data, !!configs?.length);
+  const { user } = useAuth();
+  const isento = avisoIsento(useAvisoPresencaIsento(user?.id, !!configs?.length));
 
   if (!configs?.length || !confs || location.pathname === '/presenca-do-dia') return null;
   const pendentes = configs.filter((c) => deveMostrarAviso(agora, c.horario_aviso.slice(0, 5), confs.some((x) => x.bu === c.bu)));
   if (!pendentes.length) return null;
+  // Isenção só visual; se a consulta falhar ou ainda não respondeu, a barra aparece normalmente.
+  if (isento) return null;
 
   return (
     <div className="flex items-center gap-2 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm">

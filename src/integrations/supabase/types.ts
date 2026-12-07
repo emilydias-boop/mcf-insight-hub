@@ -21030,6 +21030,25 @@ export type Database = {
           },
         ]
       }
+      presenca_aviso_isentos: {
+        Row: {
+          criado_em: string
+          motivo: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          motivo?: string | null
+          user_id: string
+        }
+        Update: {
+          criado_em?: string
+          motivo?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       presenca_config_bu: {
         Row: {
           bu: string

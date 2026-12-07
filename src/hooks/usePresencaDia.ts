@@ -62,6 +62,20 @@ export function useConfirmacoesDia(data: string, enabled = true) {
   });
 }
 
+/** Isenção só visual da barra de aviso (presenca_aviso_isentos). Não afeta presença, confirmações nem relatórios. */
+export function useAvisoPresencaIsento(userId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ['presenca-aviso-isento', userId],
+    enabled: enabled && !!userId,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await db.from('presenca_aviso_isentos').select('user_id').eq('user_id', userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      return !!data;
+    },
+  });
+}
+
 export function usePresencaMutations(data: string, bu: PresencaBU | null) {
   const qc = useQueryClient();
   const refresh = () => {
