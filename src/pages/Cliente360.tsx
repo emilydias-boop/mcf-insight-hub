@@ -19,6 +19,7 @@ import { EncaminharBuDialog } from '@/components/pos-venda/EncaminharBuDialog';
 import { CriarRenovacaoButton } from '@/components/cliente360/CriarRenovacaoButton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CreditoTab, compraEntrada, corStatusOS } from '@/components/cliente360/CreditoTab';
+import { EcossistemaCard } from '@/components/cliente360/EcossistemaCard';
 import { brl, dt, mesAno, statusOS, type Dados360, type Extra360, type Evento, TIPO_BEM } from '@/components/cliente360/tipos';
 import { calcularIndice, rotuloSaude } from '@/lib/indiceRelacionamento';
 import { SalaCriseBloco, WarRoomCards, eventosSalaCrise, useSalaCriseCliente } from '@/components/cliente360/WarRoomSalaCrise';
@@ -318,6 +319,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                   </div>))}
                 {!interacoes.length && <p className="text-sm text-muted-foreground">sem dado</p>}
               </CardContent></Card>
+            <EcossistemaCard d={d} x={x} />
           </div>
 
           <div className="lg:col-span-2 space-y-4">
