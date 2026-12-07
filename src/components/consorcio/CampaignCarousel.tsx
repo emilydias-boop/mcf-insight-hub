@@ -21,6 +21,8 @@ const FALLBACK_SDRS: Person[] = [
 // Duração total ~20s por bloco. Cada foto ~2s.
 const PHOTO_MS = 2000;
 const BLOCK_MS = 20000;
+// Sem campanha ativa: aviso curto e fecha sozinho (não ocupa o Modo TV).
+const EMPTY_MS = 6000;
 
 interface Props {
   onClose: () => void;
@@ -32,7 +34,7 @@ export function CampaignCarousel({ onClose }: Props) {
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["campaign-carousel"],
     queryFn: async () => {
       const { data: c } = await supabase
@@ -63,14 +65,7 @@ export function CampaignCarousel({ onClose }: Props) {
 
   const { closers, sdrs, closerPrize, sdrPrize, closerQ, sdrQ } = useMemo(() => {
     if (!data?.campaign) {
-      return {
-        closers: FALLBACK_CLOSERS,
-        sdrs: FALLBACK_SDRS,
-        closerPrize: "R$ 5.000,00",
-        sdrPrize: "R$ 3.000,00",
-        closerQ: "Quem vai levar",
-        sdrQ: "Quem vai levar",
-      };
+      return { closers: [] as Person[], sdrs: [] as Person[], closerPrize: "", sdrPrize: "", closerQ: "", sdrQ: "" };
     }
     const toPerson = (p: any): Person => ({
       name: p.name,
@@ -88,6 +83,7 @@ export function CampaignCarousel({ onClose }: Props) {
     };
   }, [data]);
 
+  const semCampanha = !isLoading && !data?.campaign;
   const list = phase === "closer" ? closers : sdrs;
   const prize = phase === "closer" ? closerPrize : sdrPrize;
   const role = phase === "closer" ? "Closer" : "SDR";
@@ -95,9 +91,17 @@ export function CampaignCarousel({ onClose }: Props) {
 
   // ciclo de fotos
   useEffect(() => {
+    if (!list.length) return;
     const t = setInterval(() => setIdx((i) => (i + 1) % list.length), PHOTO_MS);
     return () => clearInterval(t);
   }, [list.length]);
+
+  // sem campanha ativa: fecha sozinho depois de um aviso curto
+  useEffect(() => {
+    if (!semCampanha) return;
+    const t = setTimeout(() => onCloseRef.current?.(), EMPTY_MS);
+    return () => clearTimeout(t);
+  }, [semCampanha]);
 
   // troca fase closer -> sdr
   useEffect(() => {
@@ -114,6 +118,17 @@ export function CampaignCarousel({ onClose }: Props) {
     const t = setTimeout(() => onCloseRef.current?.(), BLOCK_MS);
     return () => clearTimeout(t);
   }, [phase]);
+
+  if (semCampanha) {
+    return (
+      <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-3 bg-[#050505]/95 px-6 text-center backdrop-blur-xl animate-fade-in">
+        <Trophy className="h-12 w-12 text-[#bfff00]" />
+        <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">Nenhuma campanha ativa</h1>
+        <p className="max-w-md text-white/70">Quando uma campanha for cadastrada em "Gerenciar Campanha", ela aparece aqui.</p>
+        <button onClick={onClose} className="mt-4 text-sm text-white/60 underline hover:text-white">fechar</button>
+      </div>
+    );
+  }
 
   const person = list[idx % Math.max(1, list.length)];
   if (!person) return null;

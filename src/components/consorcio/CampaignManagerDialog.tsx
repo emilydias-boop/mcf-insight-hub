@@ -8,6 +8,14 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Trash2, Plus, Upload, Loader2, Trophy } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+const dataBR = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : null);
+const mesBR = (d: string | null) => { if (!d) return null; const [y, m] = d.split("-"); return `${m}/${y}`; };
 
 interface Props {
   open: boolean;
@@ -36,6 +44,41 @@ export function CampaignManagerDialog({ open, onOpenChange }: Props) {
   const [sdrPrize, setSdrPrize] = useState("R$ 3.000,00");
   const [closerQuestion, setCloserQuestion] = useState("Quem vai levar");
   const [sdrQuestion, setSdrQuestion] = useState("Quem vai levar");
+
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
+  const [aExcluir, setAExcluir] = useState<{ id: string; title: string } | null>(null);
+
+  // Lista para exclusão: só o admin vê (e só o admin consegue excluir no banco).
+  const { data: todas = [] } = useQuery({
+    queryKey: ["campaigns-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("campaigns")
+        .select("id, title, closer_prize, sdr_prize, month_ref, active, created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: open && isAdmin,
+  });
+
+  const excluir = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.from("campaigns").delete().eq("id", id).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Não foi possível excluir: apenas administradores podem excluir campanhas.");
+    },
+    onSuccess: () => {
+      toast.success("Campanha excluída");
+      setAExcluir(null);
+      qc.invalidateQueries({ queryKey: ["campaigns-list"] });
+      qc.invalidateQueries({ queryKey: ["campaign-active"] });
+      qc.invalidateQueries({ queryKey: ["campaign-carousel"] });
+      qc.invalidateQueries({ queryKey: ["campaign-participants"] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
 
   const { data: campaign } = useQuery({
     queryKey: ["campaign-active"],
@@ -76,6 +119,13 @@ export function CampaignManagerDialog({ open, onOpenChange }: Props) {
       setSdrPrize(campaign.sdr_prize ?? "");
       setCloserQuestion(campaign.closer_question ?? "Quem vai levar");
       setSdrQuestion(campaign.sdr_question ?? "Quem vai levar");
+    } else if (campaign === null) {
+      // Sem campanha (ex.: acabou de ser excluída): volta ao formulário padrão de criação.
+      setTitle("Campanha do Mês");
+      setCloserPrize("R$ 5.000,00");
+      setSdrPrize("R$ 3.000,00");
+      setCloserQuestion("Quem vai levar");
+      setSdrQuestion("Quem vai levar");
     }
   }, [campaign]);
 
@@ -101,6 +151,7 @@ export function CampaignManagerDialog({ open, onOpenChange }: Props) {
     },
     onSuccess: () => {
       toast.success("Campanha salva");
+      qc.invalidateQueries({ queryKey: ["campaigns-list"] });
       qc.invalidateQueries({ queryKey: ["campaign-active"] });
       qc.invalidateQueries({ queryKey: ["campaign-carousel"] });
     },
@@ -158,6 +209,35 @@ export function CampaignManagerDialog({ open, onOpenChange }: Props) {
         </DialogHeader>
 
         <div className="space-y-6">
+          {isAdmin && (
+            <Card className="p-4 space-y-3">
+              <h3 className="font-bold">Campanhas cadastradas</h3>
+              {todas.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma campanha cadastrada. O formulário abaixo traz apenas um modelo; ele só vira campanha depois de salvo.
+                </p>
+              ) : (
+                <ul className="divide-y">
+                  {todas.map((c) => (
+                    <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium break-words">
+                          {c.title} {c.active ? <span className="text-xs font-normal text-muted-foreground">(ativa)</span> : <span className="text-xs font-normal text-muted-foreground">(inativa)</span>}
+                        </p>
+                        <p className="text-xs text-muted-foreground break-words">
+                          Closer: {c.closer_prize || "—"} · SDR: {c.sdr_prize || "—"} · {mesBR(c.month_ref) ? `Período: ${mesBR(c.month_ref)}` : `Criada em ${dataBR(c.created_at) ?? "—"}`}
+                        </p>
+                      </div>
+                      <Button variant="destructive" size="sm" onClick={() => setAExcluir({ id: c.id, title: c.title })}>
+                        <Trash2 className="h-4 w-4 mr-1" /> Excluir
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
+
           <Card className="p-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -215,6 +295,28 @@ export function CampaignManagerDialog({ open, onOpenChange }: Props) {
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Fechar</Button>
         </DialogFooter>
+
+        <AlertDialog open={!!aExcluir} onOpenChange={(v) => { if (!v && !excluir.isPending) setAExcluir(null); }}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir campanha</AlertDialogTitle>
+              <AlertDialogDescription>
+                Excluir a campanha '{aExcluir?.title}'? Essa ação não pode ser desfeita.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={excluir.isPending}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={(e) => { e.preventDefault(); if (aExcluir) excluir.mutate(aExcluir.id); }}
+              >
+                {excluir.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                Excluir
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   );
