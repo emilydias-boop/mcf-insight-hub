@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   EVENTO_PAPAI_NOEL,
   dispararPapaiNoel,
@@ -7,6 +7,7 @@ import {
   papaiNoelJaPassouHoje,
   useNatal,
 } from "./useNatal";
+import { marcarInteracaoNatal, tocarJingleNatal } from "./jingleNatal";
 import "./natal.css";
 
 const FRASES = [
@@ -151,7 +152,8 @@ function TrenoSvg() {
  * no logo ou, no máximo uma vez por dia, ~20 s depois de abrir o app.
  */
 export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null }) {
-  const { ativo, efeitosLigados, reduzirMovimento } = useNatal();
+  const { ativo, efeitosLigados, reduzirMovimento, somLigado } = useNatal();
+  const jingleDaRodada = useRef<number | null>(null);
   const [rodada, setRodada] = useState<Rodada | null>(null);
   const [abaOculta, setAbaOculta] = useState<boolean>(() => typeof document !== "undefined" && document.hidden);
 
@@ -175,6 +177,31 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
   useEffect(() => {
     if (rodadaId != null && indiceFrase != null) salvarProximaFrase(indiceFrase);
   }, [rodadaId, indiceFrase]);
+
+  // O navegador só libera som depois de um clique ou tecla do usuário.
+  useEffect(() => {
+    if (!ativo) return;
+    const aoInteragir = () => {
+      marcarInteracaoNatal();
+      window.removeEventListener("pointerdown", aoInteragir, true);
+      window.removeEventListener("keydown", aoInteragir, true);
+    };
+    window.addEventListener("pointerdown", aoInteragir, true);
+    window.addEventListener("keydown", aoInteragir, true);
+    return () => {
+      window.removeEventListener("pointerdown", aoInteragir, true);
+      window.removeEventListener("keydown", aoInteragir, true);
+    };
+  }, [ativo]);
+
+  // Jingle: começa junto com o trenó, uma vez por passagem. Para na hora se a animação
+  // acabar, a aba ficar oculta ou o som for desligado (e não recomeça no meio).
+  useEffect(() => {
+    if (rodadaId == null || !somLigado || abaOculta) return;
+    if (jingleDaRodada.current === rodadaId) return;
+    jingleDaRodada.current = rodadaId;
+    return tocarJingleNatal(VOO_S);
+  }, [rodadaId, somLigado, abaOculta]);
 
   // Pausa enquanto a aba estiver oculta.
   useEffect(() => {

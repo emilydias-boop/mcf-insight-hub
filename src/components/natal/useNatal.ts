@@ -2,9 +2,11 @@
 // Para remover depois do Natal: apague a pasta src/components/natal e as
 // 3 referências marcadas com "NATAL" em AppSidebar.tsx e MainLayout.tsx.
 import { useCallback, useEffect, useState } from "react";
+import { marcarInteracaoNatal } from "./jingleNatal";
 
 const FUSO = "America/Sao_Paulo";
 const CHAVE_DESLIGADO = "mcf_natal_efeitos_desligados";
+const CHAVE_SOM_DESLIGADO = "mcf_natal_som_desligado";
 const CHAVE_AUTO_DIA = "mcf_natal_papai_noel_dia";
 const EVENTO_PREFERENCIA = "mcf-natal:preferencia";
 export const EVENTO_PAPAI_NOEL = "mcf-natal:papai-noel";
@@ -35,6 +37,15 @@ export function ehPeriodoNatal(data: Date = new Date()): boolean {
 function lerDesligado(): boolean {
   try {
     return window.localStorage.getItem(CHAVE_DESLIGADO) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Som do jingle: ligado por padrão. */
+function lerSomDesligado(): boolean {
+  try {
+    return window.localStorage.getItem(CHAVE_SOM_DESLIGADO) === "1";
   } catch {
     return false;
   }
@@ -77,6 +88,7 @@ export function dispararPapaiNoel(): void {
 let cliquesLogo: number[] = [];
 export function registrarCliqueLogoNatal(): void {
   if (!ehPeriodoNatal()) return;
+  marcarInteracaoNatal(); // o clique no logo é uma interação: o jingle sempre pode tocar
   const agora = Date.now();
   cliquesLogo = [...cliquesLogo.filter((t) => agora - t <= 1500), agora];
   if (cliquesLogo.length >= 3) {
@@ -88,6 +100,7 @@ export function registrarCliqueLogoNatal(): void {
 export function useNatal() {
   const [ativo, setAtivo] = useState<boolean>(() => ehPeriodoNatal());
   const [desligado, setDesligado] = useState<boolean>(() => lerDesligado());
+  const [somDesligado, setSomDesligado] = useState<boolean>(() => lerSomDesligado());
   const [reduzirMovimento, setReduzirMovimento] = useState<boolean>(() => lerReduzirMovimento());
 
   // Reavalia o período de hora em hora, para sumir sozinho em 7 de janeiro.
@@ -97,7 +110,10 @@ export function useNatal() {
   }, []);
 
   useEffect(() => {
-    const sincronizar = () => setDesligado(lerDesligado());
+    const sincronizar = () => {
+      setDesligado(lerDesligado());
+      setSomDesligado(lerSomDesligado());
+    };
     window.addEventListener(EVENTO_PREFERENCIA, sincronizar);
     window.addEventListener("storage", sincronizar);
     return () => {
@@ -134,6 +150,22 @@ export function useNatal() {
     }
   }, []);
 
+  const alternarSom = useCallback(() => {
+    const novo = !lerSomDesligado();
+    try {
+      if (novo) window.localStorage.setItem(CHAVE_SOM_DESLIGADO, "1");
+      else window.localStorage.removeItem(CHAVE_SOM_DESLIGADO);
+    } catch {
+      /* ignora */
+    }
+    setSomDesligado(novo);
+    try {
+      window.dispatchEvent(new Event(EVENTO_PREFERENCIA));
+    } catch {
+      /* ignora */
+    }
+  }, []);
+
   return {
     /** Estamos entre 1º/dez e 6/jan (São Paulo). */
     ativo,
@@ -141,5 +173,8 @@ export function useNatal() {
     efeitosLigados: !desligado,
     reduzirMovimento,
     alternarEfeitos,
+    /** Jingle do Papai Noel permitido (não afeta a animação). */
+    somLigado: !somDesligado,
+    alternarSom,
   };
 }

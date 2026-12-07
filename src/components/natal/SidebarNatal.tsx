@@ -16,7 +16,7 @@ const FLOCOS = Array.from({ length: 14 }, (_, i) => ({
 
 /** Faixa de luzes + brilho + neve. Coloque como primeiro filho de <Sidebar>. */
 export function SidebarNatal() {
-  const { ativo, efeitosLigados, reduzirMovimento, alternarEfeitos } = useNatal();
+  const { ativo, efeitosLigados, reduzirMovimento, alternarEfeitos, somLigado, alternarSom } = useNatal();
   const ref = useRef<HTMLDivElement>(null);
 
   // Brilho/gradiente natalino no fundo da sidebar (some junto com o componente).
@@ -53,6 +53,19 @@ export function SidebarNatal() {
             </svg>
           </button>
         )}
+        <button
+          type="button"
+          className="natal-botao"
+          onClick={alternarSom}
+          aria-pressed={somLigado}
+          aria-label={somLigado ? "Desligar som do Papai Noel" : "Ligar som do Papai Noel"}
+          title={somLigado ? "Desligar som do Papai Noel" : "Ligar som do Papai Noel"}
+        >
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 6.2h2.3L7.6 3.4v9.2L4.300 9.800H2z" />
+            {somLigado ? <path d="M10 5.800a3.200 3.200 0 0 1 0 4.400M12 4a5.700 5.700 0 0 1 0 8" /> : <path d="M10.200 6.200l3.600 3.600M13.800 6.200l-3.600 3.600" />}
+          </svg>
+        </button>
       </div>
       {comNeve && (
         <div className="natal-neve" aria-hidden="true">
