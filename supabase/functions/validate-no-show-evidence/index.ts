@@ -549,20 +549,31 @@ Deno.serve(async (req) => {
         }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
+      // Divergência entre a análise (o que o SDR viu) e a reexecução da IA no commit.
+      // A IA não é determinística: o mesmo print pode virar 'confirmed' numa rodada e
+      // 'not_no_show' na outra. Antes isso estourava o trigger derive_no_show_override.
+      const freshVerdict = parsed.verdict;
+      const aiDiverged = priorVerdict != null && priorVerdict !== freshVerdict;
+
       // final_status
+      // Auto-aprovação SOMENTE quando a análise E a reexecução dizem 'confirmed'.
+      // Qualquer outro caso (inconclusivo, contestação ou divergência) vai para o gestor.
       let finalStatus: "approved" | "blocked" | "pending_review" = "approved";
       let managerReviewStatus: "pending" | null = null;
-      if (effectiveVerdict === "confirmed") finalStatus = "approved";
-      else if (effectiveVerdict === "inconclusive") {
-        // Inconclusivo + justificativa NÃO conta automaticamente —
-        // exige aprovação do gestor antes de virar no-show de fato.
+      if (effectiveVerdict === "confirmed" && freshVerdict === "confirmed") {
+        finalStatus = "approved";
+      } else {
         finalStatus = "pending_review";
         managerReviewStatus = "pending";
       }
-      else if (isContest) {
-        finalStatus = "pending_review";
-        managerReviewStatus = "pending";
-      }
+
+      // Registra a divergência na justificativa (≥10 caracteres satisfaz o trigger
+      // derive_no_show_override e deixa o motivo visível para o gestor).
+      const divergenceNote = aiDiverged
+        ? `[Divergência automática da IA] Análise: ${priorVerdict} → Confirmação: ${freshVerdict}. Enviado para revisão do gestor.`
+        : null;
+      const finalHumanJustification =
+        [human_justification?.trim() || null, divergenceNote].filter(Boolean).join(" | ") || null;
 
       const { data: inserted, error: insertErr } = await adminClient
         .from("no_show_validations")
@@ -581,7 +592,7 @@ Deno.serve(async (req) => {
           ai_raw_response: aiJson,
           human_decision: human_decision ?? "no_show",
           human_overrode_ai: isContest,
-          human_justification: human_justification ?? null,
+          human_justification: finalHumanJustification,
           sdr_justification: sdr_justification ?? null,
           meeting_type: mtype,
           manager_review_status: managerReviewStatus,
@@ -610,6 +621,9 @@ Deno.serve(async (req) => {
           phone_match: phoneMatch,
           contest: isContest,
           final_status: finalStatus,
+          ai_diverged: aiDiverged,
+          prior_verdict: priorVerdict,
+          fresh_verdict: freshVerdict,
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );

@@ -113,13 +113,13 @@ export function NoShowEvidenceDialog({
       const ctx = err?.context;
       if (ctx && typeof ctx.json === "function") {
         const j = await ctx.json();
-        if (j?.error) return j.error;
+        if (j?.error) return j.detail ? `${j.error}: ${j.detail}` : j.error;
       }
       if (ctx && typeof ctx.text === "function") {
         const t = await ctx.text();
         try {
           const j = JSON.parse(t);
-          if (j?.error) return j.error;
+          if (j?.error) return j.detail ? `${j.error}: ${j.detail}` : j.error;
         } catch { /* não é JSON */ }
         if (t) return t;
       }
@@ -253,11 +253,17 @@ export function NoShowEvidenceDialog({
       // Se ficou pendente de revisão (contestação OU inconclusivo+justificativa)
       // → não marca no_show ainda; aguarda aprovação do gestor.
       if (commitData?.final_status === "pending_review") {
-        toast.success(
-          isContest
-            ? "Contestação enviada para revisão do gestor."
-            : "Evidência enviada para aprovação do gestor — o No-Show só será aplicado após aprovação.",
-        );
+        if (commitData?.ai_diverged) {
+          toast.warning(
+            "A IA mudou o parecer ao confirmar. O No-Show foi enviado para aprovação do gestor.",
+          );
+        } else {
+          toast.success(
+            isContest
+              ? "Contestação enviada para revisão do gestor."
+              : "Evidência enviada para aprovação do gestor — o No-Show só será aplicado após aprovação.",
+          );
+        }
         onOpenChange(false);
         return;
       }
