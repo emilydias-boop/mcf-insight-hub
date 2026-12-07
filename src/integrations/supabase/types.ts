@@ -31550,6 +31550,16 @@ export type Database = {
           telefone: string
         }[]
       }
+      resolve_deal_owner_automacao: {
+        Args: { _deal_id: string; _dono?: string }
+        Returns: {
+          email: string
+          first_name: string
+          full_name: string
+          profile_id: string
+          telefone: string
+        }[]
+      }
       resolve_owner_label: { Args: { _owner: string }; Returns: string }
       resolve_stage_name: { Args: { _stage_id: string }; Returns: string }
       resumo_app: { Args: Record<PropertyKey, never>; Returns: Json }
