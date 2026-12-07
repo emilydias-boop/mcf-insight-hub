@@ -1746,6 +1746,10 @@ export type Database = {
           customer_email: string | null
           customer_name: string
           customer_phone: string | null
+          duplicado_de_titulo_id: string | null
+          duplicado_em: string | null
+          duplicado_motivo: string | null
+          duplicado_por: string | null
           hubla_transaction_id: string | null
           id: string
           negociacao: boolean
@@ -1756,6 +1760,7 @@ export type Database = {
           responsavel_id: string | null
           sale_date: string | null
           status: string
+          status_antes_duplicado: string | null
           tipo: string
           total_installments_hubla: number | null
           updated_at: string
@@ -1777,6 +1782,10 @@ export type Database = {
           customer_email?: string | null
           customer_name: string
           customer_phone?: string | null
+          duplicado_de_titulo_id?: string | null
+          duplicado_em?: string | null
+          duplicado_motivo?: string | null
+          duplicado_por?: string | null
           hubla_transaction_id?: string | null
           id?: string
           negociacao?: boolean
@@ -1787,6 +1796,7 @@ export type Database = {
           responsavel_id?: string | null
           sale_date?: string | null
           status?: string
+          status_antes_duplicado?: string | null
           tipo?: string
           total_installments_hubla?: number | null
           updated_at?: string
@@ -1807,6 +1817,10 @@ export type Database = {
           customer_email?: string | null
           customer_name?: string
           customer_phone?: string | null
+          duplicado_de_titulo_id?: string | null
+          duplicado_em?: string | null
+          duplicado_motivo?: string | null
+          duplicado_por?: string | null
           hubla_transaction_id?: string | null
           id?: string
           negociacao?: boolean
@@ -1817,6 +1831,7 @@ export type Database = {
           responsavel_id?: string | null
           sale_date?: string | null
           status?: string
+          status_antes_duplicado?: string | null
           tipo?: string
           total_installments_hubla?: number | null
           updated_at?: string
@@ -1824,6 +1839,13 @@ export type Database = {
           valor_total?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "ar_titulos_duplicado_de_titulo_id_fkey"
+            columns: ["duplicado_de_titulo_id"]
+            isOneToOne: false
+            referencedRelation: "ar_titulos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ar_titulos_hubla_transaction_id_fkey"
             columns: ["hubla_transaction_id"]
@@ -27877,6 +27899,10 @@ export type Database = {
         }
         Returns: Json
       }
+      ar_desfazer_duplicado: {
+        Args: { p_motivo?: string; p_titulo_id: string }
+        Returns: Json
+      }
       ar_extract_product_code: { Args: { p_name: string }; Returns: string }
       ar_gerente_conta_por_titulo: {
         Args: { p_titulo_id?: string }
@@ -27890,6 +27916,36 @@ export type Database = {
         }[]
       }
       ar_get_reference_price: { Args: { p_code: string }; Returns: number }
+      ar_marcar_duplicado: {
+        Args: { p_motivo?: string; p_principal_id: string; p_titulo_id: string }
+        Returns: Json
+      }
+      ar_titulos_repetidos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cobranca_hubla: number
+          created_at: string
+          criterio: string
+          customer_email: string
+          customer_name: string
+          duplicado_de_titulo_id: string
+          duplicado_em: string
+          duplicado_motivo: string
+          grupo: string
+          parcelas_pagas: number
+          parcelas_total: number
+          product_code: string
+          product_name: string
+          sale_date: string
+          status: string
+          sugerido_principal: boolean
+          tem_reembolso: boolean
+          tipo: string
+          titulo_id: string
+          valor_pago: number
+          valor_total: number
+        }[]
+      }
       asaas_caucao_recon: { Args: { p_cobrancas: Json }; Returns: Json }
       assign_partner_to_gr: {
         Args: {

@@ -423,7 +423,7 @@ export default function AReceber() {
               </TableHeader>
               <TableBody>
                 {titulosFiltrados.map(t => {
-                  const precisaLancar = t.tipo === 'parcelado' && (t.parcelas_total ?? 0) === 0;
+                  const precisaLancar = t.tipo === 'parcelado' && (t.parcelas_total ?? 0) === 0 && !t.duplicado_de_titulo_id;
                   const isOpen = t.status === 'aberto';
                   const isSel = selected.has(t.id);
                   return (
@@ -445,6 +445,9 @@ export default function AReceber() {
                         <div className="font-medium whitespace-nowrap">{t.customer_name}</div>
                         <div className="text-[11px] text-muted-foreground font-mono whitespace-nowrap">
                           {ticketNumber(t.id)} · {precisaLancar ? <span className="text-orange-600 font-medium">Lançar parcelas</span> : `${t.parcelas_pagas}/${t.parcelas_total} parcelas`}
+                          {t.duplicado_de_titulo_id && (
+                            <Badge variant="outline" className="ml-1 text-[10px] font-sans">Duplicado de {ticketNumber(t.duplicado_de_titulo_id)}</Badge>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="py-2"><TelefoneCell telefone={t.customer_phone} /></TableCell>
@@ -627,7 +630,7 @@ export default function AReceber() {
       </Dialog>
         </TabsContent>
         <TabsContent value="kanban" className="mt-4">
-          <KanbanCobranca />
+          <KanbanCobranca busca={search} />
         </TabsContent>
         <TabsContent value="reconciliacao" className="mt-4">
           <ReconciliacaoPanel />

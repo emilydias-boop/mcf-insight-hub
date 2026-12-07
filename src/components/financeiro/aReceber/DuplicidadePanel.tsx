@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TitulosRepetidosSection } from '@/components/financeiro/aReceber/TitulosRepetidosSection';
 import { Users, Search, Merge, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -144,35 +146,47 @@ export function DuplicidadePanel({ open, onOpenChange }: Props) {
             <Users className="w-5 h-5" /> Auditoria de Duplicidade
           </DialogTitle>
           <DialogDescription>
-            Cadastros com possível duplicidade por nome, e-mail, telefone ou documento. Escolha o cadastro principal e
-            unifique — os títulos continuam existindo, apenas os dados do cliente são padronizados.
+            Em "Cadastros divergentes", o mesmo cliente aparece com dados diferentes: escolha o principal e unifique.
+            Em "Títulos repetidos da mesma venda", a mesma venda gerou mais de um título: marque o repetido como
+            duplicado — ele fica cancelado e vinculado ao principal, nada é apagado e dá para desfazer.
           </DialogDescription>
         </DialogHeader>
 
         <div className="relative">
           <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por nome, e-mail ou telefone…"
+            placeholder="Buscar por nome, e-mail, telefone ou nº do título…"
             className="pl-8"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        {isLoading ? (
-          <div className="py-10 text-center text-sm text-muted-foreground">Analisando cadastros…</div>
-        ) : filtered.length === 0 ? (
-          <div className="py-10 text-center text-sm text-muted-foreground">
-            Nenhum cadastro duplicado encontrado.
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="text-xs text-muted-foreground">{filtered.length} grupo(s) com possível duplicidade</div>
-            {filtered.map((g) => (
-              <GroupCard key={g.key} group={g} />
-            ))}
-          </div>
-        )}
+        <Tabs defaultValue="repetidos">
+          <TabsList>
+            <TabsTrigger value="repetidos">Títulos repetidos da mesma venda</TabsTrigger>
+            <TabsTrigger value="cadastros">Cadastros divergentes</TabsTrigger>
+          </TabsList>
+          <TabsContent value="repetidos" className="mt-3">
+            <TitulosRepetidosSection enabled={open} search={search} />
+          </TabsContent>
+          <TabsContent value="cadastros" className="mt-3">
+            {isLoading ? (
+              <div className="py-10 text-center text-sm text-muted-foreground">Analisando cadastros…</div>
+            ) : filtered.length === 0 ? (
+              <div className="py-10 text-center text-sm text-muted-foreground">
+                Nenhum cadastro duplicado encontrado.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="text-xs text-muted-foreground">{filtered.length} grupo(s) com possível duplicidade</div>
+                {filtered.map((g) => (
+                  <GroupCard key={g.key} group={g} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

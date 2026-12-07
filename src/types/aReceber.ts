@@ -44,6 +44,10 @@ export interface ArTitulo {
   cobranca_ultima_data?: string | null;
   cobranca_ultima_nota?: string | null;
   cobranca_ultimo_registro_em?: string | null;
+  // marcação reversível de título duplicado
+  duplicado_de_titulo_id?: string | null;
+  duplicado_em?: string | null;
+  duplicado_motivo?: string | null;
   // enriched (kanban)
   stage_effective?: ArCobrancaStage;
   proxima_parcela?: string | null;

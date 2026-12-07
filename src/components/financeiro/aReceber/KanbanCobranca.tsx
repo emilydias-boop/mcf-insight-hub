@@ -18,12 +18,12 @@ import { UserRoundCheck } from 'lucide-react';
 import { Search, ChevronDown, ChevronRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { useQuery } from '@tanstack/react-query';
-import { useArTitulos, useUpdateCobrancaStage, useRegistrarCobrancaContato, useMarkArParcelaPaga } from '@/hooks/useAReceber';
+import { useUpdateCobrancaStage, useRegistrarCobrancaContato, useMarkArParcelaPaga } from '@/hooks/useAReceber';
 import type { ArCobrancaStage, ArTitulo, ArParcela } from '@/types/aReceber';
 import { AR_COBRANCA_STAGE_LABEL } from '@/types/aReceber';
 import { parcelaDocNumber } from '@/lib/arTicketNumber';
+import { useArEsteira } from '@/hooks/useArEsteira';
+import { distribuirEsteira } from '@/lib/arEsteira';
 import {
   CobrancaResponsavelDialog,
   CobrancaResponsavelInfo,
@@ -356,13 +356,11 @@ function JudicialGroupCard({
   );
 }
 
-export function KanbanCobranca() {
+export function KanbanCobranca({ busca = '' }: { busca?: string }) {
   const navigate = useNavigate();
-  // Buscamos todos os títulos (inclusive quitados) — os cards do Kanban são
-  // gerados a partir das parcelas em aberto, então títulos sem parcela pendente
-  // simplesmente não aparecem. Isso evita ocultar cobranças futuras quando o
-  // título foi marcado como quitado apenas com base na entrada.
-  const { data: titulos, isLoading } = useArTitulos({ status: 'todos' });
+  // A esteira parte das parcelas em aberto (todas, paginadas) e busca os títulos delas,
+  // para que títulos antigos com parcela em atraso não fiquem de fora.
+  const { data: esteira, isLoading } = useArEsteira();
   const updateStage = useUpdateCobrancaStage();
   const baixar = useMarkArParcelaPaga();
 
@@ -372,69 +370,14 @@ export function KanbanCobranca() {
   const [respFilter, setRespFilter] = useState<string>('todos');
   const [cobrancaTitulo, setCobrancaTitulo] = useState<ArTitulo | null>(null);
 
-  const tituloIds = useMemo(() => (titulos ?? []).map(t => t.id), [titulos]);
-
-  const { data: parcelas, isLoading: loadingParcelas } = useQuery({
-    queryKey: ['ar-parcelas-kanban', tituloIds],
-    enabled: tituloIds.length > 0,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('ar_parcelas' as any)
-        .select('*')
-        .in('titulo_id', tituloIds)
-        .neq('status', 'pago')
-        .neq('status', 'cancelado')
-        .order('data_vencimento', { ascending: true });
-      if (error) throw error;
-      return (data || []) as unknown as ArParcela[];
-    },
-  });
-
-  const byStage = useMemo(() => {
-    const buckets: Record<ArCobrancaStage, ParcelaCard[]> = { mes: [], atraso: [], judicial: [] };
-    const tituloMap = new Map<string, ArTitulo>((titulos ?? []).map(t => [t.id, t]));
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-    const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    const q = nameFilter.trim().toLowerCase();
-
-    (parcelas ?? []).forEach(p => {
-      const titulo = tituloMap.get(p.titulo_id);
-      if (!titulo) return;
-      if (q && !(titulo.customer_name || '').toLowerCase().includes(q)) return;
-      if (respFilter !== 'todos') {
-        if (respFilter === 'none') {
-          if (titulo.cobranca_responsavel_id) return;
-        } else if (titulo.cobranca_responsavel_id !== respFilter) return;
-      }
-
-      const dv = p.data_vencimento ? new Date(p.data_vencimento + 'T00:00:00') : null;
-      const diasAtraso = dv && dv < today ? Math.floor((today.getTime() - dv.getTime()) / 86400000) : 0;
-
-      let stage: ArCobrancaStage;
-      // Título marcado judicial (manual) leva apenas parcelas em aberto
-      // (em atraso ou vencendo no mês corrente) para a coluna judicial.
-      // Parcelas futuras além do mês corrente ficam ocultas.
-      if (titulo.cobranca_stage === 'judicial') {
-        const vencidaOuNoMes =
-          diasAtraso > 0 || (dv && dv >= monthStart && dv <= monthEnd);
-        if (!vencidaOuNoMes) return;
-        stage = 'judicial';
-      } else if (diasAtraso > 0) {
-        stage = 'atraso';
-      } else {
-        stage = 'mes';
-      }
-      buckets[stage].push({ parcela: p, titulo, stage, diasAtraso });
-    });
-
-    // ordena cada bucket por vencimento (atraso primeiro pelos mais antigos)
-    (Object.keys(buckets) as ArCobrancaStage[]).forEach(k => {
-      buckets[k].sort((a, b) => (a.parcela.data_vencimento || '').localeCompare(b.parcela.data_vencimento || ''));
-    });
-    return buckets;
-  }, [titulos, parcelas, nameFilter, respFilter]);
+  const byStage = useMemo(
+    (): Record<ArCobrancaStage, ParcelaCard[]> =>
+      distribuirEsteira(esteira?.parcelas ?? [], esteira?.tituloMap ?? new Map<string, ArTitulo>(), {
+        buscas: [busca, nameFilter],
+        responsavel: respFilter,
+      }),
+    [esteira, busca, nameFilter, respFilter],
+  );
 
   const totalsFiltered = useMemo(() => {
     const totals: Record<ArCobrancaStage, number> = { mes: 0, atraso: 0, judicial: 0 };
@@ -482,7 +425,7 @@ export function KanbanCobranca() {
     }
   };
 
-  if (isLoading || loadingParcelas) {
+  if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {STAGES.map(s => <Skeleton key={s.id} className="h-96" />)}
@@ -501,7 +444,7 @@ export function KanbanCobranca() {
               <Input
                 value={nameFilter}
                 onChange={(e) => setNameFilter(e.target.value)}
-                placeholder="Nome do cliente..."
+                placeholder="Nome, e-mail, CPF/CNPJ ou nº do título..."
                 className="pl-8 h-9"
               />
             </div>

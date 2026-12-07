@@ -76,5 +76,5 @@
 - [x] Grimaldo: resumo_app criada
 - [x] Thobson: carga inicial HARVEY — teste real HTTP 200; 1.439 clientes processados, 1.429 enviados com HTTP 200 e fila zerada.
 - [ ] HARVEY: corrigir 9 usuários não encontrados (404) e 1 CPF duplicado (409) no serviço externo antes de reenviar; página externa da trilha ainda precisa exibir gerente.
-- [ ] Thobson — Contas a Receber (Leo LADS): investigação concluída e plano escrito (duplicado 904826 é a 2ª mensalidade da mesma assinatura; esteira limitada aos 500 títulos mais recentes). Aguardando aprovação do plano; nada alterado.
+- [x] Thobson — Contas a Receber (Leo LADS): marcação reversível de duplicado (ar_marcar/desfazer_duplicado), seção "Títulos repetidos" na Duplicidade, trava de cobrança 2+ em ar_create_from_hubla e esteira sem limite de 500. 904826 marcado como duplicado de 127226; outros 4 clientes e excedentes só listados. Testes em banco isolado e rollback real OK, 43 arquivos de teste e typecheck OK; sem sessão logada, sem publicar.
 - [x] Matheus — automation-processor: dono por conditions.dono via resolve_deal_owner_automacao e texto por conditions.wa_texto; só 3 linhas alteradas, deploy concluído, sem execução real da fila.

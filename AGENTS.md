@@ -58,3 +58,4 @@
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
 - Natal decor: self-gated in src/components/natal; layout only mounts it.
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
+- A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
