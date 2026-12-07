@@ -22,7 +22,7 @@ function useEscala() {
 export function Tela360({ children }: { children: ReactNode }) {
   const z = useEscala();
   return (
-    <div className="dark c360 -m-4 md:-m-6 min-h-screen p-4 md:p-6">
+    <div className="dark c360 c360-tela -m-4 md:-m-6 min-h-screen p-4 md:p-6">
       <div className="c360-zoom p-1 md:p-2" style={{ zoom: z }}>{children}</div>
     </div>
   );
@@ -35,15 +35,15 @@ export function Bloco({ tema = 'lima', eyebrow, titulo, icone: I, pill, acao, ch
 }) {
   return (
     <section className={cn('c360-card', `t-${tema}`, className)}>
-      <header className="flex flex-wrap items-center gap-3 p-5 pb-0">
+      <header className="flex flex-wrap items-center gap-3 p-4 sm:p-5 pb-0 sm:pb-0">
         {I && <span className="c360-icone"><I className="h-5 w-5" /></span>}
-        <div className="min-w-[9rem] flex-1">
+        <div className="min-w-0 basis-[9rem] flex-1">
           <div className="flex flex-wrap items-center gap-2"><span className="c360-eyebrow">{eyebrow}</span>{pill}</div>
           <h3 className="text-lg font-semibold leading-tight break-words">{titulo}</h3>
         </div>
         {acao}
       </header>
-      <div className={cn('p-5', corpo)}>{children}</div>
+      <div className={cn('p-4 sm:p-5', corpo)}>{children}</div>
     </section>
   );
 }
@@ -69,12 +69,12 @@ export function Status({ tema, children, title }: { tema: Tema; children: ReactN
 
 export function Kpi({ tema, icone: I, titulo, valor, legenda, barra }: { tema: Tema; icone: Icone; titulo: string; valor: ReactNode; legenda: ReactNode; barra?: number | null }) {
   return (
-    <div className={cn('c360-card p-5 space-y-3', `t-${tema}`)}>
+    <div className={cn('c360-card c360-kpi p-4 sm:p-5 space-y-3', `t-${tema}`)}>
       <div className="flex items-center gap-3">
         <span className="c360-icone redondo"><I className="h-5 w-5" /></span>
-        <span className="text-sm font-medium text-muted-foreground leading-tight">{titulo}</span>
+        <span className="text-sm font-medium text-muted-foreground leading-tight min-w-0 break-words">{titulo}</span>
       </div>
-      <div className="c360-valor text-[1.75rem] leading-8 break-words">{valor}</div>
+      <div className="c360-valor c360-kpi-valor text-[1.75rem] leading-8 break-words">{valor}</div>
       {barra != null && <div className="c360-barra" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={barra}><div style={{ width: `${Math.max(0, Math.min(100, barra))}%` }} /></div>}
       <div className="text-xs text-muted-foreground">{legenda}</div>
     </div>

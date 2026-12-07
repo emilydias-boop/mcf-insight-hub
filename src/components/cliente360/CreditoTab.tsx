@@ -16,7 +16,7 @@ export const corStatusOS = (s?: string | null) =>
 
 function Etapa({ titulo, nome, data, extra }: { titulo: string; nome: string; data: string; extra?: string }) {
   return (
-    <div className="min-w-[11.875rem] c360-item space-y-1">
+    <div className="sm:min-w-[11.875rem] c360-item space-y-1">
       <div className="c360-sub">{titulo}</div>
       <div className="text-base font-semibold break-words">{nome}</div>
       <div className="text-xs c360-cor">{data}</div>
@@ -43,7 +43,7 @@ function Recolhivel({ contagem, rotulo, resumo, detalhes }: {
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-controls={id}
-          className="inline-flex items-center gap-1.5 min-h-[2.5rem] text-sm font-medium c360-cor hover:underline"
+          className="inline-flex items-center gap-1.5 min-h-[2.75rem] lg:min-h-[2.5rem] text-left text-sm font-medium c360-cor hover:underline"
         >
           {aberto ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
           <span>{aberto ? 'Ocultar detalhes' : 'Clique para ver os detalhes'} <span className="text-muted-foreground">· {rotulo(contagem)}</span></span>
@@ -62,7 +62,7 @@ const eventosDe = (o: OS) => (
       <div key={i} className="text-sm">
         <div className="text-xs text-muted-foreground">{dt(e.ts, true)}{e.autor ? ` · ${e.autor}` : ''}</div>
         {e.tipo === 'transferencia' ? (
-          <div className="flex items-center gap-2 flex-wrap"><Badge variant="outline" className="border-[hsl(var(--warning)/0.5)] text-[hsl(var(--warning))]">Troca de responsável</Badge>
+          <div className="flex items-center gap-2 flex-wrap break-words"><Badge variant="outline" className="border-[hsl(var(--warning)/0.5)] text-[hsl(var(--warning))]">Troca de responsável</Badge>
             {e.de ?? '—'} <ArrowRight className="h-3 w-3" /> {e.para ?? '—'}{e.motivo ? <span className="text-xs text-muted-foreground">· {e.motivo}</span> : null}</div>
         ) : (
           <div><span className="font-medium">{e.acao ? statusOS(e.acao).replace(/_/g, ' ') : 'Evento'}</span>{e.descricao ? <span className="text-muted-foreground"> — {e.descricao}</span> : null}</div>
@@ -72,7 +72,7 @@ const eventosDe = (o: OS) => (
 );
 
 const linhaResumo = (rotulo: string, valor: ReactNode) => (
-  <div><div className="c360-rotulo mb-0.5">{rotulo}</div><span className="font-medium tabular-nums">{valor}</span></div>
+  <div className="min-w-0"><div className="c360-rotulo mb-0.5">{rotulo}</div><span className="font-medium tabular-nums break-words">{valor}</span></div>
 );
 
 function OsCard({ o }: { o: OS }) {
@@ -125,7 +125,7 @@ function PreAnaliseItem({ p }: { p: PreAnalise }) {
         detalhes={
           <div className="space-y-2 border-l-2 border-primary/40 pl-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-              {detalhes.map(([r, v]) => <div key={r}><div className="c360-rotulo mb-0.5">{r}</div><span className="font-medium tabular-nums">{v}</span></div>)}
+              {detalhes.map(([r, v]) => <div key={r} className="min-w-0"><div className="c360-rotulo mb-0.5">{r}</div><span className="font-medium tabular-nums break-words">{v}</span></div>)}
             </div>
             {motivos.length > 0 && (
               <div className="text-sm"><div className="c360-rotulo mb-0.5">Motivos</div>
@@ -155,12 +155,12 @@ export function CreditoTab({ d, x }: { d: Dados360; x: Extra360 }) {
   return (
     <div className="space-y-4">
       <Bloco tema="roxo" eyebrow="Relacionamento" titulo="Rastreabilidade do cliente (de trás para frente)" icone={Waypoints}>
-          <div className="flex items-stretch gap-2 overflow-x-auto pb-2">
+          <div className="flex flex-col sm:flex-row items-stretch gap-2 sm:overflow-x-auto sm:pb-2">
             <Etapa titulo="Analista de crédito" nome={os?.responsavel ?? 'sem dado'} data={os ? `desde ${dt(os.atribuido_em ?? os.criado_em)}` : 'sem OS'} extra={os ? `${os.numero_os} · ${statusOS(os.status)}` : undefined} />
-            <ArrowLeft className="h-5 w-5 self-center c360-cor shrink-0" />
+            <ArrowLeft className="h-5 w-5 self-center c360-cor shrink-0 rotate-90 sm:rotate-0" />
             <Etapa titulo="Gerente de contas" nome={gerNome} data={ger?.desde ? `desde ${dt(ger.desde)}` : 'desde: sem dado'} extra={gerExtra} />
-            <ArrowLeft className="h-5 w-5 self-center c360-cor shrink-0" />
-            <div className="min-w-[15rem] c360-item space-y-1.5">
+            <ArrowLeft className="h-5 w-5 self-center c360-cor shrink-0 rotate-90 sm:rotate-0" />
+            <div className="sm:min-w-[15rem] c360-item space-y-1.5">
               <div className="c360-sub">Onboarding</div>
               {onb ? (<>
                 <div className="text-xs">Fase atual: <span className="text-primary font-medium">{onb.etapa_atual.toUpperCase()} · {FASES.find((f) => f.k === onb.etapa_atual)?.n}</span>{onb.perdido && <Badge variant="outline" className="ml-1 border-destructive/40 text-destructive">Perdido</Badge>}</div>
@@ -170,7 +170,7 @@ export function CreditoTab({ d, x }: { d: Dados360; x: Extra360 }) {
                       {onb.historico[f.k] ? dt(onb.historico[f.k]) + (onb.fonte[f.k]?.startsWith('harvey') ? ' (HARVEY)' : '') : 'sem data'}</span></div>
                 ))}</>) : <div className="text-xs text-muted-foreground">{x.pos_venda_deal_id ? 'sem dado (sem acesso à jornada)' : 'sem dado (fora do Pós-Venda)'}</div>}
             </div>
-            <ArrowLeft className="h-5 w-5 self-center c360-cor shrink-0" />
+            <ArrowLeft className="h-5 w-5 self-center c360-cor shrink-0 rotate-90 sm:rotate-0" />
             <Etapa titulo="Compra de entrada" nome={ent ? (ent.product_code ?? ent.product_name ?? 'sem dado') : 'sem dado'} data={ent ? dt(ent.sale_date) : 'sem dado'} extra={ent?.product_name ?? undefined} />
           </div>
           {ger && ger.historico.length > 0 && (

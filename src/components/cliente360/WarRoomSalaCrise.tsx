@@ -38,7 +38,7 @@ export function WarRoomCards({ contactId }: { contactId: string }) {
   const q = useWarRoom(contactId);
   return <>{(q.data ?? []).map((w) => (
     <div key={w.id} className="c360-item t-neutro space-y-1.5">
-      <div className="flex justify-between gap-2"><span className="text-sm font-semibold">War Room MCF</span><Badge variant="outline" className="shrink-0 self-start rounded-full px-2.5 text-[0.6875rem]">{statusVenda(w.status).toUpperCase()}</Badge></div>
+      <div className="flex justify-between gap-2"><span className="text-sm font-semibold break-words min-w-0">War Room MCF</span><Badge variant="outline" className="shrink-0 self-start rounded-full px-2.5 text-[0.6875rem]">{statusVenda(w.status).toUpperCase()}</Badge></div>
       <div className="c360-valor text-xl">{w.valor != null ? brl(w.valor) : 'sem dado'}</div>
       <div className="text-xs text-muted-foreground">{dt(w.data)} · não conta no selo nem no índice</div>
     </div>))}</>;
@@ -59,20 +59,20 @@ export function WarRoomLista({ contactId }: { contactId: string }) {
   );
 }
 
-export function SalaCriseBloco({ cliente }: { cliente: { contact_id: string; nome: string; email?: string | null; telefone?: string | null } }) {
+export function SalaCriseBloco({ cliente, className }: { cliente: { contact_id: string; nome: string; email?: string | null; telefone?: string | null }; className?: string }) {
   const q = useSalaCriseCliente(cliente.contact_id);
   const [abrir, setAbrir] = useState(false);
   const abertos = (q.data ?? []).filter((c) => !['resolvido', 'encerrado', 'mesclado'].includes(c.status));
   return (
-    <Bloco tema="vermelho" eyebrow="Atendimento" titulo="Sala de crise" icone={Siren} corpo="space-y-3 text-sm"
+    <Bloco className={className} tema="vermelho" eyebrow="Atendimento" titulo="Sala de crise" icone={Siren} corpo="space-y-3 text-sm"
       pill={abertos.length ? <Pill>{abertos.length} em aberto</Pill> : undefined}
-      acao={<Button size="sm" variant="outline" className="c360-btn h-10 px-4 w-full sm:w-auto" onClick={() => setAbrir(true)}>Registrar reclamação</Button>}>
+      acao={<Button size="sm" variant="outline" className="c360-btn h-11 lg:h-10 px-4 w-full sm:w-auto" onClick={() => setAbrir(true)}>Registrar reclamação</Button>}>
         {q.isLoading ? <p className="text-muted-foreground">Carregando…</p> : q.error ? <p className="text-destructive">Não foi possível carregar as reclamações.</p>
           : !q.data?.length ? <p className="text-muted-foreground">Nenhuma reclamação registrada.</p> : q.data.map((c) => (
             <div key={c.id} className="border-b pb-3 last:border-0 last:pb-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2"><span className="font-mono font-semibold">{c.protocolo}</span><Badge variant="outline" className="rounded-full">{STATUS_SC[c.status]}</Badge><Badge variant="outline" className="rounded-full">{GRAVIDADE[c.gravidade]}</Badge></div>
               <div className="text-xs text-muted-foreground break-words">{c.tipo ?? 'sem tipo'} · {dt(c.created_at)}{c.responsavel ? ` · ${c.responsavel}` : ''}</div>
-              {c.pode_ver ? <Link className="text-xs text-primary underline" to={`/sala-crise/caso/${c.id}`}>Ver detalhe</Link>
+              {c.pode_ver ? <Link className="inline-flex items-center min-h-[2.75rem] lg:min-h-0 text-xs text-primary underline" to={`/sala-crise/caso/${c.id}`}>Ver detalhe</Link>
                 : <div className="text-xs text-muted-foreground">Detalhe restrito à moderação, ao responsável e à gestão.</div>}
             </div>))}
       <RegistrarReclamacaoDialog open={abrir} onOpenChange={setAbrir} cliente={cliente} />

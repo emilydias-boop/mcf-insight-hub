@@ -1,5 +1,5 @@
 import { statusAporte } from '@/components/cliente360/tipos';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Phone, Mail, MapPin, Wallet, Package, Clock, AlertTriangle, Search, ArrowLeft, ArrowRight, HeartPulse, Check, Pencil, MoreHorizontal, Copy, Sparkles, Award, Siren, MessageSquare, Briefcase, Route, Landmark, Gauge, Lightbulb, FileText, History, RefreshCw, RotateCcw, Target, UserX, CircleHelp } from 'lucide-react';
@@ -53,40 +53,40 @@ function Busca() {
   return (
     <Tela360>
       <div className="max-w-3xl mx-auto space-y-5 py-4 md:py-8">
-        <section className="c360-hero t-lima p-5 md:p-8 space-y-5">
+        <section className="c360-hero t-lima p-4 sm:p-5 md:p-8 space-y-5">
           <div className="flex items-start gap-4">
             <span className="c360-icone redondo hidden sm:inline-flex"><Search className="h-5 w-5" /></span>
             <div className="min-w-0 space-y-1">
               <div className="c360-eyebrow">MCF · Relacionamento</div>
-              <h1 className="text-[1.75rem] md:text-[2rem] leading-tight font-bold">Cliente 360 - Consulta</h1>
+              <h1 className="text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] leading-tight font-bold break-words">Cliente 360 - Consulta</h1>
               <p className="text-[0.9375rem] text-muted-foreground">Busque por nome, CPF, e-mail ou telefone.</p>
             </div>
           </div>
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
-            <Input className="h-14 pl-12 pr-4 text-base md:text-base rounded-2xl bg-background/70 border-border placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-0" placeholder="Nome, CPF, e-mail ou telefone" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="h-14 w-full pl-12 pr-4 text-base md:text-base rounded-2xl bg-background/70 border-border placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-0" placeholder="Nome, CPF, e-mail ou telefone" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <Link to="/cliente-360/ajuda" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"><CircleHelp className="h-4 w-4" />Como ler a Visão 360</Link>
+          <Link to="/cliente-360/ajuda" className="inline-flex items-center gap-2 min-h-[2.75rem] lg:min-h-0 text-sm font-medium text-primary hover:underline"><CircleHelp className="h-4 w-4" />Como ler a Visão 360</Link>
         </section>
 
         {buscando && <div className="space-y-3"><Skeleton className="h-[4.75rem] rounded-2xl" /><Skeleton className="h-[4.75rem] rounded-2xl" /></div>}
         <div className="space-y-3">
           {res.data?.map((c) => (
-            <button key={c.id} onClick={() => nav(`/clientes/${c.id}/360`)} className={`c360-card ${temaDe(c.name)} group w-full text-left p-4 flex items-center gap-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
-              <span className="c360-avatar h-12 w-12 text-base">{iniciaisDe(c.name)}</span>
+            <button key={c.id} onClick={() => nav(`/clientes/${c.id}/360`)} className={`c360-card ${temaDe(c.name)} group w-full text-left p-4 flex items-center gap-3 sm:gap-4 min-h-[2.75rem] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
+              <span className="c360-avatar h-11 w-11 sm:h-12 sm:w-12 text-base">{iniciaisDe(c.name)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-base font-semibold break-words">{c.name}</span>
-                <span className="block text-sm text-muted-foreground break-all">{c.email} · {c.phone}</span>
+                <span className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-2 text-sm text-muted-foreground"><span className="break-all min-w-0">{c.email}</span>{c.phone && <span className="whitespace-nowrap"><span className="hidden sm:inline">· </span>{c.phone}</span>}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-sm font-semibold c360-cor shrink-0">Abrir<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+              <span className="inline-flex items-center gap-1 text-sm font-semibold c360-cor shrink-0"><span className="hidden min-[400px]:inline">Abrir</span><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
             </button>
           ))}
           {semContato.data?.map((c) => (
-            <div key={c.email} className="c360-card c360-tracejado t-ambar w-full p-4 flex items-start gap-4">
+            <div key={c.email} className="c360-card c360-tracejado t-ambar w-full p-4 flex items-start gap-3 sm:gap-4">
               <span className="c360-icone redondo"><UserX className="h-5 w-5" /></span>
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold break-words">{c.nome}</span><Pill>Comprador sem contato no CRM</Pill></div>
-                <div className="text-sm text-muted-foreground break-all">{c.email}{c.telefone ? ` · ${c.telefone}` : ''}</div>
+                <div className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold break-words min-w-0">{c.nome}</span><Pill className="quebra">Comprador sem contato no CRM</Pill></div>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-2 text-sm text-muted-foreground"><span className="break-all min-w-0">{c.email}</span>{c.telefone && <span className="whitespace-nowrap"><span className="hidden sm:inline">· </span>{c.telefone}</span>}</div>
                 <div className="text-xs text-muted-foreground">{c.produto} · {dt(c.data)}. Não há Visão 360 sem contato no CRM.</div>
               </div>
             </div>
@@ -170,7 +170,7 @@ const Selo = ({ s }: { s: string }) => <Badge variant="outline" className={`shri
 /** Cartão de um produto dentro da carteira. Só aparência. */
 function ItemProduto({ tema, titulo, selo, valor, sub, extra, onClick }: { tema: Tema; titulo: ReactNode; selo: ReactNode; valor?: ReactNode; sub: ReactNode; extra?: ReactNode; onClick?: () => void }) {
   const corpo = (<>
-    <div className="flex justify-between gap-2"><span className="text-sm font-semibold break-words min-w-0">{titulo}</span>{selo}</div>
+    <div className="flex flex-wrap justify-between gap-x-2 gap-y-1.5"><span className="text-sm font-semibold break-words min-w-0 basis-[9rem] grow">{titulo}</span>{selo}</div>
     {valor != null && <div className="c360-valor text-xl">{valor}</div>}
     <div className="text-xs text-muted-foreground">{sub}</div>
     {extra}
@@ -202,6 +202,14 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const [fTipo, setFTipo] = useState('todos');
   const [encaminhar, setEncaminhar] = useState(false);
   const perm = usePermissoes360().data;
+  // Só aparência: mantém a aba ativa visível dentro da barra rolável (sem rolar a página).
+  const abasRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const barra = abasRef.current; const ativa = barra?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!barra || !ativa) return;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    barra.scrollTo({ left: ativa.offsetLeft - (barra.clientWidth - ativa.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' });
+  }, [aba]);
 
   const cartaInfo = new Map((x.cartas ?? []).map((c) => [c.id, c]));
   const cotasValidas = d.cotas.filter((c) => !(cartaInfo.get(c.id)?.cancelada ?? c.status === 'cancelado'));
@@ -287,7 +295,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const itemPop = 'text-[14px] leading-[20px] py-[9px]';
   const iconePop = '!h-[16px] !w-[16px] mr-[8px]';
   const btnAcao = 'c360-btn h-11 w-full justify-start gap-2 px-4 text-sm';
-  const aba360 = 'h-10 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary data-[state=active]:shadow-none';
+  const aba360 = 'h-11 lg:h-10 shrink-0 rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary data-[state=active]:shadow-none';
   const linhaEvento = (e: Evento, i: number, abrir?: boolean) => (
     <div key={i} className="c360-linha flex-col sm:flex-row sm:items-start">
       <div className="sm:w-36 shrink-0 text-xs text-muted-foreground tabular-nums sm:pt-1">{dt(e.ts, true)}</div>
@@ -296,34 +304,39 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
         {e.detalhe && <div className="text-[0.8125rem] text-muted-foreground mt-1 break-words">{e.detalhe}</div>}
         {e.ator && <div className="text-xs c360-cor mt-1">{e.ator}</div>}
       </div>
-      {abrir && e.deal_id && <Button asChild size="sm" variant="ghost" className="self-start"><Link to={`/crm/negocios?deal=${e.deal_id}`}>Abrir card<ArrowRight className="h-4 w-4 ml-1" /></Link></Button>}
+      {abrir && e.deal_id && <Button asChild size="sm" variant="ghost" className="self-start min-h-[2.75rem] lg:min-h-0 -ml-3 sm:ml-0"><Link to={`/crm/negocios?deal=${e.deal_id}`}>Abrir card<ArrowRight className="h-4 w-4 ml-1" /></Link></Button>}
     </div>
   );
 
   return (
     <div className="space-y-5">
-      <Link to="/clientes/360" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2 min-h-[2rem]"><ArrowLeft className="h-4 w-4" />Buscar outro cliente</Link>
+      <Link to="/clientes/360" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2 min-h-[2.75rem] lg:min-h-[2rem]"><ArrowLeft className="h-4 w-4" />Buscar outro cliente</Link>
       {erroIndice && <Alert variant="destructive"><AlertTriangle /><AlertTitle>Selo ou índice indisponível</AlertTitle><AlertDescription>{erroIndice}</AlertDescription></Alert>}
 
-      <section className="c360-hero t-lima p-5 md:p-7">
+      <section className="c360-hero t-lima p-4 sm:p-5 md:p-7">
         <div className="flex flex-col lg:flex-row gap-5 lg:gap-7">
           <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 flex-1 min-w-0">
-            <div className="c360-avatar h-[4.5rem] w-[4.5rem] text-2xl">{iniciais}</div>
+            <div className="hidden sm:block shrink-0"><div className="c360-avatar h-[4.5rem] w-[4.5rem] text-2xl">{iniciais}</div></div>
             <div className="space-y-3 flex-1 min-w-0">
-              <div className="space-y-1.5">
-                <div className="c360-eyebrow">Cliente 360</div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h1 className="text-[1.75rem] md:text-[2rem] leading-tight font-bold break-words min-w-0">{d.contato.name}</h1>
-                  {perfil && <Pill icone={Award} title={x.selo?.dica ?? x.selo?.motivo} className="text-[0.8125rem] px-3 py-1">{perfil}</Pill>}
+              <div className="space-y-2.5 sm:space-y-1.5">
+                <div className="flex items-center gap-3 sm:block sm:space-y-1.5">
+                  <div aria-hidden className="sm:hidden shrink-0"><div className="c360-avatar h-14 w-14 text-xl">{iniciais}</div></div>
+                  <div className="min-w-0 flex-1 space-y-1 sm:space-y-1.5">
+                    <div className="c360-eyebrow">Cliente 360</div>
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 sm:flex-wrap">
+                      <h1 className="text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] leading-tight font-bold break-words min-w-0 max-w-full">{d.contato.name}</h1>
+                      {perfil && <Pill icone={Award} title={x.selo?.dica ?? x.selo?.motivo} className="quebra text-[0.8125rem] px-3 py-1">{perfil}</Pill>}
+                    </div>
+                  </div>
                 </div>
                 {(x.selo?.dica ?? x.selo?.motivo) && <p className="text-[0.8125rem] text-muted-foreground">{perfil}: {x.selo?.dica_resumida ?? x.selo?.dica ?? x.selo?.motivo}</p>}
               </div>
               {(etiquetaCadastro || d.pos_venda) && (
-                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-2">
                   {etiquetaCadastro && <Status tema={cad?.ativo ? 'lima' : 'ambar'} title={cad?.produto ? `Assinatura liberada por ${cad.produto}` : undefined}>Cadastro HARVEY: <span className="font-semibold c360-cor">{etiquetaCadastro}</span></Status>}
                   {d.pos_venda && <Status tema="esmeralda">Pós Venda · <span className="font-semibold c360-cor">{d.pos_venda.stage_name}</span></Status>}
                 </div>)}
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-2 break-all"><Phone className="h-4 w-4 text-primary shrink-0" />{d.contato.phone ?? 'sem dado'}</span>
                 <span className="flex items-center gap-2 break-all"><Mail className="h-4 w-4 text-primary shrink-0" />{d.contato.email ?? 'sem dado'}</span>
                 <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary shrink-0" />sem dado</span>
@@ -339,7 +352,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
               </div>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col lg:flex-nowrap gap-2 w-full lg:w-60 shrink-0 sm:[&>*]:flex-1 lg:[&>*]:flex-none">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-2 w-full lg:w-60 shrink-0">
             {perm?.pode_editar && (d.pos_venda ? <Button asChild variant="outline" className={`${btnAcao} t-azul`}><Link to={`/crm/negocios?deal=${d.pos_venda.id}`}><Pencil className="h-4 w-4" />Editar<ArrowRight className="h-4 w-4 ml-auto" /></Link></Button>
               : <Button variant="outline" className={`${btnAcao} t-azul`} disabled title="Sem cartão no Pós-Venda"><Pencil className="h-4 w-4" />Editar</Button>)}
             {perm?.pode_renovar && <Button variant="outline" className={`${btnAcao} cheio t-lima`} disabled={!x.pos_venda_deal_id} title={x.pos_venda_deal_id ? undefined : 'Disponível para clientes com cartão no Pós-Venda'} onClick={() => setEncaminhar(true)}><Sparkles className="h-4 w-4" />Criar oportunidade<ArrowRight className="h-4 w-4 ml-auto" /></Button>}
@@ -354,29 +367,29 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
         </div>
       </section>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
+      <div className="c360-kpis grid grid-cols-1 min-[401px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
         {kpis.map((k) => <Kpi key={k.t} tema={k.tema} icone={k.i} titulo={k.t} valor={k.v} legenda={k.s} barra={k.bar} />)}
       </div>
 
       <Tabs value={aba} onValueChange={setAba}>
-        <TabsList className="h-auto w-full justify-start gap-1.5 rounded-full border border-border bg-card p-1.5 overflow-x-auto">
+        <TabsList ref={abasRef} className="c360-abas relative h-auto w-full justify-start gap-1.5 rounded-full border border-border bg-card p-1.5 overflow-x-auto">
           <TabsTrigger className={aba360} value="visao">Visão 360°</TabsTrigger><TabsTrigger className={aba360} value="produtos">Produtos</TabsTrigger>
           <TabsTrigger className={aba360} value="financeiro">Financeiro</TabsTrigger><TabsTrigger className={aba360} value="interacoes">Interações</TabsTrigger>
           <TabsTrigger className={aba360} value="documentos">Documentos</TabsTrigger><TabsTrigger className={aba360} value="historico">Histórico</TabsTrigger>
           <TabsTrigger className={aba360} value="oportunidades">Oportunidades</TabsTrigger><TabsTrigger className={aba360} value="credito">Crédito</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="visao" className="grid lg:grid-cols-2 2xl:grid-cols-4 gap-4 mt-4">
-          <div className="space-y-4 min-w-0">
-            <Bloco tema="lima" eyebrow="Relacionamento" titulo="Índice de Relacionamento" icone={HeartPulse} corpo="space-y-4">
+        <TabsContent value="visao" className="data-[state=inactive]:hidden grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-4 mt-4">
+          <div className="contents lg:block lg:space-y-4 min-w-0">
+            <Bloco className="order-1 lg:order-none" tema="lima" eyebrow="Relacionamento" titulo="Índice de Relacionamento" icone={HeartPulse} corpo="space-y-4">
               <Medidor valor={indice.total} rotulo={seloDisponivel ? `Selo ${nota}` : 'Selo indisponível'} sub={indiceDisponivel ? rotuloSaude(indice.total) : 'Índice não calculado'} />
               <table className="c360-tabela"><thead><tr><th>Fator</th><th className="c">Peso</th><th className="n">Score</th></tr></thead>
                 <tbody>{indice.fatores.map((f) => (<tr key={f.fator}><td>{f.rotulo}</td>
                   <td className="c">{f.peso}%{f.score != null && Math.round(f.pesoEfetivo) !== Math.round(f.peso) ? ` (${Math.round(f.pesoEfetivo)}%)` : ''}</td>
                   <td className="n font-semibold">{f.score == null ? 'sem dado' : f.score}</td></tr>))}</tbody></table>
             </Bloco>
-            <SalaCriseBloco cliente={{ contact_id: d.contato.id, nome: d.contato.name, email: d.contato.email, telefone: d.contato.phone }} />
-            <Bloco tema="roxo" eyebrow="Interações" titulo="Últimas Interações" icone={MessageSquare} corpo="space-y-4">
+            <SalaCriseBloco className="order-2 lg:order-none" cliente={{ contact_id: d.contato.id, nome: d.contato.name, email: d.contato.email, telefone: d.contato.phone }} />
+            <Bloco className="order-4 lg:order-none" tema="roxo" eyebrow="Interações" titulo="Últimas Interações" icone={MessageSquare} corpo="space-y-4">
               {interacoes.slice(0, 6).map((e, i) => (
                 <div key={i} className="border-l-2 pl-3 space-y-0.5" style={{ borderColor: 'hsl(var(--t))' }}>
                   <div className="text-xs text-muted-foreground flex gap-2 items-center flex-wrap">{dt(e.ts)} <Badge variant="outline" className="rounded-full text-[0.6875rem]">{e.bu}</Badge></div>
@@ -385,11 +398,11 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                 </div>))}
               {!interacoes.length && <Vazio>sem dado</Vazio>}
             </Bloco>
-            <EcossistemaCard d={d} x={x} />
+            <EcossistemaCard className="order-5 lg:order-none" d={d} x={x} />
           </div>
 
-          <div className="lg:col-span-2 lg:order-first 2xl:order-none space-y-4 min-w-0">
-            <Bloco tema="azul" eyebrow="Carteira" titulo="Carteira de Produtos" icone={Briefcase} corpo="grid sm:grid-cols-2 gap-3">
+          <div className="contents lg:block lg:col-span-2 lg:order-first 2xl:order-none lg:space-y-4 min-w-0">
+            <Bloco className="order-3 lg:order-none" tema="azul" eyebrow="Carteira" titulo="Carteira de Produtos" icone={Briefcase} corpo="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {d.titulos.map((t) => (
                 <ItemProduto key={t.id} tema="azul" titulo={<>{t.product_code ? `${t.product_code} · ` : ''}{t.product_name ?? ''}</>}
                   selo={<Selo s={t.reembolsado ? 'REEMBOLSADO' : t.n_atras ? 'ATRASADO' : t.n_parc > t.n_pagas ? 'PARCELADO' : 'ATIVO'} />}
@@ -416,20 +429,20 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
               {!adquiridos && !club.length && !solar.length && !x.preanalises.length && <Vazio>Nenhum produto encontrado.</Vazio>}
             </Bloco>
 
-            <Bloco tema="roxo" eyebrow="Jornada" titulo="Linha do Tempo do Cliente" icone={Route} corpo="space-y-6">
-              <div className="flex gap-2 overflow-x-auto pb-2">
+            <Bloco className="order-6 lg:order-none" tema="roxo" eyebrow="Jornada" titulo="Linha do Tempo do Cliente" icone={Route} corpo="space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-5 lg:flex lg:gap-2 lg:overflow-x-auto lg:pb-2">
                 {marcos.map((m) => (
-                  <div key={m.t} className="min-w-[7.75rem] flex-1 text-center space-y-1.5">
+                  <div key={m.t} className="min-w-0 lg:min-w-[7.75rem] flex-1 text-center space-y-1.5">
                     <div className={`mx-auto h-9 w-9 rounded-full flex items-center justify-center ${m.d ? 'bg-primary text-primary-foreground' : 'border border-dashed border-muted-foreground/50'}`}>{m.d && <Check className="h-4 w-4" />}</div>
                     <div className="text-[0.8125rem] font-semibold leading-tight">{m.t}</div>
                     <div className={`text-xs tabular-nums ${m.d ? 'text-primary' : 'text-muted-foreground'}`}>{m.d ? dt(m.d) : 'sem dado'}</div>
-                    {m.d && m.p && <div className="text-[0.6875rem] text-muted-foreground truncate">{m.p}</div>}
+                    {m.d && m.p && <div className="text-[0.6875rem] text-muted-foreground break-words lg:truncate">{m.p}</div>}
                   </div>))}
               </div>
               <div><div className="c360-sub">Evolução do Patrimônio Investido (R$)</div>
                 {patrimonio.length ? (
-                  <div className="h-56"><ResponsiveContainer><AreaChart data={patrimonio}>
-                    <XAxis dataKey="mes" fontSize="0.75rem" stroke="hsl(var(--muted-foreground))" /><YAxis width={40} fontSize="0.75rem" stroke="hsl(var(--muted-foreground))" tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                  <div className="h-60 sm:h-56 -ml-1 sm:ml-0"><ResponsiveContainer><AreaChart data={patrimonio} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                    <XAxis dataKey="mes" fontSize="0.75rem" stroke="hsl(var(--muted-foreground))" minTickGap={24} tickMargin={6} /><YAxis width={40} fontSize="0.75rem" stroke="hsl(var(--muted-foreground))" tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
                     <Tooltip formatter={(v: number) => brl(v)} contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '0.75rem' }} />
                     <Area dataKey="v" stroke="hsl(var(--primary))" strokeWidth={1.5} fill="hsl(var(--primary) / 0.2)" />
                   </AreaChart></ResponsiveContainer></div>) : <Vazio>sem dado</Vazio>}
@@ -437,18 +450,18 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
             </Bloco>
           </div>
 
-          <div className="space-y-4 min-w-0">
-            <Bloco tema="ambar" eyebrow="Financeiro" titulo="Resumo Financeiro" icone={Landmark} corpo="space-y-3 text-sm">
+          <div className="contents lg:block lg:space-y-4 min-w-0">
+            <Bloco className="order-7 lg:order-none" tema="ambar" eyebrow="Financeiro" titulo="Resumo Financeiro" icone={Landmark} corpo="space-y-3 text-sm">
               <div className="c360-item"><div className="c360-rotulo mb-0.5">App MCF / assinatura</div><span className="font-medium">sem dado</span></div>
               <div className="c360-item"><div className="c360-rotulo mb-0.5">Parcelamentos</div>
                 <span className="font-medium">{ativos.filter((t) => t.n_parc > t.n_pagas).length} em aberto · próx. venc. {dt(proxParc)}</span></div>
               <div className="c360-item"><div className="c360-rotulo mb-0.5">Consórcios</div>
                 <span className="font-medium">{d.cotas.length ? `${d.cotas.length} carta(s) · ${cotasEmDia ?? '—'}% em dia` : 'sem dado'}</span></div>
             </Bloco>
-            <Bloco tema="ambar" eyebrow="Financeiro" titulo="Adimplência Geral" icone={Gauge}>
+            <Bloco className="order-8 lg:order-none" tema="ambar" eyebrow="Financeiro" titulo="Adimplência Geral" icone={Gauge}>
               <Medidor valor={adimplencia} rotulo={adimplencia == null ? 'sem dado' : `${adimplencia}% em dia`} sub={`${totalParc} parcela(s) vencidas ou pagas`} />
             </Bloco>
-            <Bloco tema="azul" eyebrow="Oportunidades" titulo="Produtos Sugeridos (Upsell)" icone={Lightbulb} corpo="space-y-3">
+            <Bloco className="order-9 lg:order-none" tema="azul" eyebrow="Oportunidades" titulo="Produtos Sugeridos (Upsell)" icone={Lightbulb} corpo="space-y-3">
               {upsell.map((u) => (<div key={u.k} className="c360-item flex items-start gap-3"><span className="c360-ponto mt-1.5" /><div className="min-w-0"><div className="text-sm font-semibold">{u.k}</div><div className="text-xs text-muted-foreground">{u.motivo}</div></div></div>))}
               {!upsell.length && <Vazio>Cliente já tem todos os produtos.</Vazio>}
               <Button variant="outline" className={`${btnAcao} cheio t-lima justify-center`} disabled={!x.pos_venda_deal_id} onClick={() => setEncaminhar(true)}><Sparkles className="h-4 w-4" />Criar oportunidade</Button>
@@ -457,36 +470,36 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
           </div>
         </TabsContent>
 
-        <TabsContent value="produtos" className="mt-4 grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <TabsContent value="produtos" className="data-[state=inactive]:hidden mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {d.titulos.map((t) => (
-            <div key={t.id} className="c360-card t-azul p-5 space-y-2">
+            <div key={t.id} className="c360-card t-azul p-4 sm:p-5 space-y-2">
               <div className="c360-eyebrow">Produto</div>
               <div className="flex justify-between gap-2"><span className="text-base font-semibold break-words min-w-0">{t.product_name ?? t.product_code}</span>
                 <Selo s={t.reembolsado ? 'REEMBOLSADO' : t.n_atras ? 'ATRASADO' : t.n_parc > t.n_pagas ? 'PARCELADO' : 'QUITADO'} /></div>
-              <div className="c360-valor text-[1.625rem] leading-8">{brl(t.contratado)}</div>
+              <div className="c360-valor text-[1.625rem] leading-8 break-words">{brl(t.contratado)}</div>
               <div className="text-[0.8125rem] text-muted-foreground">{t.n_pagas}/{t.n_parc} parcelas pagas · compra {dt(t.sale_date)}</div>
               {t.prox && <div className="text-[0.8125rem]">Próx. parcela: <span className="font-semibold">{dt(t.prox)}</span></div>}
             </div>))}
           {d.cotas.map((c) => (
-            <div key={c.id} className="c360-card t-ambar p-5 space-y-2">
+            <div key={c.id} className="c360-card t-ambar p-4 sm:p-5 space-y-2">
               <div className="c360-eyebrow">Consórcio</div>
               <div className="flex justify-between gap-2"><span className="text-base font-semibold break-words min-w-0">Consórcio{bem(c.id) ? ` ${bem(c.id)}` : ''} · grupo {c.grupo} cota {c.cota}</span><Selo s={cartaInfo.get(c.id)?.cancelada ? 'CANCELADA' : c.n_atras ? 'ATRASADO' : 'ADIMPLENTE'} /></div>
-              <div className="c360-valor text-[1.625rem] leading-8">{brl(Number(c.valor_credito || 0))}</div>
+              <div className="c360-valor text-[1.625rem] leading-8 break-words">{brl(Number(c.valor_credito || 0))}</div>
               <div className="text-[0.8125rem] text-muted-foreground">{c.n_pagas} parcelas pagas · contratada {dt(c.data_contratacao)}</div>
               {c.prox && <div className="text-[0.8125rem]">Próx. venc.: <span className="font-semibold">{dt(c.prox)}</span></div>}
             </div>))}
           {d.creditos.map((c) => (
-            <div key={c.id} className="c360-card t-esmeralda p-5 space-y-2">
+            <div key={c.id} className="c360-card t-esmeralda p-4 sm:p-5 space-y-2">
               <div className="c360-eyebrow">Crédito</div>
               <div className="flex justify-between gap-2"><span className="text-base font-semibold break-words min-w-0">Crédito · {c.banco ?? 'sem dado'}</span><Badge variant="secondary" className="shrink-0 self-start rounded-full">{c.status}</Badge></div>
-              <div className="c360-valor text-[1.625rem] leading-8">{brl(Number(c.valor_credito || 0))}</div>
+              <div className="c360-valor text-[1.625rem] leading-8 break-words">{brl(Number(c.valor_credito || 0))}</div>
               <div className="text-[0.8125rem] text-muted-foreground">{c.modalidade} · assinatura {dt(c.data_assinatura)}</div>
             </div>))}
           {x.aportes.map((a) => (
-            <div key={a.id} className="c360-card t-lima p-5 space-y-2">
+            <div key={a.id} className="c360-card t-lima p-4 sm:p-5 space-y-2">
               <div className="c360-eyebrow">Holding</div>
               <div className="flex justify-between gap-2"><span className="text-base font-semibold break-words min-w-0">Aporte holding · {a.tipo ?? 'sem dado'}</span><Badge variant="secondary" className="shrink-0 self-start rounded-full">{statusAporte(a.status)}</Badge></div>
-              <div className="c360-valor text-[1.625rem] leading-8">{brl(a.valor)}</div>
+              <div className="c360-valor text-[1.625rem] leading-8 break-words">{brl(a.valor)}</div>
               <div className="text-[0.8125rem] text-muted-foreground">aporte {dt(a.data_aporte)} · pago {dt(a.pago_em)}</div>
             </div>))}
           {!d.titulos.length && !d.cotas.length && !d.creditos.length && !x.aportes.length && <Vazio>Nenhum produto encontrado.</Vazio>}
@@ -494,11 +507,11 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
 
         <TabsContent value="financeiro" className="mt-4">
           <Bloco tema="ambar" eyebrow="Financeiro" titulo="Contratos e parcelas" icone={Landmark} corpo="overflow-x-auto">
-            <table className="c360-tabela min-w-[40rem]">
+            <table className="c360-tabela cartoes lg:min-w-[40rem]">
               <thead><tr><th>Produto</th><th className="n">Contratado</th><th className="n">Recebido</th><th className="n">Pagas</th><th className="n">Atrasadas</th><th className="n">Próx. vencimento</th></tr></thead>
-              <tbody>{d.titulos.map((t) => (<tr key={t.id}><td className="font-medium">{t.product_name ?? t.product_code}</td><td className="n">{brl(t.contratado)}</td><td className="n">{brl(Math.min(t.pago, t.contratado || t.pago))}</td><td className="n">{t.n_pagas}/{t.n_parc}</td><td className={`n ${t.n_atras ? 'text-destructive font-semibold' : ''}`}>{t.n_atras}</td><td className="n">{dt(t.prox)}</td></tr>))}
-                {d.cotas.map((c) => (<tr key={c.id}><td className="font-medium">Consórcio {c.grupo}/{c.cota}</td><td className="n">{brl(Number(c.valor_credito || 0))}</td><td className="n">—</td><td className="n">{c.n_pagas}</td><td className={`n ${c.n_atras ? 'text-destructive font-semibold' : ''}`}>{c.n_atras}</td><td className="n">{dt(c.prox)}</td></tr>))}
-                {x.aportes.map((a) => (<tr key={a.id}><td className="font-medium">Aporte holding</td><td className="n">{brl(a.valor)}</td><td className="n">{a.pago_em ? brl(a.valor) : '—'}</td><td className="n">—</td><td className="n">—</td><td className="n">—</td></tr>))}</tbody>
+              <tbody>{d.titulos.map((t) => (<tr key={t.id}><td className="font-medium">{t.product_name ?? t.product_code}</td><td data-label="Contratado" className="n">{brl(t.contratado)}</td><td data-label="Recebido" className="n">{brl(Math.min(t.pago, t.contratado || t.pago))}</td><td data-label="Pagas" className="n">{t.n_pagas}/{t.n_parc}</td><td data-label="Atrasadas" className={`n ${t.n_atras ? 'text-destructive font-semibold' : ''}`}>{t.n_atras}</td><td data-label="Próx. vencimento" className="n">{dt(t.prox)}</td></tr>))}
+                {d.cotas.map((c) => (<tr key={c.id}><td className="font-medium">Consórcio {c.grupo}/{c.cota}</td><td data-label="Contratado" className="n">{brl(Number(c.valor_credito || 0))}</td><td data-label="Recebido" className="n">—</td><td data-label="Pagas" className="n">{c.n_pagas}</td><td data-label="Atrasadas" className={`n ${c.n_atras ? 'text-destructive font-semibold' : ''}`}>{c.n_atras}</td><td data-label="Próx. vencimento" className="n">{dt(c.prox)}</td></tr>))}
+                {x.aportes.map((a) => (<tr key={a.id}><td className="font-medium">Aporte holding</td><td data-label="Contratado" className="n">{brl(a.valor)}</td><td data-label="Recebido" className="n">{a.pago_em ? brl(a.valor) : '—'}</td><td data-label="Pagas" className="n">—</td><td data-label="Atrasadas" className="n">—</td><td data-label="Próx. vencimento" className="n">—</td></tr>))}</tbody>
             </table>
           </Bloco>
         </TabsContent>
@@ -512,18 +525,18 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
 
         <TabsContent value="documentos" className="mt-4">
           <Bloco tema="azul" eyebrow="Documentos" titulo="Documentos do cliente" icone={FileText} corpo="pt-2">
-            {x.documentos.map((doc) => (<div key={doc.id} className="c360-linha items-center justify-between text-sm"><span className="flex items-center gap-3 min-w-0"><FileText className="h-4 w-4 c360-cor shrink-0" /><span className="break-words min-w-0"><span className="font-medium">{doc.nome ?? 'Documento'}</span> <span className="text-xs text-muted-foreground">· {doc.tipo ?? 'consórcio'}</span></span></span><span className="text-xs text-muted-foreground tabular-nums shrink-0">{dt(doc.criado)}</span></div>))}
+            {x.documentos.map((doc) => (<div key={doc.id} className="c360-linha flex-col sm:flex-row sm:items-center justify-between !gap-1 sm:!gap-3 text-sm"><span className="flex items-center gap-3 min-w-0"><FileText className="h-4 w-4 c360-cor shrink-0" /><span className="break-words min-w-0"><span className="font-medium">{doc.nome ?? 'Documento'}</span> <span className="text-xs text-muted-foreground">· {doc.tipo ?? 'consórcio'}</span></span></span><span className="text-xs text-muted-foreground tabular-nums shrink-0 pl-7 sm:pl-0">{dt(doc.criado)}</span></div>))}
             {!x.documentos.length && <Vazio>sem dado — nenhum documento encontrado nas cartas de consórcio do cliente.</Vazio>}
           </Bloco>
         </TabsContent>
 
         <TabsContent value="historico" className="mt-4 space-y-3">
-          <div className="flex gap-2 flex-wrap items-center">
+          <div className="flex flex-col sm:flex-row gap-2 sm:flex-wrap sm:items-center">
             <Select value={fBu} onValueChange={setFBu}><SelectTrigger className="w-full sm:w-48 h-11 rounded-xl bg-card"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem className={itemPop} value="todas">Todas as áreas</SelectItem>{bus.map((b) => <SelectItem className={itemPop} key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select>
             <Select value={fTipo} onValueChange={setFTipo}><SelectTrigger className="w-full sm:w-56 h-11 rounded-xl bg-card"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem className={itemPop} value="todos">Todos os eventos</SelectItem>{Object.entries(TIPOS).map(([k, v]) => <SelectItem className={itemPop} key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select>
-            <Pill tema="neutro">{filtrados.length} evento(s)</Pill>
+            <Pill tema="neutro" className="self-start sm:self-auto">{filtrados.length} evento(s)</Pill>
           </div>
           {carregandoTl ? <Skeleton className="h-64 rounded-2xl" /> : (
             <Bloco tema="roxo" eyebrow="Histórico" titulo="Todos os eventos do cliente" icone={History} corpo="pt-2">
@@ -535,8 +548,8 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
         <TabsContent value="oportunidades" className="mt-4 space-y-4">
           <div className="flex justify-end"><Button variant="outline" className={`${btnAcao} cheio t-lima w-full sm:w-auto`} disabled={!x.pos_venda_deal_id} onClick={() => setEncaminhar(true)}><Sparkles className="h-4 w-4" />Criar oportunidade</Button></div>
           {x.renovacao?.elegivel && (
-            <Bloco tema="lima" eyebrow="Renovação" titulo="Renovação do acesso (A006)" icone={RefreshCw} corpo="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm">
+            <Bloco tema="lima" eyebrow="Renovação" titulo="Renovação do acesso (A006)" icone={RefreshCw} corpo="flex flex-wrap items-center justify-between gap-3 [&>button]:min-h-[2.75rem] [&>button]:w-full sm:[&>button]:w-auto">
+              <div className="text-sm min-w-0">
                 <div className="font-semibold text-base">{x.renovacao.situacao === 'inativo' ? 'Cadastro inativo' : x.renovacao.situacao === 'expirado' ? 'Cadastro expirado' : `Acesso vence em ${x.renovacao.dias_restantes ?? '—'} dias`}</div>
                 <div className="text-[0.8125rem] text-muted-foreground">Expiração: {dt(x.renovacao.expirada_em)}{x.renovacao.a006_em ? ` · última A006: ${dt(x.renovacao.a006_em)}` : ' · nunca comprou A006'}</div>
               </div>
@@ -544,17 +557,17 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
             </Bloco>)}
           {canceladas.length > 0 && (
             <Bloco tema="ambar" eyebrow="Consórcio" titulo="Possível reativação de carta" icone={RotateCcw} corpo="overflow-x-auto">
-              <table className="c360-tabela min-w-[40rem]">
+              <table className="c360-tabela cartoes lg:min-w-[40rem]">
                 <thead><tr><th>Grupo/cota</th><th>Bem</th><th className="n">Valor</th><th className="n">Cancelada em</th><th>Motivo</th><th /></tr></thead>
-                <tbody>{canceladas.map((c) => (<tr key={c.id}><td className="font-medium">{c.grupo ?? '—'}/{c.cota ?? '—'}</td><td>{TIPO_BEM[c.tipo_bem]}</td>
-                  <td className="n">{c.valor_credito != null ? brl(c.valor_credito) : 'sem dado'}</td><td className="n">{c.cancelada_em ? dt(c.cancelada_em) : 'sem dado'}</td><td>{c.motivo_cancelamento ?? 'sem dado'}</td>
+                <tbody>{canceladas.map((c) => (<tr key={c.id}><td data-label="Grupo/cota" className="font-medium">{c.grupo ?? '—'}/{c.cota ?? '—'}</td><td data-label="Bem">{TIPO_BEM[c.tipo_bem]}</td>
+                  <td data-label="Valor" className="n">{c.valor_credito != null ? brl(c.valor_credito) : 'sem dado'}</td><td data-label="Cancelada em" className="n">{c.cancelada_em ? dt(c.cancelada_em) : 'sem dado'}</td><td data-label="Motivo">{c.motivo_cancelamento ?? 'sem dado'}</td>
                   <td className="n"><Button size="sm" variant="outline" className="c360-btn" disabled={!x.pos_venda_deal_id} title={x.pos_venda_deal_id ? 'Encaminhar para Consórcio' : 'Cliente sem cartão no Pós-Venda'} onClick={() => setEncaminhar(true)}>Criar oportunidade</Button></td></tr>))}</tbody>
               </table>
             </Bloco>)}
           <Bloco tema="azul" eyebrow="Negócios" titulo="Negócios no CRM" icone={Target} corpo="overflow-x-auto">
-            <table className="c360-tabela min-w-[35rem]">
+            <table className="c360-tabela cartoes lg:min-w-[35rem]">
               <thead><tr><th>Pipeline</th><th>Etapa</th><th>Responsável</th><th className="n">Criado</th><th /></tr></thead>
-              <tbody>{x.negocios.filter((n) => !n.arquivado).map((n) => (<tr key={n.id}><td className="font-medium">{n.pipeline ?? 'sem dado'}</td><td>{n.etapa ?? 'sem dado'}</td><td>{n.dono ?? 'sem dado'}</td><td className="n">{dt(n.criado)}</td>
+              <tbody>{x.negocios.filter((n) => !n.arquivado).map((n) => (<tr key={n.id}><td data-label="Pipeline" className="font-medium">{n.pipeline ?? 'sem dado'}</td><td data-label="Etapa">{n.etapa ?? 'sem dado'}</td><td data-label="Responsável">{n.dono ?? 'sem dado'}</td><td data-label="Criado" className="n">{dt(n.criado)}</td>
                 <td className="n"><Button asChild size="sm" variant="ghost" className="c360-cor"><Link to={`/crm/negocios?deal=${n.id}`}>Abrir<ArrowRight className="h-4 w-4 ml-1" /></Link></Button></td></tr>))}</tbody>
             </table>{!x.negocios.length && <Vazio>Nenhum negócio.</Vazio>}
           </Bloco>

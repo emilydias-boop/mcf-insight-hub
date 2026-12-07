@@ -5,18 +5,18 @@ import { compraEntrada } from './CreditoTab';
 import { WarRoomLista } from './WarRoomSalaCrise';
 import { brl, dt, statusAporte, TIPO_BEM, type Dados360, type Extra360 } from './tipos';
 
-export function EcossistemaCard({ d, x }: { d: Dados360; x: Extra360 }) {
+export function EcossistemaCard({ d, x, className }: { d: Dados360; x: Extra360; className?: string }) {
   const ent = compraEntrada(d.titulos);
   const depois = d.titulos.filter((t) => !t.reembolsado && t.id !== ent?.id && t.sale_date && (!ent?.sale_date || t.sale_date >= ent.sale_date))
     .sort((a, b) => (a.sale_date ?? '').localeCompare(b.sale_date ?? ''));
   const cartas = x.cartas ?? [];
   return (
-    <Bloco tema="lima" eyebrow="Ecossistema" titulo="Ecossistema" icone={Layers} corpo="space-y-5 text-sm">
+    <Bloco className={className} tema="lima" eyebrow="Ecossistema" titulo="Ecossistema" icone={Layers} corpo="space-y-5 text-sm">
         <div><div className="c360-sub">Aportes na holding</div>
           {x.aportes.length === 0 ? <p className="text-muted-foreground">Nenhum aporte.</p> : x.aportes.map((a) => (
             <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-2.5 min-h-[2.75rem] last:border-0">
               <span className="break-words min-w-0">{brl(a.valor)} · {dt(a.data_aporte)} · {a.tipo ?? 'tipo sem dado'}</span>
-              <Badge variant="outline" className={'rounded-full ' + ((a.status ?? '') === 'valido' ? 'border-primary/40 text-primary' : '')}>{statusAporte(a.status)}</Badge></div>))}
+              <Badge variant="outline" className={'rounded-full max-w-full whitespace-normal break-words ' + ((a.status ?? '') === 'valido' ? 'border-primary/40 text-primary' : '')}>{statusAporte(a.status)}</Badge></div>))}
           {x.aportes.some((a) => (a.status ?? '') !== 'valido') && <p className="text-xs text-muted-foreground mt-1">Só aportes válidos contam como investimento; os demais estão em andamento.</p>}
         </div>
         <div><div className="c360-sub">Cartas de consórcio</div>
