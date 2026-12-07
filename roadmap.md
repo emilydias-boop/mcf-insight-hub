@@ -76,3 +76,5 @@
 - [x] Grimaldo: resumo_app criada
 - [x] Thobson: carga inicial HARVEY — teste real HTTP 200; 1.439 clientes processados, 1.429 enviados com HTTP 200 e fila zerada.
 - [ ] HARVEY: corrigir 9 usuários não encontrados (404) e 1 CPF duplicado (409) no serviço externo antes de reenviar; página externa da trilha ainda precisa exibir gerente.
+- [ ] Thobson — Contas a Receber (Leo LADS): investigação concluída e plano escrito (duplicado 904826 é a 2ª mensalidade da mesma assinatura; esteira limitada aos 500 títulos mais recentes). Aguardando aprovação do plano; nada alterado.
+- [x] Matheus — automation-processor: dono por conditions.dono via resolve_deal_owner_automacao e texto por conditions.wa_texto; só 3 linhas alteradas, deploy concluído, sem execução real da fila.

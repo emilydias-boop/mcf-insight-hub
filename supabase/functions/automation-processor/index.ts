@@ -224,9 +224,9 @@ serve(async (req) => {
 
         // 6. Resolver dono dinâmico (SDR/Closer conforme estágio)
         const { data: ownerRows, error: ownerErr } = await supabase
-          .rpc('resolve_deal_owner', { _deal_id: item.deal_id });
+          .rpc('resolve_deal_owner_automacao', { _deal_id: item.deal_id, _dono: (typeof step?.conditions?.dono === 'string' && step.conditions.dono.trim()) ? step.conditions.dono.trim() : null });
         if (ownerErr) {
-          console.error(`[AUTOMATION-PROCESSOR] resolve_deal_owner erro deal ${item.deal_id}:`, ownerErr.message);
+          console.error(`[AUTOMATION-PROCESSOR] resolve_deal_owner_automacao erro deal ${item.deal_id}:`, ownerErr.message);
         }
         const owner = Array.isArray(ownerRows) ? ownerRows[0] : ownerRows;
         const donoNome = owner?.first_name || owner?.full_name || '';
@@ -265,7 +265,8 @@ serve(async (req) => {
         const isCloserR1 = ['R1 Agendada', 'R1 Realizada', 'No-Show'].includes(stageName);
         const WA_DEFAULT_MSG_SDR = 'Olá, quero agendar minha reunião';
         const WA_DEFAULT_MSG_CLOSER = 'Olá, quero confirmar minha reunião';
-        const msgPorPapel = (isCloserR1 || isCloserR2) ? WA_DEFAULT_MSG_CLOSER : WA_DEFAULT_MSG_SDR;
+        const waTextoPasso = typeof step?.conditions?.wa_texto === 'string' ? step.conditions.wa_texto.trim() : '';
+        const msgPorPapel = waTextoPasso || ((isCloserR1 || isCloserR2) ? WA_DEFAULT_MSG_CLOSER : WA_DEFAULT_MSG_SDR);
         const donoLinkWaAgendar = donoTelefone
           ? `https://wa.me/${donoTelefone}?text=${encodeURIComponent(msgPorPapel)}`
           : '';
