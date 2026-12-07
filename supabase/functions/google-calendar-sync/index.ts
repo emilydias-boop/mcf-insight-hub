@@ -270,6 +270,7 @@ Deno.serve(async (req) => {
 
     // ---- Link fixo do closer ----
     let meetingLink = slot.meeting_link || '';
+    let origem = meetingLink ? 'slot' : 'nenhum';
     if (!meetingLink) {
       const scheduledUtc = new Date(slot.scheduled_at);
       const br = new Date(scheduledUtc.getTime() - 3 * 60 * 60 * 1000);
@@ -283,7 +284,59 @@ Deno.serve(async (req) => {
         .eq('start_time', timeStr)
         .maybeSingle();
       meetingLink = link?.google_meet_link || '';
+      if (meetingLink) origem = 'fixo_exato';
+
+      if (!meetingLink) {
+        const slotDate = `${br.getUTCFullYear()}-${String(br.getUTCMonth() + 1).padStart(2, '0')}-${String(br.getUTCDate()).padStart(2, '0')}`;
+        const { data: dailyLink } = await supabase
+          .from('r2_daily_slots')
+          .select('google_meet_link')
+          .eq('closer_id', slot.closer_id)
+          .eq('slot_date', slotDate)
+          .eq('start_time', timeStr)
+          .not('google_meet_link', 'is', null)
+          .neq('google_meet_link', '')
+          .limit(1)
+          .maybeSingle();
+        meetingLink = dailyLink?.google_meet_link || '';
+        if (meetingLink) origem = 'r2_avulso';
+      }
+
+      if (!meetingLink) {
+        const { data: dayLinks } = await supabase
+          .from('closer_meeting_links')
+          .select('google_meet_link, start_time')
+          .eq('closer_id', slot.closer_id)
+          .eq('day_of_week', dow)
+          .not('google_meet_link', 'is', null)
+          .neq('google_meet_link', '');
+        const toMinutes = (time: string) => {
+          const [hours, minutes] = time.split(':').map(Number);
+          return hours * 60 + minutes;
+        };
+        const targetMinutes = toMinutes(timeStr);
+        const nearestLink = (dayLinks || []).sort(
+          (a, b) => Math.abs(toMinutes(a.start_time) - targetMinutes) - Math.abs(toMinutes(b.start_time) - targetMinutes),
+        )[0];
+        meetingLink = nearestLink?.google_meet_link || '';
+        if (meetingLink) origem = 'fixo_mais_proximo';
+      }
+
+      if (!meetingLink) {
+        const { data: anyLink } = await supabase
+          .from('closer_meeting_links')
+          .select('google_meet_link')
+          .eq('closer_id', slot.closer_id)
+          .not('google_meet_link', 'is', null)
+          .neq('google_meet_link', '')
+          .limit(1)
+          .maybeSingle();
+        meetingLink = anyLink?.google_meet_link || '';
+        if (meetingLink) origem = 'fixo_qualquer';
+      }
     }
+    if (meetingLink && !/^https?:\/\//i.test(meetingLink)) meetingLink = 'https://' + meetingLink;
+    console.log('[gcal-sync] link resolvido', { slot: slot.id, origem });
 
     const duration = slot.duration_minutes ?? 30;
     const start = new Date(slot.scheduled_at);
