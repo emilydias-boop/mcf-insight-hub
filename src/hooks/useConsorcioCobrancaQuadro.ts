@@ -7,7 +7,8 @@ export interface CartaoCobranca extends CotaCobranca { etapa: EtapaCobranca }
 export interface ColunaCobranca { etapa: EtapaCobranca; total: number; valor: number; cartoes: CartaoCobranca[] }
 export interface QuadroCobranca { colunas: ColunaCobranca[]; totais: { cotas: number; parcelas: number; valor: number } }
 export async function consultarQuadro(filtros: FiltrosCobranca, etapa?: EtapaCobranca, pagina = 1): Promise<QuadroCobranca> {
-  const { data, error } = await supabase.rpc('consorcio_cobranca_quadro', {
+  const { data, error } = await supabase.rpc('consorcio_cobranca_quadro_urgencia', {
+    p_somente_urgentes: filtros.urgentes === 'sim',
     p_busca: filtros.busca, p_grupo: filtros.grupo, p_responsavel: filtros.responsavel,
     p_atraso: filtros.atraso, p_sem_contato: filtros.semContato ? Number(filtros.semContato) : undefined,
     p_etapa: etapa, p_pagina: pagina,

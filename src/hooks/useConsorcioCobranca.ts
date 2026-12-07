@@ -1,10 +1,10 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { ResumoCota } from './useConsorcioCotasPagamentos';
-import type { ResultadoContato } from '@/lib/consorcioCobranca';
+import type { ResultadoContato, UrgenciaCota, UrgenciaResumo } from '@/lib/consorcioCobranca';
 
 export type AbaCobranca = 'inadimplentes' | 'cancelados';
-export interface CotaCobranca {
+export interface CotaCobranca extends UrgenciaCota {
   card_id: string; cliente: string; telefone: string | null; grupo: string; cota: string; status_cota: string;
   vendedor: string | null; valor_credito: number; motivo: string | null; prazo: number; parcelas_geradas: number;
   ultima_paga: number; ultima_data_paga: string | null; vencidas_qtd: number; vencidas_valor: number; dias_atraso: number;
@@ -18,6 +18,8 @@ export interface CotaCobranca {
 }
 export interface FiltrosCobranca {
   busca: string; grupo: string; responsavel: string; atraso: string; semContato: string; mes: string; vendedor: string; mcf: string;
+  /** 'sim' = somente urgentes (só na aba Inadimplentes). */
+  urgentes?: string;
 }
 export interface FilaCobranca {
   linhas: CotaCobranca[]; total: number;
@@ -39,13 +41,23 @@ export function useCobradoresConsorcio() {
 }
 export function useFilaConsorcio(aba: AbaCobranca, filtros: FiltrosCobranca, pagina: number, enabled = true) {
   return useQuery({ queryKey: ['consorcio-cobranca', 'fila', aba, filtros, pagina], enabled, queryFn: async () => {
-    const { data, error } = await supabase.rpc('consorcio_cobranca_fila', {
+    const args = {
       p_aba: aba, p_pagina: pagina, p_busca: filtros.busca, p_grupo: filtros.grupo, p_responsavel: filtros.responsavel,
       p_atraso: filtros.atraso, p_sem_contato: filtros.semContato ? Number(filtros.semContato) : undefined,
       p_mes: filtros.mes, p_vendedor: filtros.vendedor, p_mcf: filtros.mcf,
-    });
+    };
+    // Inadimplentes: mesma fila, com urgência (selo, filtro e urgentes primeiro). Cancelados segue na consulta original.
+    const { data, error } = aba === 'inadimplentes'
+      ? await supabase.rpc('consorcio_cobranca_fila_urgencia', { ...args, p_somente_urgentes: filtros.urgentes === 'sim' })
+      : await supabase.rpc('consorcio_cobranca_fila', args);
     if (error) throw error; return data as unknown as FilaCobranca;
   }, placeholderData: keepPreviousData, staleTime: 30_000 });
+}
+export function useUrgenciaConsorcio(enabled: boolean) {
+  return useQuery({ queryKey: ['consorcio-cobranca', 'urgencia'], enabled, queryFn: async () => {
+    const { data, error } = await supabase.rpc('consorcio_cobranca_urgencia_resumo'); if (error) throw error;
+    return data as unknown as UrgenciaResumo;
+  }, staleTime: 30_000 });
 }
 export function usePlacarConsorcio(enabled: boolean) {
   return useQuery({ queryKey: ['consorcio-cobranca', 'placar'], enabled, queryFn: async () => {

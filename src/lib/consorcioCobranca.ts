@@ -39,3 +39,27 @@ export function linkWhatsApp(telefone: string | null, texto: string): string | n
   const numero = telefoneDigitos(telefone);
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : null;
 }
+
+
+// ---- Urgência (só leitura): datas tratadas como texto 'AAAA-MM-DD', sem conversão de fuso.
+export interface UrgenciaCota { urgente?: boolean | null; urgente_vencimento?: string | null; urgente_faltam_dias?: number | null; urgente_parcela?: number | null; urgente_parcela_ate?: number | null }
+export interface UrgenciaResumo {
+  cotas: number; clientes: number;
+  datas: { vencimento: string; faltam_dias: number; cotas: number; clientes: number }[];
+  responsaveis: { id: string | null; nome: string; cotas: number; clientes: number }[];
+}
+/** 'AAAA-MM-DD' -> 'DD/MM' usando só o texto (10/12 nunca vira 09/12). */
+export const diaMesTexto = (iso: string | null | undefined) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? `${m[3]}/${m[2]}` : '—';
+};
+export const textoFaltam = (dias: number) => dias <= 0 ? 'vence hoje' : dias === 1 ? 'falta 1 dia' : `faltam ${dias} dias`;
+/** Selo: "vence DD/MM · parcela Nª em atraso" (ou "parcelas Nª a Mª" quando há mais de uma até a parcela máxima). */
+export const textoUrgente = (c: UrgenciaCota) => {
+  const de = c.urgente_parcela, ate = c.urgente_parcela_ate;
+  const parcela = de == null ? 'parcela em atraso' : ate != null && ate !== de ? `parcelas ${de}ª a ${ate}ª em atraso` : `parcela ${de}ª em atraso`;
+  return `vence ${diaMesTexto(c.urgente_vencimento)} · ${parcela}`;
+};
+/** Faixa: "X clientes urgentes — vencimento em DD/MM (faltam N dias)". */
+export const textoFaixaUrgencia = (d: { vencimento: string; faltam_dias: number; clientes: number }) =>
+  `${d.clientes} ${d.clientes === 1 ? 'cliente urgente' : 'clientes urgentes'} — vencimento em ${diaMesTexto(d.vencimento)} (${textoFaltam(d.faltam_dias)})`;

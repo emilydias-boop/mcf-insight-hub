@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { etapasCobranca, etapaMovivel, podeMoverCota, type EtapaCobranca } from '@/lib/consorcioCobrancaQuadro';
 import { formatCurrency } from '@/lib/consorcioCalculos';
-import { linkWhatsApp } from '@/lib/consorcioCobranca';
+import { linkWhatsApp, textoUrgente } from '@/lib/consorcioCobranca';
 import { consultarQuadro, useMoverCobranca, type QuadroCobranca, type CartaoCobranca, type ColunaCobranca } from '@/hooks/useConsorcioCobrancaQuadro';
 import type { FiltrosCobranca } from '@/hooks/useConsorcioCobranca';
 import { GradeCobranca, ContatoCobrancaDialog, WhatsAppCobrancaDialog, dataCobranca } from './CobrancaDialogs';
@@ -69,6 +69,7 @@ export function CobrancaConsorcioQuadro({ data, filtros, gestor, userId, carrega
                   </div>
                   <Button variant="ghost" className="h-auto w-full flex-col items-start gap-1 whitespace-normal rounded-none px-3 pb-3 pt-1 text-left" onClick={() => setDetalhe(c)} aria-label={`Detalhes de ${c.cliente}`}>
                     <span className="w-full break-words text-sm font-semibold">{c.cliente}</span>
+                    {c.urgente && <span className="flex w-full flex-wrap items-center gap-1.5"><Badge variant="destructive">URGENTE</Badge><span className="text-xs font-medium text-destructive">{textoUrgente(c)}</span></span>}
                     <span className="text-xs text-muted-foreground">Grupo {c.grupo} / cota {c.cota}</span>
                     <span className="text-sm text-destructive">{c.vencidas_qtd} · {formatCurrency(Number(c.vencidas_valor))}</span>
                     <span className="text-xs">{c.dias_atraso} dias de atraso</span>

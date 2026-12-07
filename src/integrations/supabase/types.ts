@@ -28416,6 +28416,22 @@ export type Database = {
         }
         Returns: Json
       }
+      consorcio_cobranca_fila_urgencia: {
+        Args: {
+          p_aba?: string
+          p_atraso?: string
+          p_busca?: string
+          p_grupo?: string
+          p_mcf?: string
+          p_mes?: string
+          p_pagina?: number
+          p_responsavel?: string
+          p_sem_contato?: number
+          p_somente_urgentes?: boolean
+          p_vendedor?: string
+        }
+        Returns: Json
+      }
       consorcio_cobranca_grade_resumo: {
         Args: { p_card_id: string }
         Returns: Json
@@ -28456,10 +28472,39 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      consorcio_cobranca_quadro_urgencia: {
+        Args: {
+          p_atraso?: string
+          p_busca?: string
+          p_etapa?: string
+          p_grupo?: string
+          p_pagina?: number
+          p_responsavel?: string
+          p_sem_contato?: number
+          p_somente_urgentes?: boolean
+        }
+        Returns: Json
+      }
       consorcio_cobranca_recuperado: { Args: { p_mes?: string }; Returns: Json }
       consorcio_cobranca_recuperado_detalhe: {
         Args: { p_mes: string; p_pessoa?: string }
         Returns: Json
+      }
+      consorcio_cobranca_urgencia_resumo: {
+        Args: { p_dias?: number; p_parcela_max?: number }
+        Returns: Json
+      }
+      consorcio_cobranca_urgentes: {
+        Args: { p_dias?: number; p_parcela_max?: number }
+        Returns: {
+          card_id: string
+          faltam_dias: number
+          parcela_atraso: number
+          parcela_atraso_ate: number
+          parcelas_atraso_qtd: number
+          proxima_parcela: number
+          proximo_vencimento: string
+        }[]
       }
       consorcio_corrigir_vinculo_cota: {
         Args: {

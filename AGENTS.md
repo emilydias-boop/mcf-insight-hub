@@ -49,8 +49,6 @@
 - Pós-Venda Backlog stage (b05a0001-...-000000000004) holds the 08/10 migrated portfolio; ingestion never targets it and it maps to the Novos licenciados phase.
 - Pós-Venda lost clients go to its 'Perdido' stage via MarkAsLostModal; DealKanbanBoard hides lost-status columns for that origin unless the Perdidos status filter is on, so other BUs' boards are unchanged.
 - Pós-Venda third-party cards come only from harvey-vinculo-terceiro via pv_private.registrar_vinculo_terceiro; revocation never deletes cards.
-- Grouped Newcon boletos: consorcio_boleto_itens = installments a boleto pays (card_id/installment_id keep the first); written only by registrar-boleto-newcon, no messaging; settling is a manual confirmed bulk update.
-- Boletos do mês: read-only invoker RPCs.
 - HARVEY: ingest only harvey-credito-sync (HMAC)→hc_private; unmatched→harvey_sync_pendencias; seal=hc_private.cliente_selo; cadastro evaluated on read.
 - PV manager history: gerente_historico via error-swallowing PV trigger; backfill only real dates. Visão 360 phases via hc_private.cliente_gerente_onboarding (f7=1st OS, f8=1st aport); public jornada untouched.
 - Card owner options: useBuOwnerOptions→crm_owner_opcoes (BU via bu_origin_mapping); out-of-BU changes only logged, never blocked, to spare webhooks.
