@@ -46,7 +46,7 @@
 - Pós-Venda meeting ownership stays in pos_venda_reuniao_define_dono: non-cancelled creation or manager change assigns the selected manager regardless of previous owner, so Jornada and HARVEY share the meeting's relationship manager.
 - Documentos internos e avisos gerais: aceites/ciências ficam em tabelas próprias imutáveis (documentos_internos_aceites, avisos_gerais_ciencias); overlays globais montados só no MainLayout, para que o log de assinatura nunca seja editável pelo cliente.
 - Phase 5 signing (gov_assinatura_versoes/etapas) is started by triggers on submission and decided only through the gov-assinar edge function (password re-auth or Google account + explicit confirmation) calling the service-only gov_assinatura_decidir_servico; steps are sequential, one per person, and resubmission creates a new hashed version, so no client can approve directly.
-- Pós-Venda Backlog stage (b05a0001-...-000000000004) holds the 08/10 migrated portfolio for later reactivation; ingestion never targets it and it maps to the Novos licenciados Jornada phase, so backlog clients never look advanced.
+- Pós-Venda Backlog stage (b05a0001-...-000000000004) holds the 08/10 migrated portfolio; ingestion never targets it and it maps to the Novos licenciados phase.
 - Pós-Venda lost clients go to its 'Perdido' stage via MarkAsLostModal; DealKanbanBoard hides lost-status columns for that origin unless the Perdidos status filter is on, so other BUs' boards are unchanged.
 - Pós-Venda third-party cards come only from harvey-vinculo-terceiro via pv_private.registrar_vinculo_terceiro; revocation never deletes cards.
 - Grouped Newcon boletos: consorcio_boleto_itens is the source of which installments a boleto pays; consorcio_boletos.card_id/installment_id keep the first item for legacy screens. Newcon boletos are written only via the registrar-boleto-newcon edge function (no messaging), and settling a grouped boleto is a manual, confirmed bulk update using dadosConfirmacaoManual.
@@ -57,3 +57,4 @@
 - Bulk/import/roleta owner pickers: useBuOwnerOptions(Multi), per-card pipelines, union across BUs.
 - Visão 360 reads: c360_pode_ler (active user or _c360_pode_ver, which stays unchanged); edits gated by c360_permissoes + guarded RPCs.
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
+- Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
