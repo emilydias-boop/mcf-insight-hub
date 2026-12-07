@@ -1018,6 +1018,54 @@ export type Database = {
         }
         Relationships: []
       }
+      ads_campaign_bu_regras: {
+        Row: {
+          account_id: string
+          bu: string
+          campaign_id: string | null
+          created_at: string
+          id: number
+          notes: string | null
+          padrao_nome: string | null
+          tipo: string | null
+          valid_from: string
+          valid_to: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          bu: string
+          campaign_id?: string | null
+          created_at?: string
+          id?: never
+          notes?: string | null
+          padrao_nome?: string | null
+          tipo?: string | null
+          valid_from: string
+          valid_to?: string | null
+        }
+        Update: {
+          account_id?: string
+          bu?: string
+          campaign_id?: string | null
+          created_at?: string
+          id?: never
+          notes?: string | null
+          padrao_nome?: string | null
+          tipo?: string | null
+          valid_from?: string
+          valid_to?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_campaign_bu_regras_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "ads_account_bu"
+            referencedColumns: ["account_id"]
+          },
+        ]
+      }
       ads_entities: {
         Row: {
           account_id: string
@@ -27795,6 +27843,18 @@ export type Database = {
           tem_espelho_local: boolean
           ultimo_movimento: string
           webhooks: number
+        }[]
+      }
+      ads_bu_do_gasto: {
+        Args: {
+          p_account_id: string
+          p_campaign_id: string
+          p_campaign_name: string
+          p_date: string
+        }
+        Returns: {
+          bu: string
+          tipo: string
         }[]
       }
       agendador_ajuste_info: { Args: { p_attendee_id: string }; Returns: Json }
