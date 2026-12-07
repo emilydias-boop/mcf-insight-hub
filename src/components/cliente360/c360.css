@@ -1,0 +1,192 @@
+/* Visual local da tela Cliente 360 (estilo MCF HUB). Tudo fica preso à classe .c360,
+   então o tema global do app e as outras telas não são afetados. */
+.dark.c360 {
+  --background: 220 49% 8%;
+  --foreground: 210 40% 96%;
+  --card: 220 42% 11%;
+  --card-foreground: 210 40% 96%;
+  --secondary: 218 34% 17%;
+  --secondary-foreground: 210 40% 96%;
+  --muted: 218 34% 16%;
+  --muted-foreground: 215 20% 67%;
+  --border: 217 30% 21%;
+  --input: 217 30% 26%;
+  --primary: 74 90% 58%;
+  --primary-foreground: 220 49% 8%;
+  --accent: 218 34% 20%;
+  --accent-foreground: 210 40% 96%;
+  --ring: 74 90% 58%;
+  --t: 74 90% 58%;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(56.25rem 26.25rem at 0% 0%, hsl(74 90% 58% / 0.06), transparent 70%),
+    radial-gradient(50rem 26.25rem at 100% 0%, hsl(213 94% 68% / 0.05), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* O app usa uma raiz de fonte reduzida (8px por padrão). Esta camada é ampliada por Tela360
+   para a base de 16px, então aqui tudo é escrito em rem (1rem = 16px na tela) e as bordas
+   das classes utilitárias são reescritas para não engrossarem com a ampliação. */
+.c360 .c360-zoom { font-size: 0.9375rem; line-height: 1.5; }
+:where(.c360-zoom) .border { border-width: 0.0625rem; }
+:where(.c360-zoom) .border-2 { border-width: 0.125rem; }
+:where(.c360-zoom) .border-b { border-bottom-width: 0.0625rem; }
+:where(.c360-zoom) .border-t { border-top-width: 0.0625rem; }
+:where(.c360-zoom) .border-l-2 { border-left-width: 0.125rem; }
+
+/* Cores temáticas: cada bloco define --t e os filhos herdam. */
+.c360 .t-lima { --t: 74 90% 58%; }
+.c360 .t-esmeralda { --t: 158 64% 52%; }
+.c360 .t-ambar { --t: 36 96% 58%; }
+.c360 .t-roxo { --t: 255 92% 76%; }
+.c360 .t-azul { --t: 213 94% 68%; }
+.c360 .t-vermelho { --t: 0 91% 69%; }
+.c360 .t-neutro { --t: 215 20% 67%; }
+
+.c360 .c360-card {
+  border-radius: 1rem;
+  border: 0.0625rem solid hsl(var(--t) / 0.28);
+  background:
+    linear-gradient(140deg, hsl(var(--t) / 0.11) 0%, hsl(var(--t) / 0.03) 38%, transparent 70%),
+    hsl(var(--card));
+  box-shadow: 0 0.625rem 1.875rem -1.125rem hsl(220 60% 2% / 0.9);
+  min-width: 0;
+}
+.c360 .c360-hero {
+  border-radius: 1.25rem;
+  border: 0.0625rem solid hsl(var(--t) / 0.38);
+  background:
+    linear-gradient(120deg, hsl(var(--t) / 0.2) 0%, hsl(150 55% 22% / 0.32) 38%, transparent 80%),
+    hsl(var(--card));
+  box-shadow: 0 1.125rem 2.5rem -1.5rem hsl(var(--t) / 0.45);
+}
+.c360 .c360-eyebrow {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--t));
+}
+.c360 .c360-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 2.75rem;
+  width: 2.75rem;
+  border-radius: 0.75rem;
+  background: hsl(var(--t) / 0.2);
+  color: hsl(var(--t));
+  box-shadow: inset 0 0 0 0.0625rem hsl(var(--t) / 0.35);
+}
+.c360 .c360-icone.redondo { border-radius: 624.9375rem; }
+.c360 .c360-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 624.9375rem;
+  font-weight: 700;
+  color: hsl(220 49% 8%);
+  background: linear-gradient(135deg, hsl(var(--t)), hsl(var(--t) / 0.65));
+  box-shadow: 0 0 0 0.25rem hsl(var(--t) / 0.18);
+}
+.c360 .c360-item {
+  border-radius: 0.75rem;
+  border: 0.0625rem solid hsl(var(--t) / 0.22);
+  background: hsl(var(--background) / 0.55);
+  padding: 0.875rem;
+  min-width: 0;
+}
+.c360 button.c360-item { transition: border-color 0.15s, background-color 0.15s; }
+.c360 button.c360-item:hover { border-color: hsl(var(--t) / 0.6); background: hsl(var(--t) / 0.08); }
+.c360 .c360-valor { color: hsl(var(--t)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.c360 .c360-cor { color: hsl(var(--t)); }
+.c360 .c360-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 624.9375rem;
+  border: 0.0625rem solid hsl(var(--t) / 0.45);
+  background: hsl(var(--t) / 0.14);
+  color: hsl(var(--t));
+  padding: 0.1875rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.c360 .c360-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  border-radius: 624.9375rem;
+  border: 0.0625rem solid hsl(var(--border));
+  background: hsl(var(--background) / 0.6);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: hsl(var(--foreground));
+}
+.c360 .c360-chip > .rotulo { color: hsl(var(--muted-foreground)); }
+.c360 .c360-ponto {
+  display: inline-block;
+  flex-shrink: 0;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 624.9375rem;
+  background: hsl(var(--t));
+  box-shadow: 0 0 0 0.1875rem hsl(var(--t) / 0.2);
+}
+.c360 .c360-barra { height: 0.5rem; border-radius: 624.9375rem; background: hsl(var(--muted)); overflow: hidden; }
+.c360 .c360-barra > div { height: 100%; border-radius: 624.9375rem; background: hsl(var(--t)); }
+
+/* Botões de ação coloridos */
+.c360 .c360-btn {
+  border-radius: 0.75rem;
+  border: 0.0625rem solid hsl(var(--t) / 0.5);
+  background: hsl(var(--t) / 0.14);
+  color: hsl(var(--t));
+  font-weight: 600;
+}
+.c360 .c360-btn:hover:not(:disabled) { background: hsl(var(--t) / 0.26); color: hsl(var(--t)); }
+.c360 .c360-btn.cheio { background: hsl(var(--t)); color: hsl(220 49% 8%); border-color: hsl(var(--t)); }
+.c360 .c360-btn.cheio:hover:not(:disabled) { background: hsl(var(--t) / 0.88); color: hsl(220 49% 8%); }
+
+/* Tabelas e listas */
+.c360 .c360-tabela { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.c360 .c360-tabela th {
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  padding: 0.625rem 0.75rem;
+  white-space: nowrap;
+}
+.c360 .c360-tabela td { padding: 0.625rem 0.75rem; height: 2.75rem; border-top: 0.0625rem solid hsl(var(--border)); vertical-align: middle; }
+.c360 .c360-tabela tbody tr:hover td { background: hsl(var(--t) / 0.05); }
+.c360 .c360-tabela .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c360 .c360-tabela .c { text-align: center; font-variant-numeric: tabular-nums; }
+.c360 .c360-linha {
+  display: flex;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 0.0625rem solid hsl(var(--border));
+}
+.c360 .c360-linha:last-child { border-bottom: 0; }
+.c360 .c360-rotulo { font-size: 0.75rem; line-height: 1rem; color: hsl(var(--muted-foreground)); }
+.c360 .c360-sub {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.375rem;
+}
+.c360 .c360-tracejado { border-style: dashed; }
