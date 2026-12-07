@@ -4,7 +4,7 @@
 const VOLUME = 0.22; // ambiente de trabalho: baixo e agradável
 const FADE_FINAL_S = 1.1;
 
-// "Jingle bells, jingle bells, jingle all the way" — [frequência em Hz, duração em tempos].
+// "Jingle bells, jingle bells" (duas vezes) + "jingle all the way" — [frequência em Hz, duração em tempos].
 const E5 = 659.25;
 const G5 = 783.99;
 const C5 = 523.25;
@@ -12,10 +12,12 @@ const D5 = 587.33;
 const MELODIA: Array<[number, number]> = [
   [E5, 1], [E5, 1], [E5, 2],
   [E5, 1], [E5, 1], [E5, 2],
+  [E5, 1], [E5, 1], [E5, 2],
+  [E5, 1], [E5, 1], [E5, 2],
   [E5, 1], [G5, 1], [C5, 1.5], [D5, 0.5],
   [E5, 4],
 ];
-const TEMPOS = MELODIA.reduce((soma, [, d]) => soma + d, 0); // 16
+const TEMPOS = MELODIA.reduce((soma, [, d]) => soma + d, 0); // 24
 
 let houveInteracao = false;
 
@@ -81,9 +83,9 @@ function guizo(ctx: AudioContext, destino: AudioNode, ruido: AudioBuffer, inicio
   fonte.stop(inicio + 0.14);
 }
 
-function agendar(ctx: AudioContext, duracaoS: number): void {
+function agendar(ctx: AudioContext, melodiaS: number, duracaoS: number): void {
   const t0 = ctx.currentTime + 0.05;
-  const tempo = (duracaoS - 0.7) / TEMPOS; // a última nota ressoa até o fim
+  const tempo = (melodiaS - 0.7) / TEMPOS; // a última nota ressoa enquanto o trenó sai
   const saida = ctx.createGain();
   saida.gain.setValueAtTime(VOLUME, t0);
   saida.gain.setValueAtTime(VOLUME, t0 + duracaoS - FADE_FINAL_S);
@@ -96,16 +98,20 @@ function agendar(ctx: AudioContext, duracaoS: number): void {
     t += tempos * tempo;
   }
   const ruido = criarRuido(ctx);
-  for (let i = 0; i < TEMPOS; i++) {
+  // Os guizos seguem marcando o tempo até o fade, no fim da animação.
+  const batidas = Math.max(TEMPOS, Math.floor((duracaoS - 0.3) / tempo));
+  for (let i = 0; i < batidas; i++) {
     guizo(ctx, saida, ruido, t0 + i * tempo, i % 2 === 0 ? 0.3 : 0.18);
   }
 }
 
 /**
- * Toca o jingle durante `duracaoS` segundos e devolve a função que para o som na hora.
+ * Toca a melodia em `melodiaS` segundos (travessia do trenó), com guizos e fade até
+ * `duracaoS` (fim da animação), e devolve a função que para o som na hora.
  * Sem interação prévia do usuário, ou se o navegador bloquear, não toca nada (silêncio, sem erro).
  */
-export function tocarJingleNatal(duracaoS: number): () => void {
+export function tocarJingleNatal(melodiaS: number, duracaoS: number = melodiaS): () => void {
+  duracaoS = Math.max(duracaoS, melodiaS);
   const nada = () => {};
   if (typeof window === "undefined" || !podeTocar()) return nada;
 
@@ -138,7 +144,7 @@ export function tocarJingleNatal(duracaoS: number): () => void {
         return;
       }
       try {
-        agendar(criado, duracaoS);
+        agendar(criado, melodiaS, duracaoS);
       } catch {
         parar();
       }

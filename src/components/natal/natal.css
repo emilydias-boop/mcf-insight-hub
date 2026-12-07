@@ -184,7 +184,7 @@
   line-height: 1.25;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   opacity: 0;
-  animation: natal-balao 2.4s ease-in-out 1 both;
+  animation: natal-balao 3.8s ease-in-out 1 both;
 }
 @keyframes natal-balao {
   0% { opacity: 0; transform: scale(0.8); }
@@ -196,7 +196,7 @@
   top: 64px;
   opacity: 0;
   will-change: transform, opacity;
-  animation: natal-queda 2.6s linear 1 both;
+  animation: natal-queda 3.9s linear 1 both;
 }
 @keyframes natal-queda {
   0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--giro-a)); animation-timing-function: ease-in; }

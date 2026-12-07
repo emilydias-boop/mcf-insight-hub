@@ -16,7 +16,7 @@ const FRASES = [
   "Ho ho ho! MCF deseja Feliz Natal!",
 ];
 const CHAVE_PROXIMA_FRASE = "mcf_natal_papai_noel_frase";
-const BALAO_S = 2.4;
+const BALAO_S = 3.8; // com a entrada e a saída em fade, fica ~3 s visível
 
 /** Índice da próxima frase (sequência 1 → 2 → 3 → 1…); sem leitura, começa pela 1. */
 function lerIndiceFrase(): number {
@@ -37,8 +37,8 @@ function salvarProximaFrase(indiceAtual: number): void {
 }
 const CORES_CASA = ["#f4e3c1", "#C0F325", "#fbd5d5", "#cfe8ff", "#ffe08a"];
 const CORES_TELHADO = ["#b3142f", "#14532d", "#7c2d12", "#1e3a5f"];
-const VOO_S = 7; // travessia do trenó (6 a 8 s)
-const QUEDA_S = 2.6;
+const VOO_S = 10.5; // travessia do trenó (10 a 11 s)
+const QUEDA_S = 3.9; // queda das casinhas, na mesma proporção da travessia
 const ATRASO_AUTO_MS = 20_000;
 
 type Casa = {
@@ -174,6 +174,7 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
   // Cada aparição (automática ou clique triplo) avança a sequência de frases.
   const rodadaId = rodada?.id;
   const indiceFrase = rodada?.indiceFrase;
+  const totalRodada = rodada?.total;
   useEffect(() => {
     if (rodadaId != null && indiceFrase != null) salvarProximaFrase(indiceFrase);
   }, [rodadaId, indiceFrase]);
@@ -200,8 +201,9 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
     if (rodadaId == null || !somLigado || abaOculta) return;
     if (jingleDaRodada.current === rodadaId) return;
     jingleDaRodada.current = rodadaId;
-    return tocarJingleNatal(VOO_S);
-  }, [rodadaId, somLigado, abaOculta]);
+    // A melodia acompanha o trenó; os guizos e o fade vão até o fim da animação.
+    return tocarJingleNatal(VOO_S, totalRodada ?? VOO_S);
+  }, [rodadaId, totalRodada, somLigado, abaOculta]);
 
   // Pausa enquanto a aba estiver oculta.
   useEffect(() => {
@@ -255,7 +257,7 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
           <TrenoSvg />
         </div>
       </div>
-      <div className="natal-balao" style={{ animationDelay: `${rodada.atrasoBalao}s` }}>
+      <div className="natal-balao" style={{ animationDelay: `${rodada.atrasoBalao}s`, animationDuration: `${BALAO_S}s` }}>
         {rodada.frase}
       </div>
       {rodada.casas.map((casa, i) => (
@@ -266,6 +268,7 @@ export function PapaiNoelEasterEgg({ usuarioId }: { usuarioId?: string | null })
             {
               left: casa.left,
               animationDelay: `${casa.atraso}s`,
+              animationDuration: `${QUEDA_S}s`,
               "--alt": `${casa.tamanho + 6}px`,
               "--giro-a": casa.giroA,
               "--giro-b": casa.giroB,
