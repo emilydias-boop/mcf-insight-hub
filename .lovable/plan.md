@@ -45,7 +45,7 @@ Códigos de produto encontrados nas vendas (nome → quantidade):
 - Na sua lista e existentes: A001 (2.143, mais as variações "A001 -#B" 16 e "A001 Oportunidade" 3), A003 (372), A005 "MCF P2" (1.070), A006 "Renovação Parceiro" (1.268), A009 (1.603, mais "A009 - Renovação Parceiro" 13), R001 (46), R005 (6), R009 (14).
 - Na sua lista e sem nenhuma venda: R003.
 - Fora da sua lista e existentes: A002 Incorporador Básico (51, última em fev/2026), A004 Anticrise Básico (204) e "A004 Incorporador Start" (1), A007 Imersão Sócios (14), A008 The Club (69), R013 Renovação Growth (3). Decisão 5: entram?
-- Atenção: "R005 - Anticrise Completo" tem o nome do A003, não do A005. Parece ser a recorrência do A003 cadastrada com outro número.
+- Atenção: "R005 - Anticrise Completo" tem o nome do A003, não do A005; parece a recorrência do A003.
 - O cadastro de produtos não tem A005, A006 nem os R00x; a tela usaria lista própria de códigos.
 
 ## 4. Consórcio
@@ -69,7 +69,7 @@ Códigos de produto encontrados nas vendas (nome → quantidade):
 | SLA 120h | início: entrada na etapa; fim: primeira nota de contato ou primeira reunião agendada | Calculável sem dado novo |
 | Operacional por turno | pos_venda_reunioes (agendada 155, realizada 372, no-show 58, cancelada 67) | Existe |
 | Reagendamento | atividade pos_venda_reuniao_reagendada (40) | Existe |
-| Viabilidade concluída e encaminhamento a Crédito | mudança para a etapa Viabilidade Concluída; encaminhamento_bu (bu = credito) | Existe, mas só 2 encaminhamentos a Crédito registrados: hoje o card ficaria quase vazio (decisão 7) |
+| Viabilidade concluída e encaminhamento a Crédito | mudança para a etapa Viabilidade Concluída; encaminhamento_bu (bu = credito) | Existe, mas só 2 encaminhamentos a Crédito registrados (decisão 7) |
 
 Como contar as 120h, exemplo venda quinta 15h:
 
@@ -86,7 +86,7 @@ Recomendo B: como Karen termina na terça, A venceria no fim normal do trabalho 
 |---|---|---|
 | Clientes que entraram na pipeline | crm_deals.created_at na origem de Crédito (163 desde 02/10) ou harvey_credito_os.criado_em_harvey | Existe; escolher qual é "entrar" (decisão 9) |
 | Crédito solicitado + OSs | harvey_credito_os.valor_solicitado, status, responsável; filtro por criado_em_harvey | Existe (1.319 OS) |
-| Operacional | agenda da BU Crédito | Quase sem dado: 3 reuniões desde setembro. As reuniões de crédito acontecem no HARVEY ou no Pós-Venda |
+| Operacional | agenda da BU Crédito | Quase sem dado: 3 reuniões desde setembro |
 | OS por prioridade com SLA 72h | status atual + evento "Status alterado para: …" (harvey_credito_eventos.ocorrido_em) | Parcial, ver abaixo |
 
 Correspondência dos três status:
