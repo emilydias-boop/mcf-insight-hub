@@ -1,6 +1,6 @@
 # Painel do CEO — redesenho por BU (levantamento e plano)
 
-Nada foi alterado. Implementar só depois que a repaginação for aprovada e juntada ao main. O "Painel do Gestor" pedido é o Painel do CEO existente, que será evoluído.
+Nada foi alterado. A implementação só começa depois que o draft da repaginação for aceito no main. O "Painel do Gestor" pedido é o Painel do CEO existente, que será evoluído.
 
 ## 1. Painel do CEO hoje
 
@@ -22,7 +22,7 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 
 ### Como migrar sem perder nada
 
-- Opção 1 (recomendada): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada do que a Diretoria usa some, e o Resumo serve de conferência das abas.
+- Opção 1 (escolhida): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada do que a Diretoria usa some, e o Resumo serve de conferência das abas.
 - Opção 2: espalhar as 7 seções pelas abas. Perde a leitura única da empresa e exige recalcular ao vivo o que leva 6–10 s. Não recomendo.
 - Filtros valem só nas abas por BU; o Resumo continua "mês até hoje".
 
@@ -117,7 +117,7 @@ Restrições: migrations só aditivas; ceo_painel e suas rotinas sem alteração
 
 ## 10. Decisões registradas (Thobson, 08/12/2026)
 
-1. Evoluir o Painel do CEO existente (/ceo) com abas por BU; aba Resumo preserva a tela atual (recomendação, a confirmar).
+1. Evoluir o Painel do CEO existente (/ceo): Opção 1 confirmada, aba "Resumo" com a tela atual intacta e abas por BU ao lado. Thobson vai condensar depois as informações do Resumo.
 2. Turnos: Manhã 06–11:59, Tarde 12–17:59, Noite 18–23:59, Madrugada 00–05:59 (America/Sao_Paulo).
 3. Leads: só entradas novas; recompra e replicados contados à parte no drill down.
 4. Reembolso abatido pela data da venda original.
