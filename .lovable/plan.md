@@ -23,7 +23,7 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 ### Como migrar sem perder nada
 
 - Opção 1 (recomendada): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada que a Diretoria usa some, e os números do Resumo servem de conferência das abas.
-- Opção 2: desmontar as 7 seções e espalhar pelas abas. Perde a leitura única da empresa (dinheiro, riscos) e obriga a recalcular ao vivo o que hoje leva 6–10 s. Não recomendo.
+- Opção 2: espalhar as 7 seções pelas abas. Perde a leitura única da empresa e exige recalcular ao vivo o que leva 6–10 s. Não recomendo.
 - Filtros valem só nas abas por BU; o Resumo deixa claro que é "mês até hoje".
 
 ## 2. Regras gerais
@@ -53,11 +53,7 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 | Reagendamento | attendee_movement_logs (same_day_reschedule 2.058, no_show_reschedule 192) e is_reschedule | Existe. Troca de closer (453) não conta |
 | Rankings | booked_by (agendou), closer do slot (vendeu), moved_by (reagendou) | Existe |
 
-Códigos de produto encontrados nas vendas (nome → quantidade):
-- Na sua lista e existentes: A001 (2.143, mais as variações "A001 -#B" 16 e "A001 Oportunidade" 3), A003 (372), A005 "MCF P2" (1.070), A006 "Renovação Parceiro" (1.268), A009 (1.603, mais "A009 - Renovação Parceiro" 13), R001 (46), R005 (6), R009 (14).
-- Sem nenhuma venda até hoje: R003 (fica na lista).
-- Fora da sua lista e existentes: A002 Incorporador Básico (51, última em fev/2026), A004 Anticrise Básico (204) e "A004 Incorporador Start" (1), A007 Imersão Sócios (14), A008 The Club (69), R013 Renovação Growth (3). 
-- O cadastro de produtos não tem A005, A006 nem os R00x; a tela usaria lista própria de códigos.
+Produtos (decididos), vendas até hoje: A001 2.143 (+ "-#B" 16, "Oportunidade" 3), A002 51, A003 372, A004 204 (+ "Incorporador Start" 1), A005 1.070, A006 1.268, A007 14, A008 69, A009 1.603 (+ "Renovação Parceiro" 13), R001 46, R003 nenhuma, R005 6, R009 14. R013 fica fora. O cadastro de produtos não tem A005, A006 nem os R00x: a tela usa lista própria de códigos.
 
 ## 4. Consórcio
 
@@ -82,13 +78,7 @@ Códigos de produto encontrados nas vendas (nome → quantidade):
 | Reagendamento | atividade pos_venda_reuniao_reagendada (40) | Existe |
 | Viabilidade concluída e encaminhamento a Crédito | mudança para a etapa Viabilidade Concluída; encaminhamento_bu (bu = credito) | Existe, mas só 2 encaminhamentos a Crédito registrados |
 
-Como contar as 120h, exemplo venda quinta 15h:
-
-| Opção | Início | Vence | Compra de sábado 10h vence |
-|---|---|---|---|
-| B (escolhida). Horas úteis seg–sex desde a entrada | quinta 15h | quinta seguinte 15h | segunda da outra semana 00h |
-
-Alertas: amarelo com 24h restantes, vermelho vencido.
+SLA 120h (decidido): horas úteis seg–sex desde a entrada na etapa. Venda quinta 15h vence na quinta seguinte 15h; compra de sábado começa a contar na segunda. Amarelo com 24h restantes, vermelho vencido.
 
 ## 6. Crédito Imobiliário
 
