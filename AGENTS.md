@@ -60,4 +60,3 @@
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Font scale: tema-mcf.css only, not index.css.
-- /ceo: Resumo=ceo_painel() intact; BU tabs own reads.
