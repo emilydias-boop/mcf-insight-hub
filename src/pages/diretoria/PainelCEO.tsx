@@ -12,6 +12,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResponsiveContainer, LineChart, Line, Tooltip as RTooltip, XAxis, ReferenceLine } from "recharts";
 import { AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Crown, Info } from "lucide-react";
+import { AbaBU as AbaBUView } from "@/components/ceo/AbaBU";
+import { AbaRanking } from "@/components/ceo/AbaRanking";
+import type { BuId } from "@/hooks/useCeoBu";
 
 // ---------- tipos (só o que a tela usa) ----------
 type Bloco = {
@@ -180,12 +183,14 @@ function Linha({ rotulo, valor, tom = "neutro", nota }: { rotulo: string; valor:
 // ---------- abas ----------
 // "Resumo" é a tela original, sem filtro. As abas por BU recebem leituras próprias do banco (por período, turno e pessoa).
 type AbaBU = "incorporador" | "consorcio" | "pos-venda" | "credito";
-const ABAS_BU: { id: AbaBU; rotulo: string }[] = [
-  { id: "incorporador", rotulo: "Incorporador 50K" },
-  { id: "consorcio", rotulo: "Consórcio" },
-  { id: "pos-venda", rotulo: "Pós-Venda" },
-  { id: "credito", rotulo: "Crédito Imobiliário" },
+const ABAS_BU: { id: AbaBU; rotulo: string; bu: BuId }[] = [
+  { id: "incorporador", rotulo: "Incorporador 50K", bu: "incorporador" },
+  { id: "consorcio", rotulo: "Consórcio", bu: "consorcio" },
+  { id: "pos-venda", rotulo: "Pós-Venda", bu: "pos_venda" },
+  { id: "credito", rotulo: "Crédito Imobiliário", bu: "credito" },
 ];
+// Filtros que pertencem a uma aba e não devem seguir para a próxima (o período segue).
+const PARAMS_DA_ABA = ["card", "grupo", "pessoa", "pn", "pg", "turno", "os", "ossit", "ospg", "rp", "rpid", "rpbu", "rpn", "rpg"];
 
 function AbrirAba({ rotulo, onClick }: { rotulo: string; onClick: () => void }) {
   return (
@@ -198,10 +203,13 @@ function AbrirAba({ rotulo, onClick }: { rotulo: string; onClick: () => void }) 
 export default function PainelCEO() {
   const [params, setParams] = useSearchParams();
   const pedida = params.get("aba");
-  const aba = ABAS_BU.some((a) => a.id === pedida) ? (pedida as AbaBU) : "resumo";
+  const aba = pedida === "ranking" || ABAS_BU.some((a) => a.id === pedida) ? pedida! : "resumo";
   const abrir = (id: string) => setParams((prev) => {
     const p = new URLSearchParams(prev);
     if (id === "resumo") p.delete("aba"); else p.set("aba", id);
+    PARAMS_DA_ABA.forEach((k) => p.delete(k));
+    // O ranking abre no ano corrente e as unidades no mês corrente: o tipo de período não passa de um para o outro.
+    if (id === "ranking" || aba === "ranking") ["p", "d", "m", "a", "de", "ate"].forEach((k) => p.delete(k));
     return p;
   });
 
@@ -211,23 +219,14 @@ export default function PainelCEO() {
         <TabsList className="w-max">
           <TabsTrigger value="resumo">Resumo</TabsTrigger>
           {ABAS_BU.map((a) => <TabsTrigger key={a.id} value={a.id}>{a.rotulo}</TabsTrigger>)}
+          <TabsTrigger value="ranking">Ranking</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="resumo" className="mt-4"><ResumoCEO onAbrirBU={abrir} /></TabsContent>
       {ABAS_BU.map((a) => (
-        <TabsContent key={a.id} value={a.id} className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">{a.rotulo}</CardTitle>
-              <CardDescription>
-                Esta aba ainda não tem dados: as leituras por período, turno e pessoa precisam ser criadas no banco pelo projeto principal.
-                Até lá, os números desta unidade continuam no Resumo.
-              </CardDescription>
-            </CardHeader>
-            <CardContent><Button variant="outline" size="sm" onClick={() => abrir("resumo")}>Voltar ao Resumo</Button></CardContent>
-          </Card>
-        </TabsContent>
+        <TabsContent key={a.id} value={a.id} className="mt-4">{aba === a.id && <AbaBUView bu={a.bu} />}</TabsContent>
       ))}
+      <TabsContent value="ranking" className="mt-4">{aba === "ranking" && <AbaRanking />}</TabsContent>
     </Tabs>
   );
 }

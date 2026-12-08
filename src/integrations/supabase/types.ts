@@ -5684,6 +5684,37 @@ export type Database = {
         }
         Relationships: []
       }
+      ceo_consorcio_adimplencia_diaria: {
+        Row: {
+          clientes: number
+          clientes_inadimplentes: number
+          cotas: number
+          cotas_inadimplentes: number
+          dia: string
+          gerado_em: string
+          valor_em_atraso: number
+        }
+        ComputedFields: never
+        Insert: {
+          clientes: number
+          clientes_inadimplentes: number
+          cotas: number
+          cotas_inadimplentes: number
+          dia: string
+          gerado_em?: string
+          valor_em_atraso?: number
+        }
+        Update: {
+          clientes?: number
+          clientes_inadimplentes?: number
+          cotas?: number
+          cotas_inadimplentes?: number
+          dia?: string
+          gerado_em?: string
+          valor_em_atraso?: number
+        }
+        Relationships: []
+      }
       ceo_metas: {
         Row: {
           atualizado_em: string
@@ -5731,6 +5762,31 @@ export type Database = {
           dados?: NonNullable<Json>
           duracao_ms?: number | null
           gerado_em?: string
+        }
+        Relationships: []
+      }
+      ceo_ranking_pesos: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          chave: string
+          descricao: string
+          pontos: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave: string
+          descricao: string
+          pontos?: number
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave?: string
+          descricao?: string
+          pontos?: number
         }
         Relationships: []
       }
@@ -28380,6 +28436,78 @@ export type Database = {
           tx_date: string
         }[]
       }
+      ceo_bu_ranking: {
+        Args: {
+          p_bu: string
+          p_fim: string
+          p_ini: string
+          p_metrica: string
+          p_turno?: string
+        }
+        Returns: {
+          distintos: number
+          n: number
+          pessoa: string
+          pessoa_id: string
+          valor: number
+        }[]
+      }
+      ceo_bu_registros: {
+        Args: {
+          p_bu: string
+          p_fim: string
+          p_grupo?: string
+          p_ini: string
+          p_limit?: number
+          p_metrica: string
+          p_offset?: number
+          p_pessoa?: string
+          p_turno?: string
+        }
+        Returns: {
+          detalhe: string
+          extra: Json
+          grupo: string
+          metrica: string
+          pessoa: string
+          pessoa_id: string
+          registro_id: string
+          registro_tipo: string
+          titulo: string
+          total: number
+          ts: string
+          turno: string
+          valor: number
+        }[]
+      }
+      ceo_bu_resumo: {
+        Args: {
+          p_bu: string
+          p_fim: string
+          p_ini: string
+          p_pessoa?: string
+          p_turno?: string
+        }
+        Returns: Json
+      }
+      ceo_credito_os_sla: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente: string
+          contact_id: string
+          entrada_em: string
+          estimada: boolean
+          horas: number
+          numero_os: string
+          os_id: string
+          responsavel: string
+          situacao: string
+          status: string
+          status_rotulo: string
+          valor: number
+          vence_em: string
+        }[]
+      }
       ceo_painel: { Args: Record<PropertyKey, never>; Returns: Json }
       ceo_painel_atualizar: {
         Args: { p_completo?: boolean }
@@ -28392,6 +28520,60 @@ export type Database = {
       ceo_painel_extras: {
         Args: { p_fim: string; p_ini: string }
         Returns: Json
+      }
+      ceo_pos_venda_fila: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente: string
+          contato_em: string
+          deal_id: string
+          entrada_em: string
+          gerente: string
+          horas_uteis: number
+          situacao: string
+          vence_em: string
+        }[]
+      }
+      ceo_ranking: {
+        Args: { p_fim: string; p_ini: string }
+        Returns: {
+          bu: string
+          contratos: number
+          fim: string
+          inicio: string
+          media: number
+          meses: number
+          meses_periodo: number
+          papel: string
+          pessoa: string
+          pessoa_id: string
+          pontos: number
+          produtos: number
+          tempo_menor: boolean
+        }[]
+      }
+      ceo_ranking_vendas: {
+        Args: {
+          p_bu?: string
+          p_fim: string
+          p_ini: string
+          p_limit?: number
+          p_offset?: number
+          p_papel: string
+          p_pessoa: string
+        }
+        Returns: {
+          cliente: string
+          pontos: number
+          produto: string
+          registro_id: string
+          registro_tipo: string
+          regra: string
+          tipo: string
+          total: number
+          ts: string
+          valor: number
+        }[]
       }
       check_duplicate_contact_by_identity: {
         Args: { p_email?: string; p_phone?: string }
