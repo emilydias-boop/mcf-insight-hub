@@ -28545,6 +28545,17 @@ export type Database = {
         }
         Returns: string
       }
+      consorcio_cobranca_faltam_ate_12: {
+        Args: { p_etapa?: string }
+        Returns: {
+          card_id: string
+          dados: Json
+          documento: string
+          faltam_ate_12: number
+          proxima_parcela_numero: number
+          proximo_vencimento: string
+        }[]
+      }
       consorcio_cobranca_fila: {
         Args: {
           p_aba?: string

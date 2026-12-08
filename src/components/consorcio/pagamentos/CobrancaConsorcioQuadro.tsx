@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd';
-import { GripVertical, MoreHorizontal, MessageCircle, PhoneCall } from 'lucide-react';
+import { GripVertical, MoreHorizontal, MessageCircle, PhoneCall, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,8 +10,9 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { etapasCobranca, etapaMovivel, podeMoverCota, type EtapaCobranca } from '@/lib/consorcioCobrancaQuadro';
 import { formatCurrency } from '@/lib/consorcioCalculos';
 import { linkWhatsApp, textoUrgente } from '@/lib/consorcioCobranca';
-import { consultarQuadro, useMoverCobranca, type QuadroCobranca, type CartaoCobranca, type ColunaCobranca } from '@/hooks/useConsorcioCobrancaQuadro';
+import { consultarQuadro, useMoverCobranca, useFaltamAte12, type QuadroCobranca, type CartaoCobranca, type ColunaCobranca } from '@/hooks/useConsorcioCobrancaQuadro';
 import type { FiltrosCobranca } from '@/hooks/useConsorcioCobranca';
+import { filtrarFaltam, gruposFaltam, ordenarFaltam, rotuloGrupoFaltam, seloFaltam, csvFaltam, arquivoFaltam, baixarCsv } from '@/lib/consorcioCobrancaFaltam';
 import { GradeCobranca, ContatoCobrancaDialog, WhatsAppCobrancaDialog, dataCobranca } from './CobrancaDialogs';
 
 export function CobrancaConsorcioQuadro({ data, filtros, gestor, userId, carregando, erro, tentar }: {
@@ -25,6 +26,18 @@ export function CobrancaConsorcioQuadro({ data, filtros, gestor, userId, carrega
   const [pagina, setPagina] = useState<Partial<Record<EtapaCobranca, number>>>({});
   const [carregandoMais, setCarregandoMais] = useState<EtapaCobranca | null>(null);
   const geracao = useRef(0);
+  // Regularizado por parcelas do cliente que faltam até a 12ª: só leitura e exportação, sem nenhum envio.
+  const faltam = useFaltamAte12(true);
+  const [grupoFaltam, setGrupoFaltam] = useState<number | null>(null);
+  const regularizadas = useMemo(() => filtrarFaltam(faltam.data || [], filtros), [faltam.data, filtros]);
+  const faltamPorCota = useMemo(() => new Map((faltam.data || []).map(l => [l.card_id, l.faltam_ate_12])), [faltam.data]);
+  const gruposReg = useMemo(() => gruposFaltam(regularizadas), [regularizadas]);
+  const doGrupo = useMemo(() => ordenarFaltam(grupoFaltam == null ? regularizadas : regularizadas.filter(l => l.faltam_ate_12 === grupoFaltam)), [regularizadas, grupoFaltam]);
+  const exportarGrupo = () => {
+    if (!doGrupo.length) { toast.error('Nenhuma cota neste grupo para exportar'); return; }
+    baixarCsv(csvFaltam(doGrupo), arquivoFaltam(grupoFaltam));
+    toast.success(`${doGrupo.length} ${doGrupo.length === 1 ? 'cota exportada' : 'cotas exportadas'}`);
+  };
   useEffect(() => { geracao.current += 1; setExtra({}); setPagina({}); setCarregandoMais(null); }, [data, filtros]);
   const mudar = async (c: CartaoCobranca, etapa: EtapaCobranca) => {
     if (!etapaMovivel(etapa) || !etapaMovivel(c.etapa) || !podeMoverCota(gestor, userId, c.responsavel_id) || mover.isPending || etapa === c.etapa) return;
@@ -56,9 +69,21 @@ export function CobrancaConsorcioQuadro({ data, filtros, gestor, userId, carrega
       <div className="grid w-max grid-cols-7 items-start gap-3">
         {etapasCobranca.map(e => {
           const col = data?.colunas.find(c => c.etapa === e.id);
-          const cartoes = [...(col?.cartoes || []), ...(extra[e.id] || [])];
+          const porGrupo = e.id === 'regularizado' && grupoFaltam != null;
+          const cartoes = porGrupo ? doGrupo.map(l => l.dados) : [...(col?.cartoes || []), ...(extra[e.id] || [])];
           return <section key={e.id} className="w-72 min-w-0 border-t-2 border-primary bg-muted/30" aria-label={e.nome}>
-            <header className="space-y-1 border-b p-3"><div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold">{e.nome}</h3><Badge variant="secondary">{col?.total ?? '—'}</Badge></div><p className="text-sm text-muted-foreground">{col ? formatCurrency(Number(col.valor)) : '—'}</p></header>
+            <header className="space-y-1 border-b p-3"><div className="flex items-start justify-between gap-2"><h3 className="text-sm font-semibold">{e.nome}</h3><Badge variant="secondary">{col?.total ?? '—'}</Badge></div><p className="text-sm text-muted-foreground">{col ? formatCurrency(Number(col.valor)) : '—'}</p>
+              {e.id === 'regularizado' && <div className="space-y-2 pt-1">
+                <p id="faltam-ate-12-titulo" className="text-xs font-medium">Faltam até a 12ª</p>
+                {faltam.isError ? <p role="alert" className="text-xs text-destructive">Agrupamento indisponível.<Button variant="ghost" size="sm" onClick={() => faltam.refetch()}>Tentar novamente</Button></p>
+                  : faltam.isLoading ? <Skeleton className="h-8" />
+                  : <div role="group" aria-labelledby="faltam-ate-12-titulo" className="flex flex-wrap gap-1">
+                    <Button size="sm" variant={grupoFaltam == null ? 'secondary' : 'outline'} className="h-7 px-2 text-xs" aria-pressed={grupoFaltam == null} onClick={() => setGrupoFaltam(null)}>Todas ({regularizadas.length})</Button>
+                    {gruposReg.map(g => <Button key={g.faltam} size="sm" variant={grupoFaltam === g.faltam ? 'secondary' : 'outline'} className="h-7 px-2 text-xs" aria-pressed={grupoFaltam === g.faltam} onClick={() => setGrupoFaltam(g.faltam)}>{rotuloGrupoFaltam(g.faltam)} ({g.total})</Button>)}
+                  </div>}
+                <Button size="sm" variant="outline" className="w-full" disabled={!faltam.data || !doGrupo.length} onClick={exportarGrupo}><Download className="mr-2 h-4 w-4" />Exportar grupo (CSV)</Button>
+              </div>}
+            </header>
             <Droppable droppableId={e.id} isDropDisabled={!etapaMovivel(e.id) || mover.isPending}>{provided => <div ref={provided.innerRef} {...provided.droppableProps} className="min-h-36 space-y-2 p-2">
               {carregando ? <Skeleton className="h-36" /> : cartoes.map((c, index) => {
                 const permitido = etapaMovivel(c.etapa) && podeMoverCota(gestor, userId, c.responsavel_id) && !mover.isPending;
@@ -70,6 +95,7 @@ export function CobrancaConsorcioQuadro({ data, filtros, gestor, userId, carrega
                   <Button variant="ghost" className="h-auto w-full flex-col items-start gap-1 whitespace-normal rounded-none px-3 pb-3 pt-1 text-left" onClick={() => setDetalhe(c)} aria-label={`Detalhes de ${c.cliente}`}>
                     <span className="w-full break-words text-sm font-semibold">{c.cliente}</span>
                     {c.urgente && <span className="flex w-full flex-wrap items-center gap-1.5"><Badge variant="destructive">URGENTE</Badge><span className="text-xs font-medium text-destructive">{textoUrgente(c)}</span></span>}
+                    {e.id === 'regularizado' && faltamPorCota.has(c.card_id) && <Badge variant="outline">{seloFaltam(faltamPorCota.get(c.card_id)!)}</Badge>}
                     <span className="text-xs text-muted-foreground">Grupo {c.grupo} / cota {c.cota}</span>
                     <span className="text-sm text-destructive">{c.vencidas_qtd} · {formatCurrency(Number(c.vencidas_valor))}</span>
                     <span className="text-xs">{c.dias_atraso} dias de atraso</span>
@@ -81,7 +107,7 @@ export function CobrancaConsorcioQuadro({ data, filtros, gestor, userId, carrega
               })}
               {provided.placeholder}
               {!carregando && !cartoes.length && <p className="py-4 text-center text-xs text-muted-foreground">Nenhuma cota</p>}
-              {col && cartoes.length < col.total && <Button variant="outline" className="w-full" disabled={!!carregandoMais || mover.isPending} onClick={() => void mais(col)}>{carregandoMais === col.etapa ? 'Carregando…' : `Carregar mais · ${cartoes.length} de ${col.total}`}</Button>}
+              {col && !porGrupo && cartoes.length < col.total && <Button variant="outline" className="w-full" disabled={!!carregandoMais || mover.isPending} onClick={() => void mais(col)}>{carregandoMais === col.etapa ? 'Carregando…' : `Carregar mais · ${cartoes.length} de ${col.total}`}</Button>}
             </div>}</Droppable>
           </section>;
         })}

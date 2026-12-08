@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { CotaCobranca, FiltrosCobranca } from './useConsorcioCobranca';
 import type { EtapaCobranca } from '@/lib/consorcioCobrancaQuadro';
+import type { FaltamAte12 } from '@/lib/consorcioCobrancaFaltam';
 
 export interface CartaoCobranca extends CotaCobranca { etapa: EtapaCobranca }
 export interface ColunaCobranca { etapa: EtapaCobranca; total: number; valor: number; cartoes: CartaoCobranca[] }
@@ -38,5 +39,13 @@ export function usePlacarQuadro(enabled: boolean) {
     const { data, error } = await supabase.rpc('consorcio_cobranca_quadro_placar');
     if (error) throw error;
     return data as unknown as { id: string; movidos_promessa: number; regularizados: number }[];
+  } });
+}
+/** Regularizados com as parcelas do cliente que faltam até a 12ª (só leitura). */
+export function useFaltamAte12(enabled: boolean) {
+  return useQuery({ queryKey: ['consorcio-cobranca', 'faltam-ate-12'], enabled, staleTime: 30_000, queryFn: async () => {
+    const { data, error } = await supabase.rpc('consorcio_cobranca_faltam_ate_12', { p_etapa: 'regularizado' });
+    if (error) throw error;
+    return (data || []) as unknown as FaltamAte12[];
   } });
 }
