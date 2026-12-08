@@ -155,6 +155,15 @@ export default function BIComercial() {
     };
   }, [data]);
 
+  // Sem dados depois de carregar: mensagem em vez de ficar no esqueleto para sempre (só apresentação).
+  if (!isLoading && !view) {
+    return (
+      <div className="p-6 text-center text-sm text-muted-foreground" role="status">
+        Ainda não há dados do BI Comercial para exibir.
+      </div>
+    );
+  }
+
   if (isLoading || !view) {
     return (
       <div className="space-y-4 p-2">

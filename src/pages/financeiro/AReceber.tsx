@@ -263,7 +263,7 @@ export default function AReceber() {
     <div className="space-y-4 sm:space-y-6">
       {tvEntrada && <MetaCobrancaPainel isAdmin={isAdmin} tvInicial soTv onFecharTv={() => { setTvEntrada(false); setAba('listagem'); }} />}
       <Tabs value={aba} onValueChange={setAba} className="w-full">
-      <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 pt-2 bg-background/95 backdrop-blur border-b border-border space-y-2">
+      <div className="sticky top-0 z-20 -mx-2 sm:-mx-4 md:-mx-5 px-2 sm:px-4 md:px-5 pt-2 bg-background/95 backdrop-blur border-b border-border space-y-2">
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="flex items-center gap-2 text-lg font-bold text-foreground whitespace-nowrap">
             <Wallet className="w-5 h-5 text-primary" /> Contas a Receber
@@ -395,7 +395,7 @@ export default function AReceber() {
               Nenhum título encontrado com os filtros atuais.
             </div>
           ) : (
-            <Table>
+            <Table cartoes={{ valor: 'Saldo devedor' }}>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[40px]">

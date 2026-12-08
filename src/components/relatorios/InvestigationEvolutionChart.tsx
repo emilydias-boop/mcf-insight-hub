@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceLine } from 'recharts';
 import { DailyMetric } from '@/hooks/useInvestigationByPeriod';
@@ -51,7 +52,7 @@ export function InvestigationEvolutionChart({ data, dailyTargets, isIndividual }
             {dailyTargets?.agendadas && (
               <ReferenceLine
                 y={dailyTargets.agendadas}
-                stroke="hsl(210 100% 60%)"
+                stroke={corGrafico('azul', 'hsl(210 100% 60%)')}
                 strokeDasharray="8 4"
                 strokeWidth={1.5}
                 label={{ value: `${isIndividual ? 'Meta Ind.' : 'Meta'} Agend. ${dailyTargets.agendadas}`, position: 'insideTopRight', fontSize: 10, fill: 'hsl(210 100% 60%)' }}
@@ -60,14 +61,14 @@ export function InvestigationEvolutionChart({ data, dailyTargets, isIndividual }
             {dailyTargets?.realizadas && (
               <ReferenceLine
                 y={dailyTargets.realizadas}
-                stroke="hsl(142 71% 45%)"
+                stroke={corGrafico('esmeralda', 'hsl(142 71% 45%)')}
                 strokeDasharray="8 4"
                 strokeWidth={1.5}
                 label={{ value: `${isIndividual ? 'Meta Ind.' : 'Meta'} Realiz. ${dailyTargets.realizadas}`, position: 'insideTopRight', fontSize: 10, fill: 'hsl(142 71% 45%)' }}
               />
             )}
-            <Bar dataKey="agendadas" fill="hsl(210 100% 60%)" name="Agendadas" radius={[2, 2, 0, 0]} />
-            <Bar dataKey="realizadas" fill="hsl(142 71% 45%)" name="Realizadas" radius={[2, 2, 0, 0]} />
+            <Bar dataKey="agendadas" fill={corGrafico('azul', 'hsl(210 100% 60%)')} name="Agendadas" radius={[2, 2, 0, 0]} />
+            <Bar dataKey="realizadas" fill={corGrafico('esmeralda', 'hsl(142 71% 45%)')} name="Realizadas" radius={[2, 2, 0, 0]} />
             <Bar dataKey="noShows" fill="hsl(var(--destructive))" name="No-Shows" radius={[2, 2, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

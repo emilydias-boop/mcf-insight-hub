@@ -487,7 +487,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                   </div>
                 ) : (
                   <div className="min-w-[760px]">
-                    <Table>
+                    <Table cartoes>
                       <TableHeader className="sticky top-0 z-10 bg-background">
                         <TableRow>
                           <TableHead className="w-[50px]"></TableHead>
@@ -672,7 +672,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                   </div>
                 ) : (
                   <div className="min-w-[1100px]">
-                    <Table>
+                    <Table cartoes>
                       <TableHeader className="sticky top-0 z-10 bg-background">
                         <TableRow>
                           <TableHead>Cliente</TableHead>

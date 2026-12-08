@@ -279,13 +279,13 @@ const FechamentoSDRList = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="min-w-0">
             <h1 className="text-3xl font-bold">Fechamento Equipe</h1>
             <p className="text-muted-foreground">Gerencie o fechamento mensal dos SDRs e Closers</p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <Select value={selectedMonth} onValueChange={(month) => {
               setSelectedMonth(month);
               setSearchParams({ month, bu: effectiveBu });

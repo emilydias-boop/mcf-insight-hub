@@ -64,14 +64,17 @@ export default function FluxoPosVenda() {
           </Link>
         </div>
       )}
-      <iframe
-        ref={iframeRef}
-        title="Fluxo do Pós-venda"
-        srcDoc={html}
-        sandbox="allow-scripts"
-        className="w-full border-0"
-        style={{ height: podeEditar ? "calc(100vh - 120px)" : "calc(100vh - 96px)" }}
-      />
+      {/* Moldura só visual (tema escuro logado); o documento dentro do iframe não é tocado. */}
+      <div className="mcf-moldura">
+        <iframe
+          ref={iframeRef}
+          title="Fluxo do Pós-venda"
+          srcDoc={html}
+          sandbox="allow-scripts"
+          className="w-full border-0"
+          style={{ height: podeEditar ? "calc(100vh - 120px)" : "calc(100vh - 96px)" }}
+        />
+      </div>
       <MaterialDocumentoPopup id={materialId} podeEditar={podeEditar} onClose={() => setMaterialId(null)} />
     </div>
   );

@@ -6,14 +6,18 @@ import './c360.css';
 export type Tema = 'lima' | 'esmeralda' | 'ambar' | 'roxo' | 'azul' | 'vermelho' | 'neutro';
 type Icone = ComponentType<{ className?: string }>;
 
-/** O app reduz a fonte raiz (8px por padrão); aqui a tela volta à base de 16px, respeitando a preferência do usuário. */
+/** A fonte raiz do app varia com a opção de Aparência e a largura da tela; aqui a tela é sempre levada à base de 16px,
+ * dividindo pela raiz atual, para nunca somar duas ampliações. */
 function useEscala() {
   const ler = () => 16 / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
   const [z, setZ] = useState(ler);
   useEffect(() => {
     const o = new MutationObserver(() => setZ(ler()));
     o.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    return () => o.disconnect();
+    // A raiz também muda por largura de tela (celular), sem troca de classe.
+    const aoRedimensionar = () => setZ(ler());
+    window.addEventListener('resize', aoRedimensionar);
+    return () => { o.disconnect(); window.removeEventListener('resize', aoRedimensionar); };
   }, []);
   return z;
 }
@@ -22,7 +26,7 @@ function useEscala() {
 export function Tela360({ children }: { children: ReactNode }) {
   const z = useEscala();
   return (
-    <div className="dark c360 c360-tela -m-4 md:-m-6 min-h-screen p-4 md:p-6">
+    <div className="c360 c360-tela -m-2 sm:-m-4 md:-m-5 min-h-screen p-4 md:p-6">
       <div className="c360-zoom p-1 md:p-2" style={{ zoom: z }}>{children}</div>
     </div>
   );

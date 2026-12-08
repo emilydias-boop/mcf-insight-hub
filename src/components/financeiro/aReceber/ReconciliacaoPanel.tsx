@@ -207,7 +207,7 @@ export function ReconciliacaoPanel() {
               Nenhum título {filter === 'divergentes' ? 'divergente' : ''} encontrado.
             </div>
           ) : (
-            <Table>
+            <Table cartoes={{ valor: 'Δ' }}>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[90px]">Nº</TableHead>

@@ -36,7 +36,7 @@ export const CobrancaReembolsosTab = ({ rows, isLoading }: Props) => {
           Total: {formatCurrency(totalReembolso)}
         </Badge>
       </div>
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow>
             <TableHead>Cliente</TableHead>

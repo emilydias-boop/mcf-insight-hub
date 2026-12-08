@@ -129,7 +129,7 @@ export function ScriptPilotosSection({ meetingType, onRascunho }: Props) {
                         )}
                       </div>
                       <div className="flex flex-wrap gap-1">
-                        {p.participantes.map((a, i) => (
+                        {(p.participantes ?? []).map((a, i) => (
                           <Badge key={i} variant={a.pago ? 'default' : 'outline'} className="font-normal">
                             {a.nome ?? '—'}{a.pago ? ' · Contrato Pago' : a.status === 'no_show' ? ' · No-show' : ''}
                           </Badge>

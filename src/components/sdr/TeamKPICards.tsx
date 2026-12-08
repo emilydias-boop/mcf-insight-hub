@@ -316,7 +316,7 @@ export function TeamKPICards({
                       <card.icon className={`h-4 w-4 ${card.color}`} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] text-muted-foreground truncate uppercase tracking-wide">
+                      <p className="text-[10px] text-muted-foreground truncate uppercase tracking-wide" title={card.title}>
                         {card.title}
                       </p>
                       <p className="text-xl font-bold text-foreground">

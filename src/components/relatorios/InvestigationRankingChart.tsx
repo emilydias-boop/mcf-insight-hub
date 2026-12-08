@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend } from 'recharts';
 import { ComparisonEntry } from '@/hooks/useCloserComparison';
@@ -53,7 +54,8 @@ export function InvestigationRankingChart({ data, highlightId, title }: Props) {
               {chartData.map((entry) => (
                 <Cell
                   key={`r-${entry.id}`}
-                  fill={entry.id === highlightId ? 'hsl(142 71% 45%)' : 'hsl(142 71% 45% / 0.3)'}
+                  fill={corGrafico('esmeralda', 'hsl(142 71% 45%)')}
+                  fillOpacity={entry.id === highlightId ? 1 : 0.3}
                 />
               ))}
             </Bar>
@@ -61,7 +63,8 @@ export function InvestigationRankingChart({ data, highlightId, title }: Props) {
               {chartData.map((entry) => (
                 <Cell
                   key={`c-${entry.id}`}
-                  fill={entry.id === highlightId ? 'hsl(45 93% 47%)' : 'hsl(45 93% 47% / 0.3)'}
+                  fill={corGrafico('ambar', 'hsl(45 93% 47%)')}
+                  fillOpacity={entry.id === highlightId ? 1 : 0.3}
                 />
               ))}
             </Bar>

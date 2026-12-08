@@ -133,7 +133,7 @@ export function CotasCadastradasTab({ range }: { range: { startDate?: Date; endD
   const revertendo = reverter54.isPending || desfazer65.isPending;
 
   const renderTabela = (linhas: CotaCadastrada[]) => (
-    <Table>
+    <Table cartoes>
       <TableHeader>
         <TableRow>
           <TableHead>Cliente</TableHead>

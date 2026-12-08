@@ -105,7 +105,7 @@ export default function GerenciamentoUsuarios() {
               </div>
 
               <div className="rounded-md border border-border">
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Usuário</TableHead>

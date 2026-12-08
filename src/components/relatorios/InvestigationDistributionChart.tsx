@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { PeriodSummary } from '@/hooks/useInvestigationByPeriod';
@@ -8,10 +9,10 @@ interface Props {
 }
 
 const COLORS = [
-  'hsl(142 71% 45%)',   // Realizadas - green
-  'hsl(0 84% 60%)',     // No-Shows - red
-  'hsl(45 93% 47%)',    // Contratos Pagos - amber
-  'hsl(217 91% 60%)',   // Agendadas - blue
+  corGrafico('esmeralda', 'hsl(142 71% 45%)'),   // Realizadas - green
+  corGrafico('vermelho', 'hsl(0 84% 60%)'),     // No-Shows - red
+  corGrafico('ambar', 'hsl(45 93% 47%)'),    // Contratos Pagos - amber
+  corGrafico('azul', 'hsl(217 91% 60%)'),   // Agendadas - blue
 ];
 
 export function InvestigationDistributionChart({ summary }: Props) {

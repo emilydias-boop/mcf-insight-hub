@@ -1,0 +1,5 @@
+# src/styles
+
+- Table restyle (stage 3): ui/table carries inert ui-* classes; phone card mode is opt-in (`cartoes`) and src/lib/tabelaMcf.ts only writes data-* attributes that tema-mcf.css reads, so rows, cells and handlers stay the same elements and public/TV tables never change.
+- Area sweep (stage 4): identity, neutral-colour remap and chart look are zero-specificity/scoped rules keyed on inert classes (`ui-card-*`, `mcf-*`); chart series colours go through src/lib/graficosMcf.ts (`var(--g-*, legacy)`), so public and TV screens keep legacy colours.
+- Themes (stage 5): shared rules use `.tema-mcf:is(.dark, .light)` (same specificity as the old `.tema-mcf.dark`); only token blocks and the light contrast remaps are theme-specific. Colours used as text come from `--mcf-*`/`--t` (AA in each theme), solid fills over `--t` use `--t-sobre`, and Cliente 360 (c360.css) reads these global tokens instead of redefining them. The menu stays navy in both themes; Academia keeps its own dark identity.

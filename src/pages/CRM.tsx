@@ -84,8 +84,8 @@ const CRM = () => {
   return (
     <BUProvider bu="incorporador" basePath="/crm">
       <div className="h-full flex flex-col">
-        <div className="border-b border-border bg-card px-6">
-          <nav className="flex gap-1 overflow-x-auto">
+        <div className="mcf-nav-barra border-b border-border bg-card px-6">
+          <nav className="mcf-nav flex gap-1 overflow-x-auto">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -93,8 +93,8 @@ const CRM = () => {
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  className="flex items-center gap-2 px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors border-b-2 border-transparent whitespace-nowrap"
-                  activeClassName="text-primary border-primary"
+                  className="mcf-nav-item flex items-center gap-2 px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors border-b-2 border-transparent whitespace-nowrap"
+                  activeClassName="mcf-ativo text-primary border-primary"
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}

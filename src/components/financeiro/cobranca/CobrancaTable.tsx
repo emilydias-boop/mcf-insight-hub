@@ -133,7 +133,7 @@ export const CobrancaTable = ({ subscriptions, isLoading, onSelect }: CobrancaTa
         <Switch checked={grouped} onCheckedChange={setGrouped} />
       </div>
 
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow>
             <TableHead>Cliente</TableHead>

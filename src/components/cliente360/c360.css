@@ -1,27 +1,13 @@
-/* Visual local da tela Cliente 360 (estilo MCF HUB). Tudo fica preso à classe .c360,
-   então o tema global do app e as outras telas não são afetados. */
-.dark.c360 {
-  --background: 220 49% 8%;
-  --foreground: 210 40% 96%;
-  --card: 220 42% 11%;
-  --card-foreground: 210 40% 96%;
-  --secondary: 218 34% 17%;
-  --secondary-foreground: 210 40% 96%;
-  --muted: 218 34% 16%;
-  --muted-foreground: 215 20% 67%;
-  --border: 217 30% 21%;
-  --input: 217 30% 26%;
-  --primary: 74 90% 58%;
-  --primary-foreground: 220 49% 8%;
-  --accent: 218 34% 20%;
-  --accent-foreground: 210 40% 96%;
-  --ring: 74 90% 58%;
-  --t: 74 90% 58%;
+/* Visual local da tela Cliente 360 (estilo MCF HUB). Tudo fica preso à classe .c360.
+   Cores de superfície, cores temáticas (t-*) e sombras vêm do tema global (src/styles/tema-mcf.css),
+   nos temas escuro e claro; aqui ficam só as peças próprias da tela, medidas em rem por causa da ampliação. */
+.c360 {
+  --t: var(--mcf-lima);
   color: hsl(var(--foreground));
   background-color: hsl(var(--background));
   background-image:
-    radial-gradient(56.25rem 26.25rem at 0% 0%, hsl(74 90% 58% / 0.06), transparent 70%),
-    radial-gradient(50rem 26.25rem at 100% 0%, hsl(213 94% 68% / 0.05), transparent 70%);
+    radial-gradient(56.25rem 26.25rem at 0% 0%, hsl(var(--mcf-lima) / 0.06), transparent 70%),
+    radial-gradient(50rem 26.25rem at 100% 0%, hsl(var(--mcf-azul) / 0.05), transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -35,22 +21,13 @@
 :where(.c360-zoom) .border-t { border-top-width: 0.0625rem; }
 :where(.c360-zoom) .border-l-2 { border-left-width: 0.125rem; }
 
-/* Cores temáticas: cada bloco define --t e os filhos herdam. */
-.c360 .t-lima { --t: 74 90% 58%; }
-.c360 .t-esmeralda { --t: 158 64% 52%; }
-.c360 .t-ambar { --t: 36 96% 58%; }
-.c360 .t-roxo { --t: 255 92% 76%; }
-.c360 .t-azul { --t: 213 94% 68%; }
-.c360 .t-vermelho { --t: 0 91% 69%; }
-.c360 .t-neutro { --t: 215 20% 67%; }
-
 .c360 .c360-card {
   border-radius: 1rem;
   border: 0.0625rem solid hsl(var(--t) / 0.28);
   background:
     linear-gradient(140deg, hsl(var(--t) / 0.11) 0%, hsl(var(--t) / 0.03) 38%, transparent 70%),
     hsl(var(--card));
-  box-shadow: 0 0.625rem 1.875rem -1.125rem hsl(220 60% 2% / 0.9);
+  box-shadow: 0 0.625rem 1.875rem -1.125rem hsl(var(--mcf-sombra) / 0.9);
   min-width: 0;
 }
 .c360 .c360-hero {
@@ -89,7 +66,7 @@
   flex-shrink: 0;
   border-radius: 624.9375rem;
   font-weight: 700;
-  color: hsl(220 49% 8%);
+  color: hsl(var(--t-sobre));
   background: linear-gradient(135deg, hsl(var(--t)), hsl(var(--t) / 0.65));
   box-shadow: 0 0 0 0.25rem hsl(var(--t) / 0.18);
 }
@@ -153,8 +130,8 @@
   font-weight: 600;
 }
 .c360 .c360-btn:hover:not(:disabled) { background: hsl(var(--t) / 0.26); color: hsl(var(--t)); }
-.c360 .c360-btn.cheio { background: hsl(var(--t)); color: hsl(220 49% 8%); border-color: hsl(var(--t)); }
-.c360 .c360-btn.cheio:hover:not(:disabled) { background: hsl(var(--t) / 0.88); color: hsl(220 49% 8%); }
+.c360 .c360-btn.cheio { background: hsl(var(--t)); color: hsl(var(--t-sobre)); border-color: hsl(var(--t)); }
+.c360 .c360-btn.cheio:hover:not(:disabled) { background: hsl(var(--t) / 0.88); color: hsl(var(--t-sobre)); }
 
 /* Tabelas e listas */
 .c360 .c360-tabela { width: 100%; font-size: 0.875rem; border-collapse: collapse; }

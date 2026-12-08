@@ -82,7 +82,7 @@ function GrupoCard({ grupo }: { grupo: ArGrupoRepetido }) {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[80px]">Principal</TableHead>

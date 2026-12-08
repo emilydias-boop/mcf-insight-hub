@@ -54,7 +54,7 @@ export default function Credito360() {
     </Select>);
 
   return (
-    <div className="dark -m-4 md:-m-6 min-h-screen bg-background text-foreground p-4 md:p-6 space-y-4">
+    <div className="-m-2 sm:-m-4 md:-m-5 min-h-screen bg-background text-foreground p-4 md:p-6 space-y-4">
       <div><h1 className="text-2xl font-semibold">Crédito 360</h1>
         <p className="text-sm text-muted-foreground">Clientes com OS de crédito ou pré-análise no HARVEY. Clique para abrir a Visão 360 na aba Crédito.</p></div>
       <Tabs value={aba} onValueChange={(v) => setSp((p) => { const n = new URLSearchParams(); if (v !== 'clientes') n.set('aba', v); return n; }, { replace: true })}>

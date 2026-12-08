@@ -42,7 +42,7 @@ export function PorCotaTab() {
         <div className="flex min-h-10 items-center gap-2"><Checkbox id="cotas-atraso" checked={filtros.soAtraso} onCheckedChange={v => atualizar('soAtraso', v === true)} /><Label htmlFor="cotas-atraso">Só com atraso</Label></div>
       </div>
       {resumo.isError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-destructive">Não foi possível carregar as cotas.<Button variant="outline" onClick={() => resumo.refetch()}>Tentar novamente</Button></div> : (
-        <Table>
+        <Table cartoes>
           <TableHeader><TableRow><TableHead className="w-12" /><TableHead>Cliente</TableHead><TableHead>Grupo / cota</TableHead><TableHead>Status</TableHead><TableHead>Responsável</TableHead><TableHead>Última paga</TableHead><TableHead>Vencidas</TableHead><TableHead>Próxima parcela</TableHead><TableHead>Quem paga</TableHead></TableRow></TableHeader>
           <TableBody>
             {resumo.isLoading ? Array.from({ length: 8 }, (_, i) => <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-10 w-full" /></TableCell></TableRow>) : (resumo.data || []).map(cota => (

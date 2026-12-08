@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { PageFallback } from "./PageFallback";
 import { AppSidebar } from "./AppSidebar";
@@ -50,6 +50,11 @@ function GlobalQualificationModal() {
 export function MainLayout() {
   const { allRoles, user } = useAuth();
   usePageAccessLog();
+  // Theme lifetime follows the logged-in layout, including body portals; public routes stay unchanged.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("tema-mcf");
+    return () => document.documentElement.classList.remove("tema-mcf");
+  }, []);
   // Quem tem papel operacional de telefone (SDR, closer, closer sombra e cobrança do consórcio) recebe softphone e discador. Admin e manager não ligam pelo sistema.
   const roles = (allRoles as string[] | undefined) ?? [];
   const podeDiscar =
@@ -63,9 +68,9 @@ export function MainLayout() {
         <DialerLauncherProvider>
         <div className="min-h-screen flex w-full bg-background">
           <AppSidebar />
-          <SidebarInset className="flex-1 overflow-hidden">
-            <header className="flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 md:px-6">
-              <SidebarTrigger className="md:hidden p-2 hover:bg-muted rounded-md">
+          <SidebarInset className="mcf-inset flex-1 overflow-hidden">
+            <header className="mcf-cabecalho flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 md:px-6">
+              <SidebarTrigger className="mcf-gatilho md:hidden p-2 hover:bg-muted rounded-md">
                 <Menu className="h-5 w-5" />
               </SidebarTrigger>
               <div className="flex-1" />

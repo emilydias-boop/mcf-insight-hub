@@ -485,7 +485,7 @@ export const DealKanbanCard = ({
         {/* Linha 2: de onde veio */}
         <div className="flex items-center gap-1.5 text-xs min-w-0">
           <span className={cn("h-[7px] w-[7px] shrink-0 rounded-[2px]", canalDotClass)} />
-          <span className="truncate min-w-0">
+          <span className="truncate min-w-0" title={[canalLabel, ...visiveis, entryMonth].filter(Boolean).join(' · ')}>
             <span className="text-foreground/80">{canalLabel}</span>
             <span className="text-muted-foreground">
               {visiveis.length > 0 && ` · ${visiveis.join(' · ')}`}
@@ -661,7 +661,7 @@ export const DealKanbanCard = ({
             {contactEmail && (
               <div className="flex items-center gap-1.5 text-muted-foreground">
                 <Mail className="h-3 w-3 flex-shrink-0" />
-                <span className="truncate">{contactEmail}</span>
+                <span className="truncate" title={contactEmail}>{contactEmail}</span>
               </div>
             )}
             

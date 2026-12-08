@@ -415,7 +415,7 @@ function TabelaPendencias({ ls, hoje, gerentes, nomeUser, onAcao }: {
   ls: Linha[]; hoje: string; gerentes: any; nomeUser: Map<string, string>; onAcao: (a: Acao) => void;
 }) {
   return (
-    <Table>
+    <Table cartoes={{ valor: 'Em aberto' }}>
       <TableHeader>
         <TableRow>
           <TableHead>Cliente</TableHead><TableHead>Contato</TableHead><TableHead>Produto</TableHead>

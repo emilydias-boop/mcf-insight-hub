@@ -58,8 +58,8 @@ export default function EmployeeDrawer({ employee, open, onOpenChange }: Employe
               
               <div className="flex items-center gap-2 mt-1 flex-wrap">
                 <span className="text-sm text-muted-foreground">{employee.cargo || 'Sem cargo'}</span>
-                <Badge className={EMPLOYEE_STATUS_LABELS[employee.status].color}>
-                  {EMPLOYEE_STATUS_LABELS[employee.status].label}
+                <Badge className={EMPLOYEE_STATUS_LABELS[employee.status]?.color}>
+                  {(EMPLOYEE_STATUS_LABELS[employee.status]?.label ?? employee.status)}
                 </Badge>
               </div>
 

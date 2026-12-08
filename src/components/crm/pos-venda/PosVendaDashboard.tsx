@@ -52,7 +52,7 @@ const fmtTempo = (h: number) => (h < 24 ? `${h}h` : `${Math.round(h / 24)}d`);
 
 function Kpi({ k, label, value, cls = 'text-foreground' }: { k: keyof PosVendaMetrics; label: string; value: string | number; cls?: string }) {
   return (
-    <div className="text-center p-2 rounded-md bg-muted/50">
+    <div className="mcf-kpi text-center p-2 rounded-md bg-muted/50">
       <p className={`text-2xl font-bold ${cls}`}>{value}</p>
       <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">{label} <Hint k={k} /></p>
     </div>

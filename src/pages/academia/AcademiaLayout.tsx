@@ -54,7 +54,7 @@ export default function AcademiaLayout() {
   };
 
   return (
-    <div className={cn("academia min-h-full -m-4 md:-m-6 p-4 md:p-8 text-[15px]", claro && "academia-light")} style={{ fontSize: "15px" }}>
+    <div className={cn("academia min-h-full -m-2 sm:-m-4 md:-m-5 p-4 md:p-8 text-[15px]", claro && "academia-light")} style={{ fontSize: "15px" }}>
       <header className="flex flex-wrap items-center gap-4 mb-8">
         <div className="flex items-center gap-3 mr-4">
           <div className="h-10 w-10 rounded-2xl bg-primary text-primary-foreground grid place-items-center"><GraduationCap className="h-5 w-5" /></div>

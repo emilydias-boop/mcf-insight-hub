@@ -191,7 +191,7 @@ export function BUCRMLayout({ bu, basePath }: BUCRMLayoutProps) {
                   )}
                 >
                   <div className={cn(
-                    "flex items-center justify-center h-10 w-10 rounded-lg transition-colors",
+                    "mcf-bolha flex items-center justify-center h-10 w-10 rounded-lg transition-colors",
                     isActive ? "bg-primary/10" : "bg-muted group-hover:bg-primary/5"
                   )}>
                     <Icon className={cn(

@@ -124,7 +124,7 @@ export default function AdminRoles() {
             Crie e gerencie os cargos do sistema
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link to="/admin/permissoes">
             <Button variant="outline">
               Matriz de Permissões

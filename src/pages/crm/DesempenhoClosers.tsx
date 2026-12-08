@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useMemo, useState } from 'react';
 import { format, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -57,14 +58,14 @@ import {
 } from '@/hooks/useRelatorioClosers';
 
 const CORES = [
-  'hsl(217 91% 60%)',
-  'hsl(142 71% 45%)',
-  'hsl(38 92% 50%)',
-  'hsl(0 84% 60%)',
-  'hsl(280 65% 60%)',
-  'hsl(190 80% 42%)',
-  'hsl(24 90% 55%)',
-  'hsl(340 75% 55%)',
+  corGrafico('azul', 'hsl(217 91% 60%)'),
+  corGrafico('esmeralda', 'hsl(142 71% 45%)'),
+  corGrafico('ambar', 'hsl(38 92% 50%)'),
+  corGrafico('vermelho', 'hsl(0 84% 60%)'),
+  corGrafico('roxo', 'hsl(280 65% 60%)'),
+  corGrafico('ciano', 'hsl(190 80% 42%)'),
+  corGrafico('laranja', 'hsl(24 90% 55%)'),
+  corGrafico('rosa', 'hsl(340 75% 55%)'),
   'hsl(160 60% 40%)',
   'hsl(255 60% 65%)',
 ];
@@ -371,7 +372,7 @@ function DesempenhoClosersContent() {
           </Select>
 
           <Select value={segmento} onValueChange={(v) => setSegmento(v as SegmentoFiltro)}>
-            <SelectTrigger className="w-[160px] h-9">
+            <SelectTrigger className="w-auto min-w-[160px] h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -561,7 +562,7 @@ function DesempenhoClosersContent() {
           <CardTitle className="text-base">Ranking de closers</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <SortHead k="closer">Closer</SortHead>

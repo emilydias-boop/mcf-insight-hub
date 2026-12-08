@@ -165,7 +165,7 @@ export function NaoComprouReportPanel({ bu }: NaoComprouReportPanelProps) {
 
 function Stat({ label, value, sub }: { label: string; value?: number; sub?: string }) {
   return (
-    <div className="rounded-md border p-3">
+    <div className="mcf-kpi rounded-md border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-2xl font-semibold">{value ?? '-'}</p>
       {sub && <p className="text-[11px] text-muted-foreground">{sub}</p>}

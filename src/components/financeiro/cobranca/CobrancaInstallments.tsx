@@ -66,7 +66,7 @@ export const CobrancaInstallments = ({ installments, isLoading, onMarkPaid, onRe
   };
 
   return (
-    <Table>
+    <Table cartoes={{ titulo: 'Vencimento', valor: 'Líquido' }}>
       <TableHeader>
         <TableRow>
           <TableHead className="w-8"></TableHead>

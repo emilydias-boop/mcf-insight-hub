@@ -68,7 +68,7 @@ function GroupCard({ group }: { group: ArDupGroup }) {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[90px]">Principal</TableHead>

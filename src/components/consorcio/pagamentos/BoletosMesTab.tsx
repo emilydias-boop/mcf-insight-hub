@@ -285,7 +285,7 @@ export function BoletosMesTab() {
 
       {error ? <p className="text-sm text-destructive">Não foi possível carregar os boletos.</p>
       : isLoading || carregandoDatas ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin" /></div>
-      : <div className="overflow-x-auto rounded-md border"><Table className="min-w-[1000px]">
+      : <div className="overflow-x-auto rounded-md border"><Table cartoes className="min-w-[1000px]">
         {agrupar ? <>
           <TableHeader><TableRow><TableHead>Vencimento</TableHead><TableHead>Pagador</TableHead><TableHead>Cotas incluídas</TableHead><TableHead>Valor total</TableHead><TableHead>Situação</TableHead><TableHead>Pagamento</TableHead><TableHead>Linha digitável</TableHead><TableHead>Ações</TableHead><TableHead>Observação</TableHead></TableRow></TableHeader>
           <TableBody>{grupos.map(g => { const r = g[0]; return <TableRow key={r.boleto_id ?? r.installment_id}>

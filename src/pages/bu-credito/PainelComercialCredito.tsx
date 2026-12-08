@@ -532,6 +532,12 @@ export default function PainelComercialCredito() {
         </div>
       )}
 
+      {!data && !isLoading && !isError && (
+        <div className="rounded-md border border-border bg-muted/40 px-3 py-6 text-center text-sm text-muted-foreground">
+          Sem dados para o período selecionado.
+        </div>
+      )}
+
       {data && !isLoading && (
         <>
           <TeamKPICards kpis={EMPTY_TEAM_KPIS} customCards={customCards} isLoading={isLoading} />

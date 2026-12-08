@@ -52,7 +52,7 @@ export function CobrancaJuridica({ filtros, onAbrir }: { filtros: FiltrosCobranc
       </CardHeader>
       <CardContent className="overflow-x-auto">
         {lista.length === 0 ? <p className="text-center py-10 text-muted-foreground">Nenhum cliente em cobrança jurídica.</p> : (
-          <Table>
+          <Table cartoes={{ valor: 'Saldo devedor' }}>
             <TableHeader><TableRow>
               <TableHead>Nº</TableHead><TableHead>Cliente</TableHead><TableHead>Contato</TableHead><TableHead>Produto</TableHead>
               <TableHead className="text-right">Valor total</TableHead><TableHead className="text-right">Recebido</TableHead><TableHead className="text-right">Saldo devedor</TableHead><TableHead />
@@ -326,7 +326,7 @@ export function RelatoriosNotas({ filtros }: { filtros: FiltrosCobranca }) {
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-sm">Baixas do período ({pagas.length})</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto max-h-[480px]">
-              <Table>
+              <Table cartoes>
                 <TableHeader><TableRow>
                   <TableHead>Data</TableHead><TableHead>Cliente</TableHead><TableHead>Parcela</TableHead><TableHead>Cobrador</TableHead><TableHead>Evento</TableHead><TableHead className="text-right">Valor</TableHead><TableHead />
                 </TableRow></TableHeader>

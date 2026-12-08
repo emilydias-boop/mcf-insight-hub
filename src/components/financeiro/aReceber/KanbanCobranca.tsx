@@ -181,8 +181,8 @@ function Card_({ item, onOpen, onJudicial, onBaixar, onCobranca }: { item: Parce
     <div className={`rounded-md border bg-card p-3 shadow-sm hover:shadow-md transition-all space-y-2 ${venceEstaSemana ? 'ring-2 ring-lime-500 border-lime-500/70 bg-lime-500/5' : ''}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-medium text-sm truncate">{titulo.customer_name}</div>
-          <div className="text-xs text-muted-foreground truncate">
+          <div className="font-medium text-sm truncate" title={titulo.customer_name ?? undefined}>{titulo.customer_name}</div>
+          <div className="text-xs text-muted-foreground truncate" title={`${titulo.product_code ?? ''} · ${titulo.product_name ?? ''}`}>
             {titulo.product_code} · {titulo.product_name}
           </div>
         </div>
@@ -266,8 +266,8 @@ function JudicialGroupCard({
     <div className="rounded-md border bg-card p-3 shadow-sm hover:shadow-md transition-all space-y-2">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-medium text-sm truncate">{titulo.customer_name}</div>
-          <div className="text-xs text-muted-foreground truncate">
+          <div className="font-medium text-sm truncate" title={titulo.customer_name ?? undefined}>{titulo.customer_name}</div>
+          <div className="text-xs text-muted-foreground truncate" title={`${titulo.product_code ?? ''} · ${titulo.product_name ?? ''}`}>
             {titulo.product_code} · {titulo.product_name}
           </div>
         </div>

@@ -153,8 +153,8 @@ export default function ColaboradoresTable({ employees, isLoading, nfseStatusMap
                   </TableCell>
                   <TableCell>{getGestorName(emp.gestor_id)}</TableCell>
                   <TableCell>
-                    <Badge className={EMPLOYEE_STATUS_LABELS[emp.status].color}>
-                      {EMPLOYEE_STATUS_LABELS[emp.status].label}
+                    <Badge className={EMPLOYEE_STATUS_LABELS[emp.status]?.color}>
+                      {(EMPLOYEE_STATUS_LABELS[emp.status]?.label ?? emp.status)}
                     </Badge>
                   </TableCell>
                   <TableCell>{getNfseBadge(emp) || '-'}</TableCell>

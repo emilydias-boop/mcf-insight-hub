@@ -16,7 +16,7 @@ function fmtCurrency(v: number | null | undefined) {
 
 function StatCell({ label, value }: { label: string; value: any }) {
   return (
-    <div className="p-2 rounded-md border bg-muted/30">
+    <div className="mcf-kpi p-2 rounded-md border bg-muted/30">
       <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="text-base font-semibold">{value ?? '—'}</p>
     </div>

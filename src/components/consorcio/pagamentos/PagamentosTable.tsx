@@ -142,7 +142,7 @@ export function PagamentosTable({ data, isLoading, page, pageSize, totalPages, t
 
   return (
     <div className="space-y-3">
-      <Table>
+      <Table cartoes>
         <TableHeader>
            <TableRow>
             {bulkMode && (

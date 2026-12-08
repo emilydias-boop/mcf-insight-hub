@@ -147,7 +147,7 @@ export const CobrancaQueue = ({ onSelect }: CobrancaQueueProps) => {
           )}
 
           <div className="overflow-auto max-h-[400px]">
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-10">

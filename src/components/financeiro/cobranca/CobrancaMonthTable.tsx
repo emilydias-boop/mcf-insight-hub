@@ -69,7 +69,7 @@ export const CobrancaMonthTable = ({ rows, isLoading, onSelectSubscription }: Pr
   return (
     <>
       <div className="overflow-auto">
-        <Table>
+        <Table cartoes={{ valor: 'Saldo Mês' }}>
           <TableHeader>
             <TableRow>
               <TableHead>Cliente</TableHead>

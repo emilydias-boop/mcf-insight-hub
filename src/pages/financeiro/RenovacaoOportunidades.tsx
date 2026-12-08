@@ -81,7 +81,7 @@ function Tabela({ linhas, inconsistencias }: { linhas: LinhaRenovacao[]; inconsi
   if (!linhas.length) return <p className="p-6 text-sm text-muted-foreground">Nenhum cliente nesta visão.</p>;
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table cartoes>
         <TableHeader><TableRow>
           <TableHead>Cliente</TableHead><TableHead>Selo</TableHead><TableHead>Produtos comprados</TableHead>
           <TableHead>Expiração / situação</TableHead><TableHead>A006</TableHead><TableHead>Gerente</TableHead>
@@ -167,7 +167,7 @@ export default function RenovacaoOportunidades() {
         <div className="mt-4 flex flex-wrap gap-2">
           <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="w-72 pl-9" placeholder="Nome, e-mail, telefone ou produto" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <Select value={situacao} onValueChange={setSituacao}><SelectTrigger className="w-44"><SelectValue placeholder="Situação" /></SelectTrigger><SelectContent><SelectItem value={TODOS}>Todas as situações</SelectItem><SelectItem value="expirado">Expirado</SelectItem><SelectItem value="inativo">Inativo</SelectItem><SelectItem value="vence_90">Vence em até 90 dias</SelectItem></SelectContent></Select>
-          <Select value={selo} onValueChange={setSelo}><SelectTrigger className="w-32"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={TODOS}>Todos os selos</SelectItem>{selos.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
+          <Select value={selo} onValueChange={setSelo}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={TODOS}>Todos os selos</SelectItem>{selos.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select>
           <Select value={gerente} onValueChange={setGerente}><SelectTrigger className="w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={TODOS}>Todos os gerentes</SelectItem>{gerentes.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent></Select>
           <Select value={faixa} onValueChange={setFaixa}><SelectTrigger className="w-44"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={TODOS}>Todas as faixas</SelectItem><SelectItem value="vencido">Expirado / inativo</SelectItem><SelectItem value="0-30">Vence em 0–30 dias</SelectItem><SelectItem value="31-60">Vence em 31–60 dias</SelectItem><SelectItem value="61-90">Vence em 61–90 dias</SelectItem></SelectContent></Select>
           <span className="self-center text-sm text-muted-foreground">{linhas.length} cliente(s)</span>
