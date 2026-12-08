@@ -30008,6 +30008,14 @@ export type Database = {
         Args: { _contact_id: string; _id: string }
         Returns: Json
       }
+      harvey_pendencias_desempate_aplicar: {
+        Args: { _ids: string[] }
+        Returns: Json
+      }
+      harvey_pendencias_desempate_previa: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       has_agenda_capability: {
         Args: { _capability: string; _user_id: string }
         Returns: boolean
