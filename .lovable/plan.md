@@ -75,10 +75,10 @@ Como contar as 120h, exemplo venda quinta 15h:
 
 | Opção | Início | Vence | Compra de sábado 10h vence |
 |---|---|---|---|
-| A. Horas corridas desde a entrada na etapa | quinta 15h | terça 15h | quinta 10h |
-| B. Horas úteis (seg–sex, 24h por dia) desde a entrada | quinta 15h | quinta seguinte 15h | segunda da outra semana 00h |
+| B (escolhida). Horas úteis seg–sex desde a entrada | quinta 15h | quinta seguinte 15h | segunda da outra semana 00h |
+| A (descartada). Horas corridas | quinta 15h | terça 15h | quinta 10h |
 
-Recomendo B: como Karen termina na terça, A venceria no fim normal do trabalho e alertaria toda semana. Alertas: amarelo com 24h restantes, vermelho vencido.
+Alertas: amarelo com 24h restantes, vermelho vencido.
 
 ## 6. Crédito Imobiliário
 
