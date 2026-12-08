@@ -71,7 +71,7 @@ Como Incorporador, Consórcio e Ranking excedem 2s, recomendo uma próxima etapa
 
 ## Testes e limites
 
-- Testes de período locais em `src/lib/ceoPainel.test.ts`.
+- Testes de período locais em `src/lib/ceoPainel.test.ts`; todos os 40 arquivos `src/lib/*.test.ts` passaram, um por vez com Bun. Compilação de produção (`bun run build`) passou em 36,71s e typecheck automático final OK; aviso de bundle >500 kB preexistente.
 - Ensaios reais somente em ROLLBACK: turnos nas fronteiras, 120h úteis/fim de semana, produtos/R013, reembolso, filtro cruzado, paginação, 72h, pesos/média e RLS admin vs não-admin. Script mantido em `supabase/tests/ceo_painel_rollback.sql`.
 - Navegador isolado (sem sessão real): quatro abas, detalhe, pessoa/turno na URL, dia/intervalo, Ranking 2026/top3/vendas, OS estimada/paginação; desktop 1280×1800 e celular 390px sem transbordamento da página. Dados de tela do ensaio eram simulados, não vendas reais.
 - Não houve sessão logada de Thobson nem confirmação visual de vendas reais pessoa a pessoa; leituras reais foram exercitadas no banco, inclusive como authenticated/admin.

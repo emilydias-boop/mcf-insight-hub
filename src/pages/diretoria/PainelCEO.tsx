@@ -1,7 +1,7 @@
 // src/pages/diretoria/PainelCEO.tsx
-// Painel do CEO (/ceo). Só lê a RPC ceo_painel(), que checa admin no banco e devolve snapshots
-// recalculados de hora em hora pelo pg_cron. Nenhuma conta de negócio nova aqui: só razões,
-// pró-rata e comparação com as metas de ceo_metas.
+// Painel do CEO (/ceo): Resumo preserva ceo_painel e seus snapshots horários.
+// Abas por unidade e Ranking têm leituras próprias, admin-only, em ceo_private.
+// Nenhuma mudança na rotina do Resumo ou nas metas existentes.
 import { useMemo, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";

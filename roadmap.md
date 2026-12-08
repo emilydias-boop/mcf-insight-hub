@@ -2,9 +2,9 @@
 - [x] Confirmar aceite no main e ler decisões 1–11.
 - [x] Leituras agregadas/detalhe por BU e tabela de pesos/foto diária aditiva.
 - [x] Abas com filtros, operação, drill down, SLA e Ranking.
-- [ ] Ajustar leitura anual de contratos sem R1 e conferir atribuição/meses do Ranking.
-- [ ] Testes somente ROLLBACK, comparação Resumo/Visão Diária e tempos anuais.
-- [ ] Verificação das telas, tipos e testes; relatório de limites reais e HARVEY. Sem publicar.
+- [x] Leitura anual de contratos sem R1 otimizada (mesma população); atribuição e meses do Ranking conferidos.
+- [x] Testes ROLLBACK, Resumo/Visão Diária e tempos anuais conferidos; >2s em Incorporador/Consórcio/Ranking: proposta de resumo diário no relatório.
+- [x] Navegador isolado desktop/mobile, build/typecheck e 40 testes locais OK; relatório docs/qa/ceo-painel-2026-12-08.md registra limites de sessão real e HARVEY. Não publicado.
 
 # Roadmap
 - [x] Thobson — consultas originais restauradas sem pipeline nas quatro telas, inclusive duplicação (Git confirmou seleção antes do destino); testes isolados de consultas/alternância e regras BU aprovados, sem alterar BU/gatilhos/webhooks ou publicar.
