@@ -1,0 +1,483 @@
+{
+  "vd": [
+    {
+      "bu": "incorporador",
+      "totais": {
+        "valor": 0,
+        "cartas": 0,
+        "entrada": 263,
+        "r1_no_show": 90,
+        "fechamentos": 63,
+        "r1_marcadas": 266,
+        "agendamentos": 272,
+        "entrada_a010": 198,
+        "r1_pendentes": 4,
+        "r1_realizadas": 172,
+        "agendamentos_a": 271,
+        "agendamentos_b": 0,
+        "reagendamentos": 39,
+        "entrada_anamnese": 65,
+        "fechamentos_total": 68,
+        "entrada_importados": 0,
+        "fechamentos_sem_r1": 5,
+        "agendamentos_outros": 1,
+        "agendamentos_fora_regua": 1
+      }
+    },
+    {
+      "bu": "consorcio",
+      "totais": {
+        "valor": 5850000,
+        "cartas": 38,
+        "entrada": 270,
+        "r1_no_show": 30,
+        "fechamentos": 10,
+        "r1_marcadas": 85,
+        "agendamentos": 87,
+        "entrada_a010": 0,
+        "r1_pendentes": 6,
+        "r1_realizadas": 49,
+        "agendamentos_a": 0,
+        "agendamentos_b": 0,
+        "reagendamentos": 8,
+        "entrada_anamnese": 0,
+        "fechamentos_total": 10,
+        "entrada_importados": 3,
+        "fechamentos_sem_r1": 0,
+        "agendamentos_outros": 87,
+        "agendamentos_fora_regua": 0
+      }
+    },
+    {
+      "bu": "solar",
+      "totais": {
+        "valor": 0,
+        "cartas": 0,
+        "entrada": 2,
+        "r1_no_show": 2,
+        "fechamentos": 0,
+        "r1_marcadas": 7,
+        "agendamentos": 6,
+        "entrada_a010": 0,
+        "r1_pendentes": 2,
+        "r1_realizadas": 3,
+        "agendamentos_a": 0,
+        "agendamentos_b": 0,
+        "reagendamentos": 2,
+        "entrada_anamnese": 0,
+        "fechamentos_total": 0,
+        "entrada_importados": 0,
+        "fechamentos_sem_r1": 0,
+        "agendamentos_outros": 6,
+        "agendamentos_fora_regua": 0
+      }
+    }
+  ],
+  "sla": [
+    {
+      "n": 44,
+      "valor": 23491000,
+      "rotulo": "Ajuste necessário nos documentos",
+      "status": "revisao_solicitada",
+      "atencao": 0,
+      "vencido": 44,
+      "no_prazo": 0,
+      "estimadas": 1
+    },
+    {
+      "n": 107,
+      "valor": 64685500,
+      "rotulo": "Enviado ao banco para análise",
+      "status": "docs_aprovados",
+      "atencao": 0,
+      "vencido": 107,
+      "no_prazo": 0,
+      "estimadas": 0
+    },
+    {
+      "n": 169,
+      "valor": 76888000,
+      "rotulo": "Em análise pela MCF",
+      "status": "em_analise",
+      "atencao": 0,
+      "vencido": 164,
+      "no_prazo": 5,
+      "estimadas": 161
+    }
+  ],
+  "foto": {
+    "dia": "2026-12-08",
+    "cotas": 1491,
+    "clientes": 609,
+    "gerado_em": "2026-12-08T20:36:45.675004+00:00",
+    "valor_em_atraso": 597238.0,
+    "cotas_inadimplentes": 457,
+    "clientes_inadimplentes": 201
+  },
+  "anual": {
+    "credito": {
+      "agendada": {
+        "n": 3,
+        "valor": 0,
+        "distintos": 2
+      },
+      "os_aberta": {
+        "n": 1323,
+        "valor": 860445000,
+        "distintos": 705
+      },
+      "realizada": {
+        "n": 1,
+        "valor": 0,
+        "distintos": 1
+      }
+    },
+    "consorcio": {
+      "carta": {
+        "n": 1191,
+        "valor": 187180000,
+        "distintos": 460
+      },
+      "venda": {
+        "n": 250,
+        "valor": 114795000,
+        "distintos": 232
+      },
+      "no_show": {
+        "n": 714,
+        "valor": 0,
+        "distintos": 613
+      },
+      "agendada": {
+        "n": 2596,
+        "valor": 0,
+        "distintos": 2096
+      },
+      "realizada": {
+        "n": 2032,
+        "valor": 0,
+        "distintos": 1806
+      },
+      "reagendamento": {
+        "n": 349,
+        "valor": 0,
+        "distintos": 285
+      },
+      "encaminhamento": {
+        "n": 119,
+        "valor": 0,
+        "distintos": 94
+      },
+      "venda_encaminhada": {
+        "n": 16,
+        "valor": 9410000,
+        "distintos": 16
+      },
+      "agendada_pos_venda": {
+        "n": 146,
+        "valor": 0,
+        "distintos": 93
+      }
+    },
+    "pos_venda": {
+      "no_show": {
+        "n": 58,
+        "valor": 0,
+        "distintos": 55
+      },
+      "agendada": {
+        "n": 669,
+        "valor": 0,
+        "distintos": 380
+      },
+      "realizada": {
+        "n": 378,
+        "valor": 0,
+        "distintos": 281
+      },
+      "venda_inc": {
+        "n": 1933,
+        "valor": 12004589.506744107,
+        "distintos": 1361
+      },
+      "fila_entrada": {
+        "n": 246,
+        "valor": 21651.05,
+        "distintos": 246
+      },
+      "reagendamento": {
+        "n": 43,
+        "valor": 0,
+        "distintos": 33
+      },
+      "encaminhado_credito": {
+        "n": 25,
+        "valor": 0,
+        "distintos": 24
+      },
+      "viabilidade_concluida": {
+        "n": 19,
+        "valor": 0,
+        "distintos": 18
+      }
+    },
+    "incorporador": {
+      "lead": {
+        "n": 26871,
+        "valor": 0,
+        "distintos": 26871
+      },
+      "no_show": {
+        "n": 4569,
+        "valor": 0,
+        "distintos": 3490
+      },
+      "produto": {
+        "n": 1933,
+        "valor": 12004589.506744107,
+        "distintos": 1361
+      },
+      "agendada": {
+        "n": 10558,
+        "valor": 0,
+        "distintos": 8345
+      },
+      "contrato": {
+        "n": 2225,
+        "valor": 0,
+        "distintos": 2225
+      },
+      "realizada": {
+        "n": 7313,
+        "valor": 0,
+        "distintos": 7049
+      },
+      "lead_recompra": {
+        "n": 89,
+        "valor": 0,
+        "distintos": 89
+      },
+      "reagendamento": {
+        "n": 1896,
+        "valor": 0,
+        "distintos": 1507
+      },
+      "lead_replicado": {
+        "n": 3,
+        "valor": 0,
+        "distintos": 3
+      },
+      "contrato_sem_r1": {
+        "n": 312,
+        "valor": 132473.6224915825,
+        "distintos": 312
+      },
+      "produto_parcela": {
+        "n": 147,
+        "valor": 170905.554,
+        "distintos": 62
+      },
+      "produto_reembolsado": {
+        "n": 107,
+        "valor": 865492.59,
+        "distintos": 101
+      },
+      "contrato_reembolsado": {
+        "n": 359,
+        "valor": 0,
+        "distintos": 359
+      }
+    }
+  },
+  "resumo": {
+    "ns": {
+      "no_show": 88,
+      "realizadas": 172,
+      "sem_marcacao": 2
+    },
+    "pv": {
+      "no_show": 13,
+      "vencidas": 16,
+      "canceladas": 15,
+      "realizadas": 52
+    },
+    "cons": {
+      "cartas": 38,
+      "vendas": 10,
+      "aceites": 36,
+      "credito": 5850000,
+      "declinadas": 0,
+      "cotas_abertas": 9,
+      "closers_atendidos": 49,
+      "declinadas_credito": 0.0,
+      "cotas_abertas_credito": 1100000.0
+    },
+    "vendas": {
+      "orfas": 5,
+      "parcerias": 40,
+      "caucoes_bruto": 65,
+      "r1_realizadas": 170,
+      "parcerias_midia": 17,
+      "parcerias_valor": 246859.56,
+      "compradores_a010": 202,
+      "contratos_oficial": {
+        "a": 65,
+        "b": 0,
+        "c": 0,
+        "total": 70,
+        "sem_icp": 5
+      },
+      "caucoes_estornadas": 3,
+      "r1_agendadas_linhas": 283,
+      "parcerias_midia_valor": 69950.26
+    },
+    "periodo": {
+      "fim": "2026-12-08",
+      "ini": "2026-12-01",
+      "dias": 8,
+      "fim_mes": "2026-12-31",
+      "dias_mes": 31,
+      "fim_anterior": "2026-11-08",
+      "ini_anterior": "2026-11-01"
+    }
+  },
+  "tempos": {
+    "credito": 164,
+    "consorcio": 2445,
+    "pos_venda": 599,
+    "incorporador": 3887
+  },
+  "dezembro": {
+    "pv": {
+      "no_show": {
+        "n": 13,
+        "valor": 0,
+        "distintos": 13
+      },
+      "agendada": {
+        "n": 135,
+        "valor": 0,
+        "distintos": 112
+      },
+      "realizada": {
+        "n": 52,
+        "valor": 0,
+        "distintos": 51
+      },
+      "venda_inc": {
+        "n": 50,
+        "valor": 269148.4,
+        "distintos": 48
+      },
+      "fila_entrada": {
+        "n": 40,
+        "valor": 868.5,
+        "distintos": 40
+      },
+      "reagendamento": {
+        "n": 15,
+        "valor": 0,
+        "distintos": 14
+      }
+    },
+    "inc": {
+      "lead": {
+        "n": 490,
+        "valor": 0,
+        "distintos": 490
+      },
+      "no_show": {
+        "n": 90,
+        "valor": 0,
+        "distintos": 78
+      },
+      "produto": {
+        "n": 50,
+        "valor": 269148.4,
+        "distintos": 48
+      },
+      "agendada": {
+        "n": 225,
+        "valor": 0,
+        "distintos": 199
+      },
+      "contrato": {
+        "n": 63,
+        "valor": 0,
+        "distintos": 63
+      },
+      "realizada": {
+        "n": 172,
+        "valor": 0,
+        "distintos": 170
+      },
+      "reagendamento": {
+        "n": 62,
+        "valor": 0,
+        "distintos": 52
+      },
+      "contrato_sem_r1": {
+        "n": 5,
+        "valor": 2410.45,
+        "distintos": 5
+      },
+      "produto_parcela": {
+        "n": 4,
+        "valor": 2750.92,
+        "distintos": 4
+      },
+      "contrato_reembolsado": {
+        "n": 3,
+        "valor": 0,
+        "distintos": 3
+      }
+    },
+    "cons": {
+      "carta": {
+        "n": 9,
+        "valor": 1100000,
+        "distintos": 2
+      },
+      "venda": {
+        "n": 10,
+        "valor": 5850000,
+        "distintos": 10
+      },
+      "no_show": {
+        "n": 30,
+        "valor": 0,
+        "distintos": 27
+      },
+      "agendada": {
+        "n": 84,
+        "valor": 0,
+        "distintos": 75
+      },
+      "realizada": {
+        "n": 49,
+        "valor": 0,
+        "distintos": 48
+      },
+      "reagendamento": {
+        "n": 4,
+        "valor": 0,
+        "distintos": 4
+      },
+      "encaminhamento": {
+        "n": 30,
+        "valor": 0,
+        "distintos": 29
+      },
+      "venda_encaminhada": {
+        "n": 6,
+        "valor": 3140000,
+        "distintos": 6
+      },
+      "agendada_pos_venda": {
+        "n": 43,
+        "valor": 0,
+        "distintos": 38
+      }
+    }
+  }
+}
