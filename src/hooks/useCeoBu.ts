@@ -66,8 +66,15 @@ export function useCeoBuRegistros(bu: BuId, ini: string, fim: string, metrica: s
 export function useCeoPosVendaFila(ativo: boolean) {
   return useQuery({ queryKey: ["ceo-pos-venda-fila"], enabled: ativo, staleTime: MIN5, queryFn: () => rpc<FilaPV[]>("ceo_pos_venda_fila") });
 }
-export function useCeoCreditoSla(ativo: boolean) {
-  return useQuery({ queryKey: ["ceo-credito-os-sla"], enabled: ativo, staleTime: MIN5, queryFn: () => rpc<OsSla[]>("ceo_credito_os_sla") });
+export type SlaResumo = { status: string; rotulo: string; n: number; vencido: number; atencao: number; no_prazo: number; estimadas: number; valor: number };
+export function useCeoCreditoSlaResumo() {
+  return useQuery({ queryKey: ["ceo-credito-sla-resumo"], staleTime: MIN5, queryFn: () => rpc<SlaResumo[]>("ceo_credito_sla_resumo") });
+}
+export function useCeoCreditoSlaRegistros(status: string | null, situacao: string | null, pagina: number) {
+  return useQuery({
+    queryKey: ["ceo-credito-sla-registros", status, situacao, pagina], staleTime: MIN5, placeholderData: keepPreviousData,
+    queryFn: () => rpc<{ total: number; registros: OsSla[] }>("ceo_credito_sla_registros", { p_status: status, p_situacao: situacao, p_limit: 25, p_offset: (pagina - 1) * 25 }),
+  });
 }
 /** Metas de ceo_metas: vêm da mesma leitura (e do mesmo cache) do Resumo. */
 export function useCeoMetas() {

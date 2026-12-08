@@ -37,7 +37,7 @@ const DEFS: Record<BuId, BuDef> = {
         ajuda: "Régua oficial de contratos pagos. O reembolso é abatido na data da venda original.",
         sub: (r, metas) => {
           const reemb = c(r, "contrato_reembolsado").n, meta = metas?.contratos_dia_util?.valor;
-          const semR1 = r.periodo.dias <= 93 ? `${num(c(r, "contrato_sem_r1").n)} sem R1` : "sem R1: só em períodos de até 93 dias";
+          const semR1 = `${num(c(r, "contrato_sem_r1").n)} sem R1`;
           return <>Bruto {num(c(r, "contrato").n + reemb)} · reembolsados {num(reemb)} · {semR1}
             {meta ? <span className="block">Referência: {num(meta * r.periodo.dias_uteis)} ({num(meta)} por dia útil × {num(r.periodo.dias_uteis)} dias úteis até hoje)</span> : null}</>;
         },
@@ -253,7 +253,7 @@ export function CardMetrica({ titulo, valor, sub, ajuda, ativo, onClick, childre
       <CardHeader className="pb-1 pt-4 px-4">
         <CardDescription className="text-xs uppercase tracking-wide" title={ajuda}>{titulo}</CardDescription>
         <CardTitle className="text-2xl tabular-nums">
-          {onClick ? <button type="button" className="text-left hover:text-primary" onClick={onClick}>{valor}</button> : valor}
+          {onClick ? <button type="button" aria-label={`Ver detalhe: ${titulo}`} className="text-left hover:text-primary" onClick={onClick}>{valor}</button> : valor}
         </CardTitle>
       </CardHeader>
       <CardContent className="px-4 pb-4 space-y-1">
@@ -334,7 +334,7 @@ function Detalhe(p: {
               : linhas.slice(0, 30).map((l, i) => {
                 const ativo = p.pessoa === l.pessoa_id;
                 return (
-                  <button key={l.pessoa_id} type="button" onClick={() => p.set(ativo ? { pessoa: null, pn: null, pg: null } : { pessoa: l.pessoa_id, pn: l.pessoa, pg: null })}
+                  <button key={l.pessoa_id} type="button" aria-label={`Filtrar pessoa: ${l.pessoa}`} onClick={() => p.set(ativo ? { pessoa: null, pn: null, pg: null } : { pessoa: l.pessoa_id, pn: l.pessoa, pg: null })}
                     className={cn("w-full rounded-md border px-3 py-2 text-left transition-colors hover:border-primary", ativo ? "border-primary bg-primary/5" : "border-transparent bg-muted/40")}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
                       <span className="min-w-0 break-words"><span className="text-muted-foreground tabular-nums mr-2">{i + 1}.</span>{l.pessoa}</span>

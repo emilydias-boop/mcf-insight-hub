@@ -53,7 +53,7 @@ export function AbaRanking() {
         <div className={cn("space-y-5 transition-opacity", isFetching && "opacity-70")}>
           <p className="text-sm text-muted-foreground">
             Ordem pela média de pontos por mês trabalhado{mesesPeriodo ? ` (o período tem ${mesesPeriodo} ${mesesPeriodo === 1 ? "mês" : "meses"} até hoje)` : ""}.
-            "Tempo menor" marca quem trabalhou menos meses que o período. Reembolso sai pela data da venda original.
+            "Tempo menor" marca quem trabalhou menos meses que o período. Meses parciais contam como um; sem cadastro de RH, o intervalo é estimado pelas reuniões. Reembolso sai pela data da venda original.
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {(["sdr", "closer"] as const).map((papel) => (
@@ -105,7 +105,7 @@ function Coluna({ papel, linhas, sem, sel, abrir }: { papel: "sdr" | "closer"; l
                   {linhas.map((l, i) => (
                     <tr key={l.pessoa_id} onClick={() => abrir(l)} className={cn("border-b last:border-0 cursor-pointer hover:bg-muted/50", sel === l.pessoa_id && "bg-primary/5")}>
                       <td className="py-2 pr-2 tabular-nums text-muted-foreground">{i + 1}</td>
-                      <td className="py-2 pr-2 font-medium break-words">{l.pessoa}{l.tempo_menor && <SeloTempo emLinha />}</td>
+                      <td className="py-2 pr-2 font-medium break-words"><button type="button" className="text-left hover:text-primary" onClick={() => abrir(l)} aria-label={`Ver vendas de ${l.pessoa}`}>{l.pessoa}</button>{l.tempo_menor && <SeloTempo emLinha />}</td>
                       <td className="py-2 pr-2 text-right tabular-nums font-semibold">{num(l.media, 1)}</td>
                       <td className="py-2 pr-2 text-right tabular-nums">{num(l.pontos)}</td>
                       <td className="py-2 pr-2 text-right tabular-nums">{num(l.contratos)}</td>

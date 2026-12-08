@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
-import { useCeoCreditoSla, useCeoPosVendaFila, type ResumoBU } from "@/hooks/useCeoBu";
+import { useCeoCreditoSlaResumo, useCeoCreditoSlaRegistros, useCeoPosVendaFila, type ResumoBU } from "@/hooks/useCeoBu";
 import { SITUACAO, brlCurto, dataCurta, dataHora, num, pct, type Situacao } from "@/lib/ceoPainel";
 
 export function TagPrazo({ situacao, estimada }: { situacao: string; estimada?: boolean }) {
@@ -106,13 +106,13 @@ const OS_POR_PAGINA = 25;
 
 export function BlocoOsCredito({ extras }: { extras: any }) {
   const { params, set } = useCeoUrl();
-  const { data, isLoading, error } = useCeoCreditoSla(true);
-  const todas = data ?? [];
+  const { data, isLoading, error } = useCeoCreditoSlaResumo();
   const filtro = PRIORITARIOS.some((p) => p.status === params.get("os")) ? params.get("os") : null;
   const sit = ["vencido", "atencao", "no_prazo"].includes(params.get("ossit") ?? "") ? params.get("ossit") : null;
   const pagina = Math.max(1, Number(params.get("ospg")) || 1);
-  const lista = todas.filter((o) => (!filtro || o.status === filtro) && (!sit || o.situacao === sit));
-  const visiveis = lista.slice((pagina - 1) * OS_POR_PAGINA, pagina * OS_POR_PAGINA);
+  const reg = useCeoCreditoSlaRegistros(filtro, sit, pagina);
+  const visiveis = reg.data?.registros ?? [];
+  const total = Number(reg.data?.total ?? 0);
   const porStatus: { status: string; rotulo: string; n: number; valor: number }[] = extras?.os_por_status ?? [];
 
   return (
@@ -127,19 +127,18 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
         <>
           <div className="grid gap-3 md:grid-cols-3">
             {PRIORITARIOS.map((p) => {
-              const g = todas.filter((o) => o.status === p.status);
-              const n = (s: string) => g.filter((o) => o.situacao === s).length;
+              const g = data?.find((o) => o.status === p.status) ?? { n: 0, vencido: 0, atencao: 0, no_prazo: 0, estimadas: 0, valor: 0 };
               return (
                 <Card key={p.status} className={cn(filtro === p.status && "ring-2 ring-primary")}>
                   <CardHeader className="pb-1 pt-4 px-4">
                     <CardDescription className="text-xs uppercase tracking-wide">{p.rotulo}</CardDescription>
                     <CardTitle className="text-2xl tabular-nums">
-                      <button type="button" className="hover:text-primary" onClick={() => set({ os: filtro === p.status ? null : p.status, ossit: null, ospg: null })}>{num(g.length)}</button>
+                      <button type="button" className="hover:text-primary" onClick={() => set({ os: filtro === p.status ? null : p.status, ossit: null, ospg: null })}>{num(g.n)}</button>
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="px-4 pb-4 text-xs text-muted-foreground space-y-1">
-                    <p><span className="text-red-600 dark:text-red-400 font-medium">{num(n("vencido"))} vencidas</span> · <span className="text-amber-600 dark:text-amber-400 font-medium">{num(n("atencao"))} vencem em 24 h</span> · {num(n("no_prazo"))} no prazo</p>
-                    <p>{num(g.filter((o) => o.estimada).length)} com entrada estimada · {brlCurto(g.reduce((s, o) => s + Number(o.valor ?? 0), 0))} solicitados</p>
+                    <p><span className="text-red-600 dark:text-red-400 font-medium">{num(g.vencido)} vencidas</span> · <span className="text-amber-600 dark:text-amber-400 font-medium">{num(g.atencao)} vencem em 24 h</span> · {num(g.no_prazo)} no prazo</p>
+                    <p>{num(g.estimadas)} com entrada estimada · {brlCurto(g.valor)} solicitados</p>
                   </CardContent>
                 </Card>
               );
@@ -156,7 +155,7 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
                 <Pilula ativo={sit === "atencao"} onClick={() => set({ ossit: "atencao", ospg: null })}>Vencem em 24 h</Pilula>
                 <Pilula ativo={sit === "no_prazo"} onClick={() => set({ ossit: "no_prazo", ospg: null })}>No prazo</Pilula>
               </div>
-              {!lista.length ? <p className="text-sm text-muted-foreground">Nenhuma OS neste filtro.</p> : (
+              {reg.isLoading ? <Skeleton className="h-32" /> : reg.error ? <p className="text-sm text-destructive">{(reg.error as any)?.message}</p> : !visiveis.length ? <p className="text-sm text-muted-foreground">Nenhuma OS neste filtro.</p> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
@@ -182,7 +181,7 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
                   </table>
                 </div>
               )}
-              <Paginacao pagina={pagina} total={lista.length} porPagina={OS_POR_PAGINA} onPagina={(n) => set({ ospg: n > 1 ? String(n) : null })} />
+              <Paginacao pagina={pagina} total={total} porPagina={OS_POR_PAGINA} onPagina={(n) => set({ ospg: n > 1 ? String(n) : null })} />
             </CardContent>
           </Card>
           {porStatus.length > 0 && (

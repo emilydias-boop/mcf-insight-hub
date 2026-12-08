@@ -28508,6 +28508,19 @@ export type Database = {
           vence_em: string
         }[]
       }
+      ceo_credito_sla_registros: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_situacao?: string
+          p_status?: string
+        }
+        Returns: Json
+      }
+      ceo_credito_sla_resumo: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       ceo_painel: { Args: Record<PropertyKey, never>; Returns: Json }
       ceo_painel_atualizar: {
         Args: { p_completo?: boolean }
