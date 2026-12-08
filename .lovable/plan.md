@@ -12,11 +12,11 @@ Não existe aba chamada "Painel do Gestor" (só na Academia, sem relação). O q
 | Painel do CEO | /ceo | src/pages/diretoria/PainelCEO.tsx | só admin |
 | Visão Diária | /diretoria/visao-diaria | src/pages/diretoria/VisaoDiaria.tsx | admin, manager, coordenador |
 
-Proposta: tela nova /diretoria/painel-gestor, com abas Incorporador 50K, Consórcio, Pós-Venda e Crédito Imobiliário, sem mexer nas três acima. (decisão 1).
+Proposta: tela nova /diretoria/painel-gestor com uma aba por BU, sem mexer nas três acima. (decisão 1).
 
 ## 2. Regras gerais
 
-- Filtros: dia, mês, ano e intervalo, na URL; todos os cards leem o mesmo filtro. Clicar num card, turno ou pessoa vira filtro dos demais.
+- Filtros de dia, mês, ano e intervalo na URL, comuns a todos os cards; clicar em card, turno ou pessoa filtra os demais.
 - Turnos (America/Sao_Paulo): Manhã 06:00–11:59, Tarde 12:00–17:59, Noite 18:00–23:59. 00:00–05:59 aparece como "Madrugada" para o total fechar (decisão 2).
 - Timestamp que define o turno de cada evento:
 
@@ -36,9 +36,9 @@ Proposta: tela nova /diretoria/painel-gestor, com abas Incorporador 50K, Consór
 | Leads que entraram na pipeline | crm_deals.created_at nas origens da BU (bu_origin_mapping) | Existe. Definir se conta recompra/replicados (decisão 3) |
 | Investimento em ads | ads_insights_daily.spend por date; BU por ads_account_bu + ads_campaign_bu_regras (função ads_bu_do_gasto) | Existe: Meta, de 01/12/2025 a hoje, 5 contas Incorporador e 1 Consórcio. Só Meta; Google Ads não é sincronizado |
 | Contratos vendidos menos reembolsos | A000 em hubla_transactions (sale_date) + contract_paid_at / refunded_at do participante | Existe. Reembolso pode ser contado pela data do reembolso ou abatendo da venda original (decisão 4) |
-| Venda total dos produtos | hubla_transactions por código no início do nome, sale_date, abatendo sale_status = refunded | Existe; usar a mesma regra de bruto/líquido do faturamento atual |
+| Venda total dos produtos | hubla_transactions por código no início do nome, sale_date, abatendo sale_status = refunded | Existe; mesma regra do faturamento atual |
 | Agendada, realizada, no-show, contrato (por turno) | meeting_slot_attendees + meeting_slots (R1), BU pelo closer | Confiável: desde setembro, 0 linhas sem booked_at e 1 sem booked_by |
-| Reagendamento | attendee_movement_logs (same_day_reschedule 2.058, no_show_reschedule 192) e is_reschedule | Existe. "Transferência de closer" (453) não entra como reagendamento |
+| Reagendamento | attendee_movement_logs (same_day_reschedule 2.058, no_show_reschedule 192) e is_reschedule | Existe. Troca de closer (453) não conta |
 | Rankings | booked_by (agendou), closer do slot (vendeu), moved_by (reagendou) | Existe |
 
 Códigos de produto encontrados nas vendas (nome → quantidade):
@@ -78,7 +78,7 @@ Como contar as 120h, exemplo venda quinta 15h:
 | A. Horas corridas desde a entrada na etapa | quinta 15h | terça 15h | quinta 10h |
 | B. Horas úteis (seg–sex, 24h por dia) desde a entrada | quinta 15h | quinta seguinte 15h | segunda da outra semana 00h |
 
-Recomendo B: Karen começa segunda e termina terça, então A venceria justo no fim normal do trabalho e geraria alerta toda semana. Alertas: amarelo com 24h restantes, vermelho vencido (decisão 8).
+Recomendo B: como Karen termina na terça, A venceria no fim normal do trabalho e alertaria toda semana. Alertas: amarelo com 24h restantes, vermelho vencido (decisão 8).
 
 ## 6. Crédito Imobiliário
 
