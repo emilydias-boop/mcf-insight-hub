@@ -45,7 +45,6 @@ Códigos de produto encontrados nas vendas (nome → quantidade):
 - Na sua lista e existentes: A001 (2.143, mais as variações "A001 -#B" 16 e "A001 Oportunidade" 3), A003 (372), A005 "MCF P2" (1.070), A006 "Renovação Parceiro" (1.268), A009 (1.603, mais "A009 - Renovação Parceiro" 13), R001 (46), R005 (6), R009 (14).
 - Sem nenhuma venda até hoje: R003 (fica na lista).
 - Fora da sua lista e existentes: A002 Incorporador Básico (51, última em fev/2026), A004 Anticrise Básico (204) e "A004 Incorporador Start" (1), A007 Imersão Sócios (14), A008 The Club (69), R013 Renovação Growth (3). 
-- Atenção: "R005 - Anticrise Completo" tem o nome do A003, não do A005; parece a recorrência do A003.
 - O cadastro de produtos não tem A005, A006 nem os R00x; a tela usaria lista própria de códigos.
 
 ## 4. Consórcio
@@ -102,7 +101,7 @@ Quando não há evento, a entrada seria estimada pelo evento "Enviado para anál
 
 ## 8. Permissões
 
-Não existe papel "Diretoria". Proposta: rota e RPCs só para admin, com checagem no banco.
+Não existe papel "Diretoria": rota e RPCs só para admin, com checagem no banco.
 
 ## 9. Desempenho
 
