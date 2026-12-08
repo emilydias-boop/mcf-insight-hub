@@ -24,12 +24,12 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 
 - Opção 1 (recomendada): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada que a Diretoria usa some, e os números do Resumo servem de conferência das abas.
 - Opção 2: espalhar as 7 seções pelas abas. Perde a leitura única da empresa e exige recalcular ao vivo o que leva 6–10 s. Não recomendo.
-- Filtros valem só nas abas por BU; o Resumo deixa claro que é "mês até hoje".
+- Filtros valem só nas abas por BU; o Resumo continua "mês até hoje".
 
 ## 2. Regras gerais
 
 - Filtros de dia, mês, ano e intervalo na URL, comuns a todos os cards; clicar em card, turno ou pessoa filtra os demais.
-- Turnos (America/Sao_Paulo): Manhã 06:00–11:59, Tarde 12:00–17:59, Noite 18:00–23:59. 00:00–05:59 aparece como "Madrugada" para o total fechar.
+- Turnos conforme decisão 2.
 - Timestamp que define o turno de cada evento:
 
 | Evento | Incorporador / Consórcio / Crédito (agenda) | Pós-Venda |
@@ -46,10 +46,10 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 | Métrica | Fonte e data do filtro | Situação |
 |---|---|---|
 | Leads que entraram na pipeline | crm_deals.created_at nas origens da BU (bu_origin_mapping) | Existe. Só entradas novas |
-| Investimento em ads | ads_insights_daily.spend por date; BU por ads_account_bu + ads_campaign_bu_regras (função ads_bu_do_gasto) | Existe: Meta, de 01/12/2025 a hoje, 5 contas Incorporador e 1 Consórcio. Só Meta; Google Ads não é sincronizado |
+| Investimento em ads | ads_insights_daily.spend por date; BU por ads_account_bu + ads_campaign_bu_regras (função ads_bu_do_gasto) | Existe, só Meta (desde 01/12/2025; 5 contas Incorporador, 1 Consórcio). Google Ads não é sincronizado |
 | Contratos vendidos menos reembolsos | A000 em hubla_transactions (sale_date) + contract_paid_at / refunded_at do participante | Existe. |
 | Venda total dos produtos | hubla_transactions por código no início do nome, sale_date, abatendo sale_status = refunded | Existe; mesma regra do faturamento atual |
-| Agendada, realizada, no-show, contrato (por turno) | meeting_slot_attendees + meeting_slots (R1), BU pelo closer | Confiável: desde setembro, 0 linhas sem booked_at e 1 sem booked_by |
+| Agendada, realizada, no-show, contrato (por turno) | meeting_slot_attendees + meeting_slots (R1), BU pelo closer | Confiável (desde setembro, 1 linha sem autor) |
 | Reagendamento | attendee_movement_logs (same_day_reschedule 2.058, no_show_reschedule 192) e is_reschedule | Existe. Troca de closer (453) não conta |
 | Rankings | booked_by (agendou), closer do slot (vendeu), moved_by (reagendou) | Existe |
 
@@ -78,7 +78,7 @@ Produtos (decididos), vendas até hoje: A001 2.143 (+ "-#B" 16, "Oportunidade" 3
 | Reagendamento | atividade pos_venda_reuniao_reagendada (40) | Existe |
 | Viabilidade concluída e encaminhamento a Crédito | mudança para a etapa Viabilidade Concluída; encaminhamento_bu (bu = credito) | Existe, mas só 2 encaminhamentos a Crédito registrados |
 
-SLA 120h (decidido): horas úteis seg–sex desde a entrada na etapa. Venda quinta 15h vence na quinta seguinte 15h; compra de sábado começa a contar na segunda. Amarelo com 24h restantes, vermelho vencido.
+SLA 120h conforme decisão 8: venda quinta 15h vence na quinta seguinte 15h; compra de sábado começa a contar na segunda.
 
 ## 6. Crédito Imobiliário
 
@@ -101,15 +101,11 @@ Quando não há evento, a entrada seria estimada pelo evento "Enviado para anál
 - Agenda (Incorporador, Consórcio, Crédito): no-show = participante com status no_show; reagendamento = registro same_day_reschedule ou no_show_reschedule em attendee_movement_logs.
 - Pós-Venda: no-show = pos_venda_reunioes.status no_show; reagendamento = atividade pos_venda_reuniao_reagendada.
 
-## 8. Permissões
-
-Não existe papel "Diretoria": rota e RPCs só para admin, com checagem no banco.
-
-## 9. Desempenho
+## 8. Desempenho
 
 Uma leitura agregada nova por BU (início, fim, turno, pessoa) e uma de detalhe paginada (50 linhas) por card; nada calculado no navegador. O resumo horário atual segue servindo só a aba Resumo. Se alguma leitura nova passar de ~2 s em período anual, gravar resumo diário por rotina.
 
-## 10. Etapas de implementação
+## 9. Etapas de implementação
 
 Restrições: migrations só aditivas; ceo_painel e suas rotinas sem alteração; nada em webhooks ou funções de integração, Jornada pública, consulta por CPF ou distribuição automática; testes só com ROLLBACK; sem publicar.
 
@@ -121,7 +117,7 @@ Restrições: migrations só aditivas; ceo_painel e suas rotinas sem alteração
 6. Trocar a seção 5 do Resumo pelos cards que levam às abas.
 7. Testes das regras (turno, SLA, reembolso) e conferência das abas contra o Resumo e a Visão Diária.
 
-## 11. Decisões registradas (Thobson, 08/12/2026)
+## 10. Decisões registradas (Thobson, 08/12/2026)
 
 1. Evoluir o Painel do CEO existente (/ceo) com abas por BU; aba Resumo preserva a tela atual (recomendação, a confirmar).
 2. Turnos: Manhã 06–11:59, Tarde 12–17:59, Noite 18–23:59, Madrugada 00–05:59 (America/Sao_Paulo).
