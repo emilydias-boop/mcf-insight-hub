@@ -1,3 +1,11 @@
+# Painel do CEO — pedido atual (Thobson)
+- [x] Confirmar aceite no main e ler decisões 1–11.
+- [x] Leituras agregadas/detalhe por BU e tabela de pesos/foto diária aditiva.
+- [x] Abas com filtros, operação, drill down, SLA e Ranking.
+- [ ] Ajustar leitura anual de contratos sem R1 e conferir atribuição/meses do Ranking.
+- [ ] Testes somente ROLLBACK, comparação Resumo/Visão Diária e tempos anuais.
+- [ ] Verificação das telas, tipos e testes; relatório de limites reais e HARVEY. Sem publicar.
+
 # Roadmap
 - [x] Thobson — consultas originais restauradas sem pipeline nas quatro telas, inclusive duplicação (Git confirmou seleção antes do destino); testes isolados de consultas/alternância e regras BU aprovados, sem alterar BU/gatilhos/webhooks ou publicar.
 - [x] Thobson — textos completos nos seletores de responsável; navegador isolado 320/375/1280 e testes PostgreSQL aprovados. Exceções: nem todas as telas têm fallback sem pipeline; histórico registra service_role sem bloquear. Sem sessão real, dados alterados ou publicação; relatório docs/qa/responsavel-bu-2026-12-06.md.

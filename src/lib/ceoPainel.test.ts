@@ -1,4 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { strict as assert } from "node:assert";
+const describe = (_: string, f: () => void) => f();
+const it = (nome: string, f: () => void) => { f(); console.log("OK:", nome); };
+const expect = (atual: unknown) => ({
+  toBe: (esperado: unknown) => assert.equal(atual, esperado),
+  toMatchObject: (esperado: Record<string, unknown>) => {
+    for (const [k, v] of Object.entries(esperado)) assert.deepEqual((atual as Record<string, unknown>)[k], v);
+  },
+});
 import { MAX_DIAS_PERIODO, diasEntre, hojeSaoPaulo, periodoDaUrl } from "./ceoPainel";
 
 const url = (s: string) => new URLSearchParams(s);
