@@ -3,12 +3,15 @@
 // recalculados de hora em hora pelo pg_cron. Nenhuma conta de negócio nova aqui: só razões,
 // pró-rata e comparação com as metas de ceo_metas.
 import { useMemo, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResponsiveContainer, LineChart, Line, Tooltip as RTooltip, XAxis, ReferenceLine } from "recharts";
-import { AlertTriangle, CheckCircle2, CircleDashed, Crown, Info } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Crown, Info } from "lucide-react";
 
 // ---------- tipos (só o que a tela usa) ----------
 type Bloco = {
@@ -174,8 +177,63 @@ function Linha({ rotulo, valor, tom = "neutro", nota }: { rotulo: string; valor:
   );
 }
 
-// ---------- página ----------
+// ---------- abas ----------
+// "Resumo" é a tela original, sem filtro. As abas por BU recebem leituras próprias do banco (por período, turno e pessoa).
+type AbaBU = "incorporador" | "consorcio" | "pos-venda" | "credito";
+const ABAS_BU: { id: AbaBU; rotulo: string }[] = [
+  { id: "incorporador", rotulo: "Incorporador 50K" },
+  { id: "consorcio", rotulo: "Consórcio" },
+  { id: "pos-venda", rotulo: "Pós-Venda" },
+  { id: "credito", rotulo: "Crédito Imobiliário" },
+];
+
+function AbrirAba({ rotulo, onClick }: { rotulo: string; onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="sm" className="mt-2 h-8 px-2 -ml-2 text-primary" onClick={onClick}>
+      Abrir {rotulo} <ArrowRight className="h-3.5 w-3.5 ml-1" />
+    </Button>
+  );
+}
+
 export default function PainelCEO() {
+  const [params, setParams] = useSearchParams();
+  const pedida = params.get("aba");
+  const aba = ABAS_BU.some((a) => a.id === pedida) ? (pedida as AbaBU) : "resumo";
+  const abrir = (id: string) => setParams((prev) => {
+    const p = new URLSearchParams(prev);
+    if (id === "resumo") p.delete("aba"); else p.set("aba", id);
+    return p;
+  });
+
+  return (
+    <Tabs value={aba} onValueChange={abrir} className="max-w-[1400px] mx-auto">
+      <div className="overflow-x-auto -mx-1 px-1 pb-1">
+        <TabsList className="w-max">
+          <TabsTrigger value="resumo">Resumo</TabsTrigger>
+          {ABAS_BU.map((a) => <TabsTrigger key={a.id} value={a.id}>{a.rotulo}</TabsTrigger>)}
+        </TabsList>
+      </div>
+      <TabsContent value="resumo" className="mt-4"><ResumoCEO onAbrirBU={abrir} /></TabsContent>
+      {ABAS_BU.map((a) => (
+        <TabsContent key={a.id} value={a.id} className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">{a.rotulo}</CardTitle>
+              <CardDescription>
+                Esta aba ainda não tem dados: as leituras por período, turno e pessoa precisam ser criadas no banco pelo projeto principal.
+                Até lá, os números desta unidade continuam no Resumo.
+              </CardDescription>
+            </CardHeader>
+            <CardContent><Button variant="outline" size="sm" onClick={() => abrir("resumo")}>Voltar ao Resumo</Button></CardContent>
+          </Card>
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
+// ---------- aba Resumo (tela original, sem filtro) ----------
+function ResumoCEO({ onAbrirBU }: { onAbrirBU: (id: AbaBU) => void }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["ceo-painel"],
     staleTime: 10 * 60_000,
@@ -208,7 +266,7 @@ export default function PainelCEO() {
   const { atual: A, anterior_mesmo_periodo: B, periodo: P, extras: X } = data;
 
   return (
-    <div className="space-y-8 max-w-[1400px] mx-auto pb-10">
+    <div className="space-y-8 pb-10">
       {/* Cabeçalho */}
       <header className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -369,8 +427,13 @@ export default function PainelCEO() {
       </Secao>
 
       {/* 5. BUs */}
-      <Secao numero={5} titulo="Unidades de negócio" pergunta="Fora do Incorporador, qual BU produz, qual está parada e onde há venda feita que não virou entrega?">
+      <Secao numero={5} titulo="Unidades de negócio" pergunta="Qual BU produz, qual está parada e onde há venda feita que não virou entrega? Cada card abre a aba da unidade.">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Kpi titulo="Incorporador 50K: parcerias" valor={num(A.vendas.parcerias)}
+               sub={<>{brlCurto(A.vendas.parcerias_valor)} em parcerias · {num(A.vendas.contratos_oficial.total)} contratos · detalhes nas seções 2 e 4</>}>
+            <AbrirAba rotulo="Incorporador 50K" onClick={() => onAbrirBU("incorporador")} />
+          </Kpi>
+
           <Kpi titulo="Consórcio: produção (volume, não receita)" valor={brlCurto(A.consorcio.credito)}
                ajuda="Crédito das cartas vendidas no período (data do aceite). É volume, não entra na receita. A comissão das cartas ainda não é registrada no sistema."
                sub={<>{num(A.consorcio.vendas)} vendas · {num(A.consorcio.cartas)} cartas</>}>
@@ -382,6 +445,7 @@ export default function PainelCEO() {
                      nota={`Idade média ${num(X.consorcio_fila.idade_media_dias, 0)} dias · mais antiga de ${dataBR(X.consorcio_fila.mais_antiga)} · última cota aberta há ${v.diasSemCota ?? "—"} dias`} />
               <Linha rotulo="Propostas declinadas depois do aceite" valor={`${num(A.consorcio.declinadas)} de ${num(A.consorcio.aceites)}`} nota={brlCurto(A.consorcio.declinadas_credito)} />
             </div>
+            <AbrirAba rotulo="Consórcio" onClick={() => onAbrirBU("consorcio")} />
           </Kpi>
 
           <Kpi titulo="War Room" valor={`${num(A.war_room.vendas)} vendas`}
@@ -396,6 +460,12 @@ export default function PainelCEO() {
               <Linha rotulo="Reuniões realizadas no mês" valor={num(A.pos_venda.realizadas)} />
               <Linha rotulo="No-show · agendadas vencidas sem desfecho" valor={`${num(A.pos_venda.no_show)} · ${num(A.pos_venda.vencidas)}`} tom={A.pos_venda.vencidas > 10 ? "atencao" : "neutro"} />
             </div>
+            <AbrirAba rotulo="Pós-Venda" onClick={() => onAbrirBU("pos-venda")} />
+          </Kpi>
+
+          <Kpi titulo="Crédito Imobiliário" valor="Ver aba" tom="imaturo"
+               sub="O Resumo não calcula esta unidade; ordens de serviço e prazos ficam na aba própria.">
+            <AbrirAba rotulo="Crédito Imobiliário" onClick={() => onAbrirBU("credito")} />
           </Kpi>
         </div>
       </Secao>
