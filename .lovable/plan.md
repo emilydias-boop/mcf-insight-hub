@@ -43,7 +43,7 @@ Proposta: tela nova /diretoria/painel-gestor com uma aba por BU, sem mexer nas t
 
 Códigos de produto encontrados nas vendas (nome → quantidade):
 - Na sua lista e existentes: A001 (2.143, mais as variações "A001 -#B" 16 e "A001 Oportunidade" 3), A003 (372), A005 "MCF P2" (1.070), A006 "Renovação Parceiro" (1.268), A009 (1.603, mais "A009 - Renovação Parceiro" 13), R001 (46), R005 (6), R009 (14).
-- Na sua lista e sem nenhuma venda: R003.
+- Sem nenhuma venda até hoje: R003 (fica na lista).
 - Fora da sua lista e existentes: A002 Incorporador Básico (51, última em fev/2026), A004 Anticrise Básico (204) e "A004 Incorporador Start" (1), A007 Imersão Sócios (14), A008 The Club (69), R013 Renovação Growth (3). 
 - Atenção: "R005 - Anticrise Completo" tem o nome do A003, não do A005; parece a recorrência do A003.
 - O cadastro de produtos não tem A005, A006 nem os R00x; a tela usaria lista própria de códigos.
@@ -76,7 +76,6 @@ Como contar as 120h, exemplo venda quinta 15h:
 | Opção | Início | Vence | Compra de sábado 10h vence |
 |---|---|---|---|
 | B (escolhida). Horas úteis seg–sex desde a entrada | quinta 15h | quinta seguinte 15h | segunda da outra semana 00h |
-| A (descartada). Horas corridas | quinta 15h | terça 15h | quinta 10h |
 
 Alertas: amarelo com 24h restantes, vermelho vencido.
 
