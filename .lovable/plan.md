@@ -4,7 +4,7 @@ Nada foi alterado. Implementação só depois da repaginação, no visual do Cli
 
 ## 1. Tela atual
 
-Não existe hoje nenhuma aba chamada "Painel do Gestor" (o único texto igual é da Academia, /academia/equipe, sem relação). O que existe de parecido:
+Não existe aba chamada "Painel do Gestor" (só na Academia, sem relação). O que existe de parecido:
 
 | Tela | Rota | Arquivo | Quem acessa |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Proposta: tela nova /diretoria/painel-gestor, com abas Incorporador 50K, Consór
 ## 2. Regras gerais
 
 - Filtros: dia, mês, ano e intervalo, na URL; todos os cards leem o mesmo filtro. Clicar num card, turno ou pessoa vira filtro dos demais.
-- Turnos (America/Sao_Paulo): Manhã 06:00–11:59, Tarde 12:00–17:59, Noite 18:00–23:59. Eventos 00:00–05:59 aparecem como "Madrugada/fora de turno" para o total fechar (decisão 2).
+- Turnos (America/Sao_Paulo): Manhã 06:00–11:59, Tarde 12:00–17:59, Noite 18:00–23:59. 00:00–05:59 aparece como "Madrugada" para o total fechar (decisão 2).
 - Timestamp que define o turno de cada evento:
 
 | Evento | Incorporador / Consórcio / Crédito (agenda) | Pós-Venda |
@@ -55,7 +55,7 @@ Códigos de produto encontrados nas vendas (nome → quantidade):
 | Total vendido em cartas | consortium_cards.valor_credito por data_contratacao, sem canceladas/revertidas | Existe. data_contratacao é só data: turno vem de consorcio_proposals.aceite_at |
 | Clientes que compraram carta | distintos por CPF/CNPJ em consortium_cards | Existe |
 | Encaminhamentos Pós-Venda → Consórcio | deal_activities tipo encaminhamento_bu (bu = consorcio), com user_id = GR e negócio de destino | Existe desde 09/11/2026: 114 encaminhamentos, 89 clientes |
-| Vendido por esse caminho | propostas aceitas no negócio de destino | Existe: hoje 16 aceitas, R$ 15,53 mi. Só enxerga venda registrada como proposta no negócio encaminhado |
+| Vendido por esse caminho | propostas aceitas no negócio de destino | Existe: hoje 16 aceitas, R$ 15,53 mi. |
 | Adimplentes x inadimplentes | parcelas do cliente vencidas e não pagas (mesma regra da fila de cobrança) | Existe, mas é foto de hoje, não histórico. Para "como estava no mês X" seria preciso foto diária nova (decisão 6) |
 | Operacional por turno | mesma agenda R1 do Incorporador, closers da BU Consórcio; venda = proposta aceita | Existe |
 | Quem mais agendou: SDR x Pós-Venda | booked_by; negócio com data_source = pos_venda_encaminhamento ou atividade de encaminhamento → mostra o GR | Existe |
@@ -64,7 +64,7 @@ Códigos de produto encontrados nas vendas (nome → quantidade):
 
 | Métrica | Fonte | Situação |
 |---|---|---|
-| Vendas Incorporador x Novos licenciados | vendas A00x/R00x (hubla_transactions) x entradas (deal_activities pos_venda_entrada, crm_cliente_timeline entrada_venda/nova_compra) | Existe. Cliente que já tinha card só ganha "nova compra" e não volta para a etapa: o comparativo mostra 3 colunas (entrou na etapa, já era cliente, não entrou). Há 13 falhas de entrada registradas |
+| Vendas Incorporador x Novos licenciados | vendas A00x/R00x (hubla_transactions) x entradas (deal_activities pos_venda_entrada, crm_cliente_timeline entrada_venda/nova_compra) | Existe. Quem já tinha card só ganha "nova compra" e não volta à etapa: comparativo em 3 colunas (entrou, já era cliente, não entrou). Há 13 falhas de entrada registradas |
 | Saldo da fila | crm_deals na etapa Novos licenciados, idade por stage_moved_at | Existe: hoje 7 na etapa, o mais antigo desde 19/11. Backlog (1.169) fica separado |
 | SLA 120h | início: entrada na etapa; fim: primeira nota de contato ou primeira reunião agendada | Calculável sem dado novo |
 | Operacional por turno | pos_venda_reunioes (agendada 155, realizada 372, no-show 58, cancelada 67) | Existe |
@@ -94,7 +94,7 @@ Correspondência dos três status:
 - Em análise pela MCF = em_analise: 168 OS, só 7 com evento de mudança; 157 sem.
 - Enviado ao banco para análise = docs_aprovados: 107 OS, 101 com hora de entrada.
 
-Quando não há evento, a entrada seria estimada pelo evento "Enviado para análise" do cliente ou por atualizado_em_harvey, marcada na tela como "estimada". Primeiro passo da implementação: validar esse substituto numa amostra. A correção definitiva depende do HARVEY enviar a data de entrada no status (decisão 10).
+Quando não há evento, a entrada seria estimada pelo evento "Enviado para análise" do cliente ou por atualizado_em_harvey, marcada na tela como "estimada". Definitivo só se o HARVEY enviar essa data (decisão 10).
 
 ## 7. Definições hoje
 
@@ -103,7 +103,7 @@ Quando não há evento, a entrada seria estimada pelo evento "Enviado para anál
 
 ## 8. Permissões
 
-Não existe papel "Diretoria". Proposta: rota e RPCs só para admin, como o Painel do CEO, com checagem dentro do banco (decisão 11: incluir manager?).
+Não existe papel "Diretoria". Proposta: rota e RPCs só para admin, com checagem no banco (decisão 11).
 
 ## 9. Desempenho
 
@@ -138,4 +138,4 @@ Restrições: migrations só aditivas; nada em webhooks ou funções de integra�
 
 - BU da reunião: closers.bu via meeting_slots.closer_id; SDR conforme sdr_squad_history na data.
 - RPCs: SECURITY INVOKER em public com núcleo em esquema privado, REVOKE de PUBLIC/anon, checagem has_role admin.
-- Não verificado nesta rodada: conferência venda a venda do comparativo Incorporador x Novos licenciados e tempo de resposta das consultas em período anual.
+- Não verificado: comparativo venda a venda Incorporador x Novos licenciados e tempo das consultas em período anual.
