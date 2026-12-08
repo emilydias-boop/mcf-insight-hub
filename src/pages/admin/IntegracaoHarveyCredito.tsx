@@ -7,7 +7,8 @@ import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
-import { HarveyPendenciaDialog, motivoSimples } from "@/components/admin/HarveyPendenciaDialog";
+import { HarveyPendenciaDialog, motivoSimples, rotuloRegistro } from "@/components/admin/HarveyPendenciaDialog";
+import { HarveyDesempateCard } from "@/components/admin/HarveyDesempateCard";
 
 const db = supabase as any;
 const STATUS = ["ok", "pendente", "adiado", "erro"] as const;
@@ -64,11 +65,12 @@ export default function IntegracaoHarveyCredito() {
     onSuccess: (r) => {
       toast.success(`${r.resolvidas} de ${r.analisadas} pendência(s) resolvida(s)`);
       qc.invalidateQueries({ queryKey: ["harvey-sync-pendencias"] });
+      qc.invalidateQueries({ queryKey: ["harvey-desempate-previa"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const atualizar = () => ["harvey-sync-contagens", "harvey-sync-recebidos", "harvey-sync-pendencias"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  const atualizar = () => ["harvey-sync-contagens", "harvey-sync-recebidos", "harvey-sync-pendencias", "harvey-desempate-previa"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 
   return (
     <div className="space-y-6 p-6">
@@ -92,6 +94,8 @@ export default function IntegracaoHarveyCredito() {
         ))}
       </div>
 
+      <HarveyDesempateCard />
+
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Pendências abertas ({pendencias.data?.length ?? 0})</CardTitle>
@@ -111,7 +115,7 @@ export default function IntegracaoHarveyCredito() {
                   <TableRow key={p.id}>
                     <TableCell>{p.nome ?? "—"}</TableCell>
                     <TableCell className="text-xs">{p.cpf ?? "—"}<br />{p.email ?? ""}</TableCell>
-                    <TableCell className="text-xs">{p.tipo_registro === "os" ? "OS" : p.tipo_registro === "preanalise" ? "Pré-análise" : "Aporte"}<br />{p.registro_id}</TableCell>
+                    <TableCell className="text-xs">{rotuloRegistro(p.tipo_registro)}<br />{p.registro_id}</TableCell>
                     <TableCell className="max-w-xs text-xs">{motivoSimples(p)}</TableCell>
                     <TableCell>{p.tentativas}</TableCell>
                     <TableCell className="text-xs">{fmt(p.criada_em)}</TableCell>

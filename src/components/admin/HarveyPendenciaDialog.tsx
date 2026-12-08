@@ -13,6 +13,9 @@ const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString('pt-BR', 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Pendencia = any;
 
+export const rotuloRegistro = (t?: string | null) =>
+  t === 'os' ? 'OS' : t === 'preanalise' ? 'Pré-análise' : t === 'cadastro' ? 'Cadastro' : 'Aporte';
+
 export function motivoSimples(p: Pendencia) {
   if (p.motivo === 'multiplos_candidatos') return `${(p.candidatos ?? []).length} contatos do CRM têm esse mesmo CPF/e-mail — escolha qual é o cliente.`;
   return 'Esse CPF e e-mail não existem em nenhum contato do CRM.';
@@ -30,7 +33,7 @@ export function HarveyPendenciaDialog({ p, onClose }: { p: Pendencia; onClose: (
     queryKey: ['harvey-busca-contato', q], enabled: q.trim().length >= 3,
     queryFn: async () => { const { data, error } = await db.rpc('harvey_buscar_contatos', { _q: q.trim() }); if (error) throw error; return data as any[]; },
   });
-  const fim = (msg: string) => { toast.success(msg); ['harvey-sync-pendencias', 'harvey-sync-contagens', 'credito-360-lista'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); onClose(); };
+  const fim = (msg: string) => { toast.success(msg); ['harvey-sync-pendencias', 'harvey-sync-contagens', 'credito-360-lista', 'harvey-desempate-previa'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); onClose(); };
   const vincular = useMutation({
     mutationFn: async (cid: string) => { const { data, error } = await db.rpc('harvey_pendencia_vincular', { _id: p.id, _contact_id: cid }); if (error) throw error; return data; },
     onSuccess: (r: any) => fim(`Vinculado — ${r.registros} registro(s) do HARVEY atualizados`), onError: (e: Error) => toast.error(e.message),
@@ -58,7 +61,7 @@ export function HarveyPendenciaDialog({ p, onClose }: { p: Pendencia; onClose: (
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{p.nome ?? 'Cliente HARVEY'}</DialogTitle>
           <DialogDescription>{motivoSimples(p)}</DialogDescription></DialogHeader>
-        <div className="text-xs text-muted-foreground">HARVEY: CPF {p.cpf ?? '—'} · {p.email ?? 'sem e-mail'} · {p.telefone ?? 'sem telefone'} · {p.tipo_registro === 'os' ? 'OS' : p.tipo_registro === 'preanalise' ? 'Pré-análise' : 'Aporte'}</div>
+        <div className="text-xs text-muted-foreground">HARVEY: CPF {p.cpf ?? '—'} · {p.email ?? 'sem e-mail'} · {p.telefone ?? 'sem telefone'} · {rotuloRegistro(p.tipo_registro)}</div>
         {multi && <div className="space-y-2">{cand.isLoading ? <p className="text-sm">Carregando candidatos…</p> : (cand.data ?? []).map((c) => <Contato key={c.id} c={c} />)}</div>}
         <div className="space-y-2 pt-2">
           <div className="text-sm font-medium">{multi ? 'Ou vincular a outro contato' : 'Vincular a um contato'}</div>
