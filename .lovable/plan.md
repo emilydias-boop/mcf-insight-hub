@@ -6,7 +6,7 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 
 - Rota /ceo, src/pages/diretoria/PainelCEO.tsx. Acesso só admin, confirmado em três camadas: menu, rota e a própria leitura ceo_painel() no banco.
 - Sem filtros: mostra sempre o mês corrente até hoje, comparado aos mesmos dias do mês anterior, e uma série de 6 meses.
-- Fonte única: resumo gravado em ceo_painel_snapshots por rotina (de hora em hora o mês atual; 06:30 a série). Cada recálculo leva de 6 a 10 s, por isso não serve para filtro ao vivo. Metas em ceo_metas (9 metas).
+- Fonte única: resumo gravado em ceo_painel_snapshots por rotina (de hora em hora o mês atual; 06:30 a série). Cada recálculo leva 6–10 s: não serve para filtro ao vivo. Metas em ceo_metas (9 metas).
 - Conteúdo: "O que pede atenção agora" e 7 seções: 1 Dinheiro, 2 Vendas, 3 A máquina se paga?, 4 Topo do funil e mídia, 5 Unidades de negócio, 6 Time, 7 Riscos e confiabilidade.
 
 ### Mantido, aproveitado e substituído
@@ -16,13 +16,13 @@ Nada foi alterado. Implementar só depois que a repaginação for aprovada e jun
 | Alertas, 1 Dinheiro, 3 A máquina se paga, 7 Riscos | Mantidos como estão na aba Resumo (visão da empresa, não de uma BU) |
 | 2 Vendas e 4 Topo do funil e mídia | Mantidos no Resumo; os mesmos números (parcerias, contratos, mídia Meta, leads) alimentam a aba Incorporador com filtro e drill down |
 | 5 Unidades de negócio (Consórcio, War Room, Pós-venda) | Substituída pelas abas Consórcio e Pós-Venda; no Resumo fica um card por BU que leva à aba. War Room continua só no Resumo |
-| 6 Time | Mantida no Resumo; os rankings por pessoa das abas a complementam |
+| 6 Time | Mantida no Resumo; rankings das abas complementam |
 | ceo_painel_snapshots, ceo_metas e as duas rotinas | Aproveitados sem mudança; metas viram linha de referência nos cards das abas |
 | Foto diária de selos de crédito | Aproveitada na aba Crédito |
 
 ### Como migrar sem perder nada
 
-- Opção 1 (recomendada): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada que a Diretoria usa some, e os números do Resumo servem de conferência das abas.
+- Opção 1 (recomendada): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada do que a Diretoria usa some, e o Resumo serve de conferência das abas.
 - Opção 2: espalhar as 7 seções pelas abas. Perde a leitura única da empresa e exige recalcular ao vivo o que leva 6–10 s. Não recomendo.
 - Filtros valem só nas abas por BU; o Resumo continua "mês até hoje".
 
@@ -73,18 +73,16 @@ Produtos (decididos), vendas até hoje: A001 2.143 (+ "-#B" 16, "Oportunidade" 3
 |---|---|---|
 | Vendas Incorporador x Novos licenciados | vendas A00x/R00x (hubla_transactions) x entradas (deal_activities pos_venda_entrada, crm_cliente_timeline entrada_venda/nova_compra) | Existe. Quem já tinha card só ganha "nova compra" e não volta à etapa: comparativo em 3 colunas (entrou, já era cliente, não entrou). Há 13 falhas de entrada registradas |
 | Saldo da fila | crm_deals na etapa Novos licenciados, idade por stage_moved_at | Existe: hoje 7 na etapa, o mais antigo desde 19/11. Backlog (1.169) fica separado |
-| SLA 120h | início: entrada na etapa; fim: primeira nota de contato ou primeira reunião agendada | Calculável sem dado novo |
+| SLA 120h | início: entrada na etapa; fim: primeira nota de contato ou primeira reunião agendada | Calculável sem dado novo (decisão 8: venda quinta 15h vence quinta seguinte 15h) |
 | Operacional por turno | pos_venda_reunioes (agendada 155, realizada 372, no-show 58, cancelada 67) | Existe |
 | Reagendamento | atividade pos_venda_reuniao_reagendada (40) | Existe |
 | Viabilidade concluída e encaminhamento a Crédito | mudança para a etapa Viabilidade Concluída; encaminhamento_bu (bu = credito) | Existe, mas só 2 encaminhamentos a Crédito registrados |
-
-SLA 120h conforme decisão 8: venda quinta 15h vence na quinta seguinte 15h; compra de sábado começa a contar na segunda.
 
 ## 6. Crédito Imobiliário
 
 | Métrica | Fonte | Situação |
 |---|---|---|
-| Clientes que entraram na pipeline | crm_deals.created_at na origem de Crédito (163 desde 02/10) → decidido: harvey_credito_os.criado_em_harvey | Existe |
+| Clientes que entraram na pipeline | harvey_credito_os.criado_em_harvey (decisão 9) | Existe |
 | Crédito solicitado + OSs | harvey_credito_os.valor_solicitado, status, responsável; filtro por criado_em_harvey | Existe (1.319 OS) |
 | Operacional | agenda da BU Crédito | Quase sem dado: 3 reuniões desde setembro |
 | OS por prioridade com SLA 72h | status atual + evento "Status alterado para: …" (harvey_credito_eventos.ocorrido_em) | Parcial, ver abaixo |
@@ -94,7 +92,7 @@ Correspondência dos três status:
 - Em análise pela MCF = em_analise: 168 OS, só 7 com evento de mudança; 157 sem.
 - Enviado ao banco para análise = docs_aprovados: 107 OS, 101 com hora de entrada.
 
-Quando não há evento, a entrada seria estimada pelo evento "Enviado para análise" do cliente ou por atualizado_em_harvey, marcada na tela como "estimada". Definitivo só se o HARVEY enviar essa data.
+Quando não há evento, a entrada seria estimada pelo evento "Enviado para análise" do cliente ou por atualizado_em_harvey, marcada na tela como "estimada". Definitivo só com a data vinda do HARVEY (decisão 10).
 
 ## 7. Definições hoje
 
@@ -135,4 +133,4 @@ Restrições: migrations só aditivas; ceo_painel e suas rotinas sem alteração
 
 - BU da reunião: closers.bu via meeting_slots.closer_id; SDR conforme sdr_squad_history na data.
 - RPCs: SECURITY INVOKER em public com núcleo em esquema privado, REVOKE de PUBLIC/anon, checagem has_role admin.
-- Não verificado: comparativo venda a venda Incorporador x Novos licenciados e tempo das consultas em período anual.
+- Não verificado: comparativo venda a venda Incorporador x Novos licenciados; tempo das leituras novas em período anual.
