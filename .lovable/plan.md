@@ -6,11 +6,11 @@ Nada foi alterado. Implementação só depois da repaginação, no visual do Cli
 
 Não existe hoje nenhuma aba chamada "Painel do Gestor" (o único texto igual é da Academia, /academia/equipe, sem relação). O que existe de parecido:
 
-| Tela | Rota | Arquivo | Quem acessa | O que tem |
-|---|---|---|---|---|
-| Aba "Painel" do Crédito 360 | /credito/360?aba=painel | src/pages/Credito360.tsx, src/components/cliente360/CreditoPainel.tsx | CRM ou BU Crédito | Funil de crédito, por gerente e por analista (RPC credito_painel) |
-| Painel do CEO | /ceo | src/pages/diretoria/PainelCEO.tsx | só admin | Snapshot horário (ceo_painel), sem filtro de dia, turno ou drill down |
-| Visão Diária | /diretoria/visao-diaria | src/pages/diretoria/VisaoDiaria.tsx | admin, manager, coordenador | Funil por BU em intervalo (visao_diaria_bus) |
+| Tela | Rota | Arquivo | Quem acessa |
+|---|---|---|---|
+| Aba "Painel" do Crédito 360 | /credito/360?aba=painel | src/pages/Credito360.tsx, src/components/cliente360/CreditoPainel.tsx | CRM ou BU Crédito |
+| Painel do CEO | /ceo | src/pages/diretoria/PainelCEO.tsx | só admin |
+| Visão Diária | /diretoria/visao-diaria | src/pages/diretoria/VisaoDiaria.tsx | admin, manager, coordenador |
 
 Proposta: tela nova /diretoria/painel-gestor, com abas Incorporador 50K, Consórcio, Pós-Venda e Crédito Imobiliário, sem mexer nas três acima. (decisão 1).
 
@@ -27,7 +27,7 @@ Proposta: tela nova /diretoria/painel-gestor, com abas Incorporador 50K, Consór
 | Reagendamento | attendee_movement_logs.created_at | deal_activities (pos_venda_reuniao_reagendada).created_at |
 | Venda | contrato: contract_paid_at; consórcio: consorcio_proposals.aceite_at | viabilidade concluída: hora da mudança de etapa |
 
-- Drill down em 3 níveis: card → ranking por pessoa → lista de registros, cada linha abrindo o negócio, a Visão 360 ou a OS.
+- Drill down: card → ranking por pessoa → registros (negócio, Visão 360 ou OS).
 
 ## 3. Incorporador 50K
 
@@ -98,10 +98,8 @@ Quando não há evento, a entrada seria estimada pelo evento "Enviado para anál
 
 ## 7. Definições hoje
 
-| BU | No-show | Reagendamento |
-|---|---|---|
-| Incorporador / Consórcio / Crédito | participante com status no_show (SDR passa por evidência; teto por negócio conforme regra vigente) | registro em attendee_movement_logs do tipo same_day_reschedule ou no_show_reschedule; participante novo nasce com is_reschedule |
-| Pós-Venda | pos_venda_reunioes.status = no_show | atividade pos_venda_reuniao_reagendada no negócio |
+- Agenda (Incorporador, Consórcio, Crédito): no-show = participante com status no_show; reagendamento = registro same_day_reschedule ou no_show_reschedule em attendee_movement_logs.
+- Pós-Venda: no-show = pos_venda_reunioes.status no_show; reagendamento = atividade pos_venda_reuniao_reagendada.
 
 ## 8. Permissões
 
@@ -126,21 +124,20 @@ Restrições: migrations só aditivas; nada em webhooks ou funções de integra�
 
 ## 11. Decisões suas
 
-1. Tela nova /diretoria/painel-gestor ou substituir a aba Painel do Crédito 360?
-2. Horários dos turnos e tratamento da madrugada.
-3. Leads: contar recompra e negócios replicados?
+1. Tela nova /diretoria/painel-gestor ou trocar a aba Painel do Crédito 360?
+2. Horários dos turnos e madrugada.
+3. Leads: contar recompra e replicados?
 4. Reembolso: pela data do reembolso ou abatendo da venda original?
-5. Entram A002, A004, A007, A008 e R013? R003 não existe; R005 é a recorrência do A003?
-6. Adimplência: foto de hoje basta ou quer histórico (foto diária nova)?
-7. Encaminhamento a Crédito: contar só o botão Encaminhar ou também toda Viabilidade Concluída?
-8. SLA 120h: opção A ou B (a contagem desde a venda dá o mesmo que A, pois a entrada é automática).
-9. "Entrou na pipeline de Crédito": negócio no CRM ou OS aberta no HARVEY?
-10. Pedir ao HARVEY a data de entrada em cada status da OS?
+5. Entram A002, A004, A007, A008 e R013? R005 é a recorrência do A003?
+6. Adimplência: foto de hoje ou histórico?
+7. Encaminhamento a Crédito: só o botão Encaminhar ou toda Viabilidade Concluída?
+8. SLA 120h: opção A ou B.
+9. Entrada em Crédito: negócio no CRM ou OS no HARVEY?
+10. Pedir ao HARVEY a data de entrada em cada status?
 11. Acesso: só admin ou também manager?
 
 ## Detalhes técnicos
 
 - BU da reunião: closers.bu via meeting_slots.closer_id; SDR conforme sdr_squad_history na data.
-- Encaminhamento: deal_activities.metadata {bu, deal_destino_id, cartao_criado}; destino com data_source = pos_venda_encaminhamento e replicated_from_deal_id.
 - RPCs: SECURITY INVOKER em public com núcleo em esquema privado, REVOKE de PUBLIC/anon, checagem has_role admin.
 - Não verificado nesta rodada: conferência venda a venda do comparativo Incorporador x Novos licenciados e tempo de resposta das consultas em período anual.
