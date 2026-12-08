@@ -1,8 +1,7 @@
 import { Suspense } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { PageFallback } from '@/components/layout/PageFallback';
-import { NavLink } from '@/components/NavLink';
-import { cn } from '@/lib/utils';
+import { CrmNavMenu } from '@/components/crm/CrmNavMenu';
 import {
   LayoutDashboard,
   Users,
@@ -166,50 +165,8 @@ export function BUCRMLayout({ bu, basePath }: BUCRMLayoutProps) {
           </div>
         </div>
 
-        {/* Navegação em mini cards */}
-        <div className="px-6 py-4 bg-background">
-          <nav className="flex gap-3 overflow-x-auto pb-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const aliasTo = (item as { aliasTo?: string }).aliasTo;
-              const isActive = item.end
-                ? location.pathname === item.to
-                : location.pathname === item.to || location.pathname.startsWith(item.to + '/')
-                  || (!!aliasTo && (location.pathname === aliasTo || location.pathname.startsWith(aliasTo + '/')));
-
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={cn(
-                    "group flex flex-col items-center justify-center gap-2 min-w-[110px] px-4 py-3 rounded-xl border-2 transition-all duration-200",
-                    "hover:shadow-md hover:-translate-y-0.5",
-                    isActive
-                      ? "border-primary bg-primary/5 text-primary shadow-[0_0_16px_-4px_hsl(var(--primary)/0.3)]"
-                      : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                  )}
-                >
-                  <div className={cn(
-                    "mcf-bolha flex items-center justify-center h-10 w-10 rounded-lg transition-colors",
-                    isActive ? "bg-primary/10" : "bg-muted group-hover:bg-primary/5"
-                  )}>
-                    <Icon className={cn(
-                      "h-5 w-5 transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
-                    )} />
-                  </div>
-                  <span className={cn(
-                    "text-xs font-semibold text-center leading-tight",
-                    isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                  )}>
-                    {item.label}
-                  </span>
-                </NavLink>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Mesmo menu de seções do CRM do Incorporador */}
+        <CrmNavMenu items={navItems} />
 
         <div className="flex-1 overflow-auto">
           <div className="py-4 px-6 w-full max-w-[1920px] mx-auto">

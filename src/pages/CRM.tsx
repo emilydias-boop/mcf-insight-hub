@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PageFallback } from '@/components/layout/PageFallback';
-import { NavLink } from '@/components/NavLink';
+import { CrmNavMenu } from '@/components/crm/CrmNavMenu';
 import { LayoutDashboard, Users, Briefcase, Settings, CalendarDays, Inbox, ShieldAlert, Shield, BarChart3, Phone, ClipboardList, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { canUserAccessR2 } from '@/components/auth/R2AccessGuard';
@@ -84,25 +84,7 @@ const CRM = () => {
   return (
     <BUProvider bu="incorporador" basePath="/crm">
       <div className="h-full flex flex-col">
-        <div className="mcf-nav-barra border-b border-border bg-card px-6">
-          <nav className="mcf-nav flex gap-1 overflow-x-auto">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className="mcf-nav-item flex items-center gap-2 px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors border-b-2 border-transparent whitespace-nowrap"
-                  activeClassName="mcf-ativo text-primary border-primary"
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </nav>
-        </div>
+        <CrmNavMenu items={navItems} />
 
         <div className="flex-1 overflow-auto">
           <div className="py-4 px-6 w-full max-w-[1920px] mx-auto">
