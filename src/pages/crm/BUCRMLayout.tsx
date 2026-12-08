@@ -165,7 +165,7 @@ export function BUCRMLayout({ bu, basePath }: BUCRMLayoutProps) {
           </div>
         </div>
 
-        {/* Mesmo menu de seções do CRM do Incorporador */}
+        {/* Navegação em blocos, a mesma em todas as BUs */}
         <CrmNavMenu items={navItems} />
 
         <div className="flex-1 overflow-auto">

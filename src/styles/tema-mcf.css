@@ -357,13 +357,6 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow, .tema-mcf.light [data-sidebar="s
   background-image: linear-gradient(140deg, hsl(var(--t) / 0.09), hsl(var(--t) / 0.025) 38%, transparent 70%);
 }
 .tema-mcf:is(.dark, .light) .mcf-kpi-rotulo { font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: hsl(var(--t)); }
-/* Section navigation (CRM): pills instead of underlined tabs. */
-.tema-mcf:is(.dark, .light) .mcf-nav { gap: 0.25rem; padding-block: 0.5rem; scrollbar-width: none; overscroll-behavior-x: contain; }
-.tema-mcf:is(.dark, .light) .mcf-nav::-webkit-scrollbar { display: none; }
-.tema-mcf:is(.dark, .light) .mcf-nav-item { border-radius: 9999px; border-bottom-width: 0; padding-block: 0.5rem; min-height: 2.25rem; }
-.tema-mcf:is(.dark, .light) .mcf-nav-item:hover { background: hsl(var(--accent)); }
-.tema-mcf:is(.dark, .light) .mcf-nav-item.mcf-ativo { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-.tema-mcf:is(.dark, .light) .mcf-nav-barra { background: hsl(var(--background) / 0.6); }
 /* Frame around an embedded document; the document inside is never touched. */
 .tema-mcf:is(.dark, .light) .mcf-moldura {
   border-radius: 16px; border: 1px solid hsl(var(--mcf-lima) / 0.28); overflow: hidden;
@@ -373,9 +366,6 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow, .tema-mcf.light [data-sidebar="s
 
 /* 4.4 Boards and schedules scroll inside themselves; the page never scrolls sideways. */
 .tema-mcf .mcf-rolagem-x { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-@media (max-width: 767.98px) {
-  .tema-mcf:is(.dark, .light) .mcf-nav-item { min-height: 44px; }
-}
 /* A small muted label sitting right above (or beside) a large figure is a KPI label: eyebrow treatment. */
 :where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[12px\]):where(.text-muted-foreground):has(+ :where(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-\[20px\]):where(.font-bold, .font-semibold, .font-black)):not(:where(.c360, .academia) *) {
   font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--t));
