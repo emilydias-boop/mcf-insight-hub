@@ -1,18 +1,30 @@
-# Painel do Gestor (Diretoria) — levantamento e plano
+# Painel do CEO — redesenho por BU (levantamento e plano)
 
-Nada foi alterado. Implementação só depois da repaginação, no visual do Cliente 360.
+Nada foi alterado. Implementar só depois que a repaginação for aprovada e juntada ao main. O "Painel do Gestor" pedido é o Painel do CEO existente, que será evoluído.
 
-## 1. Tela atual
+## 1. Painel do CEO hoje
 
-Não existe aba chamada "Painel do Gestor" (só na Academia, sem relação). O que existe de parecido:
+- Rota /ceo, src/pages/diretoria/PainelCEO.tsx. Acesso só admin, confirmado em três camadas: menu, rota e a própria leitura ceo_painel() no banco.
+- Sem filtros: mostra sempre o mês corrente até hoje, comparado aos mesmos dias do mês anterior, e uma série de 6 meses.
+- Fonte única: resumo gravado em ceo_painel_snapshots por rotina (de hora em hora o mês atual; 06:30 a série). Cada recálculo leva de 6 a 10 s, por isso não serve para filtro ao vivo. Metas em ceo_metas (9 metas).
+- Conteúdo: "O que pede atenção agora" e 7 seções: 1 Dinheiro, 2 Vendas, 3 A máquina se paga?, 4 Topo do funil e mídia, 5 Unidades de negócio, 6 Time, 7 Riscos e confiabilidade.
 
-| Tela | Rota | Arquivo | Quem acessa |
-|---|---|---|---|
-| Aba "Painel" do Crédito 360 | /credito/360?aba=painel | src/pages/Credito360.tsx, src/components/cliente360/CreditoPainel.tsx | CRM ou BU Crédito |
-| Painel do CEO | /ceo | src/pages/diretoria/PainelCEO.tsx | só admin |
-| Visão Diária | /diretoria/visao-diaria | src/pages/diretoria/VisaoDiaria.tsx | admin, manager, coordenador |
+### Mantido, aproveitado e substituído
 
-Proposta: tela nova /diretoria/painel-gestor com uma aba por BU, sem mexer nas três acima..
+| Parte atual | Destino |
+|---|---|
+| Alertas, 1 Dinheiro, 3 A máquina se paga, 7 Riscos | Mantidos como estão na aba Resumo (visão da empresa, não de uma BU) |
+| 2 Vendas e 4 Topo do funil e mídia | Mantidos no Resumo; os mesmos números (parcerias, contratos, mídia Meta, leads) alimentam a aba Incorporador com filtro e drill down |
+| 5 Unidades de negócio (Consórcio, War Room, Pós-venda) | Substituída pelas abas Consórcio e Pós-Venda; no Resumo fica um card por BU que leva à aba. War Room continua só no Resumo |
+| 6 Time | Mantida no Resumo; os rankings por pessoa das abas a complementam |
+| ceo_painel_snapshots, ceo_metas e as duas rotinas | Aproveitados sem mudança; metas viram linha de referência nos cards das abas |
+| Foto diária de selos de crédito | Aproveitada na aba Crédito |
+
+### Como migrar sem perder nada
+
+- Opção 1 (recomendada): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada que a Diretoria usa some, e os números do Resumo servem de conferência das abas.
+- Opção 2: desmontar as 7 seções e espalhar pelas abas. Perde a leitura única da empresa (dinheiro, riscos) e obriga a recalcular ao vivo o que hoje leva 6–10 s. Não recomendo.
+- Filtros valem só nas abas por BU; o Resumo deixa claro que é "mês até hoje".
 
 ## 2. Regras gerais
 
@@ -105,24 +117,23 @@ Não existe papel "Diretoria": rota e RPCs só para admin, com checagem no banco
 
 ## 9. Desempenho
 
-Uma RPC agregada por BU (início, fim, turno, pessoa) e uma RPC de detalhe paginada (50 linhas) por card; nada calculado no navegador. Se alguma passar de ~2 s em período anual, usar resumo diário gravado por rotina, como o Painel do CEO.
+Uma leitura agregada nova por BU (início, fim, turno, pessoa) e uma de detalhe paginada (50 linhas) por card; nada calculado no navegador. O resumo horário atual segue servindo só a aba Resumo. Se alguma leitura nova passar de ~2 s em período anual, gravar resumo diário por rotina.
 
 ## 10. Etapas de implementação
 
-Restrições: migrations só aditivas; nada em webhooks ou funções de integração, Jornada pública, consulta por CPF ou distribuição automática; testes só com ROLLBACK; sem publicar.
+Restrições: migrations só aditivas; ceo_painel e suas rotinas sem alteração; nada em webhooks ou funções de integração, Jornada pública, consulta por CPF ou distribuição automática; testes só com ROLLBACK; sem publicar.
 
 1. Validar por consulta os pontos parciais (entrada em status de OS, regra de adimplência).
-2. Migration aditiva com as RPCs de leitura só para admin.
-3. Tela nova com filtros, turnos e abas.
-4. Drill down por pessoa e por registro.
+2. Mover a tela atual, sem mudar conteúdo, para a aba Resumo dentro de /ceo.
+3. Migration aditiva com as leituras por BU, só admin, e a foto diária de adimplência.
+4. Abas por BU com filtros e turnos; depois drill down por pessoa e registro.
 5. SLAs do Pós-Venda e das OS, com selos de vencimento.
-6. Testes das regras (turno, SLA, reembolso) e conferência contra Visão Diária e Painel do CEO.
+6. Trocar a seção 5 do Resumo pelos cards que levam às abas.
+7. Testes das regras (turno, SLA, reembolso) e conferência das abas contra o Resumo e a Visão Diária.
 
 ## 11. Decisões registradas (Thobson, 08/12/2026)
 
-Implementar só depois que a repaginação visual for aprovada e juntada ao main.
-
-1. Tela nova /diretoria/painel-gestor, abas por BU; telas existentes intocadas.
+1. Evoluir o Painel do CEO existente (/ceo) com abas por BU; aba Resumo preserva a tela atual (recomendação, a confirmar).
 2. Turnos: Manhã 06–11:59, Tarde 12–17:59, Noite 18–23:59, Madrugada 00–05:59 (America/Sao_Paulo).
 3. Leads: só entradas novas; recompra e replicados contados à parte no drill down.
 4. Reembolso abatido pela data da venda original.
