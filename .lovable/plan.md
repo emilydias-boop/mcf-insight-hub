@@ -1,83 +1,107 @@
-# Contas a Receber — duplicidade do "Leo LADS" e esteira vazia
+# Cliente 360: cadastro HARVEY não aparece (Jackson Willians Mariano)
 
-Nada foi alterado. Tudo abaixo vem de leitura do banco e do código.
+Investigação feita só com leitura. Nada foi alterado.
 
-## 1. O que encontrei — título duplicado
+## 1. O que acontece com o Jackson
 
-| | 127226 (principal) | 904826 (duplicado) |
-|---|---|---|
-| Criado em | 05/09/2026 11:21 UTC | 02/10/2026 09:20 UTC |
-| Origem | Hubla, `invoice.payment_succeeded`, fatura 17745188… | Hubla, `invoice.payment_succeeded`, fatura 2dc4a4de… |
-| Cobrança da assinatura | 1 de 12 | 2 de 12 |
-| Assinatura / ciclo Hubla | 42b70efe… / 08feef46… | a mesma / o mesmo |
-| Quem criou | regra automática do banco (`created_by` vazio) | a mesma regra, no mesmo instante em que a transação entrou |
-| Parcelas | 12 (2 pagas, R$ 2.788) | 0 |
-| Histórico | criação, baixa da parcela 2 em 03/12, contato "Pendente de pgto!" | só o registro de criação automática |
-| Reembolsos, notas, observação, cobrador, estágio, negociação | observação longa + cobradora Leticia | nenhum |
+O cadastro dele existe no espelho do HARVEY e está correto:
 
-Conclusão: **não é a mesma venda importada duas vezes nem uma nova recorrência**. O 904826 é a **segunda mensalidade** (paga em 01/10) da mesma assinatura. A regra que cria títulos a partir das vendas Hubla tratou essa segunda cobrança como venda nova de 12x. Esse pagamento já está representado no 127226: a parcela 2 foi baixada manualmente em 03/12 com data de pagamento 01/10.
+- tabela `harvey_cliente_cadastro`, HARVEY id `9ec608c9…`, CPF 279.026.998-02, e-mail `jackson_wilhians76@hotmail.com`, telefone 11972143532;
+- assinatura "Auto-aprovado - período promocional" (a liberação manual), status ativa, de 21/04/2026 a 21/04/2027: exatamente 134 dias restantes hoje;
+- recebido em 06/12/2026, sem erro de sincronização.
 
-O que não consegui confirmar: a regra cria as 12 parcelas junto com o título, e o 904826 está sem nenhuma. Não há registro de quem as removeu (a exclusão de parcela pela tela não deixa histórico e o log de auditoria não tem nada sobre esse título).
+O problema é que esse registro está **sem contato vinculado** (`contact_id` nulo). Ele ficou como pendência aberta "Mais de um contato com os mesmos dados", com dois candidatos:
 
-### Por que nenhuma proteção pegou
-- **Índice único**: existe só por transação Hubla. Cada mensalidade tem transação própria, então passa.
-- **Trava na regra automática**: só bloqueia mesmo cliente + mesmo produto com venda a **menos de 1 hora** de distância. As duas cobranças estão a 26 dias.
-- **Aba Duplicidade**: procura cadastros divergentes da mesma pessoa (nome/e-mail/telefone/CPF diferentes) e **descarta de propósito** grupos com cadastro idêntico. Os dois títulos do Leo têm dados idênticos. Além disso ela só unifica dados cadastrais e lê apenas os 3.000 títulos mais recentes (de 4.861).
+| Contato | Nome | E-mail | Telefone |
+|---|---|---|---|
+| `07eeb5bf…` (o da tela) | Jackson Willians Mariano | jackson_wil**h**ians76@hotmail.com | 11972143532 |
+| `9b8edef4…` | (só o e-mail como nome) | jackson_wil**l**ians76@hotmail.com | vazio |
 
-### Outros clientes
-Padrão exato pedido (mesmo e-mail + mesmo produto + mesmo valor, um título com parcelas e outro sem): **5 clientes, 6 títulos vazios**.
-- Mesma assinatura cobrada de novo (igual ao Leo): Leo LADS (R001), Wesley Ribeiro de Sousa (R001), Nelson Alves de Oliveira (A001, 2 vazios — um deles tem 2 edições de baixa no histórico).
-- Duas notificações da mesma venda: Luiza Scacca (A009, criadas com 0,3 s de diferença) e Amanda Kamila Pepino (A001, um mês depois).
-- Nenhum dos 6 vazios tem reembolso, cobrador, estágio, observação ou negociação.
+Como o empate surgiu:
 
-Achado maior, fora do padrão pedido: **61 assinaturas Hubla têm mais de um título (150 títulos excedentes; 57 assinaturas com título ainda em aberto)**, a maioria com parcelas lançadas nos dois. Esses inflam o valor contratado e o saldo a receber, mas exigem conferência caso a caso — não proponho tratá-los automaticamente.
+1. O vínculo tenta primeiro o CPF nos negócios do CRM. Os 4 negócios do Jackson não têm CPF preenchido.
+2. Sem CPF no CRM, procura as compras Hubla com esse CPF e pega os contatos pelos e-mails dessas compras. O Jackson comprou com dois e-mails (um com erro de digitação, `willians`), então voltaram dois contatos.
+3. Com dois candidatos e nenhum deles na Pós-Venda com CPF, a regra não escolhe e abre pendência. Ela não usa o e-mail do próprio HARVEY para desempatar, embora só um candidato tenha exatamente esse e-mail.
 
-## 2. O que encontrei — esteira vazia
+Por que a tela mostra "Sem cadastro no HARVEY":
 
-A esteira carrega só os **500 títulos com venda mais recente** (hoje, vendas a partir de 05/10/2026) e depois filtra dentro deles. O 127226 é de 05/09/2026 e está na posição 683, então nunca é carregado.
+- `cliente_360_extra.cadastro` vem de `hc_private.cadastro_status`, que busca em `harvey_cliente_cadastro` **somente por `contact_id`**. Sem vínculo, devolve nulo e o selo "Cadastro HARVEY: Ativa · renova em X dias" não é desenhado.
+- Com cadastro nulo, o selo do perfil cai na regra provisória (OS, pré-análise, aporte, anamnese). O Jackson não tem nenhum desses vinculado (a pré-análise dele também está pendente pelo mesmo empate), então sai "Sem cadastro no HARVEY" e selo D.
 
-- O campo "Buscar cliente" filtra apenas dentro desses 500, no navegador.
-- A barra global de busca não está ligada à esteira (a aba não recebe o texto).
-- Não é filtro de período (vem vazio), nem estágio, nem maiúsculas/acentos ("leo lads" casaria).
-- Efeito geral: dos **558 títulos com parcela em atraso, só 64 aparecem** na esteira.
-- Segundo limite escondido: esses 500 títulos têm 1.380 parcelas em aberto, e a consulta devolve no máximo 1.000.
+Respostas diretas às hipóteses:
 
-Na aba "Cobranças Regulares" ele aparece porque ali a busca é feita no banco antes do limite.
+- **Liberação manual ignorada?** Não. O critério não olha produto (A006 ou outro); basta assinatura ativa com data final futura.
+- **Diferença de e-mail/CPF?** Sim, é a causa: CPF ausente nos negócios do CRM e compra com e-mail digitado errado, gerando dois candidatos.
+- **Atraso ou falha do sync?** Não.
+- **Os dois contatos aparecem unificados na Visão 360?** Não: e-mails diferentes e o segundo não tem telefone.
 
-## 3. Correção proposta
+## 2. Quantos estão na mesma situação
 
-### 3.1 Marcar duplicado de forma reversível (sem apagar)
-- Migration aditiva em `ar_titulos`: campos novos e opcionais para "duplicado de qual título", quando, por quem, motivo e status anterior.
-- Duas ações protegidas pela permissão atual de gestão do A Receber:
-  - **Marcar como duplicado**: passa o título para "Cancelado" (status que já existe e que as abas de cobrança, metas e saldos já ignoram), guarda o vínculo com o principal e grava histórico nos dois títulos. Recusa se o título tiver parcela paga ou reembolso — esses casos pedem conferência manual.
-  - **Desfazer**: devolve o status anterior, limpa o vínculo e grava histórico.
-- Nenhum DELETE em título, parcela, histórico ou reembolso.
+De 1.839 cadastros recebidos, 1.716 estão vinculados e 123 não (todos com pendência aberta). Dos 123, **103 estão ativos no HARVEY**:
 
-### 3.2 Tela
-- Aba Duplicidade ganha a seção "Títulos repetidos da mesma venda": lista candidatos (mesma assinatura Hubla, ou mesmo e-mail + produto + valor com um título sem parcelas), mostra os dois lado a lado e oferece Marcar / Desfazer.
-- Na listagem, título marcado mostra o selo "Duplicado de 127226".
+| Causa | Ativos | Não ativos | Observação |
+|---|---:|---:|---|
+| Vários candidatos, e o e-mail do HARVEY aponta para um só contato (caso do Jackson) | 7 | 4 | desempate seguro |
+| Vários candidatos, todos duplicados com o mesmo e-mail do HARVEY | 22 | 2 | a Visão 360 já une esses contatos; qualquer um serve |
+| Vários candidatos, e-mail do HARVEY não bate com nenhum | 6 | 0 | precisa de escolha humana |
+| Nenhum contato encontrado, mas existe um único contato com mesmo telefone (9 dígitos) e primeiro nome | 31 | 6 | sugestão forte, hoje não usada |
+| Nenhum contato no CRM | 37 | 8 | não há página de Cliente 360 para eles |
 
-### 3.3 Dados
-- Leo LADS: marcar 904826 como duplicado de 127226 usando a ação acima.
-- Os outros 4 clientes do padrão exato ficam listados na nova seção para decisão de vocês; nada em lote.
-- Os 150 excedentes aparecem na mesma seção, só para revisão.
+Contagem de "ativo" calculada por mim com a mesma regra da função (não pude executar a função oficial com o usuário de leitura).
 
-### 3.4 Evitar novos casos — precisa da sua decisão
-A origem é a regra do banco que cria título quando uma venda Hubla entra. Não é webhook nem função de integração, mas é acionada por elas. Proposta: acrescentar uma única condição — se a transação é a cobrança 2 em diante de uma assinatura que já tem título, não criar outro. Nada muda para primeiras cobranças, Kiwify, MCFPay ou qualquer outro fluxo. Se preferir não tocar nessa regra agora, os novos casos continuarão surgindo e serão tratados pela seção 3.2.
+## 3. A repaginação visual mudou a lógica?
 
-### 3.5 Esteira
-- Trocar a carga "500 títulos mais recentes" por: buscar todas as parcelas em aberto (paginado, sem o teto de 1.000) e depois os títulos delas, em blocos.
-- Ligar a barra global à esteira e fazer "Buscar cliente" aceitar nome, e-mail, CPF/CNPJ e número do título, ignorando acentos e maiúsculas.
-- Regras de coluna (no mês / em atraso / judicial), arrastar, baixa e registro de contato ficam como estão.
+Não. Comparei a versão anterior ao novo visual (`18b6da967`) com a atual:
 
-### 3.6 Verificação
-- Marcar/desfazer exercitados no banco **dentro de transação com ROLLBACK**, conferindo status, vínculo e histórico antes e depois.
-- Teste automático para a regra de busca e distribuição em colunas da esteira, e para a recusa de marcar título com parcela paga.
-- Conferência na tela: Leo aparece em "Em atraso" na esteira; em Cobranças Regulares resta um título ativo.
+- a regra do rótulo é idêntica, linha a linha (`!cad ? null : inativo ? … : vitalicio ? … : ativo ? "Ativa · renova em N dias" : "Expirada em…"`); só trocou o componente de `Badge` para `Status`;
+- os commits do novo visual (`9382856ac`, `9f8649b50`) tocaram apenas arquivos de tela, nenhuma migration nem a chamada de dados;
+- as funções de banco do cadastro são de 06/12, anteriores ao novo visual (07/12).
+
+O Jackson já estava sem selo antes da repaginação.
+
+## 4. Correção proposta
+
+### 4.1 Jackson (imediato)
+Vincular o cadastro `9ec608c9…` ao contato `07eeb5bf…` usando a função já existente de resolução de pendências (`harvey_pendencia_vincular`, a mesma da tela Admin > Integrações > HARVEY Crédito). Antes, ensaiar em transação com ROLLBACK e conferir que:
+
+- `cliente_360_extra` passa a devolver cadastro ativo, 134 dias;
+- a pendência de pré-análise dele (mesmo empate) também é resolvida ou, se não for, resolvê-la do mesmo modo;
+- nada muda em negócios, Jornada ou distribuição.
+
+### 4.2 Desempate por e-mail do HARVEY (35 casos: 29 ativos + 6 não ativos)
+Migration aditiva com duas funções novas, sem alterar as existentes:
+
+- `harvey_pendencias_desempate_previa()`: lista, só para admin, as pendências "vários candidatos" em que os candidatos com o e-mail exato do HARVEY pertencem a um único grupo de cliente; mostra qual contato seria escolhido (o mais antigo com esse e-mail);
+- `harvey_pendencias_desempate_aplicar(_ids uuid[])`: aplica só às pendências informadas, reaproveitando a função de vínculo existente e gravando `vinculo_modo = 'desempate_email'`, quem aplicou e quando.
+
+Na tela de pendências, um botão "Resolver empates por e-mail" abre a prévia e o admin confirma. Nada automático em lote sem revisão.
+
+### 4.3 Sugestão por telefone + primeiro nome (37 casos)
+Na mesma prévia, uma segunda lista "Sem contato encontrado, mas com sugestão": mesmo telefone (9 dígitos) e primeiro nome, um único contato. Só sugere; o admin confirma um a um ou os selecionados. É a mesma regra de identificação já usada no projeto.
+
+### 4.4 Casos restantes (6 empates sem e-mail + 45 sem contato no CRM)
+Ficam na tela de pendências como hoje (escolher contato, criar contato ou ignorar). Sem mudança.
+
+### 4.5 Evitar que volte a acontecer (decisão sua)
+Sem isso, novos clientes com e-mail digitado errado na compra voltam a cair em pendência. Duas opções:
+
+- **A (recomendada, mais conservadora):** não tocar em nada da ingestão; os novos casos aparecem na prévia do item 4.2 e o admin resolve com um clique.
+- **B:** acrescentar o mesmo desempate por e-mail dentro de `hc_private.casar_contato`. Não altera nenhuma edge function nem webhook, mas muda uma função de banco usada pela ingestão do HARVEY (cadastro, OS, pré-análise, aportes). Só faço com sua aprovação explícita.
+
+O plano segue com a opção A, salvo indicação contrária.
+
+## 5. O que não será tocado
+- Edge functions e webhooks (`harvey-credito-sync`, `harvey-gerente-sync` e demais), Jornada pública, consulta por CPF, distribuição automática.
+- `cadastro_status`, `cliente_selo`, `cliente_360_extra` e a tela do Cliente 360: a leitura continua por vínculo, que passa a existir.
+- Nenhum DELETE; contatos duplicados não são mesclados nem apagados.
+
+## 6. Testes
+- Ensaio do vínculo do Jackson e do desempate em transação com ROLLBACK, conferindo antes/depois de `cliente_360_extra` e a contagem de pendências.
+- Teste das funções novas: e-mail em um só contato, e-mail em duplicados do mesmo grupo, e-mail em nenhum candidato (não resolve), usuário não admin (recusado).
+- Typecheck e testes existentes. Sem publicar.
 
 ## Detalhes técnicos
-- Títulos: 127226 = `ddfdcc83-0a06-4a5b-a478-dca99a44ae6c` (hubla tx `b1339f56…`); 904826 = `6b5cdf2a-96fe-4fa5-b871-5574a6d41f62` (hubla tx `a272482d…`, `installment_number` 2). Ambos com `smartInstallment.cycleId` `08feef46-3c15-4957-b0f2-1bf47efcfb6c`.
-- Origem: trigger `trg_hubla_to_ar` → `ar_create_from_hubla()`; ramo R001/R009 não consulta `installment_number` nem ciclo. Guarda proposta (3.4): retornar cedo quando `installment_number > 1` e existir título do mesmo `cycleId` (fallback: mesmo e-mail + product_code com cobrança anterior do mesmo `subscriptionId`).
-- Colunas novas: `duplicado_de_titulo_id uuid references ar_titulos(id)`, `duplicado_em`, `duplicado_por`, `duplicado_motivo`, `status_antes_duplicado`. RPCs `ar_marcar_duplicado` / `ar_desfazer_duplicado` (checam `can_manage_ar`), RPC de leitura `ar_titulos_repetidos` (invoker, respeita RLS).
-- Esteira: `KanbanCobranca.tsx` usa `useArTitulos({status:'todos'})` com `.limit(500)` em `useAReceber.ts`; novo hook dedicado, sem alterar `useArTitulos` (usado pela listagem). Lógica de busca/colunas extraída para `src/lib` para teste.
-- Não tocados: funções de webhook (Hubla/Kiwify/MCFPay), Jornada pública, consulta por CPF, distribuição automática.
+- Origem do `cadastro`: `harvey-credito-sync` → `hc_private.processar_cadastro` → `hc_private.casar_contato(cpf, harvey_id, email)` → `harvey_cliente_cadastro.contact_id`; leitura por `hc_private.cadastro_status(v_ids)` (`WHERE contact_id = ANY(v_ids)`), avaliada por `cadastro_status_registro`.
+- Ordem do vínculo: CPF em `crm_deals.cpf` → CPF em `hubla_transactions.customer_document` + e-mail da compra → `custom_fields.harvey_cliente_id` → e-mail. Desempate atual só por negócio de Pós-Venda com o mesmo CPF.
+- Pendências do Jackson: `9d773028…` (cadastro) e `9a2bbce9…` (pré-análise), ambas `multiplos_candidatos`.
+- Grupo de cliente no 360: `_c360_ident` (mesmo e-mail ou mesmos 9 dígitos de telefone).
