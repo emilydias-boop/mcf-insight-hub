@@ -107,20 +107,18 @@ Não existe papel "Diretoria". Proposta: rota e RPCs só para admin, como o Pain
 
 ## 9. Desempenho
 
-- Uma RPC agregada por BU (painel_gestor_incorporador, _consorcio, _pos_venda, _credito) recebendo início, fim, turno e pessoa, devolvendo os números prontos.
-- Uma RPC de detalhe paginada (50 linhas) por card para o drill down.
-- Medir cada RPC antes de liberar; se alguma passar de ~2 s em período anual, usar resumo diário gravado por rotina, como o Painel do CEO.
+Uma RPC agregada por BU (início, fim, turno, pessoa) e uma RPC de detalhe paginada (50 linhas) por card; nada calculado no navegador. Se alguma passar de ~2 s em período anual, usar resumo diário gravado por rotina, como o Painel do CEO.
 
 ## 10. Etapas de implementação
 
 Restrições: migrations só aditivas; nada em webhooks ou funções de integração, Jornada pública, consulta por CPF ou distribuição automática; testes só com ROLLBACK; sem publicar.
 
-1. Validar com consultas (sem gravar) os pontos marcados como parciais: entrada em status de OS e regra de adimplência.
-2. Migration aditiva: RPCs de leitura só para admin; nenhuma tabela existente alterada.
-3. Tela nova com filtros, turnos e abas, no visual do Cliente 360.
+1. Validar por consulta os pontos parciais (entrada em status de OS, regra de adimplência).
+2. Migration aditiva com as RPCs de leitura só para admin.
+3. Tela nova com filtros, turnos e abas.
 4. Drill down por pessoa e por registro.
-5. SLA da fila do Pós-Venda e SLA das OS, com selos de vencimento.
-6. Testes das regras (turno, SLA 120h nas duas contagens, abatimento de reembolso) e conferência dos números contra Visão Diária e Painel do CEO.
+5. SLAs do Pós-Venda e das OS, com selos de vencimento.
+6. Testes das regras (turno, SLA, reembolso) e conferência contra Visão Diária e Painel do CEO.
 
 ## 11. Decisões suas
 
