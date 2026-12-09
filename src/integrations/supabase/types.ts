@@ -26867,6 +26867,146 @@ export type Database = {
           },
         ]
       }
+      wa_espelho_sugestao_base: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string | null
+          conteudo: string
+          fonte: string
+          hash: string
+          id: string
+          ordem: number
+          slug: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string | null
+          conteudo: string
+          fonte: string
+          hash: string
+          id?: string
+          ordem: number
+          slug: string
+          titulo: string
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string | null
+          conteudo?: string
+          fonte?: string
+          hash?: string
+          id?: string
+          ordem?: number
+          slug?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
+      wa_espelho_sugestoes: {
+        Row: {
+          alerta: string | null
+          avaliacao: string | null
+          avaliada_em: string | null
+          conteudo_expurgado_em: string | null
+          conversa_id: string
+          copiada_em: string | null
+          criada_em: string
+          deal_id: string | null
+          duracao_ms: number | null
+          erro: string | null
+          id: string
+          leitura: string | null
+          modelo: string | null
+          opcao_copiada: number | null
+          opcoes: Json | null
+          profile_id: string
+          status: string
+          ultima_msg_id: string | null
+          uso: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          alerta?: string | null
+          avaliacao?: string | null
+          avaliada_em?: string | null
+          conteudo_expurgado_em?: string | null
+          conversa_id: string
+          copiada_em?: string | null
+          criada_em?: string
+          deal_id?: string | null
+          duracao_ms?: number | null
+          erro?: string | null
+          id?: string
+          leitura?: string | null
+          modelo?: string | null
+          opcao_copiada?: number | null
+          opcoes?: Json | null
+          profile_id: string
+          status?: string
+          ultima_msg_id?: string | null
+          uso?: Json | null
+        }
+        Update: {
+          alerta?: string | null
+          avaliacao?: string | null
+          avaliada_em?: string | null
+          conteudo_expurgado_em?: string | null
+          conversa_id?: string
+          copiada_em?: string | null
+          criada_em?: string
+          deal_id?: string | null
+          duracao_ms?: number | null
+          erro?: string | null
+          id?: string
+          leitura?: string | null
+          modelo?: string | null
+          opcao_copiada?: number | null
+          opcoes?: Json | null
+          profile_id?: string
+          status?: string
+          ultima_msg_id?: string | null
+          uso?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_sugestoes_conversa_id_fkey"
+            columns: ["conversa_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_conversas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_sugestoes_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_sugestoes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_sugestoes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_sugestoes_ultima_msg_id_fkey"
+            columns: ["ultima_msg_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_mensagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wa_messages: {
         Row: {
           body: string | null
@@ -33597,6 +33737,7 @@ export type Database = {
         Args: { p_instancia: string }
         Returns: boolean
       }
+      wa_espelho_primeiro_nome: { Args: { p_nome: string }; Returns: string }
       wa_espelho_processar_eventos: { Args: { p_lote?: number }; Returns: Json }
       wa_espelho_queda: {
         Args: {
@@ -33659,6 +33800,28 @@ export type Database = {
           primeira_out: string
           segundos: number
         }[]
+      }
+      wa_espelho_sugestao_concluir: {
+        Args: {
+          p_alerta: string
+          p_duracao_ms: number
+          p_erro: string
+          p_id: string
+          p_leitura: string
+          p_modelo: string
+          p_opcoes: Json
+          p_status: string
+          p_uso: Json
+        }
+        Returns: undefined
+      }
+      wa_espelho_sugestao_feedback: {
+        Args: { p_avaliacao: string; p_id: string; p_opcao: number }
+        Returns: undefined
+      }
+      wa_espelho_sugestao_iniciar: {
+        Args: { p_conversa: string }
+        Returns: Json
       }
       wa_espelho_tipos_ligacao: {
         Args: Record<PropertyKey, never>
