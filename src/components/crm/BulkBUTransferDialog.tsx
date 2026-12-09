@@ -127,7 +127,7 @@ export const BulkBUTransferDialog = ({
                 <SelectValue placeholder="Selecione a BU destino" />
               </SelectTrigger>
               <SelectContent>
-                {BU_TRANSFER_OPTIONS.filter((opt) => opt.value !== currentBU).map((opt) => (
+                {BU_TRANSFER_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
