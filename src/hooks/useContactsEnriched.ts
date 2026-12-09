@@ -26,6 +26,7 @@ export interface EnrichedContact {
     last_worked_at: string | null;
     created_at: string | null;
   } | null;
+  latestAnyDealId: string | null;
   thermalStatus: ThermalStatus;
   daysSinceActivity: number | null;
   sdrName: string | null;
@@ -112,6 +113,11 @@ const fetchContactsPage = async (page: number, pageSize: number, searchTerm?: st
   const now = new Date();
   const enriched: EnrichedContact[] = contacts.map((contact: any) => {
     const deals = contact.crm_deals || [];
+    const latestAnyDealId = deals.length > 0
+      ? [...deals].sort((a: any, b: any) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        )[0].id
+      : null;
     // Filter deals by BU origin IDs when provided
     const buDeals = buOriginIds && buOriginIds.length > 0
       ? deals.filter((d: any) => d.origin_id && buOriginIds.includes(d.origin_id))
@@ -155,6 +161,7 @@ const fetchContactsPage = async (page: number, pageSize: number, searchTerm?: st
         last_worked_at: latestDeal.last_worked_at,
         created_at: latestDeal.created_at,
       } : null,
+      latestAnyDealId,
       thermalStatus: getThermalStatus(daysSinceActivity),
       daysSinceActivity,
       sdrName: sdrEmail ? (profileMap[sdrEmail] || sdrEmail) : null,

@@ -18,6 +18,11 @@ const BU_TARGETS: Record<string, { origin_id: string; stage_id: string; label: s
     stage_id: "cf4a369c-c4a6-4299-933d-5ae3dcc39d4b", // Novo Lead
     label: "BU - Incorporador MCF",
   },
+  solar: {
+    origin_id: "c0a10a52-7f3e-4b21-9a2d-5f1b8e0a1002", // PIPELINE MCF SOLAR
+    stage_id: "4908b0b3-72b5-4071-93d2-9843ad420447", // Novo Lead
+    label: "BU - War Room",
+  },
 };
 
 const CONSORCIO_TARGET_SDR_PROFILE_IDS = new Set([
@@ -40,19 +45,29 @@ async function pickLeastLoadedSdr(
   targetBU: string
 ): Promise<{ profile_id: string; email: string; full_name: string | null } | null> {
   // SDRs cujo squad contém a BU destino e access_status = ativo
-  const { data: rawCandidates } = await supabase
+  let candidatesQuery = supabase
     .from("profiles")
     .select("id, email, full_name, squad, access_status, user_roles!inner(role)")
     .eq("access_status", "ativo")
-    .contains("squad", [targetBU])
-    .eq("user_roles.role", "sdr");
+    .contains("squad", [targetBU]);
+
+  candidatesQuery =
+    targetBU === "solar"
+      ? candidatesQuery.in("user_roles.role", ["sdr", "closer"])
+      : candidatesQuery.eq("user_roles.role", "sdr");
+
+  const { data: rawCandidates } = await candidatesQuery;
 
   const candidates =
     targetBU === "consorcio"
       ? (rawCandidates || []).filter((candidate: any) =>
           CONSORCIO_TARGET_SDR_PROFILE_IDS.has(candidate.id)
         )
-      : rawCandidates || [];
+      : targetBU === "solar"
+        ? Array.from(
+            new Map((rawCandidates || []).map((candidate: any) => [candidate.id, candidate])).values()
+          )
+        : rawCandidates || [];
 
   if (!candidates || candidates.length === 0) return null;
 

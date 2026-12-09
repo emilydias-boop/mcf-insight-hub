@@ -3,11 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 
-export type TargetBU = "consorcio" | "incorporador";
+export type TargetBU = "consorcio" | "incorporador" | "solar";
 
 export const BU_TRANSFER_OPTIONS: { value: TargetBU; label: string }[] = [
   { value: "consorcio", label: "BU - Consórcio" },
   { value: "incorporador", label: "BU - Incorporador MCF" },
+  { value: "solar", label: "BU - War Room" },
 ];
 
 interface Params {

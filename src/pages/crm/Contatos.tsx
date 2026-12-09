@@ -180,6 +180,13 @@ const Contatos = () => {
     [filteredContacts, selectedIds]
   );
   const selectedDealIds = useMemo(() => selectedDeals.map(d => d.id), [selectedDeals]);
+  const buTransferDealIds = useMemo(
+    () => filteredContacts
+      .filter(c => selectedIds.has(c.id))
+      .map(c => c.latestDeal?.id || c.latestAnyDealId)
+      .filter((id): id is string => !!id),
+    [filteredContacts, selectedIds]
+  );
   const commonOriginId = useMemo(() => {
     const origins = new Set(selectedDeals.map(d => d.origin_id).filter(Boolean));
     return origins.size === 1 ? Array.from(origins)[0] : undefined;
@@ -485,7 +492,7 @@ const Contatos = () => {
             isChangingOwner={bulkTransfer.isPending}
             onMoveStage={!restrictedToTransfer && selectedDealIds.length > 0 && commonOriginId ? () => setMoveStageDialogOpen(true) : undefined}
             onMovePipeline={!restrictedToTransfer && selectedDealIds.length > 0 ? () => setMovePipelineDialogOpen(true) : undefined}
-            onTransferToBU={selectedDealIds.length > 0 && (!isReadOnly || canTransferLeadsBU) ? () => setBuTransferDialogOpen(true) : undefined}
+            onTransferToBU={buTransferDealIds.length > 0 && (!isReadOnly || canTransferLeadsBU) ? () => setBuTransferDialogOpen(true) : undefined}
           />
 
           <BulkTransferDialog
@@ -498,7 +505,8 @@ const Contatos = () => {
           <BulkBUTransferDialog
             open={buTransferDialogOpen}
             onOpenChange={setBuTransferDialogOpen}
-            selectedDealIds={selectedDealIds}
+            selectedDealIds={buTransferDealIds}
+            currentBU={activeBU}
             onSuccess={() => setSelectedIds(new Set())}
           />
         </>

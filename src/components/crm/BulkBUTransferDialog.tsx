@@ -31,6 +31,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   selectedDealIds: string[];
   onSuccess?: () => void;
+  currentBU?: string;
 }
 
 export const BulkBUTransferDialog = ({
@@ -38,6 +39,7 @@ export const BulkBUTransferDialog = ({
   onOpenChange,
   selectedDealIds,
   onSuccess,
+  currentBU,
 }: Props) => {
   const [targetBU, setTargetBU] = useState<TargetBU | "">("");
   const [sdrProfileId, setSdrProfileId] = useState<string>("auto");
@@ -47,14 +49,23 @@ export const BulkBUTransferDialog = ({
     queryKey: ["bu-transfer-sdrs", targetBU],
     enabled: open && !!targetBU,
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("profiles")
         .select("id, email, full_name, squad, access_status, user_roles!inner(role)")
         .eq("access_status", "ativo")
-        .contains("squad", [targetBU])
-        .eq("user_roles.role", "sdr");
+        .contains("squad", [targetBU]);
+
+      query =
+        targetBU === "solar"
+          ? query.in("user_roles.role", ["sdr", "closer"])
+          : query.eq("user_roles.role", "sdr");
+
+      const { data, error } = await query;
       if (error) throw error;
-      return (data || []) as Array<{ id: string; email: string; full_name: string | null }>;
+      const candidates = targetBU === "solar"
+        ? Array.from(new Map((data || []).map((candidate) => [candidate.id, candidate])).values())
+        : data || [];
+      return candidates as Array<{ id: string; email: string; full_name: string | null }>;
     },
   });
 
@@ -116,7 +127,7 @@ export const BulkBUTransferDialog = ({
                 <SelectValue placeholder="Selecione a BU destino" />
               </SelectTrigger>
               <SelectContent>
-                {BU_TRANSFER_OPTIONS.map((opt) => (
+                {BU_TRANSFER_OPTIONS.filter((opt) => opt.value !== currentBU).map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
@@ -126,7 +137,7 @@ export const BulkBUTransferDialog = ({
           </div>
 
           <div className="space-y-2">
-            <Label>SDR responsável</Label>
+            <Label>Responsável</Label>
             <Select
               value={sdrProfileId}
               onValueChange={setSdrProfileId}
