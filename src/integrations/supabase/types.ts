@@ -26353,6 +26353,36 @@ export type Database = {
           },
         ]
       }
+      wa_espelho_lid_consultas: {
+        Row: {
+          achou: boolean
+          consultado_em: string
+          contact_id: string
+          instancia_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          achou: boolean
+          consultado_em?: string
+          contact_id: string
+          instancia_id: string
+        }
+        Update: {
+          achou?: boolean
+          consultado_em?: string
+          contact_id?: string
+          instancia_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_lid_consultas_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wa_espelho_lid_map: {
         Row: {
           instancia_id: string | null
@@ -33436,6 +33466,18 @@ export type Database = {
         Returns: string
       }
       wa_espelho_int: { Args: { _t: string }; Returns: number }
+      wa_espelho_lid_candidatos: {
+        Args: { p_instancia: string; p_limite?: number }
+        Returns: {
+          contact_ids: string[]
+          phone: string
+        }[]
+      }
+      wa_espelho_lid_completar: { Args: { p_lote?: number }; Returns: number }
+      wa_espelho_lid_registrar: {
+        Args: { p_instancia: string; p_resultados: Json }
+        Returns: Json
+      }
       wa_espelho_midia_acessar: {
         Args: { p_mensagem: string }
         Returns: string
