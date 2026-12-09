@@ -119,4 +119,61 @@ assert.equal(textoCotasCliente(1), null);
 assert.equal(textoCotasCliente(5), 'cliente com 5 cotas');
 assert.equal(textoConfirmarAtribuicao(5, 'Rodrigo'), 'Este cliente tem 5 cotas. Todas passarão para Rodrigo.');
 assert.equal(textoConfirmarAtribuicao(1, 'Rodrigo'), 'Este cliente tem 1 cota. Ela passará para Rodrigo.');
+// 5. Brechas vindas do cadastro da cota (consortium_cards): cota nova, cota reativada e documento/nome corrigido.
+await db.exec(readFileSync(process.env.MIGRACAO_ALINHAR || new URL('../../supabase/migrations/20261209192753_fcc71a49-fc24-49b6-a052-17878a47a2d3.sql', import.meta.url), 'utf8'));
+await db.exec('ALTER TABLE consorcio_cobranca_responsavel ALTER COLUMN atribuido_por SET NOT NULL'); // como no banco real
+const comUid = async <T,>(uid: string, f: () => Promise<T>) => { await db.exec(`SET test.uid='${uid}'`); try { return await f(); } finally { await db.exec(`SET test.uid=''`); } };
+const divididos = async () => (await db.query<{ n: number }>(`SELECT count(*)::int n FROM (SELECT consorcio_cobranca_private.cliente_chave(c.id,c.tipo_pessoa,c.razao_social,c.nome_completo,c.cpf,c.cnpj) k FROM consortium_cards c JOIN consorcio_cobranca_responsavel r ON r.card_id=c.id WHERE c.status IN ('ativo','contemplado','descontemplado') GROUP BY 1 HAVING count(DISTINCT r.responsavel_id)>1) s`)).rows[0].n;
+const flag = async () => (await db.query<{ v: string | null }>(`SELECT current_setting('consorcio_cobranca.atribuicao_cliente', true) v`)).rows[0].v || '';
+// a) Cota nova de cliente que já tem cobrador nasce com ele; o autor é quem criou a cota.
+const ana5 = await comUid(gestor, () => cota('Ana Lima', '111.222.333-44'));
+assert.deepEqual(await resp(ana5), { responsavel_id: ithaline, atribuido_por: gestor });
+// Sem usuário logado (integração): vale o autor da atribuição mais recente do cliente (a de cima).
+const ana6 = await cota('Ana Lima', '11122233344');
+assert.deepEqual(await resp(ana6), { responsavel_id: ithaline, atribuido_por: gestor });
+// Cliente novo e cota que nasce cancelada ficam sem responsável.
+const caio1 = await cota('Caio Reis', '12312312312'), anaCancelada3 = await cota('Ana Lima', '11122233344', 'cancelado');
+assert.equal(await resp(caio1), undefined); assert.equal(await resp(anaCancelada3), undefined);
+// a) Cota cancelada com outro cobrador volta ao universo: passa para o cobrador do cliente.
+assert.equal((await resp(anaCancelada)).responsavel_id, rodrigo);
+await comUid(admin, () => db.query(`UPDATE consortium_cards SET status='ativo' WHERE id=$1`, [anaCancelada]));
+assert.deepEqual(await resp(anaCancelada), { responsavel_id: ithaline, atribuido_por: admin });
+// a) CPF corrigido para o de um cliente que está com outro cobrador: o cobrador do cliente vence.
+assert.equal((await resp(bia)).responsavel_id, antony);
+await comUid(admin, () => db.query(`UPDATE consortium_cards SET cpf='111.222.333-44' WHERE id=$1`, [bia]));
+assert.equal((await resp(bia)).responsavel_id, ithaline);
+// Nome corrigido em cadastro sem documento: entra no cliente de mesmo nome.
+await db.query(`UPDATE consortium_cards SET nome_completo='José da Conceição' WHERE id=$1`, [outroNome]);
+assert.equal((await resp(outroNome)).responsavel_id, antony);
+// b) Cliente sem cobrador: o cobrador da cota reativada vai para as outras cotas sem responsável.
+const caio2 = await cota('Caio Reis', '12312312312', 'cancelado');
+await direto(admin, caio2, rodrigo);
+assert.equal(await resp(caio1), undefined);
+await comUid(gestor, () => db.query(`UPDATE consortium_cards SET status='contemplado' WHERE id=$1`, [caio2]));
+assert.deepEqual(await resp(caio1), { responsavel_id: rodrigo, atribuido_por: gestor });
+assert.equal((await resp(caio2)).responsavel_id, rodrigo);
+// Sem mudança de fato, saída do universo e campo fora da lista não mexem em nada.
+await db.query(`UPDATE consortium_cards SET cpf=cpf, status=status WHERE id=$1`, [caio1]);
+await db.query(`UPDATE consortium_cards SET status='cancelado' WHERE id=$1`, [ana6]);
+assert.equal((await resp(ana6)).responsavel_id, ithaline);
+assert.equal(await divididos(), 0, 'nenhum cliente dividido depois dos ajustes');
+// Erro no ajuste nunca impede a cota de gravar: cobrador do cliente perdeu o papel.
+const fabi1 = await cota('Fabi Nunes', '32132132132');
+await atribuir(admin, fabi1, antony);
+await db.exec(`DELETE FROM papeis WHERE user_id='${antony}'`);
+const fabi2 = await cota('Fabi Nunes', '32132132132');
+assert.ok(fabi2); assert.equal(await resp(fabi2), undefined);
+await db.exec(`INSERT INTO papeis VALUES('${antony}','cobranca_consorcio')`);
+assert.equal(await flag(), '', 'a liberação da trava não fica ligada');
+// A trava direta continua valendo depois do ajuste.
+await assert.rejects(direto(admin, caio1, ithaline), /Cliente já está na carteira de Rodrigo dos Santos/);
+// c) Cliente já dividido (não deveria existir): não mexe e não bloqueia a cota.
+const edu1 = await cota('Edu Paz', '45645645645', 'cancelado'), edu2 = await cota('Edu Paz', '45645645645', 'cancelado');
+await direto(admin, edu1, rodrigo); await direto(admin, edu2, ithaline);
+await db.exec(`ALTER TABLE consortium_cards DISABLE TRIGGER consorcio_cobranca_alinhar_cota_ao_cliente`);
+await db.query(`UPDATE consortium_cards SET status='ativo' WHERE id IN ($1,$2)`, [edu1, edu2]);
+await db.exec(`ALTER TABLE consortium_cards ENABLE TRIGGER consorcio_cobranca_alinhar_cota_ao_cliente`);
+const edu3 = await cota('Edu Paz', '45645645645');
+assert.equal(await resp(edu3), undefined);
+assert.equal((await resp(edu1)).responsavel_id, rodrigo); assert.equal((await resp(edu2)).responsavel_id, ithaline);
 console.log('ok — carteira por cliente');
