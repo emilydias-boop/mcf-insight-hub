@@ -8,9 +8,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useWaEspelhoMensagens } from '@/hooks/useWaEspelho';
 import { diaSP, nomeConversa, rotuloVinculo, separadorDia, telefoneFormatado, type ConversaEspelho } from '@/lib/waEspelho';
 import { MensagemBolha } from './MensagemBolha';
+import { useAuth } from '@/contexts/AuthContext';
+import { SugestaoRespostaPainel } from './SugestaoRespostaPainel';
 
 export function ConversaEspelhoPainel({ conversa, voltar }: { conversa: ConversaEspelho; voltar: () => void }) {
   const qc = useQueryClient();
+  const { user, role } = useAuth();
+  const podeSugerir = !!user && (conversa.owner_profile_id === user.id || role === 'admin');
   const q = useWaEspelhoMensagens(conversa.id);
   const paginas = q.data?.pages.length || 0;
   // A RPC devolve da mais nova para a mais antiga: junta as páginas e inverte para exibir.
@@ -44,6 +48,7 @@ export function ConversaEspelhoPainel({ conversa, voltar }: { conversa: Conversa
         <Button variant="outline" size="sm" disabled={q.isFetching} onClick={atualizar}><RefreshCw className={`mr-2 h-4 w-4 ${q.isFetching && !q.isFetchingNextPage ? 'animate-spin' : ''}`} />Atualizar</Button>
       </div>
     </header>
+    {podeSugerir && <div className="max-h-[45%] shrink-0 overflow-y-auto border-b p-3"><SugestaoRespostaPainel conversaId={conversa.id} /></div>}
     <div ref={rolagem} className="min-h-0 flex-1 space-y-2 overflow-y-auto bg-muted/30 p-3">
       {q.isLoading ? <div className="space-y-3"><Skeleton className="h-12 w-2/3" /><Skeleton className="ml-auto h-12 w-1/2" /><Skeleton className="h-12 w-3/5" /></div>
         : q.isError && !mensagens.length ? <div role="alert" className="flex flex-col items-center gap-2 py-10 text-center text-sm text-destructive">

@@ -50,7 +50,7 @@ const CRM = () => {
     { to: '/crm/agenda', label: 'Agenda R1', icon: CalendarDays },
     { to: '/crm/discador', label: 'Discador', icon: Phone },
     { to: '/crm/ligacoes', label: 'Ligações', icon: Phone },
-    ...(role === 'admin' || role === 'manager' || role === 'coordenador'
+    ...(role === 'admin' || role === 'manager' || role === 'coordenador' || role === 'sdr'
       ? [{ to: '/crm/whatsapp', label: 'WhatsApp', icon: MessageCircle }]
       : []),
     { to: '/crm/agenda-r2', label: 'Agenda R2', icon: CalendarDays },
@@ -76,6 +76,8 @@ const CRM = () => {
   if (isAgendaOnly) {
     const allowedTabs: string[] = ['/crm/agenda', '/crm/negocios', '/crm/contatos', '/crm/discador', '/crm/ligacoes']; // Agenda R1 + Negócios + Contatos + Discador + Ligações sempre liberados
     
+    if (role === 'sdr') allowedTabs.push('/crm/whatsapp'); // SDR vê só as próprias conversas espelhadas
+
     if (canViewR2) {
       allowedTabs.push('/crm/agenda-r2');
       allowedTabs.push('/crm/r2-carrinho');

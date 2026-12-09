@@ -10,12 +10,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
 import { useWaEspelhoConversas, useWaEspelhoInstancias } from '@/hooks/useWaEspelho';
 import { filtrarConversas, nomeConversa, quandoLista, rotuloVinculo, textoAguardando, ultimoEvento, type FiltrosEspelho } from '@/lib/waEspelho';
 import { ConversaEspelhoPainel } from '@/components/crm/whatsapp/ConversaEspelhoPainel';
 
 export default function WhatsAppEspelho() {
   const [params, setParams] = useSearchParams();
+  const ehSdr = useAuth().role === 'sdr'; // o banco já devolve só as conversas dela
   const instancias = useWaEspelhoInstancias();
   const conversas = useWaEspelhoConversas();
   const selecionadaId = params.get('c');
@@ -66,7 +68,7 @@ export default function WhatsAppEspelho() {
         <div className="space-y-2 border-b p-3">
           <div className="relative"><Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar conversa" placeholder="Nome, negócio ou telefone" className="pl-8" value={filtros.busca} onChange={e => mudar('q', e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-2">
-            <Select value={filtros.sdr || 'todos'} onValueChange={v => mudar('sdr', v === 'todos' ? '' : v)}><SelectTrigger aria-label="SDR"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos os SDRs</SelectItem>{sdrs.map(s => <SelectItem key={s.id} value={s.id}>{s.nome}</SelectItem>)}</SelectContent></Select>
+            {!ehSdr && <Select value={filtros.sdr || 'todos'} onValueChange={v => mudar('sdr', v === 'todos' ? '' : v)}><SelectTrigger aria-label="SDR"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos os SDRs</SelectItem>{sdrs.map(s => <SelectItem key={s.id} value={s.id}>{s.nome}</SelectItem>)}</SelectContent></Select>}
             <Select value={filtros.vinculo || 'todos'} onValueChange={v => mudar('vinculo', v === 'todos' ? '' : v)}><SelectTrigger aria-label="Vínculo"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem><SelectItem value="com">Com deal</SelectItem><SelectItem value="sem">Sem deal</SelectItem></SelectContent></Select>
           </div>
           <div className="flex items-center gap-2"><Switch id="wa-aguardando" checked={filtros.aguardando} onCheckedChange={v => mudar('aguardando', v ? '1' : '')} /><Label htmlFor="wa-aguardando" className="text-xs">Aguardando resposta</Label></div>
