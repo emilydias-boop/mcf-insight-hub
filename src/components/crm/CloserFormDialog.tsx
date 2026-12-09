@@ -81,6 +81,7 @@ export function CloserFormDialog({ open, onOpenChange, closer }: CloserFormDialo
     google_calendar_enabled: false,
     bu: 'incorporador',
     employee_id: '',
+    meeting_type: 'r1',
   });
   const [eventTypes, setEventTypes] = useState<CalendlyEventType[]>([]);
   const [loadingEventTypes, setLoadingEventTypes] = useState(false);
@@ -147,6 +148,7 @@ export function CloserFormDialog({ open, onOpenChange, closer }: CloserFormDialo
         google_calendar_enabled: closer.google_calendar_enabled || false,
         bu: closer.bu || 'incorporador',
         employee_id: closer.employee_id || '',
+        meeting_type: closer.meeting_type ?? undefined,
       });
       setSelectedUserId('');
     } else {
@@ -161,6 +163,7 @@ export function CloserFormDialog({ open, onOpenChange, closer }: CloserFormDialo
         google_calendar_enabled: false,
         bu: 'incorporador',
         employee_id: '',
+        meeting_type: 'r1',
       });
       setSelectedUserId('');
     }
