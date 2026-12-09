@@ -16,7 +16,7 @@ import { useCobradoresConsorcio } from '@/hooks/useConsorcioCobranca';
 import { useCarteiraConsorcio } from '@/hooks/useConsorcioCobrancaQuadro';
 import { podeVerCobranca, podeAtribuirCobranca, textoUrgente, diaMesTexto } from '@/lib/consorcioCobranca';
 import { csvFaltam, baixarCsv } from '@/lib/consorcioCobrancaFaltam';
-import { filtrarCarteira, colunasCarteira, linhaCsvCarteira, arquivoCarteira, seloAtraso, type CotaCarteira, type ColunaCarteira, type FiltrosCarteira } from '@/lib/consorcioCobrancaCarteira';
+import { filtrarCarteira, colunasCarteira, chaveClienteCarteira, cotasPorCliente, textoCotasCliente, linhaCsvCarteira, arquivoCarteira, seloAtraso, type CotaCarteira, type ColunaCarteira, type FiltrosCarteira } from '@/lib/consorcioCobrancaCarteira';
 import { GradeCobranca } from './CobrancaDialogs';
 
 const POR_COLUNA = 30;
@@ -56,6 +56,7 @@ function CarteiraQuadro({ gestor }: { gestor: boolean }) {
   const cotas = carteira.data?.cotas, hoje = carteira.data?.hoje;
   const grupos = useMemo(() => [...new Set((cotas || []).map(c => c.grupo).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), [cotas]);
   const dias = useMemo(() => [...new Set((cotas || []).flatMap(c => c.proximo_vencimento ? [Number(c.proximo_vencimento.slice(8, 10))] : []))].sort((a, b) => a - b), [cotas]);
+  const porCliente = useMemo(() => cotasPorCliente(cotas || []), [cotas]);
   const filtradas = useMemo(() => filtrarCarteira(cotas || [], filtros, hoje), [cotas, filtros, hoje]);
   const colunas = useMemo(() => colunasCarteira(filtradas), [filtradas]);
   const emAtraso = useMemo(() => filtradas.filter(c => c.vencidas_qtd > 0).length, [filtradas]);
@@ -92,6 +93,7 @@ function CarteiraQuadro({ gestor }: { gestor: boolean }) {
               {carteira.isLoading ? <Skeleton className="h-36" /> : col.cotas.slice(0, limite).map(c => <article key={c.card_id} className="min-w-0 rounded-md border bg-card text-card-foreground shadow-sm">
                 <Button variant="ghost" className="h-auto w-full flex-col items-start gap-1 whitespace-normal rounded-md p-3 text-left" onClick={() => setDetalhe(c)} aria-label={`Detalhes de ${c.cliente}`}>
                   <span className="w-full break-words text-sm font-semibold">{c.cliente}</span>
+                  {textoCotasCliente(porCliente.get(chaveClienteCarteira(c))) && <span className="text-xs font-medium text-muted-foreground">{textoCotasCliente(porCliente.get(chaveClienteCarteira(c)))}</span>}
                   {c.urgente && <span className="flex w-full flex-wrap items-center gap-1.5"><Badge variant="destructive">URGENTE</Badge><span className="text-xs font-medium text-destructive">{textoUrgente(c)}</span></span>}
                   {c.vencidas_qtd > 0 && <Badge variant="destructive">{seloAtraso(c.vencidas_qtd)}</Badge>}
                   <span className="text-xs text-muted-foreground">Grupo {c.grupo || '—'} / cota {c.cota || '—'}</span>

@@ -7413,6 +7413,28 @@ export type Database = {
           },
         ]
       }
+      consorcio_cobranca_responsavel_bkp_20261209: {
+        Row: {
+          atribuido_em: string | null
+          atribuido_por: string | null
+          card_id: string
+          responsavel_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atribuido_em?: string | null
+          atribuido_por?: string | null
+          card_id: string
+          responsavel_id?: string | null
+        }
+        Update: {
+          atribuido_em?: string | null
+          atribuido_por?: string | null
+          card_id?: string
+          responsavel_id?: string | null
+        }
+        Relationships: []
+      }
       consorcio_consulta_loteria: {
         Row: {
           cotas_match: number
@@ -29583,9 +29605,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      consorcio_cobranca_atribuir_cliente: {
+        Args: { p_card_id: string; p_responsavel_id: string }
+        Returns: number
+      }
       consorcio_cobranca_carteira: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      consorcio_cobranca_cliente_cotas: {
+        Args: { p_card_id: string }
+        Returns: number
       }
       consorcio_cobranca_detalhe: { Args: { p_card_id: string }; Returns: Json }
       consorcio_cobranca_etapa_calcular: {

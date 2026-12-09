@@ -15,6 +15,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useCobradoresConsorcio, useFilaConsorcio, usePlacarConsorcio, useRecuperadoConsorcio, useUrgenciaConsorcio, type AbaCobranca, type FiltrosCobranca, type CotaCobranca } from '@/hooks/useConsorcioCobranca';
 import { COBRANCA_POR_PAGINA, resultadosContato, linkWhatsApp, podeVerCobranca, podeAtribuirCobranca, responsavelPadrao, textoFaixaUrgencia, textoUrgente } from '@/lib/consorcioCobranca';
 import { formatCurrency } from '@/lib/consorcioCalculos';
+import { textoConfirmarAtribuicao } from '@/lib/consorcioCobrancaCarteira';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { GradeCobranca, ContatoCobrancaDialog, WhatsAppCobrancaDialog, dataCobranca } from './CobrancaDialogs';
 import { CobrancaConsorcioQuadro } from './CobrancaConsorcioQuadro';
 import { useQuadroConsorcio, usePlacarQuadro } from '@/hooks/useConsorcioCobrancaQuadro';
@@ -91,13 +93,32 @@ function FilaTab({ aba, userId, gestor, defaultResponsavel }: { aba: AbaCobranca
   const total = fila.data?.total || 0;
   const paginas = Math.max(1, Math.ceil(total / COBRANCA_POR_PAGINA));
   const atualizar = (key: keyof FiltrosCobranca, value: string) => setFiltros(f => ({ ...f, [key]: value }));
-  const atribuir = async (cardId: string, responsavel: string) => {
-    if (!gestor || !userId || responsavel === 'sem') return;
-    setAtribuindo(cardId);
+  const [confirmar, setConfirmar] = useState<{ cardId: string; responsavel: string; cobrador: string; cliente: string; cotas: number } | null>(null);
+  // Carteira é por cliente: o cobrador escolhido vale para todas as cotas do cliente, depois de confirmar.
+  const pedirAtribuicao = async (c: CotaCobranca, responsavel: string) => {
+    if (!gestor || !userId || responsavel === 'sem' || responsavel === c.responsavel_id) return;
+    setAtribuindo(c.card_id);
     try {
-      const { error } = await supabase.from('consorcio_cobranca_responsavel').upsert({ card_id: cardId, responsavel_id: responsavel, atribuido_por: userId }, { onConflict: 'card_id' });
-      if (error) throw error; toast.success('Responsável atribuído'); await qc.invalidateQueries({ queryKey: ['consorcio-cobranca'] });
-    } catch { toast.error('Não foi possível atribuir o responsável'); }
+      const { data, error } = await supabase.rpc('consorcio_cobranca_cliente_cotas', { p_card_id: c.card_id });
+      if (error) throw error;
+      setConfirmar({ cardId: c.card_id, responsavel, cobrador: cobradores.data?.find(p => p.id === responsavel)?.nome || 'Sem nome', cliente: c.cliente, cotas: Number(data) || 1 });
+    } catch { toast.error('Não foi possível consultar as cotas do cliente'); }
+    finally { setAtribuindo(null); }
+  };
+  const atribuir = async () => {
+    if (!confirmar || !gestor || !userId) return;
+    setAtribuindo(confirmar.cardId);
+    try {
+      const { data, error } = await supabase.rpc('consorcio_cobranca_atribuir_cliente', { p_card_id: confirmar.cardId, p_responsavel_id: confirmar.responsavel });
+      if (error) throw error;
+      const n = Number(data) || 1;
+      toast.success(n === 1 ? 'Responsável atribuído' : `Responsável atribuído às ${n} cotas do cliente`);
+      setConfirmar(null);
+      await qc.invalidateQueries({ queryKey: ['consorcio-cobranca'] });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : (e as { message?: string })?.message || '';
+      toast.error(/Cliente já está na carteira|Selecione um cobrador/.test(msg) ? msg : 'Não foi possível atribuir o responsável');
+    }
     finally { setAtribuindo(null); }
   };
   const mudarPagina = (p: number) => { setPagina(p); setExpandida(null); };
@@ -137,7 +158,7 @@ function FilaTab({ aba, userId, gestor, defaultResponsavel }: { aba: AbaCobranca
       {fila.isLoading ? Array.from({ length: 5 }, (_, i) => <TableRow key={i}><TableCell colSpan={colspan}><Skeleton className="h-12" /></TableCell></TableRow>) : fila.data?.linhas.map((c, index, linhas) => <Fragment key={c.card_id}>
         {!cancelada && !c.urgente && c.aguardando_promessa && (index === 0 || !linhas[index - 1].aguardando_promessa || !!linhas[index - 1].urgente) && <TableRow className="bg-muted/40"><TableCell colSpan={colspan} className="font-semibold">Aguardando promessa</TableCell></TableRow>}
         <TableRow><TableCell><Button variant="ghost" size="icon" title="Ver parcelas" aria-label={`Parcelas de ${c.cliente}`} aria-expanded={expandida === c.card_id} onClick={() => setExpandida(s => s === c.card_id ? null : c.card_id)}><ChevronDown className={`h-4 w-4 ${expandida === c.card_id ? '' : '-rotate-90'}`} /></Button></TableCell><TableCell className="min-w-44 max-w-64 whitespace-normal"><p className="font-medium">{c.cliente}</p><p className="text-xs text-muted-foreground">{c.telefone || '—'}</p>{!cancelada && c.urgente && <p className="mt-1 flex flex-wrap items-center gap-1.5"><Badge variant="destructive">URGENTE</Badge><span className="text-xs font-medium text-destructive">{textoUrgente(c)}</span></p>}</TableCell><TableCell className="whitespace-nowrap">{c.grupo} / {c.cota}</TableCell><TableCell className="min-w-36 whitespace-normal">{c.vendedor || '—'}</TableCell>
-        {cancelada ? <><TableCell className="whitespace-nowrap">{c.cancelado_em ? new Date(c.cancelado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—'}</TableCell><TableCell className="whitespace-nowrap">{c.pagas_qtd} · {formatCurrency(Number(c.pagas_valor))}</TableCell><TableCell className="whitespace-nowrap text-destructive">{c.mcf_pagas_qtd} · {formatCurrency(Number(c.mcf_pagas_valor))}</TableCell><VencidasCancelamentoCell cota={c} /><TableCell className="whitespace-nowrap">{formatCurrency(Number(c.valor_credito))}</TableCell><TableCell className="min-w-48 max-w-72 whitespace-normal break-words">{c.motivo || '—'}</TableCell></> : <><TableCell className="min-w-48">{gestor ? <Select value={c.responsavel_id || 'sem'} disabled={atribuindo === c.card_id || cobradores.isLoading || cobradores.isError} onValueChange={v => atribuir(c.card_id, v)}><SelectTrigger aria-label={`Responsável por ${c.cliente}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="sem" disabled>Sem responsável</SelectItem>{(cobradores.data || []).map(p => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent></Select> : c.responsavel || 'Sem responsável'}</TableCell><TableCell className="whitespace-nowrap text-destructive">{c.vencidas_qtd} · {formatCurrency(Number(c.vencidas_valor))}</TableCell><TableCell className="whitespace-nowrap">{c.dias_atraso} dias</TableCell><TableCell className="whitespace-nowrap">{c.ultima_paga ? <>#{c.ultima_paga}<p className="text-xs text-muted-foreground">{dataCobranca(c.ultima_data_paga)}</p></> : 'Nenhuma'}</TableCell></>}
+        {cancelada ? <><TableCell className="whitespace-nowrap">{c.cancelado_em ? new Date(c.cancelado_em).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—'}</TableCell><TableCell className="whitespace-nowrap">{c.pagas_qtd} · {formatCurrency(Number(c.pagas_valor))}</TableCell><TableCell className="whitespace-nowrap text-destructive">{c.mcf_pagas_qtd} · {formatCurrency(Number(c.mcf_pagas_valor))}</TableCell><VencidasCancelamentoCell cota={c} /><TableCell className="whitespace-nowrap">{formatCurrency(Number(c.valor_credito))}</TableCell><TableCell className="min-w-48 max-w-72 whitespace-normal break-words">{c.motivo || '—'}</TableCell></> : <><TableCell className="min-w-48">{gestor ? <Select value={c.responsavel_id || 'sem'} disabled={atribuindo === c.card_id || cobradores.isLoading || cobradores.isError} onValueChange={v => pedirAtribuicao(c, v)}><SelectTrigger aria-label={`Responsável por ${c.cliente}`}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="sem" disabled>Sem responsável</SelectItem>{(cobradores.data || []).map(p => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent></Select> : c.responsavel || 'Sem responsável'}</TableCell><TableCell className="whitespace-nowrap text-destructive">{c.vencidas_qtd} · {formatCurrency(Number(c.vencidas_valor))}</TableCell><TableCell className="whitespace-nowrap">{c.dias_atraso} dias</TableCell><TableCell className="whitespace-nowrap">{c.ultima_paga ? <>#{c.ultima_paga}<p className="text-xs text-muted-foreground">{dataCobranca(c.ultima_data_paga)}</p></> : 'Nenhuma'}</TableCell></>}
         <TableCell className="min-w-48 whitespace-normal">{c.ultimo_contato_em ? <><p className="text-xs">{new Date(c.ultimo_contato_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</p><p>{c.ultimo_contato_por}</p><p className="text-xs text-muted-foreground">{c.ultimo_resultado ? resultadosContato[c.ultimo_resultado] : '—'}</p></> : 'Sem contato'}</TableCell>
         {!cancelada && <TableCell className="min-w-36"><p>{dataCobranca(c.proxima_acao_em)}</p>{c.aguardando_promessa && <><Badge variant="secondary" className="my-1">Promessa</Badge><p className="text-xs text-muted-foreground">{dataCobranca(c.data_promessa)}</p></>}</TableCell>}
         <TableCell><div className="flex gap-1"><Button variant="outline" size="icon" title="WhatsApp" aria-label={`WhatsApp de ${c.cliente}`} disabled={!linkWhatsApp(c.telefone, 'a')} onClick={() => setWhatsapp(c)}><MessageCircle className="h-4 w-4" /></Button><Button variant="outline" size="icon" title="Registrar contato" aria-label={`Registrar contato de ${c.cliente}`} onClick={() => setContato(c)}><PhoneCall className="h-4 w-4" /></Button></div></TableCell></TableRow>
@@ -149,5 +170,9 @@ function FilaTab({ aba, userId, gestor, defaultResponsavel }: { aba: AbaCobranca
     </>}
     {contato && <ContatoCobrancaDialog cota={contato} cancelada={cancelada} fechar={() => setContato(null)} />}
     {whatsapp && <WhatsAppCobrancaDialog cota={whatsapp} cancelada={cancelada} fechar={() => setWhatsapp(null)} />}
+    <AlertDialog open={!!confirmar} onOpenChange={v => { if (!v && !atribuindo) setConfirmar(null); }}><AlertDialogContent>
+      <AlertDialogHeader><AlertDialogTitle className="break-words">Atribuir {confirmar?.cliente}</AlertDialogTitle><AlertDialogDescription>{confirmar ? textoConfirmarAtribuicao(confirmar.cotas, confirmar.cobrador) : ''}</AlertDialogDescription></AlertDialogHeader>
+      <AlertDialogFooter><AlertDialogCancel disabled={!!atribuindo}>Cancelar</AlertDialogCancel><Button disabled={!!atribuindo} onClick={atribuir}>{atribuindo ? 'Atribuindo…' : 'Confirmar'}</Button></AlertDialogFooter>
+    </AlertDialogContent></AlertDialog>
   </div>;
 }

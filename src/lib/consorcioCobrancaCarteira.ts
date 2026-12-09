@@ -25,6 +25,22 @@ export const nomeColunaCarteira = (id: ColunaCarteiraId) =>
 export const seloAtraso = (n: number) => `em atraso: ${n} ${n === 1 ? 'parcela' : 'parcelas'}`;
 const digitos = (v: string | null | undefined) => (v || '').replace(/\D/g, '');
 
+/** Carteira é por cliente: CPF/CNPJ só dígitos; sem documento, nome sem acento em minúsculas; "Sem nome" vale só a própria cota. Mesma chave do banco. */
+export function chaveClienteCarteira(c: Pick<CotaCarteira, 'card_id' | 'cliente' | 'documento'>): string {
+  const doc = digitos(c.documento);
+  if (doc) return `d:${doc}`;
+  const nome = (c.cliente || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  return !nome || nome === 'sem nome' ? `c:${c.card_id}` : `n:${nome}`;
+}
+export function cotasPorCliente(cotas: CotaCarteira[]): Map<string, number> {
+  const mapa = new Map<string, number>();
+  for (const c of cotas) { const k = chaveClienteCarteira(c); mapa.set(k, (mapa.get(k) || 0) + 1); }
+  return mapa;
+}
+export const textoCotasCliente = (n: number | undefined) => n && n > 1 ? `cliente com ${n} cotas` : null;
+export const textoConfirmarAtribuicao = (n: number, cobrador: string) =>
+  n === 1 ? `Este cliente tem 1 cota. Ela passará para ${cobrador}.` : `Este cliente tem ${n} cotas. Todas passarão para ${cobrador}.`;
+
 const domingoDaSemana = (hoje: string) => {
   const data = new Date(`${hoje}T00:00:00Z`);
   data.setUTCDate(data.getUTCDate() + (7 - data.getUTCDay()) % 7);
