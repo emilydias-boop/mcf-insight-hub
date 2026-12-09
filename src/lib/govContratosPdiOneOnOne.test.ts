@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
 
 const MIGRACAO = process.env.MIGRACAO_TESTE || new URL('../../supabase/migrations/20261209203404_4cfbd4c7-1f20-4f9f-ab34-d6e714575283.sql', import.meta.url);
+const MIGRACAO_DISTRATO = process.env.MIGRACAO_DISTRATO || new URL('../../supabase/migrations/20261209221403_bf62a1e3-b381-4960-9998-343fc885b94c.sql', import.meta.url);
 const db = new PGlite({ extensions: { unaccent } });
 const u = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const rh = u(1), gestorU = u(2), bruno = u(3), cleiton = u(4), rodrigoU = u(5), outro = u(6);
@@ -191,4 +192,24 @@ await nega(bruno, 'SELECT gov_one_on_one_aderencia(NULL)', [], /Somente RH/);
 // Funções internas não ficam expostas a usuários logados.
 await nega(bruno, 'SELECT gov_private.contratos_vincular_core()', [], /permission denied/);
 await nega(bruno, `SELECT gov_private.one_on_one_abrir('2026-12', true)`, [], /permission denied/);
+// 8. Desligados com distrato (segunda migração). Demissão vazia recebe a rescisão mesmo com cadastro ativo; o status nunca muda sozinho.
+await db.exec(readFileSync(MIGRACAO_DISTRATO, 'utf8'));
+assert.equal((await st(eAlex)).status, 'pendente'); // tinha competência aberta antes da regra
+await q('SELECT gov_private.contratos_aplicar_datas(NULL)');
+assert.equal((await emp(eAlex)).dem, '2026-05-25'); assert.equal((await emp(eAlex)).status, 'ativo');
+// Quem tem distrato sai do 1:1 mensal: a competência pendente é retirada, não é recriada e ninguém é avisado.
+const avisosAntes = (await q<any>('SELECT count(*)::int n FROM alertas'))[0].n;
+assert.equal((await q<any>('SELECT gov_private.one_on_one_abrir($1,true) r', [mes]))[0].r.criadas, 0);
+assert.equal(await st(eAlex), undefined);
+assert.equal((await q<any>('SELECT count(*)::int n FROM alertas'))[0].n, avisosAntes);
+assert.equal((await st(eBruno)).status, 'concluido'); // os demais ficam como estavam
+// PDI automático continua sem alcançar quem tem distrato.
+await como(rh, 'SELECT gov_pdi_gerar()'); assert.equal((await pdis(eAlex)).length, 0);
+// Conferência: quem só tem distrato não leva a falta do contrato original como alerta; o cadastro ativo continua sinalizado.
+const conf2 = (await como<{ r: any[] }>(rh, 'SELECT gov_contratos_conferencia() r'))[0].r;
+const c2 = (chave: string) => conf2.find(x => x.pessoa_chave === chave);
+assert.equal(c2('andre dos santos duarte').so_distrato, true); assert.deepEqual(c2('andre dos santos duarte').alertas, []);
+assert.equal(c2('alexsandro dias dos santos').so_distrato, false);
+assert.ok(c2('alexsandro dias dos santos').alertas.includes('Distrato assinado, mas o cadastro está ativo.'));
+assert.ok(c2('mayara souza bernasconi').alertas.some((a: string) => a.includes('cláusula 6.1')));
 console.log('ok — contratos PJ, admissão, PDI por função e 1:1 mensal');

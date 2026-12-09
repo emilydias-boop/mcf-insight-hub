@@ -11,11 +11,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertTriangle, ChevronDown, ChevronRight, Download, FileText, Link2, Loader2, Paperclip, Upload, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { STATUS_CONTRATUAL, VINCULO, brl, caminhoContrato, csvContratos, dataBR, filtrarPessoas, funcaoRotulo, planejarImportacao, temPendencia, type FiltroContratos, type PessoaContrato } from '@/lib/govRh';
+import { VINCULO, distratoComCadastroAtivo, semCadastro, statusContratualRotulo, vinculoPendente, brl, caminhoContrato, csvContratos, dataBR, filtrarPessoas, funcaoRotulo, planejarImportacao, temPendencia, type FiltroContratos, type PessoaContrato } from '@/lib/govRh';
 
 const BUCKET = 'user-files';
 const TIPO = { contrato_v1: 'Contrato (modelo antigo)', contrato_v2: 'Contrato (modelo novo)', distrato: 'Distrato' } as Record<string, string>;
-const FILTROS: [FiltroContratos, string][] = [['todos', 'Todos'], ['ativos', 'Ativos'], ['ex', 'Ex-parceiros'], ['pendencias', 'Pendências']];
+const FILTROS: [FiltroContratos, string][] = [['todos', 'Todos'], ['ativos', 'Ativos'], ['ex', 'Ex-parceiros'], ['desligados', 'Desligados (distrato)'], ['pendencias', 'Pendências']];
 type Arquivo = { nome: string; blob: Blob };
 type Resumo = { anexados: string[]; jaExistentes: string[]; semRegistro: string[]; falhas: string[] };
 
@@ -121,7 +121,7 @@ export default function ContratosPJ() {
     const a = document.createElement('a'); a.href = url; a.download = 'contratos-pj-conferencia.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const totais = { pessoas: pessoas.length, pendentes: pessoas.filter(p => p.vinculo_status !== 'vinculado').length, divergentes: pessoas.filter(p => p.admissao_divergente).length,
+  const totais = { pessoas: pessoas.length, pendentes: pessoas.filter(vinculoPendente).length, divergentes: pessoas.filter(p => p.admissao_divergente).length,
     pdfs: pessoas.reduce((s, p) => s + p.anexados, 0), total: pessoas.reduce((s, p) => s + p.total, 0) };
 
   return (
@@ -187,6 +187,8 @@ export default function ContratosPJ() {
             <TableBody>
               {lista.map(p => {
                 const exp = aberto === p.pessoa_chave;
+                const semCad = semCadastro(p);
+                const distrato = p.contratos.find(c => c.tipo === 'distrato');
                 return (
                   <Fragment key={p.pessoa_chave}>
                     <TableRow className={temPendencia(p) ? 'bg-amber-500/5' : undefined}>
@@ -197,12 +199,22 @@ export default function ContratosPJ() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col items-start gap-1">
-                          <Badge variant={p.vinculo_status === 'vinculado' ? 'secondary' : 'destructive'}>{VINCULO[p.vinculo_status]}</Badge>
-                          <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => { setVincular(p); setEscolhido(p.employee_id ?? ''); }}><Link2 className="mr-1 h-3 w-3" />{p.vinculo_status === 'pendente' ? 'Vincular' : p.vinculo_status === 'divergente' ? 'Confirmar ou trocar' : 'Revincular'}</Button>
+                          <Badge variant={p.vinculo_status === 'vinculado' || semCad ? 'secondary' : 'destructive'}>{semCad ? 'Sem cadastro' : VINCULO[p.vinculo_status]}</Badge>
+                          <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => { setVincular(p); setEscolhido(p.employee_id ?? ''); }}><Link2 className="mr-1 h-3 w-3" />{semCad ? 'Vincular depois' : p.vinculo_status === 'pendente' ? 'Vincular' : p.vinculo_status === 'divergente' ? 'Confirmar ou trocar' : 'Revincular'}</Button>
                         </div>
                       </TableCell>
-                      <TableCell><Badge variant="outline">{STATUS_CONTRATUAL[p.status_contratual]}</Badge>{p.rescisao_em && <p className="mt-1 text-xs text-muted-foreground">Rescisão: {dataBR(p.rescisao_em)}</p>}</TableCell>
-                      <TableCell className="min-w-[170px]"><p>{funcaoRotulo(p)}</p><p className="text-xs text-muted-foreground">{p.nivel_atual ?? '—'}</p></TableCell>
+                      <TableCell className="min-w-[190px]">
+                        <Badge variant="outline">{statusContratualRotulo(p)}</Badge>
+                        {p.rescisao_em && <p className="mt-1 text-xs text-muted-foreground">Rescisão: {dataBR(p.rescisao_em)}</p>}
+                        {distrato && (distrato.storage_path
+                          ? <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => abrirPdf(distrato.storage_path!)}><FileText className="mr-1 h-3 w-3" />Abrir distrato (PDF)</Button>
+                          : <p className="text-xs text-amber-600 dark:text-amber-400">PDF do distrato não anexado</p>)}
+                      </TableCell>
+                      <TableCell className="min-w-[170px]">
+                        {p.so_distrato
+                          ? <><p>Distrato (documento principal)</p><p className="text-xs text-muted-foreground">Contrato original não consta no pacote.</p></>
+                          : <><p>{funcaoRotulo(p)}</p><p className="text-xs text-muted-foreground">{p.nivel_atual ?? '—'}</p></>}
+                      </TableCell>
                       <TableCell className="min-w-[170px]">
                         <p>{dataBR(p.admissao_sugerida)} × <span className={p.admissao_divergente ? 'font-semibold text-destructive' : undefined}>{dataBR(p.admissao_cadastrada)}</span></p>
                         {p.admissao_divergente && p.employee_id && p.vinculo_status === 'vinculado' && (
@@ -214,6 +226,7 @@ export default function ContratosPJ() {
                       <TableCell className={p.anexados < p.total ? 'font-semibold text-amber-600 dark:text-amber-400' : undefined}>{p.anexados}/{p.total}</TableCell>
                       <TableCell className="min-w-[220px]">
                         {p.alertas.length === 0 ? <span className="text-muted-foreground">—</span> : <ul className="space-y-1 text-xs">{p.alertas.map(a => <li key={a} className="flex gap-1"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" />{a}</li>)}</ul>}
+                        {distratoComCadastroAtivo(p) && <Button asChild size="sm" variant="outline" className="mt-1 h-7 text-xs"><Link to="/rh/desligamentos">Abrir desligamento</Link></Button>}
                       </TableCell>
                     </TableRow>
                     {exp && (

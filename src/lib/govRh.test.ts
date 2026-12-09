@@ -1,6 +1,6 @@
 // Rode com: bun src/lib/govRh.test.ts
 import { strict as assert } from 'node:assert';
-import { planejarImportacao, caminhoContrato, aderenciaPor, filtrarPessoas, competenciaRotulo, csvContratos, type PessoaContrato } from './govRh';
+import { planejarImportacao, caminhoContrato, aderenciaPor, filtrarPessoas, competenciaRotulo, csvContratos, statusContratualRotulo, temPendencia, distratoComCadastroAtivo, type PessoaContrato } from './govRh';
 
 const contratos = [
   { id: 'a', arquivo: 'Caroline Aparecida Teixeira Corrêa Panhan - SDR Nivel 02 - 2026-05-14.pdf', storage_path: null },
@@ -36,4 +36,12 @@ assert.deepEqual(filtrarPessoas(ps, 'ativos').map(x => x.nome), ['Ok', 'Pend', '
 assert.deepEqual(filtrarPessoas(ps, 'ex').map(x => x.nome), ['Ex']);
 assert.deepEqual(filtrarPessoas(ps, 'pendencias').map(x => x.nome), ['Pend', 'SemPdf', 'Div']);
 assert.equal(csvContratos(ps).split('\r\n').length, 6);
+// Desligados com distrato: com cadastro → "Desligado — distrato assinado"; sem cadastro → ex-parceiro, fora das pendências de vínculo.
+const semCad = pessoa({ nome: 'SemCad', employee_id: null, vinculo_status: 'pendente', status_contratual: 'distrato', rescisao_em: '2026-05-19', cadastro_status: null });
+const deslig = pessoa({ nome: 'Deslig', status_contratual: 'distrato', rescisao_em: '2026-09-04', cadastro_status: 'ativo' });
+assert.equal(statusContratualRotulo(semCad), 'Ex-parceiro (sem cadastro)'); assert.equal(temPendencia(semCad), false);
+assert.equal(statusContratualRotulo(deslig), 'Desligado — distrato assinado'); assert.equal(distratoComCadastroAtivo(deslig), true);
+assert.equal(temPendencia(pessoa({ employee_id: null, vinculo_status: 'pendente' })), true); // sem distrato, vínculo pendente continua pendência
+assert.equal(temPendencia(pessoa({ vinculo_status: 'divergente', status_contratual: 'distrato' })), true); // cadastro encontrado, mas ainda a confirmar
+assert.deepEqual(filtrarPessoas([...ps, semCad, deslig], 'desligados').map(x => x.nome), ['SemCad', 'Deslig']);
 console.log('ok — regras de tela do RH');

@@ -43,22 +43,28 @@ export interface PessoaContrato {
   documento_atual: string | null; funcao_atual: string | null; bu_atual: string | null; etapa_atual: string | null; nivel_atual: string | null;
   admissao_sugerida: string | null; admissao_fonte: string | null; admissao_cadastrada: string | null; admissao_divergente: boolean;
   demissao_cadastrada: string | null; rescisao_em: string | null; cadastro_status: string | null;
-  total: number; anexados: number; alertas: string[];
+  total: number; anexados: number; alertas: string[]; so_distrato?: boolean;
   contratos: (ContratoArquivo & { documento: string; tipo: string; assinado_em: string; inicio_vigencia: string | null; rescisao_em: string | null;
     nivel_politica: string | null; remuneracao_fixa: number | null; remuneracao_variavel: string | null; funcao: string | null; bu: string | null; substituicao: boolean; observacao: string | null })[];
 }
 export const STATUS_CONTRATUAL = { ativo: 'Ativo', ex_parceiro: 'Ex-parceiro', distrato: 'Distrato' } as const;
 export const VINCULO = { vinculado: 'Vinculado', pendente: 'Pendente', divergente: 'A confirmar' } as const;
-export const temPendencia = (p: PessoaContrato) => p.vinculo_status !== 'vinculado' || p.admissao_divergente || p.anexados < p.total || p.alertas.length > 0;
-export type FiltroContratos = 'todos' | 'ativos' | 'ex' | 'pendencias';
+/** Pessoa com distrato e sem cadastro: fica guardada como ex-parceiro, sem contar como pendência de vínculo. */
+export const semCadastro = (p: Pick<PessoaContrato, 'status_contratual' | 'employee_id'>) => p.status_contratual === 'distrato' && !p.employee_id;
+export const vinculoPendente = (p: PessoaContrato) => p.vinculo_status !== 'vinculado' && !semCadastro(p);
+export const distratoComCadastroAtivo = (p: PessoaContrato) => p.status_contratual === 'distrato' && p.cadastro_status === 'ativo';
+export const statusContratualRotulo = (p: Pick<PessoaContrato, 'status_contratual' | 'employee_id'>) =>
+  p.status_contratual !== 'distrato' ? STATUS_CONTRATUAL[p.status_contratual] : semCadastro(p) ? 'Ex-parceiro (sem cadastro)' : 'Desligado — distrato assinado';
+export const temPendencia = (p: PessoaContrato) => vinculoPendente(p) || p.admissao_divergente || p.anexados < p.total || p.alertas.length > 0;
+export type FiltroContratos = 'todos' | 'ativos' | 'ex' | 'desligados' | 'pendencias';
 export const filtrarPessoas = (ps: PessoaContrato[], f: FiltroContratos) =>
-  ps.filter(p => f === 'todos' || (f === 'ativos' && p.status_contratual === 'ativo') || (f === 'ex' && p.status_contratual !== 'ativo') || (f === 'pendencias' && temPendencia(p)));
+  ps.filter(p => f === 'todos' || (f === 'ativos' && p.status_contratual === 'ativo') || (f === 'ex' && p.status_contratual !== 'ativo') || (f === 'desligados' && p.rescisao_em != null) || (f === 'pendencias' && temPendencia(p)));
 export const funcaoRotulo = (p: Pick<PessoaContrato, 'funcao_atual' | 'bu_atual'>) => p.funcao_atual ? [p.funcao_atual, p.bu_atual && `BU ${p.bu_atual}`].filter(Boolean).join(' · ') : '—';
 
 const celula = (v: unknown) => { const s = String(v ?? ''); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export function csvContratos(ps: PessoaContrato[]) {
   const cab = ['Colaborador', 'Nome no contrato', 'Vínculo', 'Status contratual', 'Função atual', 'Nível', 'Documento atual', 'Admissão sugerida', 'Admissão cadastrada', 'Divergente', 'Rescisão', 'PDFs anexados', 'PDFs total', 'Alertas'];
-  const linhas = ps.map(p => [p.nome.trim(), p.parceiro_nome, VINCULO[p.vinculo_status], STATUS_CONTRATUAL[p.status_contratual], funcaoRotulo(p), p.nivel_atual, p.documento_atual,
+  const linhas = ps.map(p => [p.nome.trim(), p.parceiro_nome, semCadastro(p) ? 'Sem cadastro' : VINCULO[p.vinculo_status], statusContratualRotulo(p), funcaoRotulo(p), p.nivel_atual, p.documento_atual,
     dataBR(p.admissao_sugerida), dataBR(p.admissao_cadastrada), p.admissao_divergente ? 'sim' : 'não', dataBR(p.rescisao_em), p.anexados, p.total, p.alertas.join(' | ')]);
   return '\uFEFF' + [cab, ...linhas].map(l => l.map(celula).join(';')).join('\r\n');
 }
