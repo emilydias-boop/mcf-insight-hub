@@ -26040,6 +26040,39 @@ export type Database = {
           },
         ]
       }
+      wa_espelho_acks_pendentes: {
+        Row: {
+          criado_em: string
+          instancia_id: string
+          provider_message_id: string
+          quando: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          instancia_id: string
+          provider_message_id: string
+          quando: string
+          status: string
+        }
+        Update: {
+          criado_em?: string
+          instancia_id?: string
+          provider_message_id?: string
+          quando?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_acks_pendentes_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wa_espelho_conversas: {
         Row: {
           aguardando_resposta_desde: string | null
@@ -33595,6 +33628,22 @@ export type Database = {
           p_phone: string
         }
         Returns: string
+      }
+      wa_espelho_resumo_deals: {
+        Args: { _deal_ids: string[] }
+        Returns: {
+          aguardando_desde: string
+          conversas: number
+          deal_id: string
+          incerto: boolean
+          nao_lida_desde: string
+          nao_lidas: number
+          ultima_direcao: string
+          ultima_ligacao_em: string
+          ultima_msg_em: string
+          ultima_msg_in_em: string
+          ultima_msg_out_em: string
+        }[]
       }
       wa_espelho_revincular: { Args: { p_lote?: number }; Returns: number }
       wa_espelho_sdr_elegivel: { Args: { p_profile: string }; Returns: boolean }
