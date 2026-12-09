@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { unaccent } from '@electric-sql/pglite/contrib/unaccent';
 
-const MIGRACAO = process.env.MIGRACAO_TESTE || new URL('../../supabase/migrations/MIGRACAO_RH.sql', import.meta.url);
+const MIGRACAO = process.env.MIGRACAO_TESTE || new URL('../../supabase/migrations/20261209203404_4cfbd4c7-1f20-4f9f-ab34-d6e714575283.sql', import.meta.url);
 const db = new PGlite({ extensions: { unaccent } });
 const u = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const rh = u(1), gestorU = u(2), bruno = u(3), cleiton = u(4), rodrigoU = u(5), outro = u(6);
