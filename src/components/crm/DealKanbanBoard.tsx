@@ -18,6 +18,7 @@ import { StageSelectionControls } from './StageSelectionControls';
 import { StageSortDropdown, SortOption } from './StageSortDropdown';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBatchDealActivitySummary, ActivitySummary } from '@/hooks/useDealActivitySummary';
+import { useWaResumoDeals } from '@/hooks/useWaResumoDeals';
 import { SalesChannel } from '@/hooks/useBulkA010Check';
 import { Inbox, ChevronDown, ClipboardCopy, Phone, Mail, Table2, Settings2 } from 'lucide-react';
 import {
@@ -184,6 +185,8 @@ export const DealKanbanBoard = ({
     return map;
   }, [deals]);
   const { data: activitySummaries } = useBatchDealActivitySummary(dealIds, stageIdsMap);
+  // Selos do WhatsApp espelhado (somente leitura) — uma consulta para o board inteiro.
+  const { data: waResumos } = useWaResumoDeals(dealIds);
 
   // Total já comprado (líquido, todas as BUs) — UMA chamada em lote para o board inteiro.
   const boardEmails = useMemo(
@@ -499,6 +502,7 @@ export const DealKanbanBoard = ({
                                       provided={provided}
                                       onClick={() => handleDealClick(deal.id)}
                                       activitySummary={activitySummaries?.get(deal.id.toLowerCase().trim())}
+                                      waResumo={waResumos?.get(deal.id.toLowerCase().trim())}
                                       selectionMode={selectionEnabled}
                                       isSelected={selectedDealIds.has(deal.id)}
                                       onSelect={onSelectionChange}

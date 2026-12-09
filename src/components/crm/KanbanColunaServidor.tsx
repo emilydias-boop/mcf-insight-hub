@@ -33,6 +33,7 @@ import { StageSortDropdown, SortOption } from './StageSortDropdown';
 import { buildCopyLeadData, CopyLeadData } from './CopyLeadsFormatDialog';
 import { useKanbanColuna, buscarKanbanLista, resumoDoDeal } from '@/hooks/useKanbanServidor';
 import { useTotaisPorCliente, normalizarEmail } from '@/hooks/useTotaisPorCliente';
+import { useWaResumoDeals } from '@/hooks/useWaResumoDeals';
 
 /**
  * Uma coluna do kanban no modo servidor: o número vem do banco (kanban_contagem),
@@ -90,6 +91,10 @@ export const KanbanColunaServidor = ({
   });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const deals = useMemo(() => coluna.deals, [coluna.data]);
+
+  // Selos do WhatsApp espelhado (somente leitura) — uma consulta por coluna, com os cards carregados.
+  const waDealIds = useMemo(() => deals.map((d: any) => d.id as string), [deals]);
+  const { data: waResumos } = useWaResumoDeals(waDealIds);
 
   useEffect(() => {
     if (deals.length > 0) onDealsCarregados(deals);
@@ -360,6 +365,7 @@ export const KanbanColunaServidor = ({
                             provided={dragProvided}
                             onClick={() => onDealClick(deal.id)}
                             activitySummary={resumoDoDeal(deal)}
+                            waResumo={waResumos?.get(String(deal.id).toLowerCase().trim())}
                             selectionMode={selectionEnabled}
                             isSelected={selectedDealIds.has(deal.id)}
                             onSelect={onSelectionChange}

@@ -36,6 +36,8 @@ import { OwnerChangeDialog } from "./OwnerChangeDialog";
 import { useMyContactsCapabilities } from "@/hooks/useMyContactsCapabilities";
 import { SalesChannel, detectSalesChannel } from "@/hooks/useBulkA010Check";
 import { cn } from "@/lib/utils";
+import { WaPontoNovas, WaResumoSelos } from "./WaResumoSelos";
+import type { WaResumoDeal } from "@/lib/waResumoDeals";
 import { LeadTemperatureDot, type LeadTemperature } from "./LeadTemperatureSelector";
 import { AnamneseExternaButton, getAnamneseV2 } from "./AnamneseExternaButton";
 import { isPosVendaDeal, precisaVerificarHarvey } from "@/lib/posVenda";
@@ -98,6 +100,8 @@ interface DealKanbanCardProps {
   canalEntradaCor?: string | null;
   outsideInfo?: { isOutside: boolean; productName: string | null };
   totaisCliente?: TotaisCliente | null;
+  /** Resumo do WhatsApp espelhado (somente leitura); sem ele o card não mostra selos. */
+  waResumo?: WaResumoDeal | null;
 }
 
 export const DealKanbanCard = ({ 
@@ -114,6 +118,7 @@ export const DealKanbanCard = ({
   canalEntradaCor,
   outsideInfo,
   totaisCliente,
+  waResumo,
 }: DealKanbanCardProps) => {
   const { makeCall, isTestPipeline, deviceStatus, initializeDevice } = useTwilio();
   const { data: dialer } = useDialerEngine();
@@ -444,6 +449,7 @@ export const DealKanbanCard = ({
       )}
       onClick={onClick}
     >
+      <WaPontoNovas resumo={waResumo} />
       {/* Ações rápidas */}
       <div className="absolute right-2 top-2 z-10 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
         <button
@@ -606,6 +612,8 @@ export const DealKanbanCard = ({
             ))}
           </div>
         )}
+
+        <WaResumoSelos resumo={waResumo} />
 
         {/* Rodapé */}
         <div className="flex items-center gap-2 text-xs border-t border-border/50 pt-2">
