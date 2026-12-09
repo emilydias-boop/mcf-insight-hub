@@ -25958,6 +25958,830 @@ export type Database = {
           },
         ]
       }
+      wa_espelho_acessos: {
+        Row: {
+          acao: string
+          acessado_em: string
+          conversa_id: string | null
+          deal_id: string | null
+          detalhes: NonNullable<Json>
+          id: number
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          acessado_em?: string
+          conversa_id?: string | null
+          deal_id?: string | null
+          detalhes?: NonNullable<Json>
+          id?: never
+          profile_id: string
+        }
+        Update: {
+          acao?: string
+          acessado_em?: string
+          conversa_id?: string | null
+          deal_id?: string | null
+          detalhes?: NonNullable<Json>
+          id?: never
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_acessos_conversa_id_fkey"
+            columns: ["conversa_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_conversas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_acessos_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_acessos_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_acessos_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      wa_espelho_conversas: {
+        Row: {
+          aguardando_resposta_desde: string | null
+          contact_id: string | null
+          created_at: string
+          deal_id: string | null
+          id: string
+          instancia_id: string
+          lid: string | null
+          nome_contato: string | null
+          owner_profile_id: string | null
+          phone_digits: string | null
+          phone_e164: string | null
+          phone_key: string | null
+          primeira_msg_em: string | null
+          remote_jid: string
+          total_in: number
+          total_out: number
+          ultima_direcao: string | null
+          ultima_msg_em: string | null
+          ultima_msg_in_em: string | null
+          ultima_msg_out_em: string | null
+          updated_at: string
+          vinculo_em: string | null
+          vinculo_metodo: string
+          vinculo_por: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aguardando_resposta_desde?: string | null
+          contact_id?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          instancia_id: string
+          lid?: string | null
+          nome_contato?: string | null
+          owner_profile_id?: string | null
+          phone_digits?: string | null
+          phone_e164?: string | null
+          phone_key?: string | null
+          primeira_msg_em?: string | null
+          remote_jid: string
+          total_in?: number
+          total_out?: number
+          ultima_direcao?: string | null
+          ultima_msg_em?: string | null
+          ultima_msg_in_em?: string | null
+          ultima_msg_out_em?: string | null
+          updated_at?: string
+          vinculo_em?: string | null
+          vinculo_metodo?: string
+          vinculo_por?: string | null
+        }
+        Update: {
+          aguardando_resposta_desde?: string | null
+          contact_id?: string | null
+          created_at?: string
+          deal_id?: string | null
+          id?: string
+          instancia_id?: string
+          lid?: string | null
+          nome_contato?: string | null
+          owner_profile_id?: string | null
+          phone_digits?: string | null
+          phone_e164?: string | null
+          phone_key?: string | null
+          primeira_msg_em?: string | null
+          remote_jid?: string
+          total_in?: number
+          total_out?: number
+          ultima_direcao?: string | null
+          ultima_msg_em?: string | null
+          ultima_msg_in_em?: string | null
+          ultima_msg_out_em?: string | null
+          updated_at?: string
+          vinculo_em?: string | null
+          vinculo_metodo?: string
+          vinculo_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_conversas_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "crm_contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_conversas_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_conversas_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_conversas_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_conversas_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_conversas_vinculo_por_fkey"
+            columns: ["vinculo_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_conversas_vinculo_por_fkey"
+            columns: ["vinculo_por"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      wa_espelho_eventos_brutos: {
+        Row: {
+          descartado_motivo: string | null
+          erro: string | null
+          id: number
+          instancia_id: string | null
+          payload: NonNullable<Json>
+          processado_em: string | null
+          provider: string
+          provider_instance_id: string | null
+          recebido_em: string
+          tentativas: number
+          tipo_evento: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          descartado_motivo?: string | null
+          erro?: string | null
+          id?: never
+          instancia_id?: string | null
+          payload: NonNullable<Json>
+          processado_em?: string | null
+          provider?: string
+          provider_instance_id?: string | null
+          recebido_em?: string
+          tentativas?: number
+          tipo_evento?: string | null
+        }
+        Update: {
+          descartado_motivo?: string | null
+          erro?: string | null
+          id?: never
+          instancia_id?: string | null
+          payload?: NonNullable<Json>
+          processado_em?: string | null
+          provider?: string
+          provider_instance_id?: string | null
+          recebido_em?: string
+          tentativas?: number
+          tipo_evento?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_eventos_brutos_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wa_espelho_instancias: {
+        Row: {
+          aparelho_original: string | null
+          ativo: boolean
+          aviso: string | null
+          aviso_detalhe: string | null
+          aviso_em: string | null
+          aviso_resolvido_em: string | null
+          conectada_em: string | null
+          config_auditada: Json | null
+          config_auditada_em: string | null
+          created_at: string
+          criada_por: string | null
+          desconectada_desde: string | null
+          id: string
+          is_business: boolean | null
+          last_event_at: string | null
+          last_status_check_at: string | null
+          nome: string | null
+          phone_e164: string | null
+          phone_esperado_e164: string
+          primeira_conexao_em: string | null
+          provider: string
+          provider_instance_id: string
+          smartphone_conectado: boolean | null
+          status: string
+          status_detalhe: string | null
+          termo_aceito_em: string | null
+          termo_aceito_por: string | null
+          termo_registrado_por: string | null
+          termo_versao: string | null
+          token_secret_id: string | null
+          updated_at: string
+          webhook_secret_id: string | null
+          webhooks_configurados_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aparelho_original?: string | null
+          ativo?: boolean
+          aviso?: string | null
+          aviso_detalhe?: string | null
+          aviso_em?: string | null
+          aviso_resolvido_em?: string | null
+          conectada_em?: string | null
+          config_auditada?: Json | null
+          config_auditada_em?: string | null
+          created_at?: string
+          criada_por?: string | null
+          desconectada_desde?: string | null
+          id?: string
+          is_business?: boolean | null
+          last_event_at?: string | null
+          last_status_check_at?: string | null
+          nome?: string | null
+          phone_e164?: string | null
+          phone_esperado_e164: string
+          primeira_conexao_em?: string | null
+          provider?: string
+          provider_instance_id: string
+          smartphone_conectado?: boolean | null
+          status?: string
+          status_detalhe?: string | null
+          termo_aceito_em?: string | null
+          termo_aceito_por?: string | null
+          termo_registrado_por?: string | null
+          termo_versao?: string | null
+          token_secret_id?: string | null
+          updated_at?: string
+          webhook_secret_id?: string | null
+          webhooks_configurados_em?: string | null
+        }
+        Update: {
+          aparelho_original?: string | null
+          ativo?: boolean
+          aviso?: string | null
+          aviso_detalhe?: string | null
+          aviso_em?: string | null
+          aviso_resolvido_em?: string | null
+          conectada_em?: string | null
+          config_auditada?: Json | null
+          config_auditada_em?: string | null
+          created_at?: string
+          criada_por?: string | null
+          desconectada_desde?: string | null
+          id?: string
+          is_business?: boolean | null
+          last_event_at?: string | null
+          last_status_check_at?: string | null
+          nome?: string | null
+          phone_e164?: string | null
+          phone_esperado_e164?: string
+          primeira_conexao_em?: string | null
+          provider?: string
+          provider_instance_id?: string
+          smartphone_conectado?: boolean | null
+          status?: string
+          status_detalhe?: string | null
+          termo_aceito_em?: string | null
+          termo_aceito_por?: string | null
+          termo_registrado_por?: string | null
+          termo_versao?: string | null
+          token_secret_id?: string | null
+          updated_at?: string
+          webhook_secret_id?: string | null
+          webhooks_configurados_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_instancias_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_instancias_criada_por_fkey"
+            columns: ["criada_por"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_instancias_termo_aceito_por_fkey"
+            columns: ["termo_aceito_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_instancias_termo_aceito_por_fkey"
+            columns: ["termo_aceito_por"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_instancias_termo_registrado_por_fkey"
+            columns: ["termo_registrado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_instancias_termo_registrado_por_fkey"
+            columns: ["termo_registrado_por"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      wa_espelho_lid_map: {
+        Row: {
+          instancia_id: string | null
+          lid: string
+          phone_digits: string
+          phone_e164: string | null
+          primeira_vez_em: string
+          ultima_vez_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          instancia_id?: string | null
+          lid: string
+          phone_digits: string
+          phone_e164?: string | null
+          primeira_vez_em?: string
+          ultima_vez_em?: string
+        }
+        Update: {
+          instancia_id?: string | null
+          lid?: string
+          phone_digits?: string
+          phone_e164?: string | null
+          primeira_vez_em?: string
+          ultima_vez_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_lid_map_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wa_espelho_mensagens: {
+        Row: {
+          ack: string | null
+          ack_em: string | null
+          anuncio: Json | null
+          apagada_em: string | null
+          body: string | null
+          conteudo_expurgado_em: string | null
+          conversa_id: string
+          created_at: string
+          direcao: string | null
+          editada_em: string | null
+          encaminhada: boolean | null
+          enviada_em: string
+          evento_bruto_id: number | null
+          from_api: boolean | null
+          from_me: boolean
+          id: string
+          instancia_id: string
+          lida_pelo_sdr_em: string | null
+          media_baixada_em: string | null
+          media_bytes: number | null
+          media_desistiu: boolean
+          media_duracao_s: number | null
+          media_erro: string | null
+          media_mime: string | null
+          media_nome_arquivo: string | null
+          media_path: string | null
+          media_proxima_tentativa_em: string | null
+          media_tentativas: number
+          media_url_origem: string | null
+          metadados: NonNullable<Json>
+          origem: string
+          owner_profile_id: string | null
+          provider_message_id: string
+          recebida_em: string
+          referencia_message_id: string | null
+          remote_jid: string
+          tipo: string
+          transcricao: string | null
+          transcricao_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ack?: string | null
+          ack_em?: string | null
+          anuncio?: Json | null
+          apagada_em?: string | null
+          body?: string | null
+          conteudo_expurgado_em?: string | null
+          conversa_id: string
+          created_at?: string
+          direcao?: never
+          editada_em?: string | null
+          encaminhada?: boolean | null
+          enviada_em: string
+          evento_bruto_id?: number | null
+          from_api?: boolean | null
+          from_me: boolean
+          id?: string
+          instancia_id: string
+          lida_pelo_sdr_em?: string | null
+          media_baixada_em?: string | null
+          media_bytes?: number | null
+          media_desistiu?: boolean
+          media_duracao_s?: number | null
+          media_erro?: string | null
+          media_mime?: string | null
+          media_nome_arquivo?: string | null
+          media_path?: string | null
+          media_proxima_tentativa_em?: string | null
+          media_tentativas?: number
+          media_url_origem?: string | null
+          metadados?: NonNullable<Json>
+          origem?: string
+          owner_profile_id?: string | null
+          provider_message_id: string
+          recebida_em?: string
+          referencia_message_id?: string | null
+          remote_jid: string
+          tipo: string
+          transcricao?: string | null
+          transcricao_status?: string | null
+        }
+        Update: {
+          ack?: string | null
+          ack_em?: string | null
+          anuncio?: Json | null
+          apagada_em?: string | null
+          body?: string | null
+          conteudo_expurgado_em?: string | null
+          conversa_id?: string
+          created_at?: string
+          direcao?: never
+          editada_em?: string | null
+          encaminhada?: boolean | null
+          enviada_em?: string
+          evento_bruto_id?: number | null
+          from_api?: boolean | null
+          from_me?: boolean
+          id?: string
+          instancia_id?: string
+          lida_pelo_sdr_em?: string | null
+          media_baixada_em?: string | null
+          media_bytes?: number | null
+          media_desistiu?: boolean
+          media_duracao_s?: number | null
+          media_erro?: string | null
+          media_mime?: string | null
+          media_nome_arquivo?: string | null
+          media_path?: string | null
+          media_proxima_tentativa_em?: string | null
+          media_tentativas?: number
+          media_url_origem?: string | null
+          metadados?: NonNullable<Json>
+          origem?: string
+          owner_profile_id?: string | null
+          provider_message_id?: string
+          recebida_em?: string
+          referencia_message_id?: string | null
+          remote_jid?: string
+          tipo?: string
+          transcricao?: string | null
+          transcricao_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_mensagens_conversa_id_fkey"
+            columns: ["conversa_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_conversas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_mensagens_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_mensagens_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_mensagens_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      wa_espelho_mensagens_versoes: {
+        Row: {
+          body: string | null
+          created_at: string
+          evento_bruto_id: number | null
+          id: string
+          mensagem_id: string
+          registrada_em: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          evento_bruto_id?: number | null
+          id?: string
+          mensagem_id: string
+          registrada_em: string
+          versao: number
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          evento_bruto_id?: number | null
+          id?: string
+          mensagem_id?: string
+          registrada_em?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_mensagens_versoes_mensagem_id_fkey"
+            columns: ["mensagem_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_mensagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wa_espelho_metricas_dia: {
+        Row: {
+          blocos_afetados_queda: number
+          blocos_lead: number
+          calculado_em: string
+          conversas_ativas: number
+          conversas_novas: number
+          conversas_sem_deal: number
+          dia: string
+          msgs_in: number
+          msgs_out: number
+          owner_profile_id: string
+          resp_mediana_s: number | null
+          resp_p90_s: number | null
+          respostas_por_ligacao: number
+          sem_resposta_24h: number
+          sem_resposta_2h: number
+          speed_to_lead_amostras: number
+          speed_to_lead_mediana_s: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocos_afetados_queda?: number
+          blocos_lead?: number
+          calculado_em?: string
+          conversas_ativas?: number
+          conversas_novas?: number
+          conversas_sem_deal?: number
+          dia: string
+          msgs_in?: number
+          msgs_out?: number
+          owner_profile_id: string
+          resp_mediana_s?: number | null
+          resp_p90_s?: number | null
+          respostas_por_ligacao?: number
+          sem_resposta_24h?: number
+          sem_resposta_2h?: number
+          speed_to_lead_amostras?: number
+          speed_to_lead_mediana_s?: number | null
+        }
+        Update: {
+          blocos_afetados_queda?: number
+          blocos_lead?: number
+          calculado_em?: string
+          conversas_ativas?: number
+          conversas_novas?: number
+          conversas_sem_deal?: number
+          dia?: string
+          msgs_in?: number
+          msgs_out?: number
+          owner_profile_id?: string
+          resp_mediana_s?: number | null
+          resp_p90_s?: number | null
+          respostas_por_ligacao?: number
+          sem_resposta_24h?: number
+          sem_resposta_2h?: number
+          speed_to_lead_amostras?: number
+          speed_to_lead_mediana_s?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_metricas_dia_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_metricas_dia_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      wa_espelho_numeros_proibidos: {
+        Row: {
+          created_at: string
+          motivo: string
+          phone_e164: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          motivo: string
+          phone_e164: string
+        }
+        Update: {
+          created_at?: string
+          motivo?: string
+          phone_e164?: string
+        }
+        Relationships: []
+      }
+      wa_espelho_posse: {
+        Row: {
+          ate: string | null
+          created_at: string
+          criado_por: string | null
+          de: string
+          id: string
+          instancia_id: string
+          owner_profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ate?: string | null
+          created_at?: string
+          criado_por?: string | null
+          de?: string
+          id?: string
+          instancia_id: string
+          owner_profile_id: string
+        }
+        Update: {
+          ate?: string | null
+          created_at?: string
+          criado_por?: string | null
+          de?: string
+          id?: string
+          instancia_id?: string
+          owner_profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_posse_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_posse_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_posse_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_posse_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wa_espelho_posse_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      wa_espelho_quedas: {
+        Row: {
+          ate: string | null
+          created_at: string
+          de: string
+          id: number
+          instancia_id: string
+          origem: string
+        }
+        ComputedFields: never
+        Insert: {
+          ate?: string | null
+          created_at?: string
+          de: string
+          id?: never
+          instancia_id: string
+          origem: string
+        }
+        Update: {
+          ate?: string | null
+          created_at?: string
+          de?: string
+          id?: never
+          instancia_id?: string
+          origem?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wa_espelho_quedas_instancia_id_fkey"
+            columns: ["instancia_id"]
+            isOneToOne: false
+            referencedRelation: "wa_espelho_instancias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wa_messages: {
         Row: {
           body: string | null
@@ -32472,6 +33296,268 @@ export type Database = {
       }
       wa_envio_liberado: { Args: Record<PropertyKey, never>; Returns: boolean }
       wa_envio_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      wa_espelho__ack: {
+        Args: { p: Json; p_inst: string; p_quando: string }
+        Returns: string
+      }
+      wa_espelho__mensagem: {
+        Args: {
+          p: Json
+          p_evento: number
+          p_inst: string
+          p_quando: string
+          p_recebido: string
+        }
+        Returns: string
+      }
+      wa_espelho__processar_um: { Args: { p_id: number }; Returns: string }
+      wa_espelho_aceitar_termo: {
+        Args: { p_instancia: string; p_versao: string }
+        Returns: undefined
+      }
+      wa_espelho_blocos: {
+        Args: { _ate: string; _de: string }
+        Returns: {
+          afetado_queda: boolean
+          conversa_id: string
+          deal_id: string
+          inicio: string
+          owner_profile_id: string
+          resposta_em: string
+          resposta_via: string
+        }[]
+      }
+      wa_espelho_bool: { Args: { _v: Json }; Returns: boolean }
+      wa_espelho_conversa_mensagens: {
+        Args: { p_antes?: string; p_conversa: string; p_limite?: number }
+        Returns: {
+          ack: string
+          anuncio: Json
+          apagada_em: string
+          autor: string
+          body: string
+          direcao: string
+          editada_em: string
+          encaminhada: boolean
+          enviada_em: string
+          expurgada: boolean
+          id: string
+          media_duracao_s: number
+          media_mime: string
+          media_nome_arquivo: string
+          metadados: Json
+          referencia_message_id: string
+          tem_midia: boolean
+          tipo: string
+          transcricao: string
+          versoes: Json
+        }[]
+      }
+      wa_espelho_cron_ok: { Args: { p_segredo: string }; Returns: boolean }
+      wa_espelho_dono_em: {
+        Args: { p_instancia: string; p_quando: string }
+        Returns: string
+      }
+      wa_espelho_dossie: {
+        Args: { _deal_id: string }
+        Returns: {
+          autor: string
+          direcao: string
+          fonte: string
+          meta: Json
+          quando: string
+          ref_id: string
+          texto: string
+          tipo: string
+        }[]
+      }
+      wa_espelho_dossie_mensagens: {
+        Args: { _deal_id: string }
+        Returns: {
+          autor: string
+          direcao: string
+          meta: Json
+          quando: string
+          ref_id: string
+          texto: string
+          tipo: string
+        }[]
+      }
+      wa_espelho_etapa_aberta: {
+        Args: { p_stage_id: string }
+        Returns: boolean
+      }
+      wa_espelho_expurgar: { Args: Record<PropertyKey, never>; Returns: Json }
+      wa_espelho_fechar_dia: { Args: { p_dia: string }; Returns: number }
+      wa_espelho_fila_sem_resposta: {
+        Args: { _horas?: number }
+        Returns: {
+          aguardando_desde: string
+          contato_nome: string
+          conversa_id: string
+          deal_id: string
+          deal_nome: string
+          etapa: string
+          horas_esperando: number
+          instancia_id: string
+          owner_profile_id: string
+          sdr_nome: string
+          telefone: string
+          ultima_msg_lead: string
+          vinculo_metodo: string
+        }[]
+      }
+      wa_espelho_fundir_conversas: {
+        Args: { p_manter: string; p_remover: string }
+        Returns: undefined
+      }
+      wa_espelho_instancia_registrar: {
+        Args: {
+          p_criada_por: string
+          p_nome: string
+          p_owner: string
+          p_phone_esperado: string
+          p_provider_instance_id: string
+          p_rotacionar_segredo?: boolean
+          p_termo_aceito_em: string
+          p_termo_registrado_por: string
+          p_termo_versao: string
+          p_token: string
+          p_trocar_dono?: boolean
+        }
+        Returns: string
+      }
+      wa_espelho_instancia_token: {
+        Args: { p_instancia: string }
+        Returns: string
+      }
+      wa_espelho_instancia_webhook_segredo: {
+        Args: { p_instancia: string }
+        Returns: string
+      }
+      wa_espelho_int: { Args: { _t: string }; Returns: number }
+      wa_espelho_midia_acessar: {
+        Args: { p_mensagem: string }
+        Returns: string
+      }
+      wa_espelho_midia_reservar: {
+        Args: { p_lote?: number }
+        Returns: {
+          enviada_em: string
+          id: string
+          instancia_id: string
+          media_mime: string
+          media_nome_arquivo: string
+          media_url_origem: string
+          tentativas: number
+        }[]
+      }
+      wa_espelho_numero_proibido: {
+        Args: { p_phone: string }
+        Returns: boolean
+      }
+      wa_espelho_origem_distribuicao: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      wa_espelho_origens_bu: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      wa_espelho_painel: {
+        Args: { _ate: string; _de: string }
+        Returns: {
+          aguardando_resposta_agora: number
+          blocos_afetados_queda: number
+          blocos_lead: number
+          conversas_novas: number
+          conversas_sem_deal_agora: number
+          instancia_aviso: string
+          instancia_status: string
+          msgs_in: number
+          msgs_out: number
+          owner_profile_id: string
+          resp_mediana_s: number
+          resp_p90_s: number
+          respostas_por_ligacao: number
+          sdr_nome: string
+          sem_resposta_24h: number
+          sem_resposta_2h: number
+          speed_to_lead_amostras: number
+          speed_to_lead_mediana_s: number
+        }[]
+      }
+      wa_espelho_pode_ver: { Args: { p_owner: string }; Returns: boolean }
+      wa_espelho_pode_ver_instancia: {
+        Args: { p_instancia: string }
+        Returns: boolean
+      }
+      wa_espelho_processar_eventos: { Args: { p_lote?: number }; Returns: Json }
+      wa_espelho_queda: {
+        Args: {
+          p_abrir: boolean
+          p_instancia: string
+          p_origem: string
+          p_quando: string
+        }
+        Returns: undefined
+      }
+      wa_espelho_recalcular_conversa: {
+        Args: { p_conversa: string }
+        Returns: undefined
+      }
+      wa_espelho_registrar_acesso: {
+        Args: {
+          p_acao: string
+          p_conversa?: string
+          p_deal?: string
+          p_detalhes?: Json
+        }
+        Returns: undefined
+      }
+      wa_espelho_registrar_aparelho: {
+        Args: {
+          p_aparelho?: string
+          p_instancia: string
+          p_is_business?: boolean
+          p_phone: string
+        }
+        Returns: string
+      }
+      wa_espelho_revincular: { Args: { p_lote?: number }; Returns: number }
+      wa_espelho_sdr_elegivel: { Args: { p_profile: string }; Returns: boolean }
+      wa_espelho_sou_elegivel: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      wa_espelho_speed_to_lead: {
+        Args: { _ate: string; _de: string }
+        Returns: {
+          deal_id: string
+          owner_profile_id: string
+          primeira_out: string
+          segundos: number
+        }[]
+      }
+      wa_espelho_tipos_ligacao: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      wa_espelho_ts: { Args: { _v: Json }; Returns: string }
+      wa_espelho_ts_txt: { Args: { _t: string }; Returns: string }
+      wa_espelho_uuid: { Args: { _t: string }; Returns: string }
+      wa_espelho_vincular: { Args: { p_conversa: string }; Returns: string }
+      wa_espelho_vincular_manual: {
+        Args: { p_conversa: string; p_deal: string }
+        Returns: string
+      }
+      wa_espelho_webhook_auth: {
+        Args: { p_instancia: string; p_segredo: string }
+        Returns: {
+          provider_instance_id: string
+          status: string
+        }[]
+      }
       wa_get_or_create_conversation: {
         Args: { _contact_name?: string; _deal_id?: string; _phone_e164: string }
         Returns: string
