@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -19,8 +20,8 @@ import { filtrarCarteira, colunasCarteira, linhaCsvCarteira, arquivoCarteira, se
 import { GradeCobranca } from './CobrancaDialogs';
 
 const POR_COLUNA = 30;
-function Filtro({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
-  return <div className="space-y-1.5"><Label>{label}</Label><Select value={value || 'todos'} onValueChange={v => onChange(v === 'todos' ? '' : v)}><SelectTrigger aria-label={label}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todos</SelectItem>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select></div>;
+function Filtro({ label, value, onChange, options, todos = 'Todos' }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; todos?: string }) {
+  return <div className="space-y-1.5"><Label>{label}</Label><Select value={value || 'todos'} onValueChange={v => onChange(v === 'todos' ? '' : v)}><SelectTrigger aria-label={label}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">{todos}</SelectItem>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select></div>;
 }
 export function CobrancaConsorcioCarteira() {
   const { allRoles, loading } = useAuth();
@@ -39,15 +40,23 @@ function CarteiraQuadro({ gestor }: { gestor: boolean }) {
     busca: params.get('carteira_busca') || '', grupo: params.get('carteira_grupo') || '',
     responsavel: gestor ? params.get('carteira_responsavel') || '' : '',
     situacao: situacao === 'atraso' || situacao === 'dia' ? situacao : '',
+    dia: params.get('carteira_dia') || '', de: params.get('carteira_de') || '', ate: params.get('carteira_ate') || '',
+    semana: params.get('carteira_semana') === '1',
   }), [params, gestor, situacao]);
   const mudar = (chave: keyof FiltrosCarteira, valor: string) => setParams(p => {
     const n = new URLSearchParams(p);
     if (valor) n.set(`carteira_${chave}`, valor); else n.delete(`carteira_${chave}`);
     return n;
   }, { replace: true });
-  const cotas = carteira.data?.cotas;
+  const limpar = () => setParams(p => {
+    const n = new URLSearchParams(p);
+    for (const chave of Array.from(n.keys())) if (chave.startsWith('carteira_')) n.delete(chave);
+    return n;
+  }, { replace: true });
+  const cotas = carteira.data?.cotas, hoje = carteira.data?.hoje;
   const grupos = useMemo(() => [...new Set((cotas || []).map(c => c.grupo).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })), [cotas]);
-  const filtradas = useMemo(() => filtrarCarteira(cotas || [], filtros), [cotas, filtros]);
+  const dias = useMemo(() => [...new Set((cotas || []).flatMap(c => c.proximo_vencimento ? [Number(c.proximo_vencimento.slice(8, 10))] : []))].sort((a, b) => a - b), [cotas]);
+  const filtradas = useMemo(() => filtrarCarteira(cotas || [], filtros, hoje), [cotas, filtros, hoje]);
   const colunas = useMemo(() => colunasCarteira(filtradas), [filtradas]);
   const emAtraso = useMemo(() => filtradas.filter(c => c.vencidas_qtd > 0).length, [filtradas]);
   const exportar = (col: ColunaCarteira) => {
@@ -63,6 +72,11 @@ function CarteiraQuadro({ gestor }: { gestor: boolean }) {
       <Filtro label="Grupo" value={filtros.grupo} onChange={v => mudar('grupo', v)} options={grupos.map(g => ({ value: g, label: g }))} />
       {gestor && <Filtro label="Responsável" value={filtros.responsavel} onChange={v => mudar('responsavel', v)} options={[{ value: 'sem', label: 'Sem responsável' }, ...(cobradores.data || []).map(c => ({ value: c.id, label: c.nome }))]} />}
       <Filtro label="Situação" value={filtros.situacao} onChange={v => mudar('situacao', v)} options={[{ value: 'atraso', label: 'Só em atraso' }, { value: 'dia', label: 'Só em dia' }]} />
+      <Filtro label="Dia do vencimento" value={filtros.dia} onChange={v => mudar('dia', v)} options={dias.map(d => ({ value: String(d), label: `Dia ${d}` }))} todos="Todos os Dias" />
+      <div className="space-y-1.5"><Label htmlFor="carteira-de">Vence de</Label><Input id="carteira-de" type="date" value={filtros.de} disabled={filtros.semana} onChange={e => mudar('de', e.target.value)} /></div>
+      <div className="space-y-1.5"><Label htmlFor="carteira-ate">até</Label><Input id="carteira-ate" type="date" value={filtros.ate} disabled={filtros.semana} onChange={e => mudar('ate', e.target.value)} /></div>
+      <div className="flex min-h-10 items-center gap-2 self-end pb-2"><Switch id="carteira-semana" checked={filtros.semana} onCheckedChange={v => mudar('semana', v ? '1' : '')} /><Label htmlFor="carteira-semana" className="text-xs">Vencendo esta semana</Label></div>
+      <Button type="button" variant="outline" className="w-full self-end" onClick={limpar}>Limpar filtros</Button>
     </div>
     <p className="text-sm" aria-live="polite">{carteira.isLoading ? 'Carregando carteira…' : `${filtradas.length} ${filtradas.length === 1 ? 'cota' : 'cotas'} · ${emAtraso} em atraso`}</p>
     <div className="max-w-full overflow-x-auto pb-3" aria-label="Carteira de cobrança">

@@ -91,7 +91,7 @@ await db.exec('RESET ROLE');
 assert.equal((await db.query<{ n: number }>('SELECT count(*)::int n FROM consorcio_cobranca_responsavel')).rows[0].n, 5);
 
 // ---- Tela: filtros, colunas e CSV
-const sem = { busca: '', grupo: '', responsavel: '', situacao: '' as const };
+const sem = { busca: '', grupo: '', responsavel: '', situacao: '' as const, dia: '', de: '', ate: '', semana: false };
 const ids = (cs: CotaCarteira[]) => cs.map(c => c.card_id).sort();
 assert.deepEqual(ids(filtrarCarteira(tudo.cotas, { ...sem, responsavel: rodrigo })), [sete, zero].sort(), 'filtro por responsável');
 assert.deepEqual(contar(filtrarCarteira(tudo.cotas, { ...sem, responsavel: ithaline })), { 8: 1 });
@@ -101,6 +101,23 @@ assert.deepEqual(ids(filtrarCarteira(tudo.cotas, { ...sem, situacao: 'dia' })), 
 assert.deepEqual(ids(filtrarCarteira(tudo.cotas, { ...sem, busca: 'oito' })), [oito]);
 assert.equal(filtrarCarteira(tudo.cotas, { ...sem, busca: '111.222' }).length, 4, 'busca por CPF ignora pontuação');
 assert.equal(filtrarCarteira(tudo.cotas, { ...sem, grupo: '9999' }).length, 0);
+// Vencimento: datas fixas tornam os limites e a semana independentes do dia da execução.
+const baseData = de(tudo, sete);
+const v = (id: string, data: string | null, responsavel_id = rodrigo): CotaCarteira => ({ ...baseData, card_id: id, cliente: id, proximo_vencimento: data, responsavel_id });
+const datadas = [
+  v('dia-09', '2026-12-09'), v('dia-10', '2026-12-10'), v('dia-11', '2026-12-11'),
+  v('dia-12-outro-responsavel', '2026-12-12', ithaline), v('domingo', '2026-12-13'),
+  v('seguinte', '2026-12-14'), v('sem-vencimento', null),
+];
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, dia: '10' }, '2026-12-09')), ['dia-10']);
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, de: '2026-12-10', ate: '2026-12-12' }, '2026-12-09')), ['dia-10', 'dia-11', 'dia-12-outro-responsavel'].sort(), 'período inclui as duas pontas');
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, de: '2026-12-13' }, '2026-12-09')), ['domingo', 'seguinte'].sort(), 'somente data inicial');
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, ate: '2026-12-10' }, '2026-12-09')), ['dia-09', 'dia-10'].sort(), 'somente data final');
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, semana: true, de: '2026-12-14', ate: '2026-12-14' }, '2026-12-09')), ['dia-09', 'dia-10', 'dia-11', 'dia-12-outro-responsavel', 'domingo'].sort(), 'semana vai de hoje até domingo e ignora de/até');
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, semana: true }, '2026-12-13')), ['domingo'], 'no domingo a semana termina no mesmo dia');
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, dia: '9', de: '2026-12-01', ate: '2026-12-31' }, '2026-12-09')), ['dia-09'], 'cota sem vencimento sai com qualquer filtro de data');
+assert.deepEqual(ids(filtrarCarteira(datadas, { ...sem, semana: true, responsavel: ithaline }, '2026-12-09')), ['dia-12-outro-responsavel'], 'vencimento combina com responsável');
+assert.equal(filtrarCarteira(datadas, sem, '2026-12-09').length, datadas.length, 'sem filtro de data, cota sem vencimento permanece');
 assert.equal(seloAtraso(1), 'em atraso: 1 parcela');
 assert.equal(seloAtraso(3), 'em atraso: 3 parcelas');
 const csv = csvFaltam([de(tudo, oito), de(tudo, semParcela)].map(linhaCsvCarteira)).replace('\uFEFF', '').trim().split('\r\n');

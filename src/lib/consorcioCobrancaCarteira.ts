@@ -11,7 +11,10 @@ export interface CotaCarteira extends UrgenciaCota {
   proxima_parcela_numero: number | null; proximo_vencimento: string | null; vencidas_qtd: number;
 }
 export interface Carteira { hoje: string; gestor: boolean; cotas: CotaCarteira[] }
-export interface FiltrosCarteira { busca: string; grupo: string; responsavel: string; situacao: '' | 'atraso' | 'dia' }
+export interface FiltrosCarteira {
+  busca: string; grupo: string; responsavel: string; situacao: '' | 'atraso' | 'dia';
+  dia: string; de: string; ate: string; semana: boolean;
+}
 export const SEM_PARCELA = 'sem-parcela';
 export type ColunaCarteiraId = number | typeof SEM_PARCELA;
 export interface ColunaCarteira { id: ColunaCarteiraId; nome: string; cotas: CotaCarteira[] }
@@ -22,14 +25,28 @@ export const nomeColunaCarteira = (id: ColunaCarteiraId) =>
 export const seloAtraso = (n: number) => `em atraso: ${n} ${n === 1 ? 'parcela' : 'parcelas'}`;
 const digitos = (v: string | null | undefined) => (v || '').replace(/\D/g, '');
 
-/** Busca por nome, cota, grupo ou CPF/CNPJ; responsável 'sem' = sem responsável. */
-export function filtrarCarteira(cotas: CotaCarteira[], f: FiltrosCarteira): CotaCarteira[] {
+const domingoDaSemana = (hoje: string) => {
+  const data = new Date(`${hoje}T00:00:00Z`);
+  data.setUTCDate(data.getUTCDate() + (7 - data.getUTCDay()) % 7);
+  return data.toISOString().slice(0, 10);
+};
+
+/** Busca por nome, cota, grupo ou CPF/CNPJ; responsável 'sem' = sem responsável. Datas são ISO e inclusivas. */
+export function filtrarCarteira(cotas: CotaCarteira[], f: FiltrosCarteira, hoje = hojeSP()): CotaCarteira[] {
   const busca = f.busca.trim().toLowerCase(), numeros = digitos(f.busca);
+  const de = f.semana ? hoje : f.de, ate = f.semana ? domingoDaSemana(hoje) : f.ate;
+  const filtraVencimento = Boolean(f.dia || de || ate);
   return cotas.filter(c => {
     if (f.grupo && c.grupo !== f.grupo) return false;
     if (f.responsavel && (f.responsavel === 'sem' ? !!c.responsavel_id : c.responsavel_id !== f.responsavel)) return false;
     if (f.situacao === 'atraso' && !(c.vencidas_qtd > 0)) return false;
     if (f.situacao === 'dia' && c.vencidas_qtd > 0) return false;
+    if (filtraVencimento) {
+      if (!c.proximo_vencimento) return false;
+      if (f.dia && Number(c.proximo_vencimento.slice(8, 10)) !== Number(f.dia)) return false;
+      if (de && c.proximo_vencimento < de) return false;
+      if (ate && c.proximo_vencimento > ate) return false;
+    }
     if (!busca) return true;
     if (`${c.cliente ?? ''} ${c.cota ?? ''} ${c.grupo ?? ''}`.toLowerCase().includes(busca)) return true;
     return numeros.length >= 3 && digitos(c.documento).includes(numeros);
