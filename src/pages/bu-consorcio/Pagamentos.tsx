@@ -19,6 +19,7 @@ import { AlertTriangle, User, Building2, Gauge } from 'lucide-react';
 import { IndicesClassTab } from '@/components/consorcio/pagamentos/class/IndicesClassTab';
 import { PorCotaTab } from '@/components/consorcio/pagamentos/PorCotaTab';
 import { CobrancaConsorcioTab } from '@/components/consorcio/pagamentos/CobrancaConsorcioTab';
+import { CobrancaConsorcioCarteira } from '@/components/consorcio/pagamentos/CobrancaConsorcioCarteira';
 import { BoletosMesTab } from '@/components/consorcio/pagamentos/BoletosMesTab';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -96,6 +97,7 @@ export default function ConsorcioPagamentosPage() {
             Empresa
           </TabsTrigger>
           {acessoCobranca && <TabsTrigger value="inadimplentes">Inadimplentes</TabsTrigger>}
+          {acessoCobranca && <TabsTrigger value="carteira">Carteira</TabsTrigger>}
           {acessoCobranca && <TabsTrigger value="cancelados">Cancelados</TabsTrigger>}
           <TabsTrigger value="class" className="gap-1.5">
             <Gauge className="h-4 w-4" />
@@ -115,6 +117,7 @@ export default function ConsorcioPagamentosPage() {
           <ConsorcioPagamentosTab selectedMonth={monthRange} tipoFilter="empresa" />
         </TabsContent>
         {acessoCobranca && <TabsContent value="inadimplentes"><CobrancaConsorcioTab aba="inadimplentes" /></TabsContent>}
+        {acessoCobranca && <TabsContent value="carteira"><CobrancaConsorcioCarteira /></TabsContent>}
         {acessoCobranca && <TabsContent value="cancelados"><CobrancaConsorcioTab aba="cancelados" /></TabsContent>}
         <TabsContent value="class">
           <IndicesClassTab />

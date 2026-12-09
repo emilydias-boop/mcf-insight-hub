@@ -28725,6 +28725,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      consorcio_cobranca_carteira: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       consorcio_cobranca_detalhe: { Args: { p_card_id: string }; Returns: Json }
       consorcio_cobranca_etapa_calcular: {
         Args: {

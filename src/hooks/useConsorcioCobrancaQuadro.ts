@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { CotaCobranca, FiltrosCobranca } from './useConsorcioCobranca';
 import type { EtapaCobranca } from '@/lib/consorcioCobrancaQuadro';
 import type { FaltamAte12 } from '@/lib/consorcioCobrancaFaltam';
+import type { Carteira } from '@/lib/consorcioCobrancaCarteira';
 
 export interface CartaoCobranca extends CotaCobranca { etapa: EtapaCobranca }
 export interface ColunaCobranca { etapa: EtapaCobranca; total: number; valor: number; cartoes: CartaoCobranca[] }
@@ -47,5 +48,13 @@ export function useFaltamAte12(enabled: boolean) {
     const { data, error } = await supabase.rpc('consorcio_cobranca_faltam_ate_12', { p_etapa: 'regularizado' });
     if (error) throw error;
     return (data || []) as unknown as FaltamAte12[];
+  } });
+}
+/** Carteira: cotas ativas/contempladas/descontempladas por parcelas que faltam até a 12ª (só leitura). */
+export function useCarteiraConsorcio(enabled: boolean) {
+  return useQuery({ queryKey: ['consorcio-cobranca', 'carteira'], enabled, staleTime: 30_000, queryFn: async () => {
+    const { data, error } = await supabase.rpc('consorcio_cobranca_carteira');
+    if (error) throw error;
+    return data as unknown as Carteira;
   } });
 }
