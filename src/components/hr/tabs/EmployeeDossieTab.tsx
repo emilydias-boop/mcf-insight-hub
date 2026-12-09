@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useDossie, useDossieLegado, type RegistroDossie } from '@/hooks/useDossie';
@@ -13,6 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Pencil, Paperclip, Lock, MessageSquarePlus } from 'lucide-react';
 import { toast } from 'sonner';
+import { OneOnOneCard } from '@/components/hr/dossie/OneOnOneCard';
+import { DossiePdiSection } from '@/components/hr/dossie/DossiePdiSection';
 
 const dataSP = (d: string) => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
 const localSP = (d: string) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(d)).replace(' ', 'T');
@@ -20,6 +23,7 @@ const vazio = () => ({ titulo: '', conteudo: '', tipo: 'one_on_one' as TipoDossi
 export default function EmployeeDossieTab({ employeeId, userId = null }: { employeeId: string; userId?: string | null }) {
   const { user } = useAuth();
   const q = useDossie(employeeId);
+  const qc = useQueryClient();
   const legado = useDossieLegado(employeeId, userId, !!q.data?.gestor);
   const [meses, setMeses] = useState(3);
   const [tipoFiltro, setTipoFiltro] = useState('todos');
@@ -64,7 +68,7 @@ export default function EmployeeDossieTab({ employeeId, userId = null }: { emplo
     setBusy(true);
     const res = await supabase.from('gov_dossie_ciencias').insert({ registro_id: ciencia.id, decisao, comentario });
     setBusy(false);
-    if (res.error) toast.error(res.error.message); else { setCiencia(null); toast.success('Resposta registrada'); await q.refetch(); }
+    if (res.error) toast.error(res.error.message); else { setCiencia(null); toast.success('Resposta registrada'); await q.refetch(); await qc.invalidateQueries({ queryKey: ['one-on-one'] }); }
   };
   const baixar = async (path: string, nome: string) => {
     const r = await supabase.storage.from('rh-dossie-evidencias').download(path);
@@ -77,6 +81,8 @@ export default function EmployeeDossieTab({ employeeId, userId = null }: { emplo
   const resumo = resumoDossie(registros, meses);
   const statusOpcoes = ['yellow_flag','red_flag'].includes(form.tipo) ? ['aberta','resolvida'] : form.tipo==='pdi' ? ['nao_iniciado','em_andamento','concluido','cancelado'] : ['registrado'];
   return <div className="space-y-5">
+    <OneOnOneCard employeeId={employeeId} onChange={() => q.refetch()} />
+    <DossiePdiSection employeeId={employeeId} />
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Dossiê do colaborador</h2>{q.data?.gestor && <Button onClick={() => novo()}><Plus className="mr-2 h-4 w-4"/>Novo registro</Button>}</div>
     <div className="flex flex-wrap gap-3"><Select value={String(meses)} onValueChange={v => setMeses(Number(v))}><SelectTrigger className="w-40" aria-label="Período do resumo"><SelectValue/></SelectTrigger><SelectContent>{[3,6,12].map(m => <SelectItem key={m} value={String(m)}>{m} meses</SelectItem>)}</SelectContent></Select><Select value={tipoFiltro} onValueChange={setTipoFiltro}><SelectTrigger className="w-48" aria-label="Tipo de registro"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="todos">Todos os registros</SelectItem>{Object.entries(TIPOS_DOSSIE).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select></div>
     <dl className="grid grid-cols-2 gap-4 border-y py-4 sm:grid-cols-3 lg:grid-cols-6">{[['One on One',resumo.one_on_one],['Feedbacks',resumo.feedback],['Yellow Flags',resumo.yellow_flag],['Red Flags',resumo.red_flag],['Flags abertas',resumo.flags_abertas],['Última 1:1',resumo.ultima_one_on_one ? dataSP(resumo.ultima_one_on_one) : '—']].map(([k,v]) => <div key={k}><dt className="text-sm text-muted-foreground">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>

@@ -7,6 +7,8 @@
 - [x] Navegador isolado desktop/mobile, build/typecheck e 40 testes locais OK; relatório docs/qa/ceo-painel-2026-12-08.md registra limites de sessão real e HARVEY. Não publicado.
 
 # Roadmap
+- [x] Thobson — RH: contratos PJ (45 documentos, conferência, importação de PDFs), admissão pelo contrato, 7 modelos de PDI e 1:1 mensal com card no Dossiê, cobrança e painel. Testes em banco isolado e telas com dados simulados passaram; sessão real indisponível. 10 vinculados/5 a confirmar/14 pendentes; 1 admissão preenchida; 4 PDIs; dezembro/2026 aberto para 41 ativos, sem avisos.
+- [ ] Thobson — enviar o .zip dos contratos em RH › Contratos PJ; vincular os 14 pendentes e confirmar os 5 por primeiro+último nome; definir gestor direto de 23 ativos sem gestor.
 - [x] Thobson — consultas originais restauradas sem pipeline nas quatro telas, inclusive duplicação (Git confirmou seleção antes do destino); testes isolados de consultas/alternância e regras BU aprovados, sem alterar BU/gatilhos/webhooks ou publicar.
 - [x] Thobson — textos completos nos seletores de responsável; navegador isolado 320/375/1280 e testes PostgreSQL aprovados. Exceções: nem todas as telas têm fallback sem pipeline; histórico registra service_role sem bloquear. Sem sessão real, dados alterados ou publicação; relatório docs/qa/responsavel-bu-2026-12-06.md.
 - [x] Thobson — Visão 360 autenticada: causa real era o domínio principal usando bundle anterior com selo por pontuação; banco testado como Thobson/authenticated retornou Daniel A/265 dias/consórcio. Interface de trabalho mostra Selo A, fatores reais e erro explícito sem fallback; UI simulada e build OK. Domínio principal não publicado, como solicitado.

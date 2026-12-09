@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useState, useEffect } from 'react';
 import { Employee, EMPLOYEE_STATUS_LABELS, SQUAD_OPTIONS, TIPO_VINCULO_OPTIONS, DEPARTAMENTO_OPTIONS } from '@/types/hr';
 import { useEmployeeMutations, useEmployees } from '@/hooks/useEmployees';
@@ -54,6 +56,12 @@ export default function EmployeeGeneralTab({ employee }: EmployeeGeneralTabProps
     setEditing(false);
   };
 
+  // "Admissão (fonte: contrato X)": só quando a data cadastrada é a do contrato.
+  const fonteAdmissao = useQuery({ queryKey: ['gov-admissao-fonte', employee.id], queryFn: async () => {
+    const { data, error } = await supabase.rpc('gov_contrato_admissao_fonte', { p_employee: employee.id });
+    if (error) throw error;
+    return data as unknown as { data: string; documento: string } | null;
+  } });
   const InfoRow = ({ label, value }: { label: string; value: string | null }) => (
     <div className="flex justify-between py-2">
       <span className="text-muted-foreground text-sm">{label}</span>
@@ -337,7 +345,7 @@ export default function EmployeeGeneralTab({ employee }: EmployeeGeneralTabProps
           <InfoRow label="Gestor Direto" value={gestor?.nome_completo || null} />
           <InfoRow label="Tipo de Vínculo" value={employee.tipo_contrato} />
           <InfoRow
-            label="Data de Entrada"
+            label={fonteAdmissao.data?.documento && fonteAdmissao.data.data === employee.data_admissao ? `Admissão (fonte: contrato ${fonteAdmissao.data.documento})` : 'Data de Entrada'}
             value={employee.data_admissao ? format(new Date(employee.data_admissao), 'dd/MM/yyyy', { locale: ptBR }) : null}
           />
           <InfoRow

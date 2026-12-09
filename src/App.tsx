@@ -139,6 +139,9 @@ const RequisicoesRH = lazy(() => import("./pages/rh/Requisicoes"));
 const MinhasAprovacoes = lazy(() => import("./pages/governanca/MinhasAprovacoes"));
 const VerificacaoAssinatura = lazy(() => import("./pages/governanca/VerificacaoAssinatura"));
 const DesligamentosRH = lazy(() => import("./pages/rh/Desligamentos"));
+const ContratosPJ = lazy(() => import("./pages/rh/ContratosPJ"));
+const PdiModelos = lazy(() => import("./pages/rh/PdiModelos"));
+const OneOnOneAderencia = lazy(() => import("./pages/rh/OneOnOneAderencia"));
 const EstruturaOrganizacional = lazy(() => import("./pages/rh/EstruturaOrganizacional"));
 const ProvaEquipe = lazy(() => import("./pages/rh/ProvaEquipe"));
 const TriagemCandidatos = lazy(() => import("./pages/rh/TriagemCandidatos"));
@@ -431,6 +434,9 @@ const App = () => (
               <Route path="rh/estrutura" element={<EstruturaOrganizacional />} />
               <Route path="rh/requisicoes" element={<RoleGuard allowedRoles={['admin', 'manager', 'rh', 'coordenador']} matchAnyRole><RequisicoesRH /></RoleGuard>} />
               <Route path="rh/desligamentos" element={<DesligamentosRH />} />
+              <Route path="rh/contratos" element={<RoleGuard allowedRoles={['admin', 'rh']} matchAnyRole><ContratosPJ /></RoleGuard>} />
+              <Route path="rh/pdi-modelos" element={<RoleGuard allowedRoles={['admin', 'rh']} matchAnyRole><PdiModelos /></RoleGuard>} />
+              <Route path="rh/one-on-one" element={<RoleGuard allowedRoles={['admin', 'rh']} matchAnyRole><OneOnOneAderencia /></RoleGuard>} />
               {/* [REMOVIDO 2026-06-24] Rotas /financeiro e /cobrancas desativadas — preservado para rollback.
               <Route path="financeiro" element={<ResourceGuard resource={"financeiro" as any}><Financeiro /></ResourceGuard>} />
               <Route path="cobrancas" element={<RoleGuard allowedRoles={['admin', 'financeiro']}><Cobrancas /></RoleGuard>} />

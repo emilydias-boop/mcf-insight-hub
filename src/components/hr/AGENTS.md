@@ -1,0 +1,6 @@
+# RH — contratos PJ, PDI por função e 1:1 mensal
+- gov_contratos_pj is the contract ledger (one row per PDF, people grouped by pessoa_chave); function/level derive from `documento` in a trigger, and current function, suggested admission and status are computed on read by gov_private.contratos_pessoas, so nothing is stored twice.
+- Contract writes (link, attach, apply admission date) go only through gov_* invoker wrappers over gov_private; employees dates are filled only when empty and status is never changed, to keep existing HR flows untouched.
+- Contract PDFs live in the user-files bucket under `<employee_id|sem-vinculo>/contratos-pj/<contract id>.pdf`; the matching employee_documents row is created by gov_contrato_anexar, never by the client.
+- PDI models (gov_pdi_modelos) generate rows in the legacy employee_pdi table, tracked by gov_pdi_atribuicoes (one per employee+quarter), so existing PDI screens keep working.
+- Monthly 1:1 state lives in gov_one_on_one_competencias; it advances only via gov_one_on_one_registrar (direct manager per gov_superior_imediato, or RH) plus the employee's ciência trigger; "atrasado" is derived on read. The daily cron only opens the month and notifies on the first business day.

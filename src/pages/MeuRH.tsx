@@ -19,6 +19,7 @@ import { MeuRHPdiSection } from "@/components/meu-rh/MeuRHPdiSection";
 import { MeuRHPoliticasSection } from "@/components/meu-rh/MeuRHPoliticasSection";
 import { MeuRHComunicadosSection } from "@/components/meu-rh/MeuRHComunicadosSection";
 import EmployeeDossieTab from '@/components/hr/tabs/EmployeeDossieTab';
+import { MeusOneOnOne } from '@/components/hr/dossie/MeusOneOnOne';
 
 function PlaceholderTab({ title, description }: { title: string; description: string }) {
   return (
@@ -145,7 +146,7 @@ export default function MeuRH() {
         <TabsContent value="documentos">
           <MeuRHDocumentosSection employee={employee} />
         </TabsContent>
-        <TabsContent value="dossie"><EmployeeDossieTab employeeId={employee.id} userId={employee.user_id ?? employee.profile_id} /></TabsContent>
+        <TabsContent value="dossie" className="space-y-5"><MeusOneOnOne /><EmployeeDossieTab employeeId={employee.id} userId={employee.user_id ?? employee.profile_id} /></TabsContent>
 
         <TabsContent value="politicas">
           <MeuRHPoliticasSection />
