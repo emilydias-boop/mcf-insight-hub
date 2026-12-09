@@ -28436,6 +28436,7 @@ export type Database = {
           tx_date: string
         }[]
       }
+      ceo_bu_bases: { Args: { p_bu: string }; Returns: Json }
       ceo_bu_ranking: {
         Args: {
           p_bu: string

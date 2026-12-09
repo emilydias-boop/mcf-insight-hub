@@ -120,3 +120,10 @@ export function useSalvarPeso() {
     },
   });
 }
+/** Primeiro dia com dado de cada indicador da unidade, para a comparação dizer "sem base" em vez de 0. */
+export function useCeoBuBases(bu: BuId) {
+  return useQuery({
+    queryKey: ["ceo-bu-bases", bu], staleTime: 60 * 60_000, retry: false,
+    queryFn: () => rpc<Record<string, string | null>>("ceo_bu_bases", { p_bu: bu }),
+  });
+}

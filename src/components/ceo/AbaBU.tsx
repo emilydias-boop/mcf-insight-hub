@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CeoFiltros, Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
 import { BlocoAdimplencia, BlocoFilaPosVenda, BlocoOsCredito } from "./CeoBlocos";
+import { CeoComparativo } from "./CeoComparativo";
 import {
   POR_PAGINA, useCeoBuRanking, useCeoBuRegistros, useCeoBuResumo, useCeoMetas,
   type BuId, type ResumoBU,
@@ -188,6 +189,8 @@ export function AbaBU({ bu }: { bu: BuId }) {
               {bu === "consorcio" && <BlocoAdimplencia r={r} />}
             </div>
           </section>
+
+          <CeoComparativo bu={bu} periodo={periodo} hoje={hoje} turno={turno} pessoa={pessoa} pessoaNome={pessoaNome} params={params} set={set} />
 
           {bu === "pos_venda" && <BlocoFilaPosVenda backlog={r.extras?.backlog} falhas={r.extras?.falhas_entrada} />}
           {bu === "credito" && <BlocoOsCredito extras={r.extras} />}

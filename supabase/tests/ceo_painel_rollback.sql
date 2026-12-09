@@ -38,6 +38,21 @@ BEGIN
   IF EXISTS(SELECT 1 FROM public.ceo_ranking('2026-01-01','2026-12-31') k WHERE k.pontos <> k.contratos*(SELECT pontos FROM ceo_ranking_pesos WHERE chave='contrato') + k.produtos*(SELECT pontos FROM ceo_ranking_pesos WHERE chave='produto_final') OR (k.meses IS NOT NULL AND k.media <> round(k.pontos/k.meses,2))) THEN RAISE EXCEPTION 'Pontos ou média'; END IF;
 END $$;
 
+-- Comparação período atual x anterior: bases (primeiro dia com dado) por unidade, só leitura.
+DO $$
+DECLARE b jsonb; r jsonb;
+BEGIN
+  b := public.ceo_bu_bases('consorcio');
+  IF (b->>'adimplencia')::date IS DISTINCT FROM (SELECT min(dia) FROM public.ceo_consorcio_adimplencia_diaria) THEN RAISE EXCEPTION 'Base de adimplência'; END IF;
+  IF (public.ceo_bu_bases('incorporador')->>'ads')::date IS DISTINCT FROM (SELECT min(date) FROM public.ads_insights_daily) THEN RAISE EXCEPTION 'Base de anúncios'; END IF;
+  IF NOT (public.ceo_bu_bases('pos_venda') ? 'fila_entrada' AND public.ceo_bu_bases('credito') ? 'os') THEN RAISE EXCEPTION 'Bases incompletas'; END IF;
+  -- período anterior ao início da foto de adimplência não tem foto: a tela mostra "sem base", não zero
+  r := public.ceo_bu_resumo('consorcio', ((b->>'adimplencia')::date - 40), ((b->>'adimplencia')::date - 31));
+  IF r->'extras'->'adimplencia_fim_periodo' IS NOT NULL AND jsonb_typeof(r->'extras'->'adimplencia_fim_periodo') <> 'null' THEN RAISE EXCEPTION 'Foto de adimplência antes do início'; END IF;
+  BEGIN PERFORM public.ceo_bu_bases('outra'); RAISE EXCEPTION 'Unidade inválida aceita'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  IF has_function_privilege('anon','public.ceo_bu_bases(text)','execute') THEN RAISE EXCEPTION 'Visitante executa bases'; END IF;
+END $$;
+
 -- Permissões reais como authenticated: admin altera; usuário inexistente não lê/não altera.
 SET LOCAL ROLE authenticated;
 UPDATE public.ceo_ranking_pesos SET pontos=2 WHERE chave='contrato';
@@ -48,6 +63,7 @@ DO $$ BEGIN
   IF (SELECT count(*) FROM public.ceo_ranking_pesos)<>0 OR (SELECT count(*) FROM public.ceo_consorcio_adimplencia_diaria)<>0 THEN RAISE EXCEPTION 'Vazamento de RLS'; END IF;
   BEGIN PERFORM public.ceo_bu_resumo('credito','2026-12-01','2026-12-08'); RAISE EXCEPTION 'Não-admin leu BU'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN PERFORM public.ceo_ranking('2026-01-01','2026-12-31'); RAISE EXCEPTION 'Não-admin leu ranking'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN PERFORM public.ceo_bu_bases('consorcio'); RAISE EXCEPTION 'Não-admin leu bases'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 RESET ROLE;
 DO $$ BEGIN IF (SELECT pontos FROM public.ceo_ranking_pesos WHERE chave='contrato')<>2 THEN RAISE EXCEPTION 'Não-admin alterou'; END IF; END $$;
