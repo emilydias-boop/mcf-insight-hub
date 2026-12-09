@@ -1,0 +1,28 @@
+// Rode com: bun src/lib/salaCrise.test.ts
+import { strict as assert } from 'node:assert';
+import { alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido } from './salaCrise';
+
+const base = { id: 'a', status: 'delegado', created_at: '2026-12-09T10:00:00Z', responsavel_id: 'u', delegado_em: '2026-12-09T11:00:00Z', responsavel_desde: '2026-12-09T12:00:00Z' };
+// Sem responsável não há estágio; delegado e não aberto = estágio 1 desde a delegação ao responsável atual.
+assert.equal(estagioCaso({ ...base, responsavel_id: null }), null);
+assert.deepEqual(estagioCaso(base), { estagio: 'nao_visualizado', desde: '2026-12-09T12:00:00Z' });
+const visto = { ...base, visualizado_pelo_responsavel_em: '2026-12-09T13:00:00Z' };
+assert.deepEqual(estagioCaso(visto), { estagio: 'aberto_sem_tratativa', desde: '2026-12-09T13:00:00Z' });
+const tratando = { ...visto, status: 'aguardando_cliente', primeira_tratativa_em: '2026-12-09T14:00:00Z' };
+assert.deepEqual(estagioCaso(tratando), { estagio: 'em_tratativa', desde: '2026-12-09T14:00:00Z' });
+assert.deepEqual(estagioCaso({ ...tratando, status: 'resolvido', resolvido_em: '2026-12-09T15:00:00Z' }), { estagio: 'resolvido', desde: '2026-12-09T15:00:00Z' });
+assert.equal(alertaUrgente(base), true); assert.equal(alertaUrgente(visto), true); assert.equal(alertaUrgente(tratando), false);
+
+const t0 = Date.parse('2026-12-09T12:00:00Z');
+assert.equal(fmtDecorrido('2026-12-09T11:55:00Z', t0), '5min'); assert.equal(fmtDecorrido('2026-12-09T08:40:00Z', t0), '3h 20min'); assert.equal(fmtDecorrido('2026-12-07T08:00:00Z', t0), '2d 4h');
+
+// Modal: aparece em qualquer tela para pendência urgente; minimizar vale só para a tela atual (volta ao navegar);
+// na tela do próprio caso e quando só há tratativa em andamento fica como faixa; sem pendência não aparece.
+assert.equal(alertaComoModal([base], '/crm', null), true);
+assert.equal(alertaComoModal([base], '/crm', '/crm'), false);
+assert.equal(alertaComoModal([base], '/financeiro', '/crm'), true);
+assert.equal(alertaComoModal([base], '/sala-crise/caso/a', null), false);
+assert.equal(alertaComoModal([tratando], '/crm', null), false);
+assert.equal(alertaComoModal([tratando], '/crm', null, true), true);
+assert.equal(alertaComoModal([], '/crm', null, true), false);
+console.log('ok — estágios e exibição do alerta da Sala de crise');

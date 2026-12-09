@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RegistrarReclamacaoDialog, useTiposSC } from '@/components/sala-crise/RegistrarReclamacaoDialog';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
-import { BUS_SC, GRAVIDADE, STATUS_SC, CANAL, dtHora, scdb, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
+import { BUS_SC, ESTAGIO_SC, GRAVIDADE, STATUS_SC, CANAL, dtHora, estagioCaso, fmtDecorrido, scdb, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
 
 export function usePapelSC() {
   return useQuery({ queryKey: ['sc-papel'], staleTime: 300_000, queryFn: async () => {
@@ -59,18 +59,19 @@ function TabelaCasos({ casos, filtros = false }: { casos: CasoResumo[]; filtros?
         <Select value={fsla} onValueChange={(v) => setP('sla', v)}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent>
           <SelectItem value="todos">Todo SLA</SelectItem><SelectItem value="vencido">SLA vencido</SelectItem></SelectContent></Select>
       </div>}
-      {lista.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum caso.</p> : lista.map((c) => (
+      {lista.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum caso.</p> : lista.map((c) => { const est = filtros ? estagioCaso(c) : null; return (
         <button key={c.id} onClick={() => nav(`/sala-crise/caso/${c.id}`)} className="w-full text-left rounded-lg border p-3 hover:bg-muted space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm">{c.protocolo}</span><Badge variant="outline">{STATUS_SC[c.status]}</Badge>
             <Badge variant="outline" className={c.gravidade === 'critica' || c.gravidade === 'alta' ? 'border-destructive/40 text-destructive' : ''}>{GRAVIDADE[c.gravidade]}</Badge>
             {c.sem_vinculo && <Badge variant="outline" className="border-[hsl(var(--warning)/0.4)] text-[hsl(var(--warning))]">Sem vínculo</Badge>}
             {!['resolvido', 'encerrado', 'mesclado'].includes(c.status) && (c.delegado_em ? <SlaSolucao c={c} /> : <SlaDelegacao c={c} />)}
+            {est && <Badge variant="outline" className={ESTAGIO_SC[est.estagio].cor} title={`Estágio do responsável desde ${dtHora(est.desde)}`}>{ESTAGIO_SC[est.estagio].rotulo} há {fmtDecorrido(est.desde)}</Badge>}
           </div>
           <div className="text-sm break-words"><span className="font-medium">{c.cliente ?? c.nome}</span> · {c.tipo ?? 'sem tipo'} · {c.bu ? BUS_SC.find((b) => b.v === c.bu)?.l ?? c.bu : 'sem BU'} · {CANAL[c.canal]}</div>
           <div className="text-xs text-muted-foreground break-words">Aberto {dtHora(c.created_at)} · Responsável: {c.responsavel ?? 'não delegado'}{c.responsavel_bu ? ` (${c.responsavel_bu})` : ''}</div>
         </button>
-      ))}
+      ); })}
     </div>
   );
 }

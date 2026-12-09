@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Sinal do alerta: só o próprio usuário" ON public.sala_crise_alerta_sinais;
+CREATE POLICY "Sinal do alerta: só o próprio usuário" ON public.sala_crise_alerta_sinais FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));

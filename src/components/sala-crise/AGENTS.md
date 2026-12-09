@@ -1,0 +1,3 @@
+# Sala de crise
+- The responsible user's persistent alert derives its stage only from sala_crise_casos timestamps (responsavel_desde, visualizado_pelo_responsavel_em, primeira_tratativa_em) via estagioCaso in src/lib/salaCrise.ts, shared by the global alert and the moderation list, so no alert state lives in the browser.
+- Those timestamps are written only by sc_private (marcar_visualizado, interagir, the reassignment trigger) with matching rows in the immutable sala_crise_eventos; realtime listens to sala_crise_alerta_sinais (per-user ping rows, no customer data) instead of publishing sala_crise_casos.

@@ -23161,6 +23161,36 @@ export type Database = {
           },
         ]
       }
+      sala_crise_alerta_sinais: {
+        Row: {
+          caso_id: string
+          created_at: string
+          id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          caso_id: string
+          created_at?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          caso_id?: string
+          created_at?: string
+          id?: never
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sala_crise_alerta_sinais_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sala_crise_anexos: {
         Row: {
           autor_id: string | null
@@ -23235,10 +23265,12 @@ export type Database = {
           pausado_desde: string | null
           prazo_delegacao: string
           prazo_solucao: string
+          primeira_tratativa_em: string | null
           produto: string | null
           protocolo: string
           resolvido_em: string | null
           responsavel_bu: string | null
+          responsavel_desde: string | null
           responsavel_id: string | null
           satisfeito: string | null
           sla_delegacao_horas: number
@@ -23249,6 +23281,7 @@ export type Database = {
           telefone: string | null
           tipo_id: string | null
           updated_at: string
+          visualizado_pelo_responsavel_em: string | null
         }
         ComputedFields: never
         Insert: {
@@ -23275,10 +23308,12 @@ export type Database = {
           pausado_desde?: string | null
           prazo_delegacao: string
           prazo_solucao: string
+          primeira_tratativa_em?: string | null
           produto?: string | null
           protocolo: string
           resolvido_em?: string | null
           responsavel_bu?: string | null
+          responsavel_desde?: string | null
           responsavel_id?: string | null
           satisfeito?: string | null
           sla_delegacao_horas?: number
@@ -23289,6 +23324,7 @@ export type Database = {
           telefone?: string | null
           tipo_id?: string | null
           updated_at?: string
+          visualizado_pelo_responsavel_em?: string | null
         }
         Update: {
           autor_id?: string | null
@@ -23314,10 +23350,12 @@ export type Database = {
           pausado_desde?: string | null
           prazo_delegacao?: string
           prazo_solucao?: string
+          primeira_tratativa_em?: string | null
           produto?: string | null
           protocolo?: string
           resolvido_em?: string | null
           responsavel_bu?: string | null
+          responsavel_desde?: string | null
           responsavel_id?: string | null
           satisfeito?: string | null
           sla_delegacao_horas?: number
@@ -23328,6 +23366,7 @@ export type Database = {
           telefone?: string | null
           tipo_id?: string | null
           updated_at?: string
+          visualizado_pelo_responsavel_em?: string | null
         }
         Relationships: [
           {
@@ -33408,11 +33447,19 @@ export type Database = {
         Returns: string
       }
       sala_crise_lista: { Args: { _escopo: string }; Returns: Json }
+      sala_crise_marcar_visualizado: {
+        Args: { _caso: string }
+        Returns: string
+      }
       sala_crise_mesclar: {
         Args: { _caso: string; _principal: string }
         Returns: undefined
       }
       sala_crise_meu_papel: { Args: Record<PropertyKey, never>; Returns: Json }
+      sala_crise_meus_alertas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       sala_crise_mudar_status: {
         Args: { _caso: string; _status: string; p?: Json }
         Returns: undefined

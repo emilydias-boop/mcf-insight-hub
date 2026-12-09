@@ -24,6 +24,7 @@ export interface CasoResumo {
   created_at: string; delegado_em: string | null; prazo_delegacao: string; prazo_solucao: string;
   pausado_desde: string | null; sla_pausado_segundos: number; sla_delegacao_horas: number; sla_solucao_horas: number;
   resolvido_em: string | null; encerrado_em: string | null; mesclado_em: string | null; pode_ver: boolean; pode_tratar: boolean;
+  responsavel_desde?: string | null; visualizado_pelo_responsavel_em?: string | null; primeira_tratativa_em?: string | null;
 }
 
 export type CorSla = 'verde' | 'amarelo' | 'vermelho' | 'pausado' | 'cumprido' | 'estourado';
@@ -63,3 +64,41 @@ export const COR_SLA: Record<CorSla, string> = {
 };
 
 export const dtHora = (s: string | null | undefined) => (s ? new Date(s).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '—');
+
+// ---- Alerta persistente do responsável ----
+export type EstagioSC = 'nao_visualizado' | 'aberto_sem_tratativa' | 'em_tratativa' | 'resolvido';
+export interface MarcosSC {
+  status: string; created_at: string; responsavel_id?: string | null; delegado_em?: string | null; resolvido_em?: string | null;
+  responsavel_desde?: string | null; visualizado_pelo_responsavel_em?: string | null; primeira_tratativa_em?: string | null;
+}
+export interface AlertaSC extends MarcosSC { id: string; protocolo: string; cliente: string; bu: string | null; gravidade: string }
+
+/** Estágio do caso delegado e desde quando está nele. Sem responsável (ou mesclado) não há estágio. */
+export function estagioCaso(c: MarcosSC): { estagio: EstagioSC; desde: string } | null {
+  if (!c.responsavel_id || c.status === 'mesclado') return null;
+  if (c.status === 'resolvido' || c.status === 'encerrado') return { estagio: 'resolvido', desde: c.resolvido_em ?? c.created_at };
+  if (c.primeira_tratativa_em) return { estagio: 'em_tratativa', desde: c.primeira_tratativa_em };
+  if (c.visualizado_pelo_responsavel_em) return { estagio: 'aberto_sem_tratativa', desde: c.visualizado_pelo_responsavel_em };
+  return { estagio: 'nao_visualizado', desde: c.responsavel_desde ?? c.delegado_em ?? c.created_at };
+}
+export const ESTAGIO_SC: Record<EstagioSC, { rotulo: string; alerta: string; cor: string }> = {
+  nao_visualizado: { rotulo: 'Não visualizado', alerta: 'Novo caso delegado a você — abra agora', cor: 'border-destructive/40 text-destructive bg-destructive/10' },
+  aberto_sem_tratativa: { rotulo: 'Aberto sem tratativa', alerta: 'Caso aberto, registre a tratativa', cor: 'border-[hsl(var(--warning)/0.4)] text-[hsl(var(--warning))] bg-[hsl(var(--warning)/0.1)]' },
+  em_tratativa: { rotulo: 'Em tratativa', alerta: 'Tratativa em andamento — registre até a solução', cor: 'border-primary/40 text-primary bg-primary/10' },
+  resolvido: { rotulo: 'Resolvido', alerta: 'Resolvido', cor: 'border-border text-muted-foreground bg-muted' },
+};
+/** Estágios 1 e 2 pedem ação imediata (modal); o 3 fica como aviso menos invasivo. */
+export const alertaUrgente = (c: MarcosSC) => { const e = estagioCaso(c)?.estagio; return e === 'nao_visualizado' || e === 'aberto_sem_tratativa'; };
+/** Tempo decorrido curto: 5min, 3h 20min, 2d 4h. */
+export function fmtDecorrido(desde: string, agora = Date.now()) {
+  const m = Math.max(0, Math.floor((agora - new Date(desde).getTime()) / 60000));
+  const h = Math.floor(m / 60); const d = Math.floor(h / 24);
+  return d >= 1 ? `${d}d ${h % 24}h` : h >= 1 ? `${h}h ${m % 60}min` : `${m}min`;
+}
+/** Modal aparece quando há pendência urgente, a tela atual não é a de um caso pendente e o usuário não minimizou nesta tela. */
+export function alertaComoModal(pend: (MarcosSC & { id: string })[], caminho: string, minimizadoEm: string | null, abertoManual = false) {
+  if (!pend.length) return false;
+  if (abertoManual) return true;
+  const noCaso = pend.some((p) => caminho === `/sala-crise/caso/${p.id}`);
+  return pend.some(alertaUrgente) && !noCaso && minimizadoEm !== caminho;
+}

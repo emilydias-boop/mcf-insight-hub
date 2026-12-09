@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
 import { BUS_SC, CANAL, CAUSAS, GRAVIDADE, STATUS_SC, dtHora, scdb, type CasoResumo } from '@/lib/salaCrise';
+import { useAuth } from '@/contexts/AuthContext';
+import { CHAVE_ALERTAS_SC } from '@/hooks/useSalaCriseAlertas';
 
 interface CasoDetalhe extends CasoResumo {
   limitado: boolean; descricao?: string; cpf?: string; telefone?: string; email?: string; eh_mod?: boolean;
@@ -23,7 +25,7 @@ interface CasoDetalhe extends CasoResumo {
   anexos?: { id: string; path: string; nome: string; tamanho: number; created_at: string }[];
 }
 const TIPO_INT: Record<string, string> = { nota: 'Nota', contato: 'Contato feito', acao: 'Ação tomada' };
-const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em' };
+const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', tratativa_iniciada: 'Primeira tratativa do responsável' };
 
 export default function SalaCriseCaso() {
   const { id } = useParams();
@@ -31,7 +33,21 @@ export default function SalaCriseCaso() {
   const q = useQuery({ queryKey: ['sc-caso', id], enabled: !!id, queryFn: async () => {
     const { data, error } = await scdb.rpc('sala_crise_caso', { _id: id }); if (error) throw error; return data as CasoDetalhe;
   } });
-  const inval = () => { qc.invalidateQueries({ queryKey: ['sc-caso', id] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); };
+  const { user } = useAuth();
+  const inval = () => { qc.invalidateQueries({ queryKey: ['sc-caso', id] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); };
+  // Primeira abertura pelo responsável: fica registrada no caso (o banco ignora quem não é o responsável e repetições).
+  const d = q.data;
+  const marcar = !!d && !!user?.id && d.responsavel_id === user.id && !d.visualizado_pelo_responsavel_em && !['resolvido', 'encerrado', 'mesclado'].includes(d.status);
+  const casoId = d?.id;
+  useEffect(() => {
+    if (!marcar || !casoId) return;
+    let ativo = true;
+    scdb.rpc('sala_crise_marcar_visualizado', { _caso: casoId }).then(({ error }: { error: unknown }) => {
+      if (error || !ativo) return;
+      qc.invalidateQueries({ queryKey: ['sc-caso', casoId] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC });
+    });
+    return () => { ativo = false; };
+  }, [marcar, casoId, qc]);
   const rpc = useMutation({
     mutationFn: async ({ fn, args }: { fn: string; args: Record<string, unknown> }) => { const { error } = await scdb.rpc(fn, args); if (error) throw error; },
     onSuccess: () => { toast.success('Salvo'); inval(); }, onError: (e: Error) => toast.error(e.message),
@@ -166,7 +182,7 @@ function Tratativa({ c, onRpc, pendente }: { c: CasoDetalhe; onRpc: (fn: string,
         else await scdb.rpc('sala_crise_anexar', { _caso: c.id, _interacao: data, _path: path, _nome: arq.name, _tamanho: arq.size });
       }
     },
-    onSuccess: () => { setTexto(''); setArq(null); toast.success('Interação registrada'); qc.invalidateQueries({ queryKey: ['sc-caso', c.id] }); },
+    onSuccess: () => { setTexto(''); setArq(null); toast.success('Interação registrada'); qc.invalidateQueries({ queryKey: ['sc-caso', c.id] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); },
     onError: (e: Error) => toast.error(e.message),
   });
   const okRes = res.causa_raiz && res.solucao.trim().length >= 5 && res.satisfeito && res.desfecho;
