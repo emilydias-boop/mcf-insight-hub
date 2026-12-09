@@ -91,6 +91,7 @@ const RevisaoNoShows = lazy(() => import("./pages/crm/RevisaoNoShows"));
 const MeusNoShows = lazy(() => import("./pages/crm/MeusNoShows"));
 const MeuHistorico = lazy(() => import("./pages/crm/MeuHistorico"));
 const Ligacoes = lazy(() => import("./pages/crm/Ligacoes"));
+const WhatsAppEspelho = lazy(() => import("./pages/crm/WhatsAppEspelho"));
 const Agenda = lazy(() => import("./pages/crm/Agenda"));
 // Academia MCF
 const AcademiaLayout = lazy(() => import("./pages/academia/AcademiaLayout"));
@@ -482,6 +483,7 @@ const App = () => (
                 <Route path="meus-no-shows" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador', 'sdr', 'closer', 'closer_sombra']}><MeusNoShows /></RoleGuard>} />
                 <Route path="webhooks" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador']}><Webhooks /></RoleGuard>} />
                 <Route path="ligacoes" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador', 'sdr', 'closer', 'closer_sombra']}><Ligacoes /></RoleGuard>} />
+                <Route path="whatsapp" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador']}><WhatsAppEspelho /></RoleGuard>} />
                 <Route path="webhook-analytics" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador']}><WebhookAnalytics /></RoleGuard>} />
                 <Route path="script-vendas" element={<RoleGuard allowedRoles={['admin', 'manager']}><ScriptVendas /></RoleGuard>} />
                 <Route path="desempenho-closers" element={<RoleGuard allowedRoles={['admin', 'manager']}><DesempenhoClosers /></RoleGuard>} />

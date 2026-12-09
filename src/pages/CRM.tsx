@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PageFallback } from '@/components/layout/PageFallback';
 import { CrmNavMenu } from '@/components/crm/CrmNavMenu';
-import { LayoutDashboard, Users, Briefcase, Settings, CalendarDays, Inbox, ShieldAlert, Shield, BarChart3, Phone, ClipboardList, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, Users, Briefcase, Settings, CalendarDays, Inbox, ShieldAlert, Shield, BarChart3, Phone, ClipboardList, TrendingUp, MessageCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { canUserAccessR2 } from '@/components/auth/R2AccessGuard';
 import { BUProvider } from '@/contexts/BUContext';
@@ -50,6 +50,9 @@ const CRM = () => {
     { to: '/crm/agenda', label: 'Agenda R1', icon: CalendarDays },
     { to: '/crm/discador', label: 'Discador', icon: Phone },
     { to: '/crm/ligacoes', label: 'Ligações', icon: Phone },
+    ...(role === 'admin' || role === 'manager' || role === 'coordenador'
+      ? [{ to: '/crm/whatsapp', label: 'WhatsApp', icon: MessageCircle }]
+      : []),
     { to: '/crm/agenda-r2', label: 'Agenda R2', icon: CalendarDays },
     { to: '/crm/r2-carrinho', label: 'Carrinho R2', icon: Briefcase },
     
