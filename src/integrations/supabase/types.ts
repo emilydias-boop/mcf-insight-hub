@@ -15454,6 +15454,109 @@ export type Database = {
         }
         Relationships: []
       }
+      gov_contratos_pj: {
+        Row: {
+          arquivo: string
+          assinado_em: string
+          bu: string | null
+          cabecalho: string | null
+          created_at: string
+          document_id: string | null
+          documento: string
+          employee_id: string | null
+          etapa: string | null
+          funcao: string | null
+          id: string
+          inicio_vigencia: string | null
+          modelo_chave: string | null
+          nivel_politica: string | null
+          observacao: string | null
+          parceiro_nome: string
+          pasta: string | null
+          pessoa_chave: string
+          remuneracao_fixa: number | null
+          remuneracao_variavel: string | null
+          rescisao_em: string | null
+          storage_path: string | null
+          substituicao: boolean
+          tipo: string
+          updated_at: string
+          vinculo_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo: string
+          assinado_em: string
+          bu?: string | null
+          cabecalho?: string | null
+          created_at?: string
+          document_id?: string | null
+          documento: string
+          employee_id?: string | null
+          etapa?: string | null
+          funcao?: string | null
+          id?: string
+          inicio_vigencia?: string | null
+          modelo_chave?: string | null
+          nivel_politica?: string | null
+          observacao?: string | null
+          parceiro_nome: string
+          pasta?: string | null
+          pessoa_chave: string
+          remuneracao_fixa?: number | null
+          remuneracao_variavel?: string | null
+          rescisao_em?: string | null
+          storage_path?: string | null
+          substituicao?: boolean
+          tipo: string
+          updated_at?: string
+          vinculo_status?: string
+        }
+        Update: {
+          arquivo?: string
+          assinado_em?: string
+          bu?: string | null
+          cabecalho?: string | null
+          created_at?: string
+          document_id?: string | null
+          documento?: string
+          employee_id?: string | null
+          etapa?: string | null
+          funcao?: string | null
+          id?: string
+          inicio_vigencia?: string | null
+          modelo_chave?: string | null
+          nivel_politica?: string | null
+          observacao?: string | null
+          parceiro_nome?: string
+          pasta?: string | null
+          pessoa_chave?: string
+          remuneracao_fixa?: number | null
+          remuneracao_variavel?: string | null
+          rescisao_em?: string | null
+          storage_path?: string | null
+          substituicao?: boolean
+          tipo?: string
+          updated_at?: string
+          vinculo_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gov_contratos_pj_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "employee_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gov_contratos_pj_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gov_desligamentos: {
         Row: {
           created_at: string
@@ -15651,6 +15754,231 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      gov_one_on_one_competencias: {
+        Row: {
+          aviso_enviado_em: string | null
+          cobranca_gestor_em: string | null
+          competencia: string
+          concluido_em: string | null
+          created_at: string
+          employee_id: string
+          gestor_id: string | null
+          id: string
+          registro_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aviso_enviado_em?: string | null
+          cobranca_gestor_em?: string | null
+          competencia: string
+          concluido_em?: string | null
+          created_at?: string
+          employee_id: string
+          gestor_id?: string | null
+          id?: string
+          registro_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aviso_enviado_em?: string | null
+          cobranca_gestor_em?: string | null
+          competencia?: string
+          concluido_em?: string | null
+          created_at?: string
+          employee_id?: string
+          gestor_id?: string | null
+          id?: string
+          registro_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gov_one_on_one_competencias_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gov_one_on_one_competencias_gestor_id_fkey"
+            columns: ["gestor_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gov_one_on_one_competencias_registro_id_fkey"
+            columns: ["registro_id"]
+            isOneToOne: false
+            referencedRelation: "gov_dossie_registros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gov_one_on_one_fechamentos: {
+        Row: {
+          andamento_pdi: string
+          combinados: string
+          competencia: string
+          created_at: string
+          created_by: string | null
+          em_nome_do_gestor: boolean
+          employee_id: string
+          pontos_desenvolver: string
+          pontos_fortes: string
+          registro_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          andamento_pdi: string
+          combinados: string
+          competencia: string
+          created_at?: string
+          created_by?: string | null
+          em_nome_do_gestor?: boolean
+          employee_id: string
+          pontos_desenvolver: string
+          pontos_fortes: string
+          registro_id: string
+        }
+        Update: {
+          andamento_pdi?: string
+          combinados?: string
+          competencia?: string
+          created_at?: string
+          created_by?: string | null
+          em_nome_do_gestor?: boolean
+          employee_id?: string
+          pontos_desenvolver?: string
+          pontos_fortes?: string
+          registro_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gov_one_on_one_fechamentos_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gov_one_on_one_fechamentos_registro_id_fkey"
+            columns: ["registro_id"]
+            isOneToOne: true
+            referencedRelation: "gov_dossie_registros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gov_pdi_atribuicoes: {
+        Row: {
+          ciclo: string
+          created_at: string
+          employee_id: string
+          id: string
+          modelo_id: string
+          pdi_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciclo: string
+          created_at?: string
+          employee_id: string
+          id?: string
+          modelo_id: string
+          pdi_id: string
+        }
+        Update: {
+          ciclo?: string
+          created_at?: string
+          employee_id?: string
+          id?: string
+          modelo_id?: string
+          pdi_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gov_pdi_atribuicoes_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gov_pdi_atribuicoes_modelo_id_fkey"
+            columns: ["modelo_id"]
+            isOneToOne: false
+            referencedRelation: "gov_pdi_modelos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gov_pdi_atribuicoes_pdi_id_fkey"
+            columns: ["pdi_id"]
+            isOneToOne: false
+            referencedRelation: "employee_pdi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gov_pdi_modelos: {
+        Row: {
+          acoes_70_20_10: NonNullable<Json>
+          ativo: boolean
+          bu: string
+          chave: string
+          competencias: NonNullable<Json>
+          created_at: string
+          criterios_progressao: string
+          etapa: string
+          funcao: string
+          id: string
+          indicadores: NonNullable<Json>
+          objetivo: string
+          trilha_niveis: NonNullable<Json>
+          updated_at: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          acoes_70_20_10?: NonNullable<Json>
+          ativo?: boolean
+          bu: string
+          chave: string
+          competencias?: NonNullable<Json>
+          created_at?: string
+          criterios_progressao?: string
+          etapa?: string
+          funcao: string
+          id?: string
+          indicadores?: NonNullable<Json>
+          objetivo?: string
+          trilha_niveis?: NonNullable<Json>
+          updated_at?: string
+          versao?: number
+        }
+        Update: {
+          acoes_70_20_10?: NonNullable<Json>
+          ativo?: boolean
+          bu?: string
+          chave?: string
+          competencias?: NonNullable<Json>
+          created_at?: string
+          criterios_progressao?: string
+          etapa?: string
+          funcao?: string
+          id?: string
+          indicadores?: NonNullable<Json>
+          objetivo?: string
+          trilha_niveis?: NonNullable<Json>
+          updated_at?: string
+          versao?: number
+        }
+        Relationships: []
       }
       gov_requisicoes_contratacao: {
         Row: {
@@ -31157,6 +31485,30 @@ export type Database = {
         }
         Returns: string
       }
+      gov_contrato_admissao_fonte: {
+        Args: { p_employee: string }
+        Returns: Json
+      }
+      gov_contrato_anexar: {
+        Args: { p_contrato: string; p_path: string }
+        Returns: Json
+      }
+      gov_contrato_aplicar_admissao: {
+        Args: { p_employee: string }
+        Returns: string
+      }
+      gov_contrato_vincular_manual: {
+        Args: { p_employee: string; p_pessoa: string }
+        Returns: Json
+      }
+      gov_contratos_conferencia: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      gov_contratos_vincular: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       gov_desligamento_contexto: {
         Args: { p_employee?: string; p_tipo?: string }
         Returns: Json
@@ -31216,6 +31568,47 @@ export type Database = {
       gov_meu_employee: { Args: Record<PropertyKey, never>; Returns: string }
       gov_minhas_aprovacoes: { Args: Record<PropertyKey, never>; Returns: Json }
       gov_ocupante_cargo: { Args: { _cargo_id: string }; Returns: string }
+      gov_one_on_one_aderencia: {
+        Args: { p_competencia: string }
+        Returns: Json
+      }
+      gov_one_on_one_cobrar: {
+        Args: { p_competencia: string }
+        Returns: string
+      }
+      gov_one_on_one_liderados: {
+        Args: { p_competencia: string }
+        Returns: Json
+      }
+      gov_one_on_one_registrar: {
+        Args: {
+          p_andamento_pdi: string
+          p_combinados: string
+          p_competencia: string
+          p_employee: string
+          p_notas: string
+          p_ocorrido: string
+          p_pontos_desenvolver: string
+          p_pontos_fortes: string
+        }
+        Returns: string
+      }
+      gov_one_on_one_resumo: { Args: { p_employee: string }; Returns: Json }
+      gov_pdi_colaborador: { Args: { p_employee: string }; Returns: Json }
+      gov_pdi_gerar: { Args: Record<PropertyKey, never>; Returns: number }
+      gov_pdi_meta_salvar: {
+        Args: {
+          p_data_prevista: string
+          p_descricao: string
+          p_pdi: string
+          p_titulo: string
+        }
+        Returns: undefined
+      }
+      gov_pdi_modelo_salvar: {
+        Args: { p_dados: Json; p_id: string }
+        Returns: string
+      }
       gov_requisicao_opcoes: { Args: Record<PropertyKey, never>; Returns: Json }
       gov_responsavel_setor: {
         Args: { _departamento_id: string }
