@@ -95,6 +95,8 @@ export function UserDetailsDrawer({ userId, open, onOpenChange }: UserDetailsDra
   // Capabilities CRM
   const [canTransferLeads, setCanTransferLeads] = useState(false);
   const [savingCanTransferLeads, setSavingCanTransferLeads] = useState(false);
+  const [canTransferLeadsBU, setCanTransferLeadsBU] = useState(false);
+  const [savingCanTransferLeadsBU, setSavingCanTransferLeadsBU] = useState(false);
   // Form state for General tab
   const [generalData, setGeneralData] = useState({
     full_name: "",
@@ -153,6 +155,7 @@ export function UserDetailsDrawer({ userId, open, onOpenChange }: UserDetailsDra
         can_cancel_meeting: !!(userDetails as any).can_cancel_meeting,
       });
       setCanTransferLeads(!!(userDetails as any).can_transfer_leads);
+      setCanTransferLeadsBU(!!(userDetails as any).can_transfer_leads_bu);
       setVisaoCompletaBUs(((userDetails as any).agenda_visao_completa_bus ?? []) as string[]);
     }
   }, [userDetails]);
@@ -292,6 +295,26 @@ export function UserDetailsDrawer({ userId, open, onOpenChange }: UserDetailsDra
       toast.error('Erro ao atualizar permissão');
     } finally {
       setSavingCanTransferLeads(false);
+    }
+  };
+
+  const handleToggleCanTransferLeadsBU = async (checked: boolean) => {
+    if (!userId) return;
+    setSavingCanTransferLeadsBU(true);
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ can_transfer_leads_bu: checked } as any)
+        .eq('id', userId);
+      if (error) throw error;
+      setCanTransferLeadsBU(checked);
+      queryClient.invalidateQueries({ queryKey: ['user-details', userId] });
+      queryClient.invalidateQueries({ queryKey: ['my-contacts-capabilities'] });
+      toast.success(checked ? 'Permissão de transferir para outra BU ativada' : 'Permissão de transferir para outra BU desativada');
+    } catch {
+      toast.error('Erro ao atualizar permissão');
+    } finally {
+      setSavingCanTransferLeadsBU(false);
     }
   };
 
@@ -742,6 +765,19 @@ export function UserDetailsDrawer({ userId, open, onOpenChange }: UserDetailsDra
                       checked={canTransferLeads}
                       onCheckedChange={handleToggleCanTransferLeads}
                       disabled={savingCanTransferLeads}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-0.5 min-w-0">
+                      <Label>Transferir para outra BU (Contatos)</Label>
+                      <p className="text-xs text-muted-foreground">
+                        Permite selecionar contatos na aba Contatos e transferir os leads para outra BU (Consórcio ↔ Incorporador).
+                      </p>
+                    </div>
+                    <Switch
+                      checked={canTransferLeadsBU}
+                      onCheckedChange={handleToggleCanTransferLeadsBU}
+                      disabled={savingCanTransferLeadsBU}
                     />
                   </div>
                 </CardContent>

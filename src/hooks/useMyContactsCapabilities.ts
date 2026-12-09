@@ -19,20 +19,21 @@ export function useMyContactsCapabilities() {
       if (!user?.id) return null;
       const { data, error } = await supabase
         .from('profiles')
-        .select('can_transfer_leads')
+        .select('can_transfer_leads, can_transfer_leads_bu')
         .eq('id', user.id)
         .maybeSingle();
       if (error) throw error;
-      return data as { can_transfer_leads: boolean } | null;
+      return data as { can_transfer_leads: boolean; can_transfer_leads_bu: boolean } | null;
     },
   });
 
   if (isPrivilegedRole) {
-    return { canTransferLeads: true, isPrivilegedRole: true, isLoading: false };
+    return { canTransferLeads: true, canTransferLeadsBU: true, isPrivilegedRole: true, isLoading: false };
   }
 
   return {
     canTransferLeads: !!(profile as any)?.can_transfer_leads,
+    canTransferLeadsBU: !!profile?.can_transfer_leads_bu,
     isPrivilegedRole: false,
     isLoading,
   };

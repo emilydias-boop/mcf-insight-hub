@@ -11,3 +11,5 @@ Coluna `profiles.can_transfer_leads` (boolean, default false).
 Toggle na ficha do usuário em `UserDetailsDrawer` → card "Permissões avançadas do CRM".
 
 Hook `useMyContactsCapabilities` expõe `canTransferLeads` e respeita roles privilegiados.
+
+A flag independente `profiles.can_transfer_leads_bu` (boolean, default false) libera "Transferir para BU" em `/crm/contatos` para SDR/Closer/Closer Sombra, sem liberar "Trocar dono" (que continua dependendo apenas de `can_transfer_leads`). Com uma ou ambas as flags, esses cargos continuam sem Enviar p/ Pipeline, Duplicar, Mover Estágio e Mover Pipeline. A chave "Transferir para outra BU (Contatos)" fica logo abaixo da chave existente no card "Permissões avançadas do CRM"; Admin/Manager/Coordenador mantêm todas as ações liberadas.

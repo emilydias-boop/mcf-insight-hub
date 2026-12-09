@@ -118,6 +118,7 @@ export const useUserDetails = (userId: string | null) => {
         can_link_contract: (profile as any).can_link_contract ?? false,
         can_cancel_meeting: (profile as any).can_cancel_meeting ?? false,
         can_transfer_leads: (profile as any).can_transfer_leads ?? false,
+        can_transfer_leads_bu: (profile as any).can_transfer_leads_bu ?? false,
         employment: employment || null,
       } as UserDetails;
     },

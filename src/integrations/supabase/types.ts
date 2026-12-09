@@ -21746,6 +21746,7 @@ export type Database = {
           can_link_contract: boolean
           can_manage_agenda: boolean
           can_transfer_leads: boolean
+          can_transfer_leads_bu: boolean
           created_at: string | null
           email: string | null
           full_name: string | null
@@ -21770,6 +21771,7 @@ export type Database = {
           can_link_contract?: boolean
           can_manage_agenda?: boolean
           can_transfer_leads?: boolean
+          can_transfer_leads_bu?: boolean
           created_at?: string | null
           email?: string | null
           full_name?: string | null
@@ -21793,6 +21795,7 @@ export type Database = {
           can_link_contract?: boolean
           can_manage_agenda?: boolean
           can_transfer_leads?: boolean
+          can_transfer_leads_bu?: boolean
           created_at?: string | null
           email?: string | null
           full_name?: string | null

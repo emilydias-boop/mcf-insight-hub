@@ -39,11 +39,11 @@ const THERMAL_ICONS: Record<string, string> = {
 const Contatos = () => {
   const { role } = useAuth();
   const isReadOnly = role === 'sdr' || role === 'closer' || role === 'closer_sombra';
-  const { canTransferLeads } = useMyContactsCapabilities();
-  // Usuário com flag de transferência: pode selecionar e usar "Trocar dono",
+  const { canTransferLeads, canTransferLeadsBU } = useMyContactsCapabilities();
+  // Usuário com flag de transferência: pode selecionar e usar a ação autorizada,
   // mas continua sem acesso às demais ações em massa.
-  const canBulkSelect = !isReadOnly || canTransferLeads;
-  const restrictedToTransfer = isReadOnly && canTransferLeads;
+  const canBulkSelect = !isReadOnly || canTransferLeads || canTransferLeadsBU;
+  const restrictedToTransfer = isReadOnly;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -481,11 +481,11 @@ const Contatos = () => {
             transferLabel="Enviar p/ Pipeline..."
             onDuplicate={!restrictedToTransfer && activeBU !== 'consorcio' ? () => setDuplicateDialogOpen(true) : undefined}
             isDuplicating={duplicateMutation.isPending}
-            onChangeOwner={selectedIds.size > 0 ? handleOpenChangeOwner : undefined}
+            onChangeOwner={selectedIds.size > 0 && (!isReadOnly || canTransferLeads) ? handleOpenChangeOwner : undefined}
             isChangingOwner={bulkTransfer.isPending}
             onMoveStage={!restrictedToTransfer && selectedDealIds.length > 0 && commonOriginId ? () => setMoveStageDialogOpen(true) : undefined}
             onMovePipeline={!restrictedToTransfer && selectedDealIds.length > 0 ? () => setMovePipelineDialogOpen(true) : undefined}
-            onTransferToBU={!restrictedToTransfer && selectedDealIds.length > 0 ? () => setBuTransferDialogOpen(true) : undefined}
+            onTransferToBU={selectedDealIds.length > 0 && (!isReadOnly || canTransferLeadsBU) ? () => setBuTransferDialogOpen(true) : undefined}
           />
 
           <BulkTransferDialog
