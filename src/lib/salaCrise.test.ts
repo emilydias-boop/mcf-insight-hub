@@ -1,6 +1,6 @@
 // Rode com: bun src/lib/salaCrise.test.ts
 import { strict as assert } from 'node:assert';
-import { alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido } from './salaCrise';
+import { alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido, textoAvisoAbertura } from './salaCrise';
 
 const base = { id: 'a', status: 'delegado', created_at: '2026-12-09T10:00:00Z', responsavel_id: 'u', delegado_em: '2026-12-09T11:00:00Z', responsavel_desde: '2026-12-09T12:00:00Z' };
 // Sem responsável não há estágio; delegado e não aberto = estágio 1 desde a delegação ao responsável atual.
@@ -25,4 +25,7 @@ assert.equal(alertaComoModal([base], '/sala-crise/caso/a', null), false);
 assert.equal(alertaComoModal([tratando], '/crm', null), false);
 assert.equal(alertaComoModal([tratando], '/crm', null, true), true);
 assert.equal(alertaComoModal([], '/crm', null, true), false);
+// Aviso a quem abriu: delegação e redelegação, sempre com o responsável atual.
+assert.equal(textoAvisoAbertura({ protocolo: 'SC-2026-000009', responsavel: 'Bruna Carielo', redelegado: false }), 'Sua reclamação SC-2026-000009 foi delegada a Bruna Carielo');
+assert.equal(textoAvisoAbertura({ protocolo: 'SC-2026-000009', responsavel: 'Vitor Ferreira', redelegado: true }), 'Sua reclamação SC-2026-000009 foi redelegada a Vitor Ferreira');
 console.log('ok — estágios e exibição do alerta da Sala de crise');

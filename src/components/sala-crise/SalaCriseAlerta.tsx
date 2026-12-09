@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Siren } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { BellRing, ChevronDown, Siren } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { useSalaCriseAlertas } from '@/hooks/useSalaCriseAlertas';
-import { BUS_SC, ESTAGIO_SC, alertaComoModal, alertaUrgente, dtHora, estagioCaso, fmtDecorrido, type AlertaSC } from '@/lib/salaCrise';
+import { useConfirmarCienciaSC, useSalaCriseAlertas, useSalaCriseAvisosAbertura } from '@/hooks/useSalaCriseAlertas';
+import { ESTAGIO_SC, alertaComoModal, alertaUrgente, buRotuloSC, dtHora, estagioCaso, fmtDecorrido, textoAvisoAbertura, type AlertaSC, type AvisoAberturaSC } from '@/lib/salaCrise';
 
 const ORDEM = { nao_visualizado: 0, aberto_sem_tratativa: 1, em_tratativa: 2, resolvido: 3 } as const;
-const buRotulo = (bu: string | null) => (bu ? BUS_SC.find((b) => b.v === bu)?.l ?? bu : 'sem BU');
+const buRotulo = buRotuloSC;
 
 /**
  * Alerta persistente da Sala de crise para o responsável do caso. Montado no layout global.
+ * Também avisa quem abriu a reclamação quando ela é delegada ou redelegada: aviso informativo, que fica até o "Ciente" ser gravado no banco.
  * Não tem "fechar": só some quando o caso é resolvido ou redelegado. "Minimizar" vale para a tela atual e o modal volta ao navegar ou recarregar.
  */
 export function SalaCriseAlerta() {
   const { pathname } = useLocation();
   const q = useSalaCriseAlertas();
+  const avisos = useSalaCriseAvisosAbertura().data ?? [];
   const [minimizadoEm, setMinimizadoEm] = useState<string | null>(null);
   const [abertoManual, setAbertoManual] = useState(false);
   const vistos = useRef<Set<string>>(new Set());
@@ -30,7 +33,7 @@ export function SalaCriseAlerta() {
     vistos.current = new Set(ids);
   }, [novos]);
 
-  if (!pend.length) return null;
+  if (!pend.length) return avisos.length ? <AvisosAbertura avisos={avisos} modal /> : null;
   const modal = alertaComoModal(pend, pathname, minimizadoEm, abertoManual);
   const urgentes = pend.filter(alertaUrgente).length;
   const primeiro = pend[0];
@@ -67,12 +70,68 @@ export function SalaCriseAlerta() {
           <ul className="space-y-3">
             {pend.map((c) => <ItemAlerta key={c.id} c={c} mostrarEstagio={n > 1} />)}
           </ul>
+          {avisos.length > 0 && <AvisosAbertura avisos={avisos} />}
           <div className="flex justify-end">
             <Button variant="ghost" size="sm" onClick={() => { setMinimizadoEm(pathname); setAbertoManual(false); }}><ChevronDown className="mr-1 h-4 w-4" />Minimizar</Button>
           </div>
         </DialogContent>
       </Dialog>
+      {!modal && avisos.length > 0 && <AvisosAbertura avisos={avisos} modal />}
     </>
+  );
+}
+
+/** Aviso informativo a quem abriu a reclamação. Como modal não tem "fechar": cada aviso sai quando a ciência é gravada. */
+function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; modal?: boolean }) {
+  const navigate = useNavigate();
+  const ciencia = useConfirmarCienciaSC();
+  const confirmar = (a: AvisoAberturaSC, abrir: boolean) => ciencia.mutate(a.id, {
+    onSuccess: () => { if (abrir) navigate(`/sala-crise/caso/${a.id}`); },
+    onError: () => toast.error('Não foi possível registrar a ciência. Tente de novo.'),
+  });
+  const n = avisos.length;
+  const lista = (
+    <ul className="space-y-3" data-testid="sc-aviso-abertura-lista">
+      {avisos.map((a) => (
+        <li key={a.id} className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+          <p className="break-words text-sm font-semibold text-foreground">{textoAvisoAbertura(a)}</p>
+          <div className="mt-1 space-y-0.5 text-sm text-muted-foreground">
+            <p className="break-words">Cliente: <span className="text-foreground">{a.cliente}</span> · BU {buRotuloSC(a.bu)}</p>
+            <p className="break-words">Aberta em {dtHora(a.created_at)} · {a.redelegado ? 'redelegada' : 'delegada'} em {dtHora(a.responsavel_desde)}</p>
+          </div>
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" size="sm" disabled={ciencia.isPending} onClick={() => confirmar(a, true)}>Ciente e ver caso</Button>
+            <Button size="sm" disabled={ciencia.isPending} onClick={() => confirmar(a, false)}>Ciente</Button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+  if (!modal) {
+    return (
+      <section className="t-azul space-y-2 border-t border-border pt-3">
+        <p className="mcf-eyebrow text-xs font-bold uppercase tracking-widest text-primary">Reclamações que você abriu</p>
+        {lista}
+      </section>
+    );
+  }
+  return (
+    <Dialog open onOpenChange={() => undefined}>
+      <DialogContent data-testid="sc-aviso-abertura-modal" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}
+        className="t-azul max-h-[90vh] max-w-xl overflow-y-auto border-primary/40 [&>.ui-fechar]:hidden">
+        <DialogHeader>
+          <div className="flex items-start gap-3">
+            <span className="mcf-icone inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><BellRing className="h-5 w-5" aria-hidden /></span>
+            <div className="min-w-0 space-y-1 text-left">
+              <p className="mcf-eyebrow text-xs font-bold uppercase tracking-widest text-primary">Sala de crise · {n === 1 ? 'aviso' : `${n} avisos`}</p>
+              <DialogTitle className="text-lg leading-snug">{n === 1 ? textoAvisoAbertura(avisos[0]) : `${n} reclamações que você abriu foram delegadas`}</DialogTitle>
+              <DialogDescription>Confirme a ciência para este aviso não aparecer de novo.</DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+        {lista}
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -25,7 +25,7 @@ interface CasoDetalhe extends CasoResumo {
   anexos?: { id: string; path: string; nome: string; tamanho: number; created_at: string }[];
 }
 const TIPO_INT: Record<string, string> = { nota: 'Nota', contato: 'Contato feito', acao: 'Ação tomada' };
-const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', tratativa_iniciada: 'Primeira tratativa do responsável' };
+const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', ciencia_autor: 'Ciência de quem abriu', tratativa_iniciada: 'Primeira tratativa do responsável' };
 
 export default function SalaCriseCaso() {
   const { id } = useParams();

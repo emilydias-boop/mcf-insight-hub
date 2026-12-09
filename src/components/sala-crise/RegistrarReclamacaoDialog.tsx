@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -7,7 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { BUS_SC, CANAL, GRAVIDADE, scdb } from '@/lib/salaCrise';
+import { BUS_SC, CANAL, GRAVIDADE, buRotuloSC, dtHora, scdb } from '@/lib/salaCrise';
+
+interface Criado { id: string; protocolo: string; cliente: string; bu: string | null; created_at: string; responsavel: string | null }
 
 interface Props {
   open: boolean; onOpenChange: (v: boolean) => void;
@@ -28,6 +32,7 @@ export function RegistrarReclamacaoDialog({ open, onOpenChange, cliente, onCriad
   const vazio = { nome: cliente?.nome ?? '', cpf: '', telefone: cliente?.telefone ?? '', email: cliente?.email ?? '', bu: '', produto: '', tipo_id: '', gravidade: 'media', canal: 'interno', descricao: '' };
   const [f, setF] = useState(vazio);
   const [arquivos, setArquivos] = useState<File[]>([]);
+  const [criado, setCriado] = useState<Criado | null>(null);
   const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: v }));
 
   const salvar = useMutation({
@@ -41,18 +46,49 @@ export function RegistrarReclamacaoDialog({ open, onOpenChange, cliente, onCriad
         if (!up) { toast.warning(`Anexo ${a.name} não foi enviado`); continue; }
         await scdb.rpc('sala_crise_anexar', { _caso: r.id, _interacao: null, _path: path, _nome: a.name, _tamanho: a.size });
       }
-      return r;
+      // Dados gravados (data/hora e responsável, se já houver); se a leitura falhar, vale o que foi digitado.
+      const lido = await scdb.rpc('sala_crise_caso', { _id: r.id });
+      const c = (lido.error ? null : lido.data) as { cliente?: string | null; nome?: string; bu?: string | null; created_at?: string; responsavel?: string | null } | null;
+      return { ...r, cliente: c?.cliente || c?.nome || f.nome.trim(), bu: c?.bu ?? (f.bu || null), created_at: c?.created_at ?? new Date().toISOString(), responsavel: c?.responsavel ?? null } as Criado;
     },
     onSuccess: (r) => {
-      toast.success(`Reclamação registrada · protocolo ${r.protocolo}`);
+      setCriado(r);
       qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: ['c360-sc'] });
-      setF(vazio); setArquivos([]); onOpenChange(false); onCriado?.(r);
+      setF(vazio); setArquivos([]); onOpenChange(false); onCriado?.({ id: r.id, protocolo: r.protocolo });
     },
     onError: (e: { message?: string }) => toast.error(e.message ?? 'Não foi possível registrar'),
   });
 
   const ok = f.nome.trim().length >= 3 && f.descricao.trim().length >= 10;
   return (
+    <>
+    <Dialog open={!!criado} onOpenChange={(v) => { if (!v) setCriado(null); }}>
+      <DialogContent data-testid="sc-reclamacao-registrada" className="t-azul w-[calc(100vw-2rem)] sm:max-w-md">
+        <DialogHeader>
+          <div className="flex items-start gap-3">
+            <span className="mcf-icone inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><CheckCircle2 className="h-5 w-5" aria-hidden /></span>
+            <div className="min-w-0 space-y-1 text-left">
+              <DialogTitle>Reclamação registrada</DialogTitle>
+              <DialogDescription>Guarde o protocolo para acompanhar o caso.</DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+        {criado && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dt className="text-muted-foreground">Protocolo</dt><dd className="break-words font-mono font-semibold">{criado.protocolo}</dd>
+            <dt className="text-muted-foreground">Cliente</dt><dd className="break-words">{criado.cliente}</dd>
+            <dt className="text-muted-foreground">BU</dt><dd className="break-words">{buRotuloSC(criado.bu)}</dd>
+            <dt className="text-muted-foreground">Data e hora</dt><dd>{dtHora(criado.created_at)}</dd>
+            <dt className="text-muted-foreground">Delegada a</dt>
+            <dd className="break-words">{criado.responsavel ?? 'Ainda não delegada. A moderação define o responsável e você será avisado aqui no sistema.'}</dd>
+          </dl>
+        )}
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => setCriado(null)}>Fechar</Button>
+          {criado && <Button asChild><Link to={`/sala-crise/caso/${criado.id}`} onClick={() => setCriado(null)}>Ver caso</Link></Button>}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Registrar reclamação</DialogTitle>
@@ -83,6 +119,7 @@ export function RegistrarReclamacaoDialog({ open, onOpenChange, cliente, onCriad
           <Button disabled={!ok || salvar.isPending} onClick={() => salvar.mutate()}>{salvar.isPending ? 'Registrando…' : 'Registrar'}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
+    </>
   );
 }
 

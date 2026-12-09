@@ -6,10 +6,11 @@ import { PGlite } from '@electric-sql/pglite';
 import { estagioCaso } from './salaCrise';
 
 const MIGRACAO = process.env.MIGRACAO_TESTE || new URL('../../supabase/migrations/20261209222312_c0d0da4e-0597-4c16-961c-486ca809a81b.sql', import.meta.url);
+const MIGRACAO_AUTOR = process.env.MIGRACAO_AUTOR_TESTE || new URL('../../supabase/migrations/20261209224049_63b69854-1fea-4c53-b652-fab44db0ba8d.sql', import.meta.url); // aviso a quem abriu
 const BASE = new URL('./salaCriseAlerta.base.sql', import.meta.url); // funções que já existiam antes desta migração
 const db = new PGlite();
 const u = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
-const mod = u(1), ana = u(2), beto = u(3), caso = u(100), casoB = u(101);
+const mod = u(1), ana = u(2), beto = u(3), caso = u(100), casoB = u(101), casoC = u(102), casoD = u(103), casoE = u(104);
 await db.exec(`
 CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
 CREATE SCHEMA auth; GRANT USAGE ON SCHEMA auth TO authenticated; CREATE SCHEMA sc_private; GRANT USAGE ON SCHEMA sc_private TO authenticated;
@@ -38,6 +39,7 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA sc_private TO authenticated;
 INSERT INTO sala_crise_casos(id,protocolo,nome,bu) VALUES('${caso}','SC-2026-000100','Cliente Um','consorcio'),('${casoB}','SC-2026-000101','Cliente Dois','credito');
 `);
 await db.exec(readFileSync(MIGRACAO, 'utf8'));
+await db.exec(readFileSync(MIGRACAO_AUTOR, 'utf8'));
 
 const q = async <T,>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
 const como = async <T,>(uid: string, sql: string, p: unknown[] = []) => {
@@ -107,4 +109,40 @@ await assert.rejects(() => como(ana, 'SELECT sc_private.tg_alerta_sinal()'), /pe
 // 7. A lista da moderação traz os marcos do estágio.
 const j = (await q<{ r: any }>(`SELECT sc_private.caso_json(c, '${mod}') r FROM sala_crise_casos c WHERE id=$1`, [caso]))[0].r;
 assert.ok(j.responsavel_desde && j.visualizado_pelo_responsavel_em && j.primeira_tratativa_em);
+
+// 8. Quem abriu a reclamação: sem delegação não há aviso; delegada por outra pessoa, o aviso fica pendente só para quem abriu.
+const dia = "now() - interval '1 day'";
+await q(`INSERT INTO sala_crise_casos(id,protocolo,nome,bu,autor_id,created_at) VALUES('${casoC}','SC-2026-000102','Cliente Três','credito','${ana}',${dia}),('${casoD}','SC-2026-000103','Cliente Público','credito',NULL,${dia}),('${casoE}','SC-2026-000104','Cliente Cinco','solar','${mod}',${dia})`);
+const avisos = async (uid: string) => (await como<{ r: any[] }>(uid, 'SELECT sala_crise_meus_avisos_abertura() r'))[0].r;
+const ciente = async (uid: string, c = casoC) => (await como<{ r: Date | null }>(uid, 'SELECT sala_crise_confirmar_ciencia($1) r', [c]))[0].r;
+const evC = async () => (await q<{ evento: string; para: string }>('SELECT evento, para FROM sala_crise_eventos WHERE caso_id=$1 ORDER BY created_at, id', [casoC])).filter((e) => e.evento === 'ciencia_autor');
+assert.deepEqual(await avisos(ana), []);
+assert.equal(await ciente(ana), null); // nada a confirmar antes da delegação
+const delegarC = (c: string, resp: string, motivo: string | null) => como(mod, 'SELECT sc_private.delegar($1,$2,$3,$4)', [c, resp, 'credito', motivo]);
+const sAna = await sinais(ana);
+await delegarC(casoC, beto, null);
+assert.ok((await sinais(ana)) > sAna); // tempo real avisa quem abriu
+const av = (await avisos(ana))[0];
+assert.equal(av.protocolo, 'SC-2026-000102'); assert.equal(av.responsavel, 'Beto'); assert.equal(av.cliente, 'Cliente Três'); assert.equal(av.redelegado, false);
+assert.deepEqual(await avisos(beto), []); assert.deepEqual(await avisos(mod), []);
+// Reclamação do formulário público (sem autor) e a que o próprio autor delegou não geram aviso.
+await delegarC(casoD, beto, null); await delegarC(casoE, beto, null);
+assert.equal((await avisos(ana)).length, 1); assert.deepEqual(await avisos(mod), []);
+// Só quem abriu confirma; a ciência grava a data uma vez, com um evento na trilha, e o aviso não volta.
+assert.equal(await ciente(beto), null); assert.equal(await ciente(mod), null);
+assert.equal((await avisos(ana)).length, 1);
+const c1 = await ciente(ana), c2 = await ciente(ana);
+assert.ok(c1); assert.equal(+c1!, +c2!);
+assert.deepEqual(await avisos(ana), []);
+assert.deepEqual(await evC(), [{ evento: 'ciencia_autor', para: 'Beto' }]);
+// Redelegação: o aviso volta com o novo responsável e pede nova ciência; a ciência anterior continua na trilha.
+await delegarC(casoC, mod, 'Troca de responsável');
+const av2 = (await avisos(ana))[0];
+assert.equal(av2.responsavel, 'Moderadora'); assert.equal(av2.redelegado, true);
+await ciente(ana);
+assert.deepEqual((await evC()).map((e) => e.para), ['Beto', 'Moderadora']);
+// Delegada a quem abriu: ele recebe o alerta de responsável, não o aviso de abertura.
+await delegarC(casoC, ana, 'Volta para quem abriu');
+assert.deepEqual(await avisos(ana), []); assert.equal((await alertas(ana)).length, 1);
+await assert.rejects(() => como(ana, `UPDATE sala_crise_casos SET autor_ciente_delegacao_em=now() WHERE id='${casoC}'`), /permission denied/);
 console.log('ok — alerta persistente da Sala de crise');

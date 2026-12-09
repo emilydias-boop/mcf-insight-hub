@@ -102,3 +102,13 @@ export function alertaComoModal(pend: (MarcosSC & { id: string })[], caminho: st
   const noCaso = pend.some((p) => caminho === `/sala-crise/caso/${p.id}`);
   return pend.some(alertaUrgente) && !noCaso && minimizadoEm !== caminho;
 }
+
+// ---- Aviso a quem abriu a reclamação ----
+export interface AvisoAberturaSC {
+  id: string; protocolo: string; cliente: string; bu: string | null; created_at: string;
+  responsavel: string | null; responsavel_bu: string | null; responsavel_desde: string | null; redelegado: boolean;
+}
+export const buRotuloSC = (bu: string | null | undefined) => (bu ? BUS_SC.find((b) => b.v === bu)?.l ?? bu : 'sem BU');
+/** Frase do aviso a quem abriu: delegação ou redelegação, sempre com o responsável atual. */
+export const textoAvisoAbertura = (a: Pick<AvisoAberturaSC, 'protocolo' | 'responsavel' | 'redelegado'>) =>
+  `Sua reclamação ${a.protocolo} foi ${a.redelegado ? 'redelegada' : 'delegada'} a ${a.responsavel?.trim() || 'um novo responsável'}`;

@@ -23242,6 +23242,7 @@ export type Database = {
       }
       sala_crise_casos: {
         Row: {
+          autor_ciente_delegacao_em: string | null
           autor_id: string | null
           bu: string | null
           canal: string
@@ -23285,6 +23286,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          autor_ciente_delegacao_em?: string | null
           autor_id?: string | null
           bu?: string | null
           canal?: string
@@ -23327,6 +23329,7 @@ export type Database = {
           visualizado_pelo_responsavel_em?: string | null
         }
         Update: {
+          autor_ciente_delegacao_em?: string | null
           autor_id?: string | null
           bu?: string | null
           canal?: string
@@ -33434,6 +33437,7 @@ export type Database = {
         Returns: undefined
       }
       sala_crise_caso: { Args: { _id: string }; Returns: Json }
+      sala_crise_confirmar_ciencia: { Args: { _caso: string }; Returns: string }
       sala_crise_delegar: {
         Args: { _bu: string; _caso: string; _motivo?: string; _resp: string }
         Returns: undefined
@@ -33457,6 +33461,10 @@ export type Database = {
       }
       sala_crise_meu_papel: { Args: Record<PropertyKey, never>; Returns: Json }
       sala_crise_meus_alertas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      sala_crise_meus_avisos_abertura: {
         Args: Record<PropertyKey, never>
         Returns: Json
       }

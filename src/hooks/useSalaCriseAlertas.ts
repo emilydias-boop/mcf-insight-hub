@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { scdb, type AlertaSC } from '@/lib/salaCrise';
+import { scdb, type AlertaSC, type AvisoAberturaSC } from '@/lib/salaCrise';
 
 export const CHAVE_ALERTAS_SC = ['sc-alertas'] as const;
 
@@ -27,5 +27,31 @@ export function useSalaCriseAlertas() {
       const { data, error } = await scdb.rpc('sala_crise_meus_alertas'); if (error) throw error;
       return (data ?? []) as AlertaSC[];
     },
+  });
+}
+
+/** Avisos de delegação pendentes de ciência nas reclamações que o usuário logado abriu. Usa o mesmo sinal de tempo real (a chave começa por CHAVE_ALERTAS_SC). */
+export function useSalaCriseAvisosAbertura() {
+  const { user } = useAuth();
+  const uid = user?.id;
+  return useQuery({
+    queryKey: [...CHAVE_ALERTAS_SC, 'abertura', uid], enabled: !!uid, refetchInterval: 60_000, refetchOnWindowFocus: true, staleTime: 15_000, retry: 1,
+    queryFn: async () => {
+      const { data, error } = await scdb.rpc('sala_crise_meus_avisos_abertura'); if (error) throw error;
+      return (data ?? []) as AvisoAberturaSC[];
+    },
+  });
+}
+
+/** Registra no banco a ciência de quem abriu a reclamação; o aviso só some depois que a gravação confirma. */
+export function useConfirmarCienciaSC() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (casoId: string) => {
+      const { data, error } = await scdb.rpc('sala_crise_confirmar_ciencia', { _caso: casoId }); if (error) throw error;
+      if (!data) throw new Error('Ciência não registrada');
+      return casoId;
+    },
+    onSuccess: (casoId) => { qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); qc.invalidateQueries({ queryKey: ['sc-caso', casoId] }); },
   });
 }
