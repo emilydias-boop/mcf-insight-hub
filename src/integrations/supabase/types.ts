@@ -33482,6 +33482,10 @@ export type Database = {
         }
         Returns: string
       }
+      sala_crise_sem_delegacao_qtd: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       sala_crise_set_moderador: {
         Args: { _ativo: boolean; _user: string }
         Returns: undefined

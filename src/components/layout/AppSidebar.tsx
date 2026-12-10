@@ -55,6 +55,8 @@ import { usePendingApprovalsCount } from "@/hooks/useApprovalRequests";
 import { useNoShowPendingReviewsCount } from "@/hooks/useNoShowReviews";
 import { useCanManageAr } from "@/hooks/useArGestores";
 import { useMcfAtendimentoAccess } from "@/hooks/useMcfAtendimentoAccess";
+import { useSalaCriseSemDelegacao } from "@/hooks/useSalaCriseAlertas";
+import { rotuloSemDelegacao, URL_SEM_DELEGACAO_SC } from "@/lib/salaCrise";
 
 function PendingApprovalsBadge() {
   const { data: count = 0 } = usePendingApprovalsCount();
@@ -518,6 +520,7 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const isCollapsed = state === "collapsed";
   const { pausado: waPausado } = useWaEnvioStatus();
+  const scSemDelegacao = useSalaCriseSemDelegacao(); // só quem modera recebe número; os demais ficam em 0
   const showText = isMobile || !isCollapsed;
   const [myFilesOpen, setMyFilesOpen] = useState(false);
   // Pipelines com visão completa liberadas individualmente (sdr.full_view_origin_ids)
@@ -901,15 +904,20 @@ export function AppSidebar() {
                   </Collapsible>
                 ) : (
                   <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton asChild tooltip={item.title}>
+                    <SidebarMenuButton asChild tooltip={item.url === "/sala-crise" && scSemDelegacao > 0 ? rotuloSemDelegacao(scSemDelegacao) : item.title}>
                       <NavLink
-                        to={item.url!}
+                        to={item.url === "/sala-crise" && scSemDelegacao > 0 ? URL_SEM_DELEGACAO_SC : item.url!}
                         end={item.url === "/"}
                         className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                         activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                       >
-                        <item.icon className="h-5 w-5" />
+                        <item.icon className={item.url === "/sala-crise" && scSemDelegacao > 0 ? "h-5 w-5 text-destructive motion-safe:animate-pulse" : "h-5 w-5"} />
                         {!isCollapsed && <span>{item.title}</span>}
+                        {!isCollapsed && item.url === "/sala-crise" && scSemDelegacao > 0 && (
+                          <Badge variant="destructive" className="ml-auto h-5 min-w-5 justify-center px-1.5 text-xs" aria-label={rotuloSemDelegacao(scSemDelegacao)}>
+                            {scSemDelegacao}
+                          </Badge>
+                        )}
                         {!isCollapsed && item.url === '/checkin' && waPausado && (
                           <Badge variant="outline" className="ml-auto h-5 px-1.5 text-[10px] border-amber-500/60 text-amber-600">
                             Pausado

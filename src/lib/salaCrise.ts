@@ -112,3 +112,11 @@ export const buRotuloSC = (bu: string | null | undefined) => (bu ? BUS_SC.find((
 /** Frase do aviso a quem abriu: delegação ou redelegação, sempre com o responsável atual. */
 export const textoAvisoAbertura = (a: Pick<AvisoAberturaSC, 'protocolo' | 'responsavel' | 'redelegado'>) =>
   `Sua reclamação ${a.protocolo} foi ${a.redelegado ? 'redelegada' : 'delegada'} a ${a.responsavel?.trim() || 'um novo responsável'}`;
+
+/** Reclamação em aberto que ainda não tem responsável. Mesma regra da contagem do menu (sc_private.sem_delegacao_qtd). */
+export const semDelegacao = (c: { responsavel_id: string | null; status: string }) =>
+  !c.responsavel_id && !['resolvido', 'encerrado', 'mesclado'].includes(c.status);
+/** Texto da dica do menu recolhido. */
+export const rotuloSemDelegacao = (n: number) => `Sala de crise · ${n} ${n === 1 ? 'reclamação' : 'reclamações'} sem delegação`;
+/** Endereço da fila já filtrada nas reclamações sem delegação. */
+export const URL_SEM_DELEGACAO_SC = '/sala-crise?aba=fila&st=sem_delegacao';

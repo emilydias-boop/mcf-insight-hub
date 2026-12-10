@@ -55,3 +55,20 @@ export function useConfirmarCienciaSC() {
     onSuccess: (casoId) => { qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); qc.invalidateQueries({ queryKey: ['sc-caso', casoId] }); },
   });
 }
+
+/** Quantidade de reclamações em aberto sem responsável, só para quem modera (o banco devolve vazio para os demais, e aí a consulta não se repete).
+ * Atualiza pelo mesmo sinal de tempo real (a chave começa por CHAVE_ALERTAS_SC, assinada no alerta global); reserva a cada 60 s. */
+export function useSalaCriseSemDelegacao() {
+  const { user } = useAuth();
+  const uid = user?.id;
+  const q = useQuery({
+    queryKey: [...CHAVE_ALERTAS_SC, 'sem-delegacao', uid], enabled: !!uid, refetchOnWindowFocus: true, staleTime: 15_000, retry: 1,
+    refetchInterval: (query) => (typeof query.state.data === 'number' ? 60_000 : false),
+    queryFn: async () => {
+      const { data, error } = await scdb.rpc('sala_crise_sem_delegacao_qtd'); if (error) throw error;
+      return (typeof data === 'number' ? data : null) as number | null;
+    },
+  });
+  return q.data ?? 0;
+}
+

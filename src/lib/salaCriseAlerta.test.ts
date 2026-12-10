@@ -7,6 +7,7 @@ import { estagioCaso } from './salaCrise';
 
 const MIGRACAO = process.env.MIGRACAO_TESTE || new URL('../../supabase/migrations/20261209222312_c0d0da4e-0597-4c16-961c-486ca809a81b.sql', import.meta.url);
 const MIGRACAO_AUTOR = process.env.MIGRACAO_AUTOR_TESTE || new URL('../../supabase/migrations/20261209224049_63b69854-1fea-4c53-b652-fab44db0ba8d.sql', import.meta.url); // aviso a quem abriu
+const MIGRACAO_MOD = process.env.MIGRACAO_MOD_TESTE || new URL('../../supabase/migrations/20261210144613_341360ac-8039-4ec7-930a-c022b220c0c6.sql', import.meta.url); // aviso do menu para quem modera
 const BASE = new URL('./salaCriseAlerta.base.sql', import.meta.url); // funções que já existiam antes desta migração
 const db = new PGlite();
 const u = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -40,6 +41,7 @@ INSERT INTO sala_crise_casos(id,protocolo,nome,bu) VALUES('${caso}','SC-2026-000
 `);
 await db.exec(readFileSync(MIGRACAO, 'utf8'));
 await db.exec(readFileSync(MIGRACAO_AUTOR, 'utf8'));
+await db.exec(readFileSync(MIGRACAO_MOD, 'utf8'));
 
 const q = async <T,>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
 const como = async <T,>(uid: string, sql: string, p: unknown[] = []) => {
@@ -101,7 +103,7 @@ assert.deepEqual(await estagio(beto), ['em_tratativa']);
 
 // 6. Cada usuário só lê os próprios sinais de atualização; ninguém grava sinal pela API.
 const sinais = async (uid: string) => (await como<{ n: number }>(uid, 'SELECT count(*)::int n FROM sala_crise_alerta_sinais'))[0].n;
-assert.ok((await sinais(ana)) > 0); assert.ok((await sinais(beto)) > 0); assert.equal(await sinais(mod), 0);
+assert.ok((await sinais(ana)) > 0); assert.ok((await sinais(beto)) > 0);
 assert.equal((await como<{ n: number }>(ana, `SELECT count(*)::int n FROM sala_crise_alerta_sinais WHERE user_id <> '${ana}'`))[0].n, 0);
 await assert.rejects(() => como(ana, `INSERT INTO sala_crise_alerta_sinais(user_id,caso_id) VALUES('${beto}','${caso}')`), /permission denied/);
 await assert.rejects(() => como(ana, 'SELECT sc_private.tg_alerta_sinal()'), /permission denied|trigger/);
@@ -146,3 +148,25 @@ await delegarC(casoC, ana, 'Volta para quem abriu');
 assert.deepEqual(await avisos(ana), []); assert.equal((await alertas(ana)).length, 1);
 await assert.rejects(() => como(ana, `UPDATE sala_crise_casos SET autor_ciente_delegacao_em=now() WHERE id='${casoC}'`), /permission denied/);
 console.log('ok — alerta persistente da Sala de crise');
+
+// 9. Aviso do menu: só quem modera recebe o número de reclamações em aberto sem responsável, e o sinal chega na criação e na delegação.
+const qtd = async (uid: string) => (await como<{ r: number | null }>(uid, 'SELECT sala_crise_sem_delegacao_qtd() r'))[0].r;
+const semResp = async () => (await q<{ n: number }>(`SELECT count(*)::int n FROM sala_crise_casos WHERE responsavel_id IS NULL AND status NOT IN ('resolvido','encerrado','mesclado')`))[0].n;
+assert.equal(await qtd(ana), null); assert.equal(await qtd(beto), null); // sem poder de delegar: nada
+const base9 = await qtd(mod); assert.equal(base9, await semResp());
+const casoF = u(105), casoG = u(106);
+let sMod = await sinais(mod); const sBeto9 = await sinais(beto);
+await q(`INSERT INTO sala_crise_casos(id,protocolo,nome,bu) VALUES('${casoF}','SC-2026-000105','Cliente Seis','credito'),('${casoG}','SC-2026-000106','Cliente Sete','credito')`);
+assert.equal(await qtd(mod), base9! + 2);
+assert.equal(await sinais(mod), sMod + 2); assert.equal(await sinais(beto), sBeto9); // criada sem responsável avisa só quem modera
+sMod = await sinais(mod);
+await como(mod, 'SELECT sc_private.delegar($1,$2,$3,$4)', [casoF, beto, 'credito', null]);
+assert.equal(await qtd(mod), base9! + 1); assert.ok((await sinais(mod)) > sMod); // delegada: sai da conta e avisa
+sMod = await sinais(mod);
+await q(`UPDATE sala_crise_casos SET status='encerrado' WHERE id=$1`, [casoG]);
+assert.equal(await qtd(mod), base9); assert.ok((await sinais(mod)) > sMod); // encerrada sem delegar também sai
+// O sinal não carrega dado do cliente e ninguém chama as funções internas pela API.
+assert.deepEqual(Object.keys((await como<Record<string, unknown>>(mod, 'SELECT * FROM sala_crise_alerta_sinais LIMIT 1'))[0]).sort(), ['caso_id', 'created_at', 'id', 'user_id']);
+await assert.rejects(() => como(ana, `SELECT sc_private.sinalizar_moderadores('${casoF}')`), /permission denied/);
+console.log('aviso do menu para moderadores: ok');
+

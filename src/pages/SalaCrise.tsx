@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RegistrarReclamacaoDialog, useTiposSC } from '@/components/sala-crise/RegistrarReclamacaoDialog';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
-import { BUS_SC, ESTAGIO_SC, GRAVIDADE, STATUS_SC, CANAL, dtHora, estagioCaso, fmtDecorrido, scdb, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
+import { BUS_SC, ESTAGIO_SC, GRAVIDADE, STATUS_SC, CANAL, dtHora, estagioCaso, fmtDecorrido, scdb, semDelegacao, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
 
 export function usePapelSC() {
   return useQuery({ queryKey: ['sc-papel'], staleTime: 300_000, queryFn: async () => {
@@ -37,7 +37,8 @@ function TabelaCasos({ casos, filtros = false }: { casos: CasoResumo[]; filtros?
   const lista = useMemo(() => casos.filter((c) => {
     if (fs === 'abertos' && ['resolvido', 'encerrado', 'mesclado'].includes(c.status)) return false;
     if (fs === 'sem_vinculo' && !c.sem_vinculo) return false;
-    if (!['abertos', 'todos', 'sem_vinculo'].includes(fs) && c.status !== fs) return false;
+    if (fs === 'sem_delegacao' && !semDelegacao(c)) return false;
+    if (!['abertos', 'todos', 'sem_vinculo', 'sem_delegacao'].includes(fs) && c.status !== fs) return false;
     if (fb !== 'todas' && (c.responsavel_bu ?? c.bu) !== fb) return false;
     if (fg !== 'todas' && c.gravidade !== fg) return false;
     if (fsla === 'vencido') {
@@ -50,7 +51,7 @@ function TabelaCasos({ casos, filtros = false }: { casos: CasoResumo[]; filtros?
     <div className="space-y-3">
       {filtros && <div className="flex flex-wrap gap-2">
         <Select value={fs} onValueChange={(v) => setP('st', v)}><SelectTrigger className="w-44"><SelectValue /></SelectTrigger><SelectContent>
-          <SelectItem value="abertos">Em aberto</SelectItem><SelectItem value="todos">Todos</SelectItem><SelectItem value="sem_vinculo">Sem vínculo</SelectItem>
+          <SelectItem value="abertos">Em aberto</SelectItem><SelectItem value="todos">Todos</SelectItem><SelectItem value="sem_delegacao">Sem delegação</SelectItem><SelectItem value="sem_vinculo">Sem vínculo</SelectItem>
           {Object.entries(STATUS_SC).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select>
         <Select value={fb} onValueChange={(v) => setP('bu', v)}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent>
           <SelectItem value="todas">Todas as BUs</SelectItem>{BUS_SC.map((b) => <SelectItem key={b.v} value={b.v}>{b.l}</SelectItem>)}</SelectContent></Select>
