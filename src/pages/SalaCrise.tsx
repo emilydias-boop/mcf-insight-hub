@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RegistrarReclamacaoDialog, useTiposSC } from '@/components/sala-crise/RegistrarReclamacaoDialog';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
-import { BUS_SC, ESTAGIO_SC, GRAVIDADE, STATUS_SC, CANAL, dtHora, estagioCaso, fmtDecorrido, scdb, semDelegacao, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
+import { BUS_SC, GRAVIDADE, REEMBOLSO_AGUARDANDO, aguardandoReembolso, estagioTexto, STATUS_SC, CANAL, dtHora, estagioCaso, fmtDecorrido, scdb, semDelegacao, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
 
 export function usePapelSC() {
   return useQuery({ queryKey: ['sc-papel'], staleTime: 300_000, queryFn: async () => {
@@ -67,7 +67,8 @@ function TabelaCasos({ casos, filtros = false }: { casos: CasoResumo[]; filtros?
             <Badge variant="outline" className={c.gravidade === 'critica' || c.gravidade === 'alta' ? 'border-destructive/40 text-destructive' : ''}>{GRAVIDADE[c.gravidade]}</Badge>
             {c.sem_vinculo && <Badge variant="outline" className="border-[hsl(var(--warning)/0.4)] text-[hsl(var(--warning))]">Sem vínculo</Badge>}
             {!['resolvido', 'encerrado', 'mesclado'].includes(c.status) && (c.delegado_em ? <SlaSolucao c={c} /> : <SlaDelegacao c={c} />)}
-            {est && <Badge variant="outline" className={ESTAGIO_SC[est.estagio].cor} title={`Estágio do responsável desde ${dtHora(est.desde)}`}>{ESTAGIO_SC[est.estagio].rotulo} há {fmtDecorrido(est.desde)}</Badge>}
+            {est && <Badge variant="outline" className={estagioTexto(est).cor} title={`Estágio do responsável desde ${dtHora(est.desde)}`}>{estagioTexto(est).rotulo} há {fmtDecorrido(est.desde)}</Badge>}
+            {!est?.aguardandoReembolso && aguardandoReembolso(c) && <Badge variant="outline" className={REEMBOLSO_AGUARDANDO.cor}>{REEMBOLSO_AGUARDANDO.rotulo}</Badge>}
           </div>
           <div className="text-sm break-words"><span className="font-medium">{c.cliente ?? c.nome}</span> · {c.tipo ?? 'sem tipo'} · {c.bu ? BUS_SC.find((b) => b.v === c.bu)?.l ?? c.bu : 'sem BU'} · {CANAL[c.canal]}</div>
           <div className="text-xs text-muted-foreground break-words">Aberto {dtHora(c.created_at)} · Responsável: {c.responsavel ?? 'não delegado'}{c.responsavel_bu ? ` (${c.responsavel_bu})` : ''}</div>

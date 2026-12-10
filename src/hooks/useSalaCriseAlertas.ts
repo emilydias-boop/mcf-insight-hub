@@ -47,8 +47,11 @@ export function useSalaCriseAvisosAbertura() {
 export function useConfirmarCienciaSC() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (casoId: string) => {
-      const { data, error } = await scdb.rpc('sala_crise_confirmar_ciencia', { _caso: casoId }); if (error) throw error;
+    mutationFn: async (a: string | Pick<AvisoAberturaSC, 'id' | 'tipo'>) => {
+      const casoId = typeof a === 'string' ? a : a.id;
+      // Aviso de encerramento por reembolso pago tem ciência própria; o de delegação segue como antes.
+      const fn = typeof a !== 'string' && a.tipo === 'encerrado_reembolso' ? 'sala_crise_confirmar_ciencia_encerramento' : 'sala_crise_confirmar_ciencia';
+      const { data, error } = await scdb.rpc(fn, { _caso: casoId }); if (error) throw error;
       if (!data) throw new Error('Ciência não registrada');
       return casoId;
     },

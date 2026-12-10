@@ -8,6 +8,7 @@ import { estagioCaso } from './salaCrise';
 const MIGRACAO = process.env.MIGRACAO_TESTE || new URL('../../supabase/migrations/20261209222312_c0d0da4e-0597-4c16-961c-486ca809a81b.sql', import.meta.url);
 const MIGRACAO_AUTOR = process.env.MIGRACAO_AUTOR_TESTE || new URL('../../supabase/migrations/20261209224049_63b69854-1fea-4c53-b652-fab44db0ba8d.sql', import.meta.url); // aviso a quem abriu
 const MIGRACAO_MOD = process.env.MIGRACAO_MOD_TESTE || new URL('../../supabase/migrations/20261210144613_341360ac-8039-4ec7-930a-c022b220c0c6.sql', import.meta.url); // aviso do menu para quem modera
+const MIGRACAO_REEMB = process.env.MIGRACAO_REEMB_TESTE || new URL('../../supabase/migrations/20261210184736_1faab836-a261-416d-84e7-14af72e7ad4b.sql', import.meta.url); // integração com os reembolsos do Financeiro
 const BASE = new URL('./salaCriseAlerta.base.sql', import.meta.url); // funções que já existiam antes desta migração
 const db = new PGlite();
 const u = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -42,6 +43,23 @@ INSERT INTO sala_crise_casos(id,protocolo,nome,bu) VALUES('${caso}','SC-2026-000
 await db.exec(readFileSync(MIGRACAO, 'utf8'));
 await db.exec(readFileSync(MIGRACAO_AUTOR, 'utf8'));
 await db.exec(readFileSync(MIGRACAO_MOD, 'utf8'));
+// Tabelas do A Receber e apoio, só com o que a integração usa.
+await db.exec(`
+CREATE TABLE sala_crise_anexos(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), caso_id uuid, path text, nome text, tamanho bigint, created_at timestamptz DEFAULT now());
+CREATE FUNCTION sc_private.uuid_seguro(t text) RETURNS uuid LANGUAGE plpgsql IMMUTABLE AS $$ BEGIN RETURN t::uuid; EXCEPTION WHEN OTHERS THEN RETURN NULL; END $$;
+CREATE TABLE ar_gestores(user_id uuid);
+CREATE FUNCTION public.can_manage_ar(_u uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT EXISTS (SELECT 1 FROM ar_gestores WHERE user_id=_u) $$;
+CREATE TABLE ar_titulos(id uuid PRIMARY KEY, customer_name text NOT NULL, customer_email text, customer_phone text, customer_document text, product_name text NOT NULL DEFAULT 'Produto', product_code text,
+  valor_total numeric NOT NULL DEFAULT 0, payment_method text, status text NOT NULL DEFAULT 'aberto', sale_date timestamptz, duplicado_em timestamptz);
+CREATE TABLE ar_parcelas(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), titulo_id uuid NOT NULL, valor numeric NOT NULL, valor_pago numeric, data_pagamento date, forma_pagamento text, status text NOT NULL);
+CREATE TABLE ar_reembolsos(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), titulo_id uuid NOT NULL REFERENCES ar_titulos(id) ON DELETE CASCADE, valor numeric NOT NULL, motivo text, data_pedido date NOT NULL DEFAULT CURRENT_DATE,
+  data_prevista_pagamento date, data_pagamento date, status text NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','pago','cancelado')), created_by uuid, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE ar_historico(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), titulo_id uuid NOT NULL, tipo text NOT NULL, descricao text, valor numeric, metadata jsonb, created_by uuid, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE audit_logs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, action text NOT NULL, table_name text NOT NULL, record_id uuid, old_data jsonb, new_data jsonb, created_at timestamptz DEFAULT now());
+ALTER TABLE ar_reembolsos ENABLE ROW LEVEL SECURITY; GRANT ALL ON ar_reembolsos TO authenticated;
+CREATE POLICY ar_reembolsos_manage ON ar_reembolsos FOR ALL USING (can_manage_ar(auth.uid())) WITH CHECK (can_manage_ar(auth.uid()));
+`);
+await db.exec(readFileSync(MIGRACAO_REEMB, 'utf8'));
 
 const q = async <T,>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
 const como = async <T,>(uid: string, sql: string, p: unknown[] = []) => {
@@ -170,3 +188,117 @@ assert.deepEqual(Object.keys((await como<Record<string, unknown>>(mod, 'SELECT *
 await assert.rejects(() => como(ana, `SELECT sc_private.sinalizar_moderadores('${casoF}')`), /permission denied/);
 console.log('aviso do menu para moderadores: ok');
 
+
+// 10. Reembolso do Financeiro ligado ao caso: pedido, pagamento que encerra, correção que reabre e cancelamento que só registra.
+const fin = u(4), casoR = u(110), casoS = u(111), tit = u(200), titOutro = u(201), titB = u(202), titC = u(203);
+await q(`INSERT INTO profiles VALUES('${fin}','Financeiro',NULL)`); await q(`INSERT INTO ar_gestores VALUES('${fin}')`);
+await q(`INSERT INTO sala_crise_casos(id,protocolo,nome,bu,autor_id,cpf,email) VALUES('${casoR}','SC-2026-000110','Cliente Reembolso','consorcio','${ana}','123.456.789-09','cli@x.com'),('${casoS}','SC-2026-000111','Outro Cliente','credito','${ana}',NULL,'outro@x.com')`);
+await q(`INSERT INTO ar_titulos(id,customer_name,customer_email,customer_document,product_code,valor_total,payment_method,status) VALUES
+  ('${tit}','Cliente Reembolso','diferente@x.com','12345678909','A001',1500,'credit_card','quitado'),('${titOutro}','Terceiro','terceiro@x.com','99999999999','A002',900,'pix','aberto'),
+  ('${titB}','Cliente Reembolso','CLI@x.com',NULL,'A003',700,'pix','aberto'),('${titC}','Outro Cliente','outro@x.com',NULL,'A004',300,'pix','aberto')`);
+await q(`INSERT INTO ar_parcelas(titulo_id,valor,valor_pago,data_pagamento,status) VALUES('${tit}',1000,1000,'2026-11-01','pago'),('${tit}',500,NULL,NULL,'pendente')`);
+await como(mod, 'SELECT sc_private.delegar($1,$2,$3,$4)', [casoR, beto, 'consorcio', null]);
+await como(ana, 'SELECT sala_crise_confirmar_ciencia($1)', [casoR]);
+await como(beto, 'SELECT sala_crise_marcar_visualizado($1)', [casoR]);
+const evR = async (c = casoR) => (await q<{ evento: string; para: string }>('SELECT evento, para FROM sala_crise_eventos WHERE caso_id=$1 ORDER BY created_at, id', [c])).filter((e) => e.evento.startsWith('reembolso_') || e.evento === 'ciencia_encerramento');
+const casoDe = async (c = casoR) => (await q<any>('SELECT * FROM sala_crise_casos WHERE id=$1', [c]))[0];
+const pedir = (uid: string, c: string, t: string, valor: number, prev: string | null = '2026-12-20') =>
+  como<{ r: string }>(uid, 'SELECT sala_crise_reembolso_solicitar($1,$2) r', [c, JSON.stringify({ titulo_id: t, valor, motivo: 'Cliente pediu devolução', data_pedido: '2026-12-10', data_prevista_pagamento: prev })]);
+// Só o responsável e a moderação veem os títulos e pedem; o responsável só escolhe título do próprio cliente (CPF ou e-mail).
+await assert.rejects(() => como(ana, 'SELECT sala_crise_reembolso_titulos($1,$2)', [casoR, null]), /responsável ou a moderação/);
+const tits = (await como<{ r: any[] }>(beto, 'SELECT sala_crise_reembolso_titulos($1,$2) r', [casoR, 'Terceiro']))[0].r;
+assert.deepEqual(tits.map((t) => t.id).sort(), [tit, titB].sort());
+assert.equal((await como<{ r: any[] }>(mod, 'SELECT sala_crise_reembolso_titulos($1,$2) r', [casoR, 'Terceiro']))[0].r.length, 3); // a moderação pode buscar
+await assert.rejects(() => pedir(ana, casoR, tit, 1500), /responsável ou a moderação/);
+await assert.rejects(() => pedir(beto, casoR, titOutro, 900), /não é do cliente/);
+await assert.rejects(() => pedir(beto, casoR, tit, 0), /valor de reembolso válido/);
+const sBetoR = await sinais(beto);
+const reemb = (await pedir(beto, casoR, tit, 1500))[0].r;
+// Fica "A pagar" ligado ao caso, com a mesma baixa do Financeiro, histórico do título e auditoria.
+const linha = (await q<any>('SELECT * FROM ar_reembolsos WHERE id=$1', [reemb]))[0];
+assert.equal(linha.status, 'pendente'); assert.equal(linha.sala_crise_caso_id, casoR); assert.equal(linha.created_by, beto);
+assert.equal((await q<any>('SELECT status FROM ar_titulos WHERE id=$1', [tit]))[0].status, 'reembolsado');
+assert.deepEqual((await q<any>('SELECT status, valor_pago::int vp FROM ar_parcelas WHERE titulo_id=$1 ORDER BY valor DESC', [tit])), [{ status: 'cancelado', vp: 0 }, { status: 'cancelado', vp: null }]);
+assert.equal((await q<any>(`SELECT count(*)::int n FROM ar_historico WHERE titulo_id=$1 AND tipo='reembolso_solicitado' AND descricao LIKE '%SC-2026-000110%'`, [tit]))[0].n, 1);
+assert.equal((await q<any>(`SELECT count(*)::int n FROM audit_logs WHERE table_name='ar_reembolsos' AND record_id=$1 AND user_id=$2`, [reemb, beto]))[0].n, 1);
+assert.deepEqual(await evR(), [{ evento: 'reembolso_solicitado', para: 'R$ 1.500,00 · forma: credit_card · previsto para 20/12/2026 · solicitado por Beto' }]);
+assert.ok((await sinais(beto)) > sBetoR);
+// Um reembolso ativo por caso; o alerta do responsável vai para o estágio 3 "Aguardando reembolso".
+await assert.rejects(() => pedir(beto, casoR, titB, 700), /já tem um reembolso em andamento/);
+await assert.rejects(() => q(`INSERT INTO ar_reembolsos(titulo_id,valor,sala_crise_caso_id) VALUES('${titB}',700,'${casoR}')`), /ar_reembolsos_sala_crise_ativo_uq/);
+const alR = (await alertas(beto)).find((x) => x.id === casoR);
+assert.equal(alR.reembolso_status, 'pendente'); assert.ok(alR.reembolso_desde);
+assert.equal(estagioCaso(alR)?.estagio, 'em_tratativa'); assert.equal(estagioCaso(alR)?.aguardandoReembolso, true);
+// Quem vê o caso vê o resumo; quem não é do Financeiro não lê nem altera a tabela de reembolsos.
+const det = (await como<{ r: any }>(beto, 'SELECT sc_private.caso($1) r', [casoR]))[0].r;
+assert.equal(det.reembolso.status, 'pendente'); assert.equal(Number(det.reembolso.valor), 1500); assert.equal(det.reembolso.data_prevista_pagamento, '2026-12-20'); assert.equal(det.pode_reembolso, false);
+assert.equal((await como<{ r: any }>(ana, 'SELECT sc_private.caso($1) r', [casoR]))[0].r.reembolso, undefined); // quem só abriu vê a versão limitada
+assert.equal((await como<any>(beto, 'SELECT count(*)::int n FROM ar_reembolsos'))[0].n, 0);
+await como(beto, `UPDATE ar_reembolsos SET status='pago', data_pagamento='2026-12-11' WHERE id='${reemb}'`);
+assert.equal((await casoDe()).status, 'delegado');
+assert.deepEqual((await como<{ r: any[] }>(fin, 'SELECT sala_crise_protocolos($1) r', [[casoR]]))[0].r.map((x) => x.protocolo), ['SC-2026-000110']);
+assert.deepEqual((await como<{ r: any[] }>(ana, 'SELECT sala_crise_protocolos($1) r', [[casoR]]))[0].r, []);
+
+// Cancelado: o caso não encerra, fica o evento e o alerta volta a pedir tratativa (sem tratativa registrada, estágio 2).
+await como(fin, `UPDATE ar_reembolsos SET status='cancelado' WHERE id='${reemb}'`);
+assert.equal((await casoDe()).status, 'delegado');
+assert.equal((await evR()).at(-1)!.evento, 'reembolso_cancelado');
+const alC = (await alertas(beto)).find((x) => x.id === casoR);
+assert.equal(alC.reembolso_status, null); assert.equal(estagioCaso(alC)?.estagio, 'aberto_sem_tratativa');
+assert.equal((await como<{ r: any }>(beto, 'SELECT sc_private.caso($1) r', [casoR]))[0].r.pode_reembolso, true);
+
+// Novo pedido e baixa no Financeiro: eventos, tratativa automática, caso encerrado, alerta some e quem abriu é avisado.
+await como(beto, 'SELECT sc_private.interagir($1,$2,$3)', [casoR, 'contato', 'Falei com o cliente']);
+await como(beto, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoR, 'em_tratativa', '{}']);
+const reemb2 = (await pedir(beto, casoR, titB, 700, null))[0].r;
+assert.match((await evR()).at(-1)!.para, /R\$ 700,00 · forma: pix · sem data prevista/);
+const sAnaR = await sinais(ana);
+await como(fin, `UPDATE ar_reembolsos SET status='pago', data_pagamento='2026-12-15' WHERE id='${reemb2}'`);
+let cr = await casoDe();
+assert.equal(cr.status, 'encerrado'); assert.ok(cr.resolvido_em && cr.encerrado_em); assert.equal(cr.encerrado_por_reembolso_id, reemb2); assert.equal(cr.status_antes_reembolso, 'em_tratativa');
+assert.equal(cr.solucao, 'Reclamação encerrada por reembolso pago em 15/12/2026 — R$ 700,00');
+assert.deepEqual((await evR()).at(-1), { evento: 'reembolso_pago', para: 'R$ 700,00 · pago em 15/12/2026 · baixa por Financeiro' });
+const tr = (await q<any>(`SELECT texto, autor_id FROM sala_crise_interacoes WHERE caso_id=$1 ORDER BY created_at DESC, id DESC LIMIT 1`, [casoR]))[0];
+assert.equal(tr.texto, 'Reclamação encerrada por reembolso pago em 15/12/2026 — R$ 700,00'); assert.equal(tr.autor_id, fin);
+assert.equal((await alertas(beto)).find((x) => x.id === casoR), undefined);
+assert.ok((await sinais(ana)) > sAnaR);
+const avR = (await avisos(ana)).filter((x) => x.id === casoR);
+assert.equal(avR.length, 1); assert.equal(avR[0].tipo, 'encerrado_reembolso'); assert.equal(avR[0].protocolo, 'SC-2026-000110');
+assert.deepEqual((await avisos(beto)).filter((x) => x.id === casoR), []);
+// Só quem abriu confirma a ciência do encerramento, uma vez, com evento na trilha.
+const cienteEnc = async (uid: string) => (await como<{ r: Date | null }>(uid, 'SELECT sala_crise_confirmar_ciencia_encerramento($1) r', [casoR]))[0].r;
+assert.equal(await cienteEnc(beto), null);
+const e1 = await cienteEnc(ana), e2 = await cienteEnc(ana); assert.ok(e1); assert.equal(+e1!, +e2!);
+assert.deepEqual((await avisos(ana)).filter((x) => x.id === casoR), []);
+assert.equal((await evR()).filter((e) => e.evento === 'ciencia_encerramento').length, 1);
+
+// Pagamento corrigido (volta para "A pagar"): caso reaberto no status em que estava, alerta volta como "Aguardando reembolso".
+await como(fin, `UPDATE ar_reembolsos SET status='pendente', data_pagamento=NULL WHERE id='${reemb2}'`);
+cr = await casoDe();
+assert.equal(cr.status, 'em_tratativa'); assert.equal(cr.resolvido_em, null); assert.equal(cr.encerrado_em, null); assert.equal(cr.encerrado_por_reembolso_id, null); assert.equal(cr.solucao, null);
+assert.match((await evR()).at(-1)!.para, /^caso reaberto/); assert.equal((await evR()).at(-1)!.evento, 'reembolso_estornado');
+const alV = (await alertas(beto)).find((x) => x.id === casoR);
+assert.equal(estagioCaso(alV)?.estagio, 'em_tratativa'); assert.equal(estagioCaso(alV)?.aguardandoReembolso, true);
+// Pago de novo encerra de novo e pede nova ciência; o histórico anterior continua intacto.
+await como(fin, `UPDATE ar_reembolsos SET status='pago', data_pagamento='2026-12-18' WHERE id='${reemb2}'`);
+assert.equal((await casoDe()).status, 'encerrado'); assert.equal((await avisos(ana)).filter((x) => x.id === casoR).length, 1);
+assert.deepEqual((await evR()).map((e) => e.evento), ['reembolso_solicitado', 'reembolso_cancelado', 'reembolso_solicitado', 'reembolso_pago', 'ciencia_encerramento', 'reembolso_estornado', 'reembolso_pago']);
+await assert.rejects(() => q(`UPDATE ar_reembolsos SET sala_crise_caso_id='${casoS}' WHERE id='${reemb2}'`), /não pode ser trocado/);
+
+// Vincular reembolso que já existia no Financeiro: só os do mesmo cliente e ainda sem caso; já pago encerra na hora.
+const reemb3 = (await q<{ id: string }>(`INSERT INTO ar_reembolsos(titulo_id,valor,status,data_pagamento) VALUES('${titC}',300,'pago','2026-12-01') RETURNING id`))[0].id;
+assert.deepEqual(await evR(casoS), []); // sem vínculo, nada acontece na Sala de crise
+await como(mod, 'SELECT sc_private.delegar($1,$2,$3,$4)', [casoS, beto, 'credito', null]);
+assert.deepEqual((await como<{ r: any[] }>(beto, 'SELECT sala_crise_reembolso_candidatos($1) r', [casoS]))[0].r.map((x) => x.id), [reemb3]);
+assert.deepEqual((await como<{ r: any[] }>(beto, 'SELECT sala_crise_reembolso_candidatos($1) r', [casoR]))[0].r, []);
+await assert.rejects(() => como(beto, 'SELECT sala_crise_reembolso_vincular($1,$2)', [casoS, reemb2]), /já está vinculado/);
+await como(beto, 'SELECT sala_crise_reembolso_vincular($1,$2)', [casoS, reemb3]);
+assert.deepEqual((await evR(casoS)).map((e) => e.evento), ['reembolso_vinculado', 'reembolso_pago']);
+assert.equal((await casoDe(casoS)).status, 'encerrado');
+// Caso reaberto à mão pela moderação deixa de ser "encerrado por reembolso": uma correção posterior do pagamento só registra o evento.
+await como(mod, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoS, 'reaberto', '{}']);
+await como(beto, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoS, 'resolvido', JSON.stringify({ causa_raiz: 'Prazo', solucao: 'Outra solução', satisfeito: 'sim', desfecho: 'retido' })]);
+await como(fin, `UPDATE ar_reembolsos SET status='pendente', data_pagamento=NULL WHERE id='${reemb3}'`);
+assert.equal((await casoDe(casoS)).status, 'resolvido'); assert.match((await evR(casoS)).at(-1)!.para, /^caso mantido como estava/);
+await assert.rejects(() => como(ana, 'SELECT sc_private.tg_reembolso()'), /permission denied|trigger/);
+console.log('reembolso ligado à Sala de crise: ok');

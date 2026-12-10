@@ -5,7 +5,7 @@ import { BellRing, ChevronDown, Siren } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useConfirmarCienciaSC, useSalaCriseAlertas, useSalaCriseAvisosAbertura } from '@/hooks/useSalaCriseAlertas';
-import { ESTAGIO_SC, alertaComoModal, alertaUrgente, buRotuloSC, dtHora, estagioCaso, fmtDecorrido, textoAvisoAbertura, type AlertaSC, type AvisoAberturaSC } from '@/lib/salaCrise';
+import { alertaComoModal, estagioTexto, alertaUrgente, buRotuloSC, dtHora, estagioCaso, fmtDecorrido, textoAvisoAbertura, type AlertaSC, type AvisoAberturaSC } from '@/lib/salaCrise';
 
 const ORDEM = { nao_visualizado: 0, aberto_sem_tratativa: 1, em_tratativa: 2, resolvido: 3 } as const;
 const buRotulo = buRotuloSC;
@@ -47,7 +47,7 @@ export function SalaCriseAlerta() {
           <Siren className={`h-4 w-4 shrink-0 ${urgentes ? '' : 'text-destructive'}`} aria-hidden />
           <span className="min-w-0 flex-1 break-words">
             <strong>Sala de crise · {n} {n === 1 ? 'caso delegado' : 'casos delegados'} a você.</strong>{' '}
-            {primeiro.protocolo} — {ESTAGIO_SC[estagioCaso(primeiro)!.estagio].alerta}{n > 1 ? ` (e mais ${n - 1})` : ''}
+            {primeiro.protocolo} — {estagioTexto(estagioCaso(primeiro)!).alerta}{n > 1 ? ` (e mais ${n - 1})` : ''}
           </span>
           {n === 1
             ? <Button asChild size="sm" variant={urgentes ? 'secondary' : 'outline'} className="h-8"><Link to={`/sala-crise/caso/${primeiro.id}`}>Abrir caso</Link></Button>
@@ -62,7 +62,7 @@ export function SalaCriseAlerta() {
               <span className="mcf-icone inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-destructive/15 text-destructive"><Siren className="h-5 w-5" aria-hidden /></span>
               <div className="min-w-0 space-y-1 text-left">
                 <p className="mcf-eyebrow text-xs font-bold uppercase tracking-widest text-destructive">Sala de crise · {n} {n === 1 ? 'pendência' : 'pendências'}</p>
-                <DialogTitle className="text-lg leading-snug">{n === 1 ? ESTAGIO_SC[estagioCaso(primeiro)!.estagio].alerta : `Você tem ${n} casos delegados a você`}</DialogTitle>
+                <DialogTitle className="text-lg leading-snug">{n === 1 ? estagioTexto(estagioCaso(primeiro)!).alerta : `Você tem ${n} casos delegados a você`}</DialogTitle>
                 <DialogDescription>Este aviso continua aparecendo até cada caso chegar à solução.</DialogDescription>
               </div>
             </div>
@@ -85,7 +85,7 @@ export function SalaCriseAlerta() {
 function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; modal?: boolean }) {
   const navigate = useNavigate();
   const ciencia = useConfirmarCienciaSC();
-  const confirmar = (a: AvisoAberturaSC, abrir: boolean) => ciencia.mutate(a.id, {
+  const confirmar = (a: AvisoAberturaSC, abrir: boolean) => ciencia.mutate(a, {
     onSuccess: () => { if (abrir) navigate(`/sala-crise/caso/${a.id}`); },
     onError: () => toast.error('Não foi possível registrar a ciência. Tente de novo.'),
   });
@@ -93,11 +93,11 @@ function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; 
   const lista = (
     <ul className="space-y-3" data-testid="sc-aviso-abertura-lista">
       {avisos.map((a) => (
-        <li key={a.id} className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+        <li key={`${a.id}-${a.tipo ?? 'delegacao'}`} className="rounded-lg border border-primary/30 bg-primary/5 p-3">
           <p className="break-words text-sm font-semibold text-foreground">{textoAvisoAbertura(a)}</p>
           <div className="mt-1 space-y-0.5 text-sm text-muted-foreground">
             <p className="break-words">Cliente: <span className="text-foreground">{a.cliente}</span> · BU {buRotuloSC(a.bu)}</p>
-            <p className="break-words">Aberta em {dtHora(a.created_at)} · {a.redelegado ? 'redelegada' : 'delegada'} em {dtHora(a.responsavel_desde)}</p>
+            <p className="break-words">Aberta em {dtHora(a.created_at)} · {a.tipo === 'encerrado_reembolso' ? `encerrada em ${dtHora(a.encerrado_em)}` : `${a.redelegado ? 'redelegada' : 'delegada'} em ${dtHora(a.responsavel_desde)}`}</p>
           </div>
           <div className="mt-3 flex flex-wrap justify-end gap-2">
             <Button variant="outline" size="sm" disabled={ciencia.isPending} onClick={() => confirmar(a, true)}>Ciente e ver caso</Button>
@@ -124,7 +124,7 @@ function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; 
             <span className="mcf-icone inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><BellRing className="h-5 w-5" aria-hidden /></span>
             <div className="min-w-0 space-y-1 text-left">
               <p className="mcf-eyebrow text-xs font-bold uppercase tracking-widest text-primary">Sala de crise · {n === 1 ? 'aviso' : `${n} avisos`}</p>
-              <DialogTitle className="text-lg leading-snug">{n === 1 ? textoAvisoAbertura(avisos[0]) : `${n} reclamações que você abriu foram delegadas`}</DialogTitle>
+              <DialogTitle className="text-lg leading-snug">{n === 1 ? textoAvisoAbertura(avisos[0]) : avisos.every((a) => a.tipo !== 'encerrado_reembolso') ? `${n} reclamações que você abriu foram delegadas` : `${n} avisos sobre reclamações que você abriu`}</DialogTitle>
               <DialogDescription>Confirme a ciência para este aviso não aparecer de novo.</DialogDescription>
             </div>
           </div>
@@ -139,7 +139,7 @@ function ItemAlerta({ c, mostrarEstagio }: { c: AlertaSC; mostrarEstagio: boolea
   const e = estagioCaso(c)!;
   return (
     <li className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-      {mostrarEstagio && <p className="mb-1 text-sm font-semibold text-destructive">{ESTAGIO_SC[e.estagio].alerta}</p>}
+      {(mostrarEstagio || e.aguardandoReembolso) && <p className="mb-1 text-sm font-semibold text-destructive">{estagioTexto(e).alerta}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 space-y-0.5 text-sm">
           <p className="break-words"><span className="font-mono">{c.protocolo}</span> · <span className="font-medium">{c.cliente}</span></p>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Paperclip } from 'lucide-react';
+import { ArrowLeft, Link2, Paperclip, Undo2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,9 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
-import { BUS_SC, CANAL, CAUSAS, GRAVIDADE, STATUS_SC, dtHora, scdb, type CasoResumo } from '@/lib/salaCrise';
+import { BUS_SC, CANAL, CAUSAS, GRAVIDADE, REEMBOLSO_AGUARDANDO, STATUS_REEMBOLSO_SC, STATUS_SC, aguardandoReembolso, brlSC, dtDia, dtHora, scdb, type CasoResumo, type ReembolsoCasoSC } from '@/lib/salaCrise';
+import { SolicitarReembolsoDialog, VincularReembolsoDialog } from '@/components/sala-crise/ReembolsoCasoDialog';
+import { classifyPaymentMethod } from '@/lib/refundWindow';
 import { useAuth } from '@/contexts/AuthContext';
 import { CHAVE_ALERTAS_SC } from '@/hooks/useSalaCriseAlertas';
 
@@ -23,9 +25,12 @@ interface CasoDetalhe extends CasoResumo {
   interacoes?: { id: string; tipo: string; texto: string; autor: string; created_at: string }[];
   eventos?: { evento: string; de: string | null; para: string | null; autor: string | null; created_at: string; detalhe: Record<string, string> | null }[];
   anexos?: { id: string; path: string; nome: string; tamanho: number; created_at: string }[];
+  reembolso?: ReembolsoCasoSC | null; pode_reembolso?: boolean;
 }
 const TIPO_INT: Record<string, string> = { nota: 'Nota', contato: 'Contato feito', acao: 'Ação tomada' };
-const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', ciencia_autor: 'Ciência de quem abriu', tratativa_iniciada: 'Primeira tratativa do responsável' };
+const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', ciencia_autor: 'Ciência de quem abriu', tratativa_iniciada: 'Primeira tratativa do responsável',
+  reembolso_solicitado: 'Reembolso solicitado', reembolso_vinculado: 'Reembolso existente vinculado', reembolso_pago: 'Reembolso pago', reembolso_estornado: 'Reembolso estornado/corrigido',
+  reembolso_cancelado: 'Reembolso cancelado', ciencia_encerramento: 'Ciência do encerramento por quem abriu' };
 
 export default function SalaCriseCaso() {
   const { id } = useParams();
@@ -65,6 +70,7 @@ export default function SalaCriseCaso() {
         <Badge variant="outline">{STATUS_SC[c.status]}</Badge><Badge variant="outline">{GRAVIDADE[c.gravidade]}</Badge>
         {aberto && (c.delegado_em ? null : <SlaDelegacao c={c} />)}{c.status !== 'mesclado' && <SlaSolucao c={c} />}
         {c.mesclado_em && <Badge variant="outline">Mesclado em {c.mesclado_em}</Badge>}
+        {aguardandoReembolso(c) && <Badge variant="outline" className={REEMBOLSO_AGUARDANDO.cor}>{REEMBOLSO_AGUARDANDO.rotulo}</Badge>}
       </div>
       <div className="text-sm text-muted-foreground break-words">
         {c.tipo ?? 'sem tipo'} · {c.bu ? BUS_SC.find((b) => b.v === c.bu)?.l ?? c.bu : 'sem BU'}{c.produto ? ` · ${c.produto}` : ''} · {CANAL[c.canal]} · aberto {dtHora(c.created_at)}{c.autor ? ` por ${c.autor}` : ''}
@@ -83,6 +89,7 @@ export default function SalaCriseCaso() {
             {c.eh_mod && <Vincular c={c} onVincular={(contact) => rpc.mutate({ fn: 'sala_crise_vincular', args: { _caso: c.id, _contact: contact } })} />}
           </CardContent></Card>
         </div>
+        {(c.reembolso || c.pode_reembolso) && <Reembolso c={c} />}
         {c.eh_mod && c.status !== 'mesclado' && c.status !== 'encerrado' && <Moderacao c={c} onRpc={(fn, args) => rpc.mutate({ fn, args })} />}
         {c.pode_tratar && <Tratativa c={c} onRpc={(fn, args) => rpc.mutate({ fn, args })} pendente={rpc.isPending} />}
         {(c.status === 'resolvido' || c.status === 'encerrado') && <Card><CardHeader><CardTitle className="text-base">Encerramento</CardTitle></CardHeader><CardContent className="text-sm space-y-1 break-words">
@@ -98,12 +105,52 @@ export default function SalaCriseCaso() {
           <Card><CardHeader><CardTitle className="text-base">Histórico (não editável)</CardTitle></CardHeader><CardContent className="text-sm space-y-1">
             {(c.eventos ?? []).map((e, k) => (
               <div key={k} className="break-words"><span className="text-xs text-muted-foreground">{dtHora(e.created_at)} · {e.autor ?? '—'}</span><br />
-                {EVT[e.evento] ?? e.evento}{e.evento === 'status' ? `: ${STATUS_SC[e.de ?? ''] ?? e.de ?? '—'} → ${STATUS_SC[e.para ?? ''] ?? e.para}` : e.evento === 'delegacao' ? `: ${e.de ?? '—'} → ${e.para ?? '—'}${e.detalhe?.bu_para ? ` (${e.detalhe.bu_para})` : ''}` : e.para && e.evento !== 'vinculo' && e.evento !== 'aberto' ? `: ${e.para}` : ''}
+                {EVT[e.evento] ?? e.evento}{e.evento === 'status' ? `: ${STATUS_SC[e.de ?? ''] ?? e.de ?? '—'} → ${STATUS_SC[e.para ?? ''] ?? e.para}` : e.evento === 'delegacao' ? `: ${e.de ?? '—'} → ${e.para ?? '—'}${e.detalhe?.bu_para ? ` (${e.detalhe.bu_para})` : ''}` : e.evento.startsWith('reembolso_') && e.para ? ` — ${e.para}` : e.para && e.evento !== 'vinculo' && e.evento !== 'aberto' ? `: ${e.para}` : ''}
               </div>))}
           </CardContent></Card>
         </div>
       </>}
     </div>
+  );
+}
+
+const FORMA_REEMBOLSO: Record<string, string> = { cartao: 'Cartão de crédito', pix: 'PIX' };
+const COR_REEMBOLSO: Record<string, string> = { pendente: REEMBOLSO_AGUARDANDO.cor, pago: 'border-primary/40 text-primary bg-primary/10', cancelado: 'border-border text-muted-foreground bg-muted' };
+
+/** Resumo do reembolso para quem vê o caso; pedir e vincular só para o responsável e a moderação. Pagar, editar e cancelar ficam no Financeiro. */
+function Reembolso({ c }: { c: CasoDetalhe }) {
+  const [dlg, setDlg] = useState<'solicitar' | 'vincular' | null>(null);
+  const r = c.reembolso;
+  const alvo = { id: c.id, protocolo: c.protocolo, cliente: c.cliente ?? c.nome, cpf: c.cpf, telefone: c.telefone, email: c.email, eh_mod: c.eh_mod };
+  const forma = r?.forma ? FORMA_REEMBOLSO[classifyPaymentMethod(r.forma)] ?? r.forma : null;
+  return (
+    <Card className="t-ambar"><CardHeader><CardTitle className="text-base flex flex-wrap items-center gap-2">
+      <Undo2 className="h-4 w-4 text-[hsl(var(--warning))]" aria-hidden />Reembolso
+      {r && <Badge variant="outline" className={COR_REEMBOLSO[r.status]}>{STATUS_REEMBOLSO_SC[r.status]}</Badge>}
+    </CardTitle></CardHeader><CardContent className="text-sm space-y-2 break-words">
+      {r ? <>
+        <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+          <div><b>Valor:</b> {brlSC(r.valor)}</div>
+          <div><b>Forma:</b> {forma ?? '—'}{r.produto ? ` · ${r.produto}` : ''}</div>
+          <div><b>Pedido em:</b> {dtDia(r.data_pedido)}{r.solicitante ? ` por ${r.solicitante}` : ''}</div>
+          <div><b>Previsto para:</b> {dtDia(r.data_prevista_pagamento)}</div>
+          {r.status === 'pago' && <div><b>Pago em:</b> {dtDia(r.data_pagamento)}</div>}
+        </div>
+        {r.motivo && <p className="text-muted-foreground">{r.motivo}</p>}
+        <p className="text-muted-foreground">
+          {r.status === 'pendente' ? 'Aguardando pagamento do reembolso pelo Financeiro. Quando a baixa for dada, a reclamação é encerrada automaticamente.'
+            : r.status === 'pago' ? 'Reembolso pago. Se o Financeiro corrigir o pagamento, o caso é reaberto.'
+            : 'Este reembolso foi cancelado no Financeiro. O caso segue em tratativa.'}
+          {' '}Pagar, editar e cancelar são feitos em Financeiro → A Receber → Reembolsos.
+        </p>
+      </> : <p className="text-muted-foreground">Nenhum reembolso ligado a este caso.</p>}
+      {c.pode_reembolso && <div className="flex flex-wrap gap-2 pt-1">
+        <Button size="sm" onClick={() => setDlg('solicitar')}><Undo2 className="mr-1 h-4 w-4" />Solicitar reembolso</Button>
+        <Button size="sm" variant="outline" onClick={() => setDlg('vincular')}><Link2 className="mr-1 h-4 w-4" />Vincular reembolso existente</Button>
+      </div>}
+      <SolicitarReembolsoDialog caso={alvo} open={dlg === 'solicitar'} onOpenChange={(v) => setDlg(v ? 'solicitar' : null)} />
+      <VincularReembolsoDialog caso={alvo} open={dlg === 'vincular'} onOpenChange={(v) => setDlg(v ? 'vincular' : null)} />
+    </CardContent></Card>
   );
 }
 

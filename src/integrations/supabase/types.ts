@@ -1723,6 +1723,7 @@ export type Database = {
           data_prevista_pagamento: string | null
           id: string
           motivo: string | null
+          sala_crise_caso_id: string | null
           status: string
           titulo_id: string
           updated_at: string
@@ -1737,6 +1738,7 @@ export type Database = {
           data_prevista_pagamento?: string | null
           id?: string
           motivo?: string | null
+          sala_crise_caso_id?: string | null
           status?: string
           titulo_id: string
           updated_at?: string
@@ -1750,12 +1752,20 @@ export type Database = {
           data_prevista_pagamento?: string | null
           id?: string
           motivo?: string | null
+          sala_crise_caso_id?: string | null
           status?: string
           titulo_id?: string
           updated_at?: string
           valor?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "ar_reembolsos_sala_crise_caso_id_fkey"
+            columns: ["sala_crise_caso_id"]
+            isOneToOne: false
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ar_reembolsos_titulo_id_fkey"
             columns: ["titulo_id"]
@@ -23277,6 +23287,7 @@ export type Database = {
       sala_crise_casos: {
         Row: {
           autor_ciente_delegacao_em: string | null
+          autor_ciente_encerramento_em: string | null
           autor_id: string | null
           bu: string | null
           canal: string
@@ -23291,6 +23302,7 @@ export type Database = {
           desfecho: string | null
           email: string | null
           encerrado_em: string | null
+          encerrado_por_reembolso_id: string | null
           gravidade: string
           id: string
           ip_hash: string | null
@@ -23313,6 +23325,7 @@ export type Database = {
           sla_solucao_horas: number
           solucao: string | null
           status: string
+          status_antes_reembolso: string | null
           telefone: string | null
           tipo_id: string | null
           updated_at: string
@@ -23321,6 +23334,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           autor_ciente_delegacao_em?: string | null
+          autor_ciente_encerramento_em?: string | null
           autor_id?: string | null
           bu?: string | null
           canal?: string
@@ -23335,6 +23349,7 @@ export type Database = {
           desfecho?: string | null
           email?: string | null
           encerrado_em?: string | null
+          encerrado_por_reembolso_id?: string | null
           gravidade?: string
           id?: string
           ip_hash?: string | null
@@ -23357,6 +23372,7 @@ export type Database = {
           sla_solucao_horas?: number
           solucao?: string | null
           status?: string
+          status_antes_reembolso?: string | null
           telefone?: string | null
           tipo_id?: string | null
           updated_at?: string
@@ -23364,6 +23380,7 @@ export type Database = {
         }
         Update: {
           autor_ciente_delegacao_em?: string | null
+          autor_ciente_encerramento_em?: string | null
           autor_id?: string | null
           bu?: string | null
           canal?: string
@@ -23378,6 +23395,7 @@ export type Database = {
           desfecho?: string | null
           email?: string | null
           encerrado_em?: string | null
+          encerrado_por_reembolso_id?: string | null
           gravidade?: string
           id?: string
           ip_hash?: string | null
@@ -23400,6 +23418,7 @@ export type Database = {
           sla_solucao_horas?: number
           solucao?: string | null
           status?: string
+          status_antes_reembolso?: string | null
           telefone?: string | null
           tipo_id?: string | null
           updated_at?: string
@@ -33472,6 +33491,10 @@ export type Database = {
       }
       sala_crise_caso: { Args: { _id: string }; Returns: Json }
       sala_crise_confirmar_ciencia: { Args: { _caso: string }; Returns: string }
+      sala_crise_confirmar_ciencia_encerramento: {
+        Args: { _caso: string }
+        Returns: string
+      }
       sala_crise_delegar: {
         Args: { _bu: string; _caso: string; _motivo?: string; _resp: string }
         Returns: undefined
@@ -33504,6 +33527,23 @@ export type Database = {
       }
       sala_crise_mudar_status: {
         Args: { _caso: string; _status: string; p?: Json }
+        Returns: undefined
+      }
+      sala_crise_protocolos: { Args: { _ids: string[] }; Returns: Json }
+      sala_crise_reembolso_candidatos: {
+        Args: { _caso: string }
+        Returns: Json
+      }
+      sala_crise_reembolso_solicitar: {
+        Args: { _caso: string; p: Json }
+        Returns: string
+      }
+      sala_crise_reembolso_titulos: {
+        Args: { _caso: string; _q: string }
+        Returns: Json
+      }
+      sala_crise_reembolso_vincular: {
+        Args: { _caso: string; _reembolso: string }
         Returns: undefined
       }
       sala_crise_salvar_tipo: {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -11,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Undo2, CheckCircle2, Clock, XCircle, ShieldAlert, ShieldCheck, HelpCircle, Download, Filter } from 'lucide-react';
+import { Search, Undo2, CheckCircle2, Clock, XCircle, ShieldAlert, ShieldCheck, HelpCircle, Download, Filter, Siren } from 'lucide-react';
 import { loadXLSX, downloadWorkbook } from '@/lib/lazyExport';
 import { toast } from 'sonner';
 import { useArTitulos } from '@/hooks/useAReceber';
@@ -22,6 +23,7 @@ import {
   useCancelarReembolso,
 } from '@/hooks/useArReembolsos';
 import type { ArReembolsoWithTitulo } from '@/hooks/useArReembolsos';
+import { useProtocolosSC } from '@/hooks/useSalaCriseReembolso';
 import { EditarReembolsoDialog } from './EditarReembolsoDialog';
 import { ExcluirReembolsoDialog } from './ExcluirReembolsoDialog';
 import { AR_REEMBOLSO_STATUS_LABEL, type ArReembolsoStatus } from '@/types/aReceber';
@@ -247,6 +249,10 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
   // filtros por status do reembolso e por situação do prazo
   const [filtroStatus, setFiltroStatus] = useState<'todos' | 'pendente' | 'pago' | 'cancelado'>('todos');
   const [filtroPrazo, setFiltroPrazo] = useState<'todos' | 'dentro' | 'expirado' | 'sem_data'>('todos');
+  // só os reembolsos ligados a um caso da Sala de crise
+  const [filtroSC, setFiltroSC] = useState<'todos' | 'vinculados'>('todos');
+  const idsSC = useMemo(() => Array.from(new Set((reembolsos || []).map((r) => r.sala_crise_caso_id).filter((x): x is string => !!x))), [reembolsos]);
+  const { data: protocolosSC } = useProtocolosSC(idsSC);
   const [prazoDe, setPrazoDe] = useState('');
   const [prazoAte, setPrazoAte] = useState('');
   const [pedidoDe, setPedidoDe] = useState('');
@@ -263,9 +269,10 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
     setPagoDe(''); setPagoAte('');
     setFiltroStatus('todos');
     setFiltroPrazo('todos');
+    setFiltroSC('todos');
   };
 
-  const temFiltroData = !!(prazoDe || prazoAte || pedidoDe || pedidoAte || previstaDe || previstaAte || pagoDe || pagoAte || filtroStatus !== 'todos' || filtroPrazo !== 'todos');
+  const temFiltroData = !!(prazoDe || prazoAte || pedidoDe || pedidoAte || previstaDe || previstaAte || pagoDe || pagoAte || filtroStatus !== 'todos' || filtroPrazo !== 'todos' || filtroSC !== 'todos');
 
   const reembolsosFiltrados = useMemo(() => {
     const q = listSearch.trim().toLowerCase();
@@ -293,6 +300,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
         const deadlineIso = w.deadline ? format(w.deadline, 'yyyy-MM-dd') : null;
         if (!inRange(deadlineIso, prazoDe, prazoAte)) return false;
       }
+      if (filtroSC === 'vinculados' && !r.sala_crise_caso_id) return false;
       // filtro por status do reembolso (a pagar / pago / cancelado)
       if (filtroStatus !== 'todos' && r.status !== filtroStatus) return false;
       // filtro por situação do prazo (dentro / expirado / sem data)
@@ -304,7 +312,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
       }
       return true;
     });
-  }, [reembolsos, listSearch, prazoDe, prazoAte, pedidoDe, pedidoAte, previstaDe, previstaAte, pagoDe, pagoAte, filtroStatus, filtroPrazo]);
+  }, [reembolsos, listSearch, prazoDe, prazoAte, pedidoDe, pedidoAte, previstaDe, previstaAte, pagoDe, pagoAte, filtroStatus, filtroPrazo, filtroSC]);
 
   // Totais dos cards (sobre a lista filtrada)
   const totais = useMemo(() => {
@@ -370,6 +378,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                 ? `${w.daysLeft}d restantes`
                 : `Expirado há ${Math.abs(w.daysLeft!)}d`,
           Motivo: r.motivo || '',
+          'Sala de crise': r.sala_crise_caso_id ? protocolosSC?.get(r.sala_crise_caso_id) || 'Vinculado' : '',
         };
       });
       rows.push({} as any);
@@ -609,6 +618,16 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                   <SelectItem value="sem_data">Sem data de venda</SelectItem>
                 </SelectContent>
               </Select>
+              <Select value={filtroSC} onValueChange={(v) => setFiltroSC(v as any)}>
+                <SelectTrigger className="w-[230px] h-9 text-xs">
+                  <Siren className="w-3.5 h-3.5 mr-1 text-muted-foreground" />
+                  <SelectValue placeholder="Sala de crise" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os reembolsos</SelectItem>
+                  <SelectItem value="vinculados">Vinculados à Sala de crise</SelectItem>
+                </SelectContent>
+              </Select>
               <Button variant="outline" onClick={handleExportar} disabled={exportando}>
                 <Download className="w-4 h-4 mr-2" />
                 {exportando ? 'Exportando…' : 'Exportar Excel'}
@@ -666,7 +685,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                   <div className="text-center text-sm text-muted-foreground py-6">Carregando…</div>
                 ) : reembolsosFiltrados.length === 0 ? (
                   <div className="text-center text-sm text-muted-foreground py-6">
-                    {listSearch || filtroStatus !== 'todos' || filtroPrazo !== 'todos' || temFiltroData
+                    {listSearch || temFiltroData
                       ? 'Nenhum reembolso encontrado para esse filtro.'
                       : 'Nenhum reembolso registrado.'}
                   </div>
@@ -696,6 +715,14 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                               <div className="text-xs text-muted-foreground">
                                 {r.titulo?.customer_email || r.titulo?.customer_document || '—'}
                               </div>
+                              {r.sala_crise_caso_id && (
+                                <Link to={`/sala-crise/caso/${r.sala_crise_caso_id}`} title="Abrir o caso na Sala de crise" className="mt-1 inline-flex">
+                                  <Badge variant="outline" className="border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20">
+                                    <Siren className="w-3 h-3 mr-1" />
+                                    Sala de crise{protocolosSC?.get(r.sala_crise_caso_id) ? ` ${protocolosSC.get(r.sala_crise_caso_id)}` : ''}
+                                  </Badge>
+                                </Link>
+                              )}
                             </TableCell>
                             <TableCell className="text-xs">{r.titulo?.product_code || '—'}</TableCell>
                             <TableCell className="text-right text-sm font-medium text-rose-600">

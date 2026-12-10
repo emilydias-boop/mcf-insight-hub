@@ -106,6 +106,8 @@ export interface ArReembolso {
   data_prevista_pagamento: string | null;
   data_pagamento: string | null;
   status: ArReembolsoStatus;
+  /** Caso da Sala de crise ligado a este reembolso (opcional). */
+  sala_crise_caso_id?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;

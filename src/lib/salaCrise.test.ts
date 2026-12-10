@@ -1,6 +1,6 @@
 // Rode com: bun src/lib/salaCrise.test.ts
 import { strict as assert } from 'node:assert';
-import { alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido, textoAvisoAbertura, rotuloSemDelegacao, semDelegacao } from './salaCrise';
+import { aguardandoReembolso, dtDia, estagioTexto, alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido, textoAvisoAbertura, rotuloSemDelegacao, semDelegacao } from './salaCrise';
 
 const base = { id: 'a', status: 'delegado', created_at: '2026-12-09T10:00:00Z', responsavel_id: 'u', delegado_em: '2026-12-09T11:00:00Z', responsavel_desde: '2026-12-09T12:00:00Z' };
 // Sem responsável não há estágio; delegado e não aberto = estágio 1 desde a delegação ao responsável atual.
@@ -35,3 +35,16 @@ for (const st of ['resolvido', 'encerrado', 'mesclado']) assert.equal(semDelegac
 assert.equal(rotuloSemDelegacao(1), 'Sala de crise · 1 reclamação sem delegação');
 assert.equal(rotuloSemDelegacao(3), 'Sala de crise · 3 reclamações sem delegação');
 console.log('ok — estágios e exibição do alerta da Sala de crise');
+
+// Reembolso "A pagar": estágio 3 com o texto do Financeiro, mesmo sem tratativa registrada; pago/cancelado ou caso encerrado não contam.
+const comReemb = { ...visto, reembolso_status: 'pendente', reembolso_desde: '2026-12-09T16:00:00Z' };
+assert.deepEqual(estagioCaso(comReemb), { estagio: 'em_tratativa', desde: '2026-12-09T16:00:00Z', aguardandoReembolso: true });
+assert.equal(estagioTexto(estagioCaso(comReemb)!).alerta, 'Aguardando pagamento do reembolso pelo Financeiro');
+assert.equal(estagioTexto(estagioCaso(comReemb)!).rotulo, 'Aguardando reembolso');
+assert.equal(alertaUrgente(comReemb), false);
+assert.equal(estagioCaso({ ...visto, reembolso_status: 'cancelado' })?.estagio, 'aberto_sem_tratativa');
+assert.equal(estagioCaso({ ...visto, reembolso_status: null })?.aguardandoReembolso, undefined);
+assert.equal(aguardandoReembolso({ status: 'encerrado', reembolso_status: 'pendente' }), false);
+assert.equal(aguardandoReembolso({ status: 'novo', reembolso_status: 'pendente' }), true);
+assert.equal(textoAvisoAbertura({ protocolo: 'SC-2026-000012', responsavel: 'Ana', redelegado: false, tipo: 'encerrado_reembolso' }), 'Sua reclamação SC-2026-000012 foi encerrada: reembolso pago');
+assert.equal(dtDia('2026-12-15'), '15/12/2026'); assert.equal(dtDia(null), '—');
