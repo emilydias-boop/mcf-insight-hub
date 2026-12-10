@@ -53,7 +53,7 @@ export function SolicitarReembolsoDialog({ caso, open, onOpenChange }: { caso: C
   const v = Number(valor); const ok = !!tit && Number.isFinite(v) && v > 0 && !!pedido;
   const janela = tit ? getRefundWindow(tit.sale_date, tit.payment_method, pedido) : null;
   const enviar = () => tit && solicitar.mutate({ titulo_id: tit.id, valor: v, motivo: motivo.trim(), data_pedido: pedido, data_prevista_pagamento: prevista || null }, {
-    onSuccess: () => { toast.success('Reembolso solicitado. O Financeiro já vê o pedido como "A pagar".'); onOpenChange(false); },
+    onSuccess: () => { toast.success('Pedido enviado. Aguardando aprovação do Financeiro.'); onOpenChange(false); },
     onError: (e: Error) => toast.error(e.message),
   });
   const lista = titulos.data ?? [];
@@ -61,7 +61,7 @@ export function SolicitarReembolsoDialog({ caso, open, onOpenChange }: { caso: C
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="t-ambar max-h-[90vh] max-w-2xl overflow-y-auto">
         <Cabecalho icone={Undo2} eyebrow={`Sala de crise · ${caso.protocolo}`} titulo="Solicitar reembolso">
-          O pedido entra em Financeiro → A Receber → Reembolsos como "A pagar". Quando o Financeiro der baixa, esta reclamação é encerrada sozinha.
+          O pedido entra em Financeiro → A Receber → Reembolsos como "Aguardando aprovação". O Financeiro aprova ou recusa; depois de aprovado e pago, esta reclamação é encerrada sozinha.
         </Cabecalho>
         <div className="space-y-4">
           <DadosCliente c={caso} />
@@ -96,11 +96,11 @@ export function SolicitarReembolsoDialog({ caso, open, onOpenChange }: { caso: C
             <div className="sm:col-span-2"><Label htmlFor="sc-re-prev">Data prevista para pagamento</Label><Input id="sc-re-prev" type="date" value={prevista} onChange={(e) => setPrevista(e.target.value)} /></div>
             <div className="sm:col-span-2"><Label htmlFor="sc-re-motivo">Motivo</Label><Textarea id="sc-re-motivo" rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} /></div>
           </div>
-          <p className="text-sm text-muted-foreground">Como no Financeiro, ao confirmar os pagamentos já lançados deste título são estornados, as parcelas em aberto saem da cobrança e o título passa a constar como Reembolsado.</p>
+          <p className="text-sm text-muted-foreground">Este pedido só registra a solicitação: nada muda no título nem nas parcelas do cliente até o Financeiro aprovar. O valor e a data prevista podem ser ajustados na aprovação.</p>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button disabled={!ok || solicitar.isPending} onClick={enviar}>{solicitar.isPending ? 'Enviando…' : 'Solicitar reembolso'}</Button>
+          <Button disabled={!ok || solicitar.isPending} onClick={enviar}>{solicitar.isPending ? 'Enviando…' : 'Enviar pedido ao Financeiro'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

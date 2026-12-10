@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
-import { BUS_SC, CANAL, CAUSAS, GRAVIDADE, REEMBOLSO_AGUARDANDO, STATUS_REEMBOLSO_SC, STATUS_SC, aguardandoReembolso, brlSC, dtDia, dtHora, scdb, type CasoResumo, type ReembolsoCasoSC } from '@/lib/salaCrise';
+import { BUS_SC, CANAL, CAUSAS, GRAVIDADE, REEMBOLSO_AGUARDANDO, STATUS_REEMBOLSO_SC, STATUS_SC, seloReembolso, brlSC, dtDia, dtHora, scdb, type CasoResumo, type ReembolsoCasoSC } from '@/lib/salaCrise';
 import { SolicitarReembolsoDialog, VincularReembolsoDialog } from '@/components/sala-crise/ReembolsoCasoDialog';
 import { classifyPaymentMethod } from '@/lib/refundWindow';
 import { useAuth } from '@/contexts/AuthContext';
@@ -30,7 +30,7 @@ interface CasoDetalhe extends CasoResumo {
 const TIPO_INT: Record<string, string> = { nota: 'Nota', contato: 'Contato feito', acao: 'Ação tomada' };
 const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', ciencia_autor: 'Ciência de quem abriu', tratativa_iniciada: 'Primeira tratativa do responsável',
   reembolso_solicitado: 'Reembolso solicitado', reembolso_vinculado: 'Reembolso existente vinculado', reembolso_pago: 'Reembolso pago', reembolso_estornado: 'Reembolso estornado/corrigido',
-  reembolso_cancelado: 'Reembolso cancelado', ciencia_encerramento: 'Ciência do encerramento por quem abriu' };
+  reembolso_cancelado: 'Reembolso cancelado', reembolso_aprovado: 'Reembolso aprovado pelo Financeiro', reembolso_recusado: 'Reembolso recusado pelo Financeiro', ciencia_encerramento: 'Ciência do encerramento por quem abriu' };
 
 export default function SalaCriseCaso() {
   const { id } = useParams();
@@ -70,7 +70,7 @@ export default function SalaCriseCaso() {
         <Badge variant="outline">{STATUS_SC[c.status]}</Badge><Badge variant="outline">{GRAVIDADE[c.gravidade]}</Badge>
         {aberto && (c.delegado_em ? null : <SlaDelegacao c={c} />)}{c.status !== 'mesclado' && <SlaSolucao c={c} />}
         {c.mesclado_em && <Badge variant="outline">Mesclado em {c.mesclado_em}</Badge>}
-        {aguardandoReembolso(c) && <Badge variant="outline" className={REEMBOLSO_AGUARDANDO.cor}>{REEMBOLSO_AGUARDANDO.rotulo}</Badge>}
+        {seloReembolso(c) && <Badge variant="outline" className={seloReembolso(c)!.cor}>{seloReembolso(c)!.rotulo}</Badge>}
       </div>
       <div className="text-sm text-muted-foreground break-words">
         {c.tipo ?? 'sem tipo'} · {c.bu ? BUS_SC.find((b) => b.v === c.bu)?.l ?? c.bu : 'sem BU'}{c.produto ? ` · ${c.produto}` : ''} · {CANAL[c.canal]} · aberto {dtHora(c.created_at)}{c.autor ? ` por ${c.autor}` : ''}
@@ -115,7 +115,7 @@ export default function SalaCriseCaso() {
 }
 
 const FORMA_REEMBOLSO: Record<string, string> = { cartao: 'Cartão de crédito', pix: 'PIX' };
-const COR_REEMBOLSO: Record<string, string> = { pendente: REEMBOLSO_AGUARDANDO.cor, pago: 'border-primary/40 text-primary bg-primary/10', cancelado: 'border-border text-muted-foreground bg-muted' };
+const COR_REEMBOLSO: Record<string, string> = { solicitado: REEMBOLSO_AGUARDANDO.cor, pendente: REEMBOLSO_AGUARDANDO.cor, pago: 'border-primary/40 text-primary bg-primary/10', cancelado: 'border-border text-muted-foreground bg-muted' };
 
 /** Resumo do reembolso para quem vê o caso; pedir e vincular só para o responsável e a moderação. Pagar, editar e cancelar ficam no Financeiro. */
 function Reembolso({ c }: { c: CasoDetalhe }) {
@@ -126,7 +126,7 @@ function Reembolso({ c }: { c: CasoDetalhe }) {
   return (
     <Card className="t-ambar"><CardHeader><CardTitle className="text-base flex flex-wrap items-center gap-2">
       <Undo2 className="h-4 w-4 text-[hsl(var(--warning))]" aria-hidden />Reembolso
-      {r && <Badge variant="outline" className={COR_REEMBOLSO[r.status]}>{STATUS_REEMBOLSO_SC[r.status]}</Badge>}
+      {r && <Badge variant="outline" className={COR_REEMBOLSO[r.status]}>{r.status === 'cancelado' && r.recusa_motivo ? 'Recusado pelo Financeiro' : STATUS_REEMBOLSO_SC[r.status]}</Badge>}
     </CardTitle></CardHeader><CardContent className="text-sm space-y-2 break-words">
       {r ? <>
         <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -138,10 +138,12 @@ function Reembolso({ c }: { c: CasoDetalhe }) {
         </div>
         {r.motivo && <p className="text-muted-foreground">{r.motivo}</p>}
         <p className="text-muted-foreground">
-          {r.status === 'pendente' ? 'Aguardando pagamento do reembolso pelo Financeiro. Quando a baixa for dada, a reclamação é encerrada automaticamente.'
+          {r.status === 'solicitado' ? 'Aguardando aprovação do Financeiro. O título do cliente só é baixado se o pedido for aprovado; se for recusado, o caso volta a pedir tratativa.'
+            : r.status === 'pendente' ? 'Aprovado pelo Financeiro. Aguardando pagamento do reembolso pelo Financeiro. Quando a baixa for dada, a reclamação é encerrada automaticamente.'
             : r.status === 'pago' ? 'Reembolso pago. Se o Financeiro corrigir o pagamento, o caso é reaberto.'
+            : r.recusa_motivo ? `Pedido recusado pelo Financeiro — motivo: ${r.recusa_motivo}. O caso segue em tratativa.`
             : 'Este reembolso foi cancelado no Financeiro. O caso segue em tratativa.'}
-          {' '}Pagar, editar e cancelar são feitos em Financeiro → A Receber → Reembolsos.
+          {' '}Aprovar, recusar, pagar, editar e cancelar são feitos em Financeiro → A Receber → Reembolsos.
         </p>
       </> : <p className="text-muted-foreground">Nenhum reembolso ligado a este caso.</p>}
       {c.pode_reembolso && <div className="flex flex-wrap gap-2 pt-1">

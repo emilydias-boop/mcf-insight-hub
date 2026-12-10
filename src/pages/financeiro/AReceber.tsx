@@ -40,7 +40,7 @@ import { ReconciliacaoPanel } from '@/components/financeiro/aReceber/Reconciliac
 import { ReembolsosPanel } from '@/components/financeiro/aReceber/ReembolsosPanel';
 import { DuplicidadePanel } from '@/components/financeiro/aReceber/DuplicidadePanel';
 import { CadastroManualDialog } from '@/components/financeiro/aReceber/CadastroManualDialog';
-import { useReembolsoTotais } from '@/hooks/useArReembolsos';
+import { useReembolsoTotais, useReembolsosAguardandoAprovacao } from '@/hooks/useArReembolsos';
 import { ticketNumber } from '@/lib/arTicketNumber';
 import {
   AgendaCobrancas, PendenciasMes, InadimplenciaHistorica, ResultadosCobrador, FiltrosGlobais,
@@ -170,6 +170,7 @@ export default function AReceber() {
   const [openCadastroManual, setOpenCadastroManual] = useState(false);
   const [openDuplicidade, setOpenDuplicidade] = useState(false);
   const { data: reembTotais } = useReembolsoTotais();
+  const { data: reembAguardando = 0 } = useReembolsosAguardandoAprovacao();
   const [painelTitulo, setPainelTitulo] = useState<ArTitulo | null>(null);
   const maisFiltrosAtivos = [status !== 'aberto', tipo !== 'todos', cobrancaStage !== 'todos', !!numeroTitulo.trim()].filter(Boolean).length;
   const produtosGestao = PRODUCT_OPTIONS.filter(o => o.value !== 'todos').map(o => o.value);
@@ -329,6 +330,7 @@ export default function AReceber() {
           <div className="flex items-center gap-1 pb-1 flex-wrap">
             <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setOpenReembolsos(true)}>
               <Undo2 className="w-4 h-4 mr-1" /> Reembolsos
+              {reembAguardando > 0 && <Badge variant="outline" className="ml-1 h-5 border-sky-500/40 bg-sky-500/15 px-1.5 text-sky-600">{reembAguardando} aguardando aprovação</Badge>}
               {reembolsosProximos.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{reembolsosProximos.length} perto do prazo</Badge>}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setOpenCadastroManual(true)}>

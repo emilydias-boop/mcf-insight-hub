@@ -139,7 +139,7 @@ function ItemAlerta({ c, mostrarEstagio }: { c: AlertaSC; mostrarEstagio: boolea
   const e = estagioCaso(c)!;
   return (
     <li className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-      {(mostrarEstagio || e.aguardandoReembolso) && <p className="mb-1 text-sm font-semibold text-destructive">{estagioTexto(e).alerta}</p>}
+      {(mostrarEstagio || e.aguardandoReembolso || e.aguardandoAprovacao) && <p className="mb-1 text-sm font-semibold text-destructive">{estagioTexto(e).alerta}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 space-y-0.5 text-sm">
           <p className="break-words"><span className="font-mono">{c.protocolo}</span> · <span className="font-medium">{c.cliente}</span></p>

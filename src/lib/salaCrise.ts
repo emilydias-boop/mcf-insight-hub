@@ -29,8 +29,8 @@ export interface CasoResumo {
 }
 /** Resumo do reembolso ligado ao caso, como o banco devolve a quem vê o caso. */
 export interface ReembolsoCasoSC {
-  id: string; status: 'pendente' | 'pago' | 'cancelado'; valor: number; data_pedido: string; data_prevista_pagamento: string | null; data_pagamento: string | null;
-  motivo: string | null; forma: string | null; produto: string | null; solicitante: string | null;
+  id: string; status: 'solicitado' | 'pendente' | 'pago' | 'cancelado'; valor: number; data_pedido: string; data_prevista_pagamento: string | null; data_pagamento: string | null;
+  motivo: string | null; forma: string | null; produto: string | null; solicitante: string | null; recusa_motivo?: string | null;
 }
 
 export type CorSla = 'verde' | 'amarelo' | 'vermelho' | 'pausado' | 'cumprido' | 'estourado';
@@ -81,10 +81,12 @@ export interface MarcosSC {
 export interface AlertaSC extends MarcosSC { id: string; protocolo: string; cliente: string; bu: string | null; gravidade: string }
 
 /** Estágio do caso delegado e desde quando está nele. Sem responsável (ou mesclado) não há estágio. */
-export function estagioCaso(c: MarcosSC): { estagio: EstagioSC; desde: string; aguardandoReembolso?: true } | null {
+export function estagioCaso(c: MarcosSC): { estagio: EstagioSC; desde: string; aguardandoReembolso?: true; aguardandoAprovacao?: true } | null {
   if (!c.responsavel_id || c.status === 'mesclado') return null;
   if (c.status === 'resolvido' || c.status === 'encerrado') return { estagio: 'resolvido', desde: c.resolvido_em ?? c.created_at };
   // Reembolso "A pagar" no Financeiro: o caso fica no estágio 3 até o pagamento (que encerra) ou o cancelamento (que volta a pedir tratativa).
+  // Pedido feito pelo caso ainda sem decisão do Financeiro: também estágio 3, com texto próprio (aprovado vira "A pagar"; recusado volta a pedir tratativa).
+  if (aguardandoAprovacao(c)) return { estagio: 'em_tratativa', desde: c.reembolso_desde ?? c.primeira_tratativa_em ?? c.created_at, aguardandoAprovacao: true };
   if (aguardandoReembolso(c)) return { estagio: 'em_tratativa', desde: c.reembolso_desde ?? c.primeira_tratativa_em ?? c.created_at, aguardandoReembolso: true };
   if (c.primeira_tratativa_em) return { estagio: 'em_tratativa', desde: c.primeira_tratativa_em };
   if (c.visualizado_pelo_responsavel_em) return { estagio: 'aberto_sem_tratativa', desde: c.visualizado_pelo_responsavel_em };
@@ -100,9 +102,15 @@ export const ESTAGIO_SC: Record<EstagioSC, { rotulo: string; alerta: string; cor
 export const aguardandoReembolso = (c: { status: string; reembolso_status?: string | null }) =>
   c.reembolso_status === 'pendente' && !['resolvido', 'encerrado', 'mesclado'].includes(c.status);
 export const REEMBOLSO_AGUARDANDO = { rotulo: 'Aguardando reembolso', alerta: 'Aguardando pagamento do reembolso pelo Financeiro', cor: 'border-[hsl(var(--warning)/0.4)] text-[hsl(var(--warning))] bg-[hsl(var(--warning)/0.1)]' };
+/** Caso em aberto com pedido de reembolso aguardando a aprovação do Financeiro (ainda sem baixa no título). */
+export const aguardandoAprovacao = (c: { status: string; reembolso_status?: string | null }) =>
+  c.reembolso_status === 'solicitado' && !['resolvido', 'encerrado', 'mesclado'].includes(c.status);
+export const REEMBOLSO_APROVACAO = { rotulo: 'Aguardando aprovação do Financeiro', alerta: 'Aguardando aprovação do reembolso pelo Financeiro', cor: REEMBOLSO_AGUARDANDO.cor };
+/** Selo do reembolso em aberto no caso: aguardando aprovação, aguardando pagamento ou nenhum. */
+export const seloReembolso = (c: { status: string; reembolso_status?: string | null }) => (aguardandoAprovacao(c) ? REEMBOLSO_APROVACAO : aguardandoReembolso(c) ? REEMBOLSO_AGUARDANDO : null);
 /** Selo e frase do estágio, já considerando o reembolso em aberto. */
-export const estagioTexto = (e: { estagio: EstagioSC; aguardandoReembolso?: true }) => (e.aguardandoReembolso ? REEMBOLSO_AGUARDANDO : ESTAGIO_SC[e.estagio]);
-export const STATUS_REEMBOLSO_SC: Record<string, string> = { pendente: 'A pagar', pago: 'Pago', cancelado: 'Cancelado' };
+export const estagioTexto = (e: { estagio: EstagioSC; aguardandoReembolso?: true; aguardandoAprovacao?: true }) => (e.aguardandoAprovacao ? REEMBOLSO_APROVACAO : e.aguardandoReembolso ? REEMBOLSO_AGUARDANDO : ESTAGIO_SC[e.estagio]);
+export const STATUS_REEMBOLSO_SC: Record<string, string> = { solicitado: 'Aguardando aprovação', pendente: 'A pagar', pago: 'Pago', cancelado: 'Cancelado' };
 export const brlSC = (v: number | string | null | undefined) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
 /** Data sem hora (aaaa-mm-dd) em dd/mm/aaaa, sem deslocar o dia pelo fuso. */
 export const dtDia = (s: string | null | undefined) => (s ? String(s).slice(0, 10).split('-').reverse().join('/') : '—');

@@ -7,7 +7,7 @@ export interface TituloReembolsoSC {
   valor_total: number; status: string; sale_date: string | null; payment_method: string | null; do_cliente: boolean; reembolso_ativo: boolean;
 }
 export interface ReembolsoCandidatoSC {
-  id: string; status: 'pendente' | 'pago'; valor: number; data_pedido: string; data_prevista_pagamento: string | null; data_pagamento: string | null;
+  id: string; status: 'solicitado' | 'pendente' | 'pago'; valor: number; data_pedido: string; data_prevista_pagamento: string | null; data_pagamento: string | null;
   motivo: string | null; customer_name: string; product_code: string | null; product_name: string;
 }
 
@@ -42,7 +42,7 @@ function useInvalidarReembolsoSC(casoId: string) {
   };
 }
 
-/** Pedido de reembolso a partir do caso: o banco confere a permissão, cria como "A pagar", faz a baixa do título e registra no histórico. */
+/** Pedido de reembolso a partir do caso: o banco confere a permissão e só registra o pedido como "Aguardando aprovação". A baixa do título é do Financeiro, ao aprovar. */
 export function useSolicitarReembolsoSC(casoId: string) {
   const inval = useInvalidarReembolsoSC(casoId);
   return useMutation({

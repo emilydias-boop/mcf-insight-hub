@@ -95,7 +95,8 @@ export const AR_TITULO_STATUS_LABEL: Record<ArTituloStatus, string> = {
   reembolsado: 'Reembolsado',
 };
 
-export type ArReembolsoStatus = 'pendente' | 'pago' | 'cancelado';
+/** 'solicitado' = pedido vindo da Sala de crise aguardando aprovação do Financeiro (ainda sem baixa no título; fora de qualquer total). */
+export type ArReembolsoStatus = 'solicitado' | 'pendente' | 'pago' | 'cancelado';
 
 export interface ArReembolso {
   id: string;
@@ -114,6 +115,7 @@ export interface ArReembolso {
 }
 
 export const AR_REEMBOLSO_STATUS_LABEL: Record<ArReembolsoStatus, string> = {
+  solicitado: 'Aguardando aprovação',
   pendente: 'A pagar',
   pago: 'Pago',
   cancelado: 'Cancelado',

@@ -33530,9 +33530,17 @@ export type Database = {
         Returns: undefined
       }
       sala_crise_protocolos: { Args: { _ids: string[] }; Returns: Json }
+      sala_crise_reembolso_aprovar: {
+        Args: { _reembolso: string; p: Json }
+        Returns: undefined
+      }
       sala_crise_reembolso_candidatos: {
         Args: { _caso: string }
         Returns: Json
+      }
+      sala_crise_reembolso_recusar: {
+        Args: { _motivo: string; _reembolso: string }
+        Returns: undefined
       }
       sala_crise_reembolso_solicitar: {
         Args: { _caso: string; p: Json }

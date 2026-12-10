@@ -133,6 +133,49 @@ export function useCriarReembolso() {
   });
 }
 
+/** Quantos pedidos vindos da Sala de crise aguardam aprovação (contador do botão Reembolsos). Não entram em nenhum total. */
+export function useReembolsosAguardandoAprovacao() {
+  return useQuery({
+    queryKey: ['ar-reembolsos', 'aguardando-aprovacao'],
+    queryFn: async () => {
+      const { count, error } = await supabase.from('ar_reembolsos' as any).select('id', { count: 'exact', head: true }).eq('status', 'solicitado');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+}
+
+function useInvalidarDecisaoReembolso() {
+  const qc = useQueryClient();
+  return () => {
+    ['ar-reembolsos', 'ar-reembolsos-totais', 'ar-titulos', 'ar-parcelas', 'ar-historico', 'ar-reembolso-audit'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  };
+}
+
+/** Aprova um pedido "Aguardando aprovação": o banco confere a permissão, ajusta valor/data, faz a baixa de sempre no título e deixa "A pagar". */
+export function useAprovarReembolso() {
+  const inval = useInvalidarDecisaoReembolso();
+  return useMutation({
+    mutationFn: async (i: { id: string; valor: number; data_prevista_pagamento: string | null }) => {
+      const { error } = await (supabase as any).rpc('sala_crise_reembolso_aprovar', { _reembolso: i.id, p: { valor: i.valor, data_prevista_pagamento: i.data_prevista_pagamento } });
+      if (error) throw error;
+    },
+    onSuccess: inval,
+  });
+}
+
+/** Recusa um pedido "Aguardando aprovação" com motivo: vai para cancelado, o título não muda e a reclamação continua aberta. */
+export function useRecusarReembolso() {
+  const inval = useInvalidarDecisaoReembolso();
+  return useMutation({
+    mutationFn: async (i: { id: string; motivo: string }) => {
+      const { error } = await (supabase as any).rpc('sala_crise_reembolso_recusar', { _reembolso: i.id, _motivo: i.motivo });
+      if (error) throw error;
+    },
+    onSuccess: inval,
+  });
+}
+
 export function useMarcarReembolsoPago() {
   const qc = useQueryClient();
   return useMutation({

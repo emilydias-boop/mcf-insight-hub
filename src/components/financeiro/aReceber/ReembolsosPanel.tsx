@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Undo2, CheckCircle2, Clock, XCircle, ShieldAlert, ShieldCheck, HelpCircle, Download, Filter, Siren } from 'lucide-react';
+import { Search, Undo2, CheckCircle2, Clock, XCircle, ShieldAlert, ShieldCheck, HelpCircle, Download, Filter, Siren, Hourglass } from 'lucide-react';
 import { loadXLSX, downloadWorkbook } from '@/lib/lazyExport';
 import { toast } from 'sonner';
 import { useArTitulos } from '@/hooks/useAReceber';
@@ -26,6 +26,8 @@ import type { ArReembolsoWithTitulo } from '@/hooks/useArReembolsos';
 import { useProtocolosSC } from '@/hooks/useSalaCriseReembolso';
 import { EditarReembolsoDialog } from './EditarReembolsoDialog';
 import { ExcluirReembolsoDialog } from './ExcluirReembolsoDialog';
+import { AprovarReembolsoDialog, RecusarReembolsoDialog } from './AprovacaoReembolsoDialogs';
+import { pedidosPrimeiro, reembolsoLancado, totaisReembolsos } from '@/lib/arReembolsoTotais';
 import { AR_REEMBOLSO_STATUS_LABEL, type ArReembolsoStatus } from '@/types/aReceber';
 import { ticketNumber } from '@/lib/arTicketNumber';
 import { getRefundWindow } from '@/lib/refundWindow';
@@ -127,6 +129,7 @@ function PrazoReembolsoInfo({
 
 function StatusBadge({ status }: { status: ArReembolsoStatus }) {
   const cfg: Record<ArReembolsoStatus, { className: string; Icon: any }> = {
+    solicitado: { className: 'bg-sky-500/15 text-sky-600 border-sky-500/30', Icon: Hourglass },
     pendente: { className: 'bg-amber-500/15 text-amber-600 border-amber-500/30', Icon: Clock },
     pago: { className: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30', Icon: CheckCircle2 },
     cancelado: { className: 'bg-muted text-muted-foreground', Icon: XCircle },
@@ -245,9 +248,12 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
   const [dataEfetiva, setDataEfetiva] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [editando, setEditando] = useState<ArReembolsoWithTitulo | null>(null);
   const [excluindo, setExcluindo] = useState<ArReembolsoWithTitulo | null>(null);
+  // pedidos vindos da Sala de crise: aprovar (faz a baixa) ou recusar (com motivo)
+  const [aprovando, setAprovando] = useState<ArReembolsoWithTitulo | null>(null);
+  const [recusando, setRecusando] = useState<ArReembolsoWithTitulo | null>(null);
   const [listSearch, setListSearch] = useState('');
   // filtros por status do reembolso e por situação do prazo
-  const [filtroStatus, setFiltroStatus] = useState<'todos' | 'pendente' | 'pago' | 'cancelado'>('todos');
+  const [filtroStatus, setFiltroStatus] = useState<'todos' | 'solicitado' | 'pendente' | 'pago' | 'cancelado'>('todos');
   const [filtroPrazo, setFiltroPrazo] = useState<'todos' | 'dentro' | 'expirado' | 'sem_data'>('todos');
   // só os reembolsos ligados a um caso da Sala de crise
   const [filtroSC, setFiltroSC] = useState<'todos' | 'vinculados'>('todos');
@@ -284,7 +290,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
       if (ate && d > ate) return false;
       return true;
     };
-    return (reembolsos || []).filter((r) => {
+    return pedidosPrimeiro((reembolsos || []).filter((r) => {
       if (q) {
         const t = r.titulo;
         const match = [t?.customer_name, t?.customer_email, t?.customer_document, t?.product_code]
@@ -311,40 +317,24 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
         if (filtroPrazo === 'expirado' && w.allowed !== false) return false;
       }
       return true;
-    });
+    }));
   }, [reembolsos, listSearch, prazoDe, prazoAte, pedidoDe, pedidoAte, previstaDe, previstaAte, pagoDe, pagoAte, filtroStatus, filtroPrazo, filtroSC]);
 
-  // Totais dos cards (sobre a lista filtrada)
-  const totais = useMemo(() => {
-    const acc = {
-      pendenteValor: 0,
-      pendenteQtd: 0,
-      pagoValor: 0,
-      pagoQtd: 0,
-      canceladoValor: 0,
-      canceladoQtd: 0,
-    };
-    reembolsosFiltrados.forEach((r) => {
-      const v = Number(r.valor || 0);
-      if (r.status === 'pendente') {
-        acc.pendenteValor += v;
-        acc.pendenteQtd += 1;
-      } else if (r.status === 'pago') {
-        acc.pagoValor += v;
-        acc.pagoQtd += 1;
-      } else {
-        acc.canceladoValor += v;
-        acc.canceladoQtd += 1;
-      }
-    });
-    return acc;
-  }, [reembolsosFiltrados]);
+  // Totais dos cards (sobre a lista filtrada). Pedido aguardando aprovação não soma em nenhum deles.
+  const totais = useMemo(() => totaisReembolsos(reembolsosFiltrados), [reembolsosFiltrados]);
+  // Pedidos aguardando aprovação (lista inteira, sem filtros), para o destaque e o contador da aba.
+  const aguardando = useMemo(() => totaisReembolsos(reembolsos || []), [reembolsos]);
+  // Ao abrir com pedidos aguardando, já mostra a listagem, onde eles vêm primeiro.
+  const temPedidos = aguardando.solicitadoQtd > 0;
+  useEffect(() => { if (open && temPedidos) setTab('lista'); }, [open, temPedidos]);
 
   const [exportando, setExportando] = useState(false);
 
   const handleExportar = async () => {
-    if (reembolsosFiltrados.length === 0) {
-      toast.error('Nada para exportar com o filtro atual.');
+    // Pedido aguardando aprovação ainda não é reembolso: fica fora do arquivo.
+    const exportaveis = reembolsosFiltrados.filter(reembolsoLancado);
+    if (exportaveis.length === 0) {
+      toast.error(reembolsosFiltrados.length > 0 ? 'Pedidos aguardando aprovação não entram na exportação.' : 'Nada para exportar com o filtro atual.');
       return;
     }
     setExportando(true);
@@ -352,7 +342,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
       const XLSX = await loadXLSX();
       const fmt = (d?: string | null) =>
         d ? format(new Date(String(d).slice(0, 10) + 'T00:00:00'), 'dd/MM/yyyy', { locale: ptBR }) : '';
-      const rows = reembolsosFiltrados.map((r) => {
+      const rows = exportaveis.map((r) => {
         // dias restantes calculados a partir de hoje (mesma regra do formulário)
         const w = getRefundWindow(r.titulo?.sale_date, r.titulo?.payment_method);
 
@@ -423,7 +413,10 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
         >
           <TabsList className="shrink-0">
             <TabsTrigger value="novo">Novo reembolso</TabsTrigger>
-            <TabsTrigger value="lista">Reembolsos ({reembolsos?.length ?? 0})</TabsTrigger>
+            <TabsTrigger value="lista">
+              Reembolsos ({(reembolsos || []).filter(reembolsoLancado).length})
+              {aguardando.solicitadoQtd > 0 && <Badge variant="outline" className="ml-2 border-sky-500/40 bg-sky-500/15 text-sky-600">{aguardando.solicitadoQtd} aguardando aprovação</Badge>}
+            </TabsTrigger>
           </TabsList>
 
           {/* NOVO */}
@@ -585,6 +578,16 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                 </CardContent>
               </Card>
             </div>
+            {aguardando.solicitadoQtd > 0 && (
+              <button type="button" onClick={() => setFiltroStatus(filtroStatus === 'solicitado' ? 'todos' : 'solicitado')}
+                className="flex w-full shrink-0 flex-wrap items-center gap-2 rounded-md border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-left text-sm text-sky-700 dark:text-sky-300">
+                <Hourglass className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 break-words">
+                  <b>{aguardando.solicitadoQtd} pedido(s) da Sala de crise aguardando aprovação</b> — {brl(aguardando.solicitadoValor)}. Ainda não são reembolsos: não entram nos totais nem na exportação.
+                </span>
+                <span className="underline">{filtroStatus === 'solicitado' ? 'Ver todos' : 'Ver só os pedidos'}</span>
+              </button>
+            )}
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <div className="relative max-w-md flex-1 min-w-[200px]">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -601,6 +604,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos os status</SelectItem>
+                  <SelectItem value="solicitado">Aguardando aprovação</SelectItem>
                   <SelectItem value="pendente">A pagar</SelectItem>
                   <SelectItem value="pago">Pago</SelectItem>
                   <SelectItem value="cancelado">Cancelado</SelectItem>
@@ -707,7 +711,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                       </TableHeader>
                       <TableBody>
                         {reembolsosFiltrados.map((r) => (
-                          <TableRow key={r.id}>
+                          <TableRow key={r.id} className={r.status === 'solicitado' ? 'bg-sky-500/10 hover:bg-sky-500/15' : undefined}>
                             <TableCell>
                               <div className="font-medium text-sm">
                                 {r.titulo?.customer_name || '—'}
@@ -757,7 +761,13 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end gap-2">
-                                {r.status !== 'cancelado' && (
+                                {r.status === 'solicitado' && (
+                                  <>
+                                    <Button size="sm" className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setAprovando(r)}>Aprovar</Button>
+                                    <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setRecusando(r)}>Recusar</Button>
+                                  </>
+                                )}
+                                {r.status !== 'cancelado' && r.status !== 'solicitado' && (
                                   <Button size="sm" variant="outline" onClick={() => setEditando(r)}>
                                     Editar
                                   </Button>
@@ -917,6 +927,9 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
           reembolso={excluindo}
           onOpenChange={(v) => !v && setExcluindo(null)}
         />
+
+        <AprovarReembolsoDialog reembolso={aprovando} protocolo={aprovando?.sala_crise_caso_id ? protocolosSC?.get(aprovando.sala_crise_caso_id) : undefined} onClose={() => setAprovando(null)} />
+        <RecusarReembolsoDialog reembolso={recusando} protocolo={recusando?.sala_crise_caso_id ? protocolosSC?.get(recusando.sala_crise_caso_id) : undefined} onClose={() => setRecusando(null)} />
 
         {/* MARCAR COMO PAGO */}
         <Dialog open={!!pagoDialog} onOpenChange={(v) => !v && setPagoDialog(null)}>

@@ -1,6 +1,6 @@
 // Rode com: bun src/lib/salaCrise.test.ts
 import { strict as assert } from 'node:assert';
-import { aguardandoReembolso, dtDia, estagioTexto, alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido, textoAvisoAbertura, rotuloSemDelegacao, semDelegacao } from './salaCrise';
+import { aguardandoAprovacao, seloReembolso, aguardandoReembolso, dtDia, estagioTexto, alertaComoModal, alertaUrgente, estagioCaso, fmtDecorrido, textoAvisoAbertura, rotuloSemDelegacao, semDelegacao } from './salaCrise';
 
 const base = { id: 'a', status: 'delegado', created_at: '2026-12-09T10:00:00Z', responsavel_id: 'u', delegado_em: '2026-12-09T11:00:00Z', responsavel_desde: '2026-12-09T12:00:00Z' };
 // Sem responsável não há estágio; delegado e não aberto = estágio 1 desde a delegação ao responsável atual.
@@ -46,5 +46,15 @@ assert.equal(estagioCaso({ ...visto, reembolso_status: 'cancelado' })?.estagio, 
 assert.equal(estagioCaso({ ...visto, reembolso_status: null })?.aguardandoReembolso, undefined);
 assert.equal(aguardandoReembolso({ status: 'encerrado', reembolso_status: 'pendente' }), false);
 assert.equal(aguardandoReembolso({ status: 'novo', reembolso_status: 'pendente' }), true);
+// Pedido aguardando aprovação do Financeiro: estágio 3 com texto próprio; não é "Aguardando reembolso" e some com o caso encerrado.
+const comPedido = { ...visto, reembolso_status: 'solicitado', reembolso_desde: '2026-12-09T16:00:00Z' };
+assert.deepEqual(estagioCaso(comPedido), { estagio: 'em_tratativa', desde: '2026-12-09T16:00:00Z', aguardandoAprovacao: true });
+assert.equal(estagioTexto(estagioCaso(comPedido)!).rotulo, 'Aguardando aprovação do Financeiro');
+assert.equal(estagioTexto(estagioCaso(comPedido)!).alerta, 'Aguardando aprovação do reembolso pelo Financeiro');
+assert.equal(aguardandoReembolso({ status: 'novo', reembolso_status: 'solicitado' }), false);
+assert.equal(aguardandoAprovacao({ status: 'encerrado', reembolso_status: 'solicitado' }), false);
+assert.equal(seloReembolso({ status: 'novo', reembolso_status: 'solicitado' })?.rotulo, 'Aguardando aprovação do Financeiro');
+assert.equal(seloReembolso({ status: 'novo', reembolso_status: 'pendente' })?.rotulo, 'Aguardando reembolso');
+assert.equal(seloReembolso({ status: 'novo', reembolso_status: 'cancelado' }), null);
 assert.equal(textoAvisoAbertura({ protocolo: 'SC-2026-000012', responsavel: 'Ana', redelegado: false, tipo: 'encerrado_reembolso' }), 'Sua reclamação SC-2026-000012 foi encerrada: reembolso pago');
 assert.equal(dtDia('2026-12-15'), '15/12/2026'); assert.equal(dtDia(null), '—');
