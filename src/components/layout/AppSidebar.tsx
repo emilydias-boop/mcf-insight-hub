@@ -4,7 +4,7 @@ import mcfLogo from "@/assets/Group_1321316528.png.asset.json";
 import { SidebarNatal, GorroNatal } from "@/components/natal/SidebarNatal";
 import { registrarCliqueLogoNatal } from "@/components/natal/useNatal";
 import { useState } from "react";
-import { FileSignature, Siren } from "lucide-react";
+import { CalendarDays, FileSignature, Siren } from "lucide-react";
 import { useMinhasAprovacoes } from "@/hooks/useMinhasAprovacoes";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -255,6 +255,13 @@ export const menuItems: MenuItem[] = [
     title: "Cliente 360 - Consulta",
     url: "/cliente-360/consulta",
     icon: Search,
+  },
+
+  // Agenda de eventos com clientes, diretoria e equipe: todo usuário ativo vê os seus
+  {
+    title: "Agenda MCF",
+    url: "/agenda",
+    icon: CalendarDays,
   },
 
   // Sala de crise: qualquer usuário ativo registra reclamações

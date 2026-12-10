@@ -128,6 +128,8 @@ const Cliente360Ajuda = lazy(() => import("./pages/Cliente360Ajuda"));
 const SalaCrise = lazy(() => import("./pages/SalaCrise"));
 const SalaCriseCaso = lazy(() => import("./pages/SalaCriseCaso"));
 const ReclamacaoPublica = lazy(() => import("./pages/public/ReclamacaoPublica"));
+const EventoPublico = lazy(() => import("./pages/public/EventoPublico"));
+const AgendaMCF = lazy(() => import("./pages/AgendaMCF"));
 import { CrmOuBuCreditoGuard } from "@/components/auth/CrmOuBuCreditoGuard";
 const IncorporadorRelatorios = lazy(() => import("./pages/bu-incorporador/Relatorios"));
 // [REMOVIDO 2026-09-22] Tela "Funil e Ciclo de Vendas" desativada — preservado para rollback.
@@ -255,6 +257,7 @@ const App = () => (
             <Route path="/checkin/sala/:token" element={<CustomerRoom />} />
             <Route path="/termo/:token" element={<TermoAssinatura />} />
             <Route path="/reclamacao" element={<ReclamacaoPublica />} />
+            <Route path="/evento/:slug" element={<EventoPublico />} />
             
             {/* Protected routes */}
             <Route
@@ -416,6 +419,7 @@ const App = () => (
               <Route path="clientes/:contactId/360" element={<Cliente360 />} />
               <Route path="cliente-360/consulta" element={<Cliente360 />} />
               <Route path="cliente-360/ajuda" element={<Cliente360Ajuda />} />
+              <Route path="agenda" element={<AgendaMCF />} />
               <Route path="sala-crise" element={<SalaCrise />} />
               <Route path="sala-crise/caso/:id" element={<SalaCriseCaso />} />
               <Route path="credito/360" element={<CrmOuBuCreditoGuard><Credito360 /></CrmOuBuCreditoGuard>} />

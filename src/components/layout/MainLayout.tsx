@@ -21,6 +21,7 @@ import { AutoDialerDealDrawer } from "@/components/sdr/AutoDialerDealDrawer";
 import { Menu } from "lucide-react";
 import { PresencaAvisoBanner } from "@/components/presenca/PresencaAvisoBanner";
 import { SalaCriseAlerta } from "@/components/sala-crise/SalaCriseAlerta";
+import { AgendaLembretes } from "@/components/agenda/AgendaLembretes";
 import { useAuth } from "@/contexts/AuthContext";
 
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
@@ -78,6 +79,7 @@ export function MainLayout() {
               <RealTimeAlerts />
             </header>
             <SalaCriseAlerta />
+            <AgendaLembretes />
             <PresencaAvisoBanner />
             <div className="flex-1 overflow-auto p-2 sm:p-4 md:p-5">
               <Suspense fallback={<PageFallback />}>

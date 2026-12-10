@@ -1252,6 +1252,174 @@ export type Database = {
         }
         Relationships: []
       }
+      agenda_evento_participantes: {
+        Row: {
+          confirmado_em: string | null
+          created_at: string
+          email: string | null
+          evento_id: string
+          id: string
+          nome: string | null
+          papel: string
+          profile_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          confirmado_em?: string | null
+          created_at?: string
+          email?: string | null
+          evento_id: string
+          id?: string
+          nome?: string | null
+          papel?: string
+          profile_id?: string | null
+        }
+        Update: {
+          confirmado_em?: string | null
+          created_at?: string
+          email?: string | null
+          evento_id?: string
+          id?: string
+          nome?: string | null
+          papel?: string
+          profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_evento_participantes_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_eventos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_evento_participantes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_evento_participantes_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      agenda_eventos: {
+        Row: {
+          bu: string | null
+          created_at: string
+          descricao: string | null
+          fim: string
+          fuso: string
+          google_agenda_url: string | null
+          google_calendar_email: string | null
+          google_event_id: string | null
+          id: string
+          inicio: string
+          link_reuniao: string | null
+          local: string | null
+          organizador_id: string
+          slug_publico: string
+          status: string
+          tipo: string
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bu?: string | null
+          created_at?: string
+          descricao?: string | null
+          fim: string
+          fuso?: string
+          google_agenda_url?: string | null
+          google_calendar_email?: string | null
+          google_event_id?: string | null
+          id?: string
+          inicio: string
+          link_reuniao?: string | null
+          local?: string | null
+          organizador_id: string
+          slug_publico?: string
+          status?: string
+          tipo?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          bu?: string | null
+          created_at?: string
+          descricao?: string | null
+          fim?: string
+          fuso?: string
+          google_agenda_url?: string | null
+          google_calendar_email?: string | null
+          google_event_id?: string | null
+          id?: string
+          inicio?: string
+          link_reuniao?: string | null
+          local?: string | null
+          organizador_id?: string
+          slug_publico?: string
+          status?: string
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_eventos_organizador_id_fkey"
+            columns: ["organizador_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_eventos_organizador_id_fkey"
+            columns: ["organizador_id"]
+            isOneToOne: false
+            referencedRelation: "user_performance_summary"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      agenda_lembretes_enviados: {
+        Row: {
+          created_at: string
+          evento_id: string
+          inicio_ref: string
+          janela: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          evento_id: string
+          inicio_ref: string
+          janela: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          evento_id?: string
+          inicio_ref?: string
+          janela?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_lembretes_enviados_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_eventos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agendamento_excecoes: {
         Row: {
           attendee_id: string
@@ -29385,6 +29553,26 @@ export type Database = {
           tipo: string
         }[]
       }
+      agenda_buscar_usuarios: { Args: { p_busca: string }; Returns: Json }
+      agenda_evento_confirmar_presenca: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      agenda_evento_definir_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
+      agenda_evento_publico: { Args: { p_slug: string }; Returns: Json }
+      agenda_evento_salvar: {
+        Args: { p_dados: Json; p_id: string; p_participantes: Json }
+        Returns: string
+      }
+      agenda_eventos_lista: { Args: Record<PropertyKey, never>; Returns: Json }
+      agenda_lembretes_verificar: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      agenda_meu_papel: { Args: Record<PropertyKey, never>; Returns: Json }
       agendador_ajuste_info: { Args: { p_attendee_id: string }; Returns: Json }
       app_dias_uteis: {
         Args: { p_fim: string; p_ini: string }
