@@ -1,6 +1,4 @@
-# Agenda MCF
-- Events are read and written only through the agenda_* wrappers over agenda_private (role checks live there); the tables grant no direct writes, so the screens never insert/update agenda_eventos or agenda_evento_participantes.
-- The pasted Google Calendar button is treated as text: extrairLinkGoogleAgenda (src/lib/agendaEventos.ts) keeps only the validated TEMPLATE URL and the database re-validates it; pasted HTML is never rendered and links open only after linkHttpsValido/linkGoogleAgendaValido.
-- The public page /evento/:slug reads only agenda_evento_publico (title, time, links, status, organizer name); never add participants, e-mails or the internal description to it.
-- Notices and reminders reuse the alertas bell with metadata.url; reminders are created on read by agenda_lembretes_verificar (deduped per person, event, window and start time), so there is no cron job for this module.
-- All times are shown and entered in America/Sao_Paulo through the helpers in src/lib/agendaEventos.ts.
+# Agenda MCF (Google Agenda incorporado)
+- /agenda only embeds Google Calendar in an iframe built by urlEmbedGoogleAgenda (src/lib/agendaGoogle.ts) from the active rows of agenda_google_calendarios; the app stores no events, sends no reminders and has no public event page, because the owner replaced the earlier event module with this.
+- The calendar list is read by active users and written only by admins through RLS on the table; e-mails are validated in the lib and by a table constraint so a row can never change the iframe's destination.
+- The iframe stays outside the Cliente 360 zoom layer, otherwise Google's page renders doubled.

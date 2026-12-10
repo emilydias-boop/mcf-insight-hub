@@ -56,8 +56,7 @@
 - Visão 360 reads: c360_pode_ler (active user or unchanged _c360_pode_ver); edits via c360_permissoes + guarded RPCs.
 - Cliente 360 carteira lista só compras; negócios do CRM só em Oportunidades.
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
-- Sala de crise: sc_private RPCs only, immutable history; War Room display-only.
+- Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
-- A receber: duplicates only via ar_marcar/desfazer_duplicado; Esteira reads useArEsteira.
+- A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Font scale: tema-mcf.css only, not index.css.
-- Agenda MCF: agenda_* RPCs over agenda_private only; /evento/:slug reads agenda_evento_publico; reminders on read, no cron.

@@ -8,7 +8,7 @@ type Icone = ComponentType<{ className?: string }>;
 
 /** A fonte raiz do app varia com a opção de Aparência e a largura da tela; aqui a tela é sempre levada à base de 16px,
  * dividindo pela raiz atual, para nunca somar duas ampliações. */
-function useEscala() {
+export function useEscala() {
   const ler = () => 16 / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
   const [z, setZ] = useState(ler);
   useEffect(() => {

@@ -257,7 +257,7 @@ export const menuItems: MenuItem[] = [
     icon: Search,
   },
 
-  // Agenda de eventos com clientes, diretoria e equipe: todo usuário ativo vê os seus
+  // Google Agenda incorporado: visível a todo usuário ativo
   {
     title: "Agenda MCF",
     url: "/agenda",

@@ -85,9 +85,6 @@ export function RealTimeAlerts() {
                 )}
                 onClick={() => {
                   markAsRead(alert.id);
-                  // Avisos com endereço interno (ex.: Agenda MCF) levam direto à tela
-                  const destino = alert.metadata?.url;
-                  if (typeof destino === 'string' && /^\/(?!\/)/.test(destino)) navigate(destino);
                 }}
               >
                 <div className="flex items-center gap-2 w-full">
