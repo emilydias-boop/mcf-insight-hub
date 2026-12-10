@@ -37,7 +37,8 @@ import { useMyContactsCapabilities } from "@/hooks/useMyContactsCapabilities";
 import { SalesChannel, detectSalesChannel } from "@/hooks/useBulkA010Check";
 import { cn } from "@/lib/utils";
 import { WaPontoNovas, WaResumoSelos } from "./WaResumoSelos";
-import type { WaResumoDeal } from "@/lib/waResumoDeals";
+import { faixaAguardando, FUNDO_FAIXA, type WaResumoDeal } from "@/lib/waResumoDeals";
+import { useAgoraMinuto } from "@/hooks/useWaResumoDeals";
 import { LeadTemperatureDot, type LeadTemperature } from "./LeadTemperatureSelector";
 import { AnamneseExternaButton, getAnamneseV2 } from "./AnamneseExternaButton";
 import { isPosVendaDeal, precisaVerificarHarvey } from "@/lib/posVenda";
@@ -120,6 +121,8 @@ export const DealKanbanCard = ({
   totaisCliente,
   waResumo,
 }: DealKanbanCardProps) => {
+  const agora = useAgoraMinuto();
+  const faixaWa = faixaAguardando(waResumo?.aguardando_desde, agora);
   const { makeCall, isTestPipeline, deviceStatus, initializeDevice } = useTwilio();
   const { data: dialer } = useDialerEngine();
   const { mutate: sonaxCall } = useSonaxClickToCall();
@@ -444,6 +447,7 @@ export const DealKanbanCard = ({
       {...provided.dragHandleProps}
       className={cn(
         "group relative cursor-pointer rounded-lg hover:shadow-md hover:border-zinc-600 transition-[box-shadow,border-color]",
+        faixaWa && FUNDO_FAIXA[faixaWa],
         isDragging && "shadow-lg ring-2 ring-primary",
         isSelected && "ring-2 ring-primary bg-primary/5",
       )}

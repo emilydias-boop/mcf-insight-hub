@@ -3,14 +3,9 @@ import { MessageCircle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useAgoraMinuto } from '@/hooks/useWaResumoDeals';
-import { dataHoraSP, faixaAguardando, horaSP, rotuloNovas, tempoCurto, type FaixaAguardando, type WaResumoDeal } from '@/lib/waResumoDeals';
+import { dataHoraSP, faixaAguardando, horaSP, rotuloNovas, tempoCurto, SELO_FAIXA, type WaResumoDeal } from '@/lib/waResumoDeals';
 
 const AVISO_INCERTO = 'O WhatsApp da SDR ficou desconectado nesse período; pode estar desatualizado.';
-const COR_FAIXA: Record<FaixaAguardando, string> = {
-  verde: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-  amarelo: 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400',
-  vermelho: 'border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-400',
-};
 const SELO = 'inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-medium whitespace-nowrap';
 
 /** Ponto verde pulsando no canto superior esquerdo do card quando há mensagem nova. */
@@ -41,7 +36,7 @@ export function WaResumoSelos({ resumo }: { resumo?: WaResumoDeal | null }) {
       {novas && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className={cn(SELO, COR_FAIXA.verde)}>
+            <span className={cn(SELO, SELO_FAIXA.verde)}>
               <MessageCircle className="h-3 w-3" />
               {rotuloNovas(resumo.nao_lidas, resumo.incerto)}
             </span>
@@ -59,7 +54,7 @@ export function WaResumoSelos({ resumo }: { resumo?: WaResumoDeal | null }) {
       {aguardando && faixa && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className={cn(SELO, COR_FAIXA[faixa])}>Aguardando {aguardando}{resumo.incerto ? '?' : ''}</span>
+            <span className={cn(SELO, SELO_FAIXA[faixa])}>Aguardando {aguardando}{resumo.incerto ? '?' : ''}</span>
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-xs text-xs space-y-0.5">
             <div>Lead esperando resposta desde {dataHoraSP(resumo.aguardando_desde)}</div>

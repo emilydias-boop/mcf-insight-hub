@@ -12,10 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWaEspelhoConversas, useWaEspelhoInstancias } from '@/hooks/useWaEspelho';
+import { useAgoraMinuto } from '@/hooks/useWaResumoDeals';
+import { faixaAguardando, FUNDO_FAIXA, SELO_FAIXA } from '@/lib/waResumoDeals';
 import { filtrarConversas, nomeConversa, quandoLista, rotuloVinculo, textoAguardando, ultimoEvento, type FiltrosEspelho } from '@/lib/waEspelho';
 import { ConversaEspelhoPainel } from '@/components/crm/whatsapp/ConversaEspelhoPainel';
 
 export default function WhatsAppEspelho() {
+  const agora = useAgoraMinuto();
   const [params, setParams] = useSearchParams();
   const ehSdr = useAuth().role === 'sdr'; // o banco já devolve só as conversas dela
   const instancias = useWaEspelhoInstancias();
@@ -79,10 +82,11 @@ export default function WhatsAppEspelho() {
             : !lista?.length ? <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma conversa espelhada ainda.</p>
             : !filtradas.length ? <p className="p-6 text-center text-sm text-muted-foreground">Nenhuma conversa com esses filtros.</p>
             : <ul>{filtradas.map(c => {
-                const aguardando = textoAguardando(c.aguardando_resposta_desde);
+                const aguardando = textoAguardando(c.aguardando_resposta_desde, new Date(agora));
+                const faixa = faixaAguardando(c.aguardando_resposta_desde, agora);
                 return <li key={c.id}>
                   <button type="button" aria-current={c.id === selecionadaId ? 'true' : undefined} onClick={() => mudar('c', c.id)}
-                    className={cn('flex w-full items-start gap-2 border-b px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', c.id === selecionadaId && 'bg-muted')}>
+                    className={cn('flex w-full items-start gap-2 border-b px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', faixa && FUNDO_FAIXA[faixa], c.id === selecionadaId && (faixa ? 'ring-2 ring-inset ring-primary' : 'bg-muted'))}>
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="break-words text-sm font-medium">{nomeConversa(c)}</p>
                       {c.deal_id
@@ -92,7 +96,7 @@ export default function WhatsAppEspelho() {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span className="text-xs text-muted-foreground">{quandoLista(c.ultima_msg_em)}</span>
-                      {aguardando && <Badge className="border-transparent bg-orange-500 text-white hover:bg-orange-500">{aguardando}</Badge>}
+                      {aguardando && <Badge variant="outline" className={cn('border', faixa ? SELO_FAIXA[faixa] : '')}>{aguardando}</Badge>}
                     </div>
                   </button>
                 </li>;

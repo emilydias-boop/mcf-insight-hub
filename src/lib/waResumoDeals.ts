@@ -55,6 +55,19 @@ export function faixaAguardando(desde: string | null | undefined, agora: number 
   return 'vermelho';
 }
 
+/** Selo "Aguardando" (pílula) por faixa. */
+export const SELO_FAIXA: Record<FaixaAguardando, string> = {
+  verde: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+  amarelo: 'border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  vermelho: 'border-red-500/40 bg-red-500/15 text-red-600 dark:text-red-400',
+};
+/** Fundo do card/linha enquanto o lead espera resposta. */
+export const FUNDO_FAIXA: Record<FaixaAguardando, string> = {
+  verde: 'border-emerald-500/50 bg-emerald-50 hover:bg-emerald-100/70 dark:bg-emerald-950/50 dark:hover:bg-emerald-950/70',
+  amarelo: 'border-amber-500/60 bg-amber-50 hover:bg-amber-100/70 dark:bg-amber-950/50 dark:hover:bg-amber-950/70',
+  vermelho: 'border-red-500/60 bg-red-50 hover:bg-red-100/70 dark:bg-red-950/50 dark:hover:bg-red-950/70',
+};
+
 const partes = (iso: string) => {
   const p = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
   const v = (tipo: string) => p.find(x => x.type === tipo)?.value || '';
