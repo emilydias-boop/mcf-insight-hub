@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { CalendarClock, User, Video } from 'lucide-react';
 import mcfLogo from '@/assets/Group_1321316528.png.asset.json';
@@ -20,13 +20,15 @@ export default function EventoPublico() {
     document.head.appendChild(meta);
     return () => { meta.remove(); };
   }, [e]);
+  // O app usa uma raiz de fonte reduzida; esta página é levada à base de 16px para o cliente ler bem no celular.
+  const [zoom] = useState(() => 16 / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
   const cancelado = e?.status === 'cancelado';
   const b = e ? blocoData(e.inicio) : null;
   const c = e ? contagemEvento(e.inicio, e.fim, agora) : null;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 bg-[radial-gradient(60rem_30rem_at_0%_0%,rgba(190,242,60,0.10),transparent_70%),radial-gradient(50rem_30rem_at_100%_0%,rgba(96,165,250,0.10),transparent_70%)] p-4 text-slate-100">
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-slate-900 shadow-2xl">
+      <div style={{ zoom }} className="w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-slate-900 shadow-2xl">
         <header className="flex items-center justify-center bg-white px-6 py-5">
           <img src={mcfLogo.url} alt="MCF Capital" className="h-12 w-auto" />
         </header>

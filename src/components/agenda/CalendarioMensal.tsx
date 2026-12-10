@@ -19,12 +19,13 @@ export function CalendarioMensal({ eventos, mes, onMes, onAbrir, agora }: {
   }, [eventos]);
   const hoje = diaBrasilia(new Date(agora));
   const mover = (delta: number) => { const d = new Date(Date.UTC(ano, m - 1 + delta, 1)); onMes(d.toISOString().slice(0, 7)); };
-  const titulo = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(ano, m - 1, 1)));
+  const tituloMes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(ano, m - 1, 1)));
+  const titulo = tituloMes.charAt(0).toUpperCase() + tituloMes.slice(1);
   const nav = 'c360-btn t-neutro inline-flex h-9 w-9 items-center justify-center';
   return (
     <section className="c360-card t-azul p-3 sm:p-5">
       <header className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-lg font-semibold capitalize">{titulo}</h3>
+        <h3 className="text-lg font-semibold">{titulo}</h3>
         <div className="flex items-center gap-2">
           <button type="button" className={cn(nav, 'w-auto px-3 text-sm')} onClick={() => onMes(hoje.slice(0, 7))}>Hoje</button>
           <button type="button" className={nav} onClick={() => mover(-1)} aria-label="Mês anterior"><ChevronLeft className="h-4 w-4" /></button>
