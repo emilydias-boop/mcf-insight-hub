@@ -10,7 +10,7 @@ export interface EventoOS { tipo: string; acao: string | null; descricao: string
 export interface OS { id: string; numero_os: string | null; tipo_credito: string | null; status: string | null; valor_solicitado: number | null; valor_imovel: number | null; prazo_meses: number | null; responsavel: string | null; atribuido_em: string | null; criado_em: string | null; atualizado_em: string | null; eventos: EventoOS[] }
 export interface PreAnalise { id: string; faixa: string | null; score: number | null; valor_aprovado: number | null; taxa_anual: number | null; prazo_meses: number | null; parcela_max: number | null; renda_considerada: number | null; restricao_ativa: boolean | null; motivos: string[] | null; simulado: boolean | null; expira_em: string | null; criado_em: string | null }
 export interface Aporte { id: string; investimento_id: string | null; valor: number | null; data_aporte: string | null; tipo: string | null; status: string | null; assinado_em: string | null; pago_em: string | null }
-export interface Negocio { id: string; pipeline: string | null; etapa: string | null; valor: number | null; dono: string | null; criado: string; atualizado: string; arquivado: boolean }
+export interface Negocio { id: string; pipeline: string | null; bu?: string | null; bu_rotulo?: string | null; etapa: string | null; valor: number | null; dono: string | null; criado: string; atualizado: string; arquivado: boolean }
 export interface Extra360 {
   os: OS[]; preanalises: PreAnalise[]; aportes: Aporte[];
   pos_venda_deal_id: string | null; pos_venda_entrada: string | null; gerente_atribuido_em: string | null;

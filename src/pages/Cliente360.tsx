@@ -21,6 +21,7 @@ import { CreditoTab, compraEntrada, corStatusOS } from '@/components/cliente360/
 import { EcossistemaCard } from '@/components/cliente360/EcossistemaCard';
 import { brl, dt, mesAno, statusOS, type Dados360, type Extra360, type Evento, TIPO_BEM } from '@/components/cliente360/tipos';
 import { calcularIndice, rotuloSaude } from '@/lib/indiceRelacionamento';
+import { ehTheClub, rotuloFunil, statusNegocio, temVendaSolar } from '@/lib/cliente360Carteira';
 import { SalaCriseBloco, WarRoomCards, eventosSalaCrise, useSalaCriseCliente } from '@/components/cliente360/WarRoomSalaCrise';
 import { Bloco, Chip, Kpi, Pill, Status, Tela360, Vazio, type Tema } from '@/components/cliente360/ui360';
 
@@ -161,7 +162,7 @@ export default function Cliente360() {
 
 const SELO: Record<string, string> = {
   ATIVO: 'bg-primary/15 text-primary border-primary/40', ADIMPLENTE: 'bg-primary/15 text-primary border-primary/40',
-  VIP: 'bg-primary text-primary-foreground border-primary', PARCELADO: 'bg-secondary text-secondary-foreground',
+  'THE CLUB': 'bg-primary text-primary-foreground border-primary', PARCELADO: 'bg-secondary text-secondary-foreground',
   ATRASADO: 'bg-destructive/15 text-destructive border-destructive/40', REEMBOLSADO: 'bg-destructive/15 text-destructive border-destructive/40', CANCELADA: 'bg-muted text-muted-foreground border-border',
   QUITADO: 'bg-primary/15 text-primary border-primary/40', ALERTA: 'bg-[hsl(var(--warning)/0.15)] text-[hsl(var(--warning))] border-[hsl(var(--warning)/0.4)]',
 };
@@ -221,8 +222,8 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
   const ativos = d.titulos.filter((t) => !t.reembolsado);
   const aportesValidos = x.aportes.filter((a) => (a.status ?? '').toLowerCase() === 'valido');
   const investido = ativos.reduce((s, t) => s + Number(t.contratado || 0), 0) + cotasValidas.reduce((s, c) => s + Number(c.valor_credito || 0), 0) + aportesValidos.reduce((s, a) => s + Number(a.valor || 0), 0);
-  const club = x.negocios.filter((n) => /club|clube/i.test(n.pipeline ?? ''));
-  const solar = x.negocios.filter((n) => /solar/i.test(n.pipeline ?? ''));
+  // Carteira lista só compras: negócio do CRM nunca vira produto (fica em Oportunidades).
+  const vendaSolar = temVendaSolar(d.titulos);
   const codigos = new Set(ativos.map((t) => t.product_code).filter(Boolean));
   const adquiridos = d.titulos.length + d.cotas.length + d.creditos.length + (aportesValidos.length ? 1 : 0) + x.os.length;
   const ativosQtd = codigos.size + cotasValidas.length + d.creditos.length + (aportesValidos.length ? 1 : 0) + x.os.filter((o) => !['rejeitado', 'desistencia'].includes(o.status ?? '')).length;
@@ -279,7 +280,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
     !cotasValidas.length && { k: 'Consórcio', motivo: 'Ainda não tem carta de consórcio' },
     !x.os.length && { k: 'Crédito Imobiliário', motivo: x.preanalises.length ? 'Tem pré-análise mas nenhuma OS aberta' : 'Nenhuma OS de crédito' },
     !aportesValidos.length && { k: 'Sócio Investidor Holding', motivo: 'Nenhum aporte registrado' },
-    !solar.length && { k: 'Solar', motivo: 'Sem negócio na pipeline Solar' },
+    !vendaSolar && { k: 'Solar', motivo: 'Nenhuma venda Solar registrada' },
   ].filter(Boolean) as { k: string; motivo: string }[];
 
 
@@ -405,10 +406,9 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
             <Bloco className="order-3 lg:order-none" tema="azul" eyebrow="Carteira" titulo="Carteira de Produtos" icone={Briefcase} corpo="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {d.titulos.map((t) => (
                 <ItemProduto key={t.id} tema="azul" titulo={<>{t.product_code ? `${t.product_code} · ` : ''}{t.product_name ?? ''}</>}
-                  selo={<Selo s={t.reembolsado ? 'REEMBOLSADO' : t.n_atras ? 'ATRASADO' : t.n_parc > t.n_pagas ? 'PARCELADO' : 'ATIVO'} />}
+                  selo={<span className="flex shrink-0 flex-wrap justify-end gap-1 self-start">{ehTheClub(t) && <Selo s="THE CLUB" />}<Selo s={t.reembolsado ? 'REEMBOLSADO' : t.n_atras ? 'ATRASADO' : t.n_parc > t.n_pagas ? 'PARCELADO' : 'ATIVO'} /></span>}
                   valor={brl(t.contratado)} sub={<>{t.n_pagas}/{t.n_parc} pagas · {dt(t.sale_date)}</>} />))}
               <WarRoomCards contactId={d.contato.id} />
-              {club.map((n) => (<ItemProduto key={n.id} tema="roxo" titulo="The Club" selo={<Selo s="VIP" />} sub={<>{n.etapa ?? 'sem dado'} · {dt(n.criado)}</>} />))}
               {d.cotas.map((c) => (
                 <ItemProduto key={c.id} tema="ambar" titulo={<>Consórcio{bem(c.id) ? ` ${bem(c.id)}` : ''} · {c.grupo}/{c.cota}</>}
                   selo={<Selo s={cartaInfo.get(c.id)?.cancelada ? 'CANCELADA' : c.n_atras ? 'ATRASADO' : 'ADIMPLENTE'} />}
@@ -417,7 +417,6 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                 <ItemProduto tema="lima" titulo="Sócio Investidor Holding" selo={<Selo s="ATIVO" />}
                   valor={brl(aportesValidos.reduce((s, a) => s + Number(a.valor || 0), 0))}
                   sub={<>{aportesValidos.length} aporte(s) · último {dt(aportesValidos[aportesValidos.length - 1].data_aporte)}</>} />)}
-              {solar.map((n) => (<ItemProduto key={n.id} tema="ambar" titulo="Solar" selo={<Selo s="ATIVO" />} sub={<>{n.etapa ?? 'sem dado'} · {dt(n.criado)}</>} />))}
               {x.os.map((o) => (
                 <ItemProduto key={o.id} tema="esmeralda" onClick={() => setAba('credito')} titulo={<>Crédito Imobiliário · {o.numero_os}</>}
                   selo={<Badge variant="outline" className={`shrink-0 self-start rounded-full px-2.5 text-[0.6875rem] ${corStatusOS(o.status)}`}>{statusOS(o.status).toUpperCase()}</Badge>}
@@ -426,7 +425,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                 <ItemProduto key={p.id} tema="esmeralda" titulo={<>Pré-análise · faixa {p.faixa ?? '—'}</>}
                   selo={<Selo s={p.expira_em && new Date(p.expira_em) < new Date() ? 'ALERTA' : 'ATIVO'} />}
                   valor={p.valor_aprovado != null ? brl(p.valor_aprovado) : 'sem dado'} sub={<>validade {dt(p.expira_em)}</>} />))}
-              {!adquiridos && !club.length && !solar.length && !x.preanalises.length && <Vazio>Nenhum produto encontrado.</Vazio>}
+              {!adquiridos && !x.preanalises.length && <Vazio>Nenhum produto encontrado.</Vazio>}
             </Bloco>
 
             <Bloco className="order-6 lg:order-none" tema="roxo" eyebrow="Jornada" titulo="Linha do Tempo do Cliente" icone={Route} corpo="space-y-6">
@@ -566,8 +565,8 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
             </Bloco>)}
           <Bloco tema="azul" eyebrow="Negócios" titulo="Negócios no CRM" icone={Target} corpo="overflow-x-auto">
             <table className="c360-tabela cartoes lg:min-w-[35rem]">
-              <thead><tr><th>Pipeline</th><th>Etapa</th><th>Responsável</th><th className="n">Criado</th><th /></tr></thead>
-              <tbody>{x.negocios.filter((n) => !n.arquivado).map((n) => (<tr key={n.id}><td data-label="Pipeline" className="font-medium">{n.pipeline ?? 'sem dado'}</td><td data-label="Etapa">{n.etapa ?? 'sem dado'}</td><td data-label="Responsável">{n.dono ?? 'sem dado'}</td><td data-label="Criado" className="n">{dt(n.criado)}</td>
+              <thead><tr><th>BU · Funil</th><th>Etapa</th><th>Status</th><th>Responsável</th><th className="n">Criado</th><th /></tr></thead>
+              <tbody>{x.negocios.map((n) => (<tr key={n.id}><td data-label="BU · Funil" className="font-medium">{rotuloFunil(n)}</td><td data-label="Etapa">{n.etapa ?? 'sem dado'}</td><td data-label="Status"><Badge variant="outline" className="rounded-full text-[0.6875rem]">{statusNegocio(n)}</Badge></td><td data-label="Responsável">{n.dono ?? 'sem dado'}</td><td data-label="Criado" className="n">{dt(n.criado)}</td>
                 <td className="n"><Button asChild size="sm" variant="ghost" className="c360-cor"><Link to={`/crm/negocios?deal=${n.id}`}>Abrir<ArrowRight className="h-4 w-4 ml-1" /></Link></Button></td></tr>))}</tbody>
             </table>{!x.negocios.length && <Vazio>Nenhum negócio.</Vazio>}
           </Bloco>

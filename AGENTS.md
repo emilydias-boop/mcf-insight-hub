@@ -53,10 +53,10 @@
 - PV manager history: gerente_historico via error-swallowing PV trigger; backfill only real dates. Visão 360 phases via hc_private.cliente_gerente_onboarding (f7=1st OS, f8=1st aport); public jornada untouched.
 - Card owner options: useBuOwnerOptions→crm_owner_opcoes (BU via bu_origin_mapping); out-of-BU changes only logged, never blocked, to spare webhooks.
 - Bulk/import/roleta owner pickers: useBuOwnerOptions(Multi), per-card pipelines, union across BUs.
-- Visão 360 reads: c360_pode_ler (active user or _c360_pode_ver, which stays unchanged); edits gated by c360_permissoes + guarded RPCs.
+- Visão 360 reads: c360_pode_ler (active user or unchanged _c360_pode_ver); edits via c360_permissoes + guarded RPCs.
+- Cliente 360 carteira lista só compras; negócios do CRM só em Oportunidades.
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
-- Natal decor: self-gated in src/components/natal; layout only mounts it.
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Font scale: tema-mcf.css only, not index.css.
