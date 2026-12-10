@@ -5,3 +5,4 @@
 - PDI models (gov_pdi_modelos) generate rows in the legacy employee_pdi table, tracked by gov_pdi_atribuicoes (one per employee+quarter), so existing PDI screens keep working.
 - Monthly 1:1 state lives in gov_one_on_one_competencias; it advances only via gov_one_on_one_registrar (direct manager per gov_superior_imediato, or RH) plus the employee's ciência trigger; "atrasado" is derived on read. The daily cron only opens the month and notifies on the first business day.
 - A person whose contractual status is distrato is excluded from automatic PDI and monthly 1:1 inside pdi_gerar_core/one_on_one_abrir (never by editing employees.status); with no employee link they show as ex-partner without registration, not as a link pendency.
+- Retroactive cargo changes validate admin/rh in user_roles inside apply_retroactive_cargo_change; use only existing app_role labels so authorization cannot fail on an invalid enum value.
