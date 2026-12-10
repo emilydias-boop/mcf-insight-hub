@@ -209,7 +209,7 @@ export default function PainelCEO() {
     if (id === "resumo") p.delete("aba"); else p.set("aba", id);
     PARAMS_DA_ABA.forEach((k) => p.delete(k));
     // O ranking abre no ano corrente e as unidades no mês corrente: o tipo de período não passa de um para o outro.
-    if (id === "ranking" || aba === "ranking") ["p", "d", "m", "a", "de", "ate"].forEach((k) => p.delete(k));
+    if (id === "ranking" || aba === "ranking") ["p", "d", "s", "m", "a", "de", "ate"].forEach((k) => p.delete(k));
     return p;
   });
 

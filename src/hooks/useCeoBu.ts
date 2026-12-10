@@ -1,7 +1,9 @@
 // Leituras do Painel do CEO por unidade e do ranking. Todas checam admin no banco.
 // As funções não estão em types.ts: chamadas sem tipo de propósito.
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { SEMANA_INICIO_PADRAO, ehDiaSemana, numeroDoDia, type DiaSemanaId } from "@/lib/ceoPainel";
 
 export type BuId = "incorporador" | "consorcio" | "pos_venda" | "credito";
 export type CardNum = { n: number; valor: number; distintos: number };
@@ -120,6 +122,49 @@ export function useSalvarPeso() {
     },
   });
 }
+// ---------- semana configurável (ceo_config, só admin) ----------
+/** Dia de início da semana: ?semana_inicio=qui vale só para a visita; sem ele, usa o padrão salvo pelo admin. */
+export function useSemanaInicio() {
+  const [params] = useSearchParams();
+  const cfg = useQuery({
+    queryKey: ["ceo-config"], staleTime: 60 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("ceo_config").select("chave,valor");
+      if (error) throw error;
+      return Object.fromEntries(((data ?? []) as { chave: string; valor: string }[]).map((l) => [l.chave, l.valor])) as Record<string, string>;
+    },
+  });
+  const salvo = cfg.data?.semana_inicio;
+  const padraoId: DiaSemanaId = ehDiaSemana(salvo) ? salvo : SEMANA_INICIO_PADRAO;
+  const pedido = params.get("semana_inicio")?.toLowerCase().slice(0, 3);
+  const id: DiaSemanaId = ehDiaSemana(pedido) ? pedido : padraoId;
+  return { id, padraoId, inicio: numeroDoDia(id), temporario: id !== padraoId };
+}
+export function useSalvarSemanaInicio() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (valor: DiaSemanaId) => {
+      const { data, error } = await (supabase.from as any)("ceo_config").update({ valor }).eq("chave", "semana_inicio").select("chave");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Só administradores alteram o dia de início da semana.");
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ceo-config"] }),
+  });
+}
+
+// ---------- Pós-Venda → Consórcio ----------
+export type LinhaPvConsorcio = {
+  pessoa_id?: string; pessoa?: string; encaminhamentos: number; clientes: number; clientes_com_carta: number;
+  cartas: number; propostas: number; valor: number; conversao: number | null; dias_medio: number | null;
+};
+export type PvConsorcio = { total: LinhaPvConsorcio; grs: LinhaPvConsorcio[]; sem_vinculo: { propostas: number; cartas: number; valor: number } };
+export function useCeoPvConsorcio(ini: string, fim: string, turno: string | null, pessoa: string | null) {
+  return useQuery({
+    queryKey: ["ceo-pv-consorcio", ini, fim, turno, pessoa], staleTime: MIN5, placeholderData: keepPreviousData,
+    queryFn: () => rpc<PvConsorcio>("ceo_bu_pv_consorcio", { p_ini: ini, p_fim: fim, p_turno: turno, p_pessoa: pessoa }),
+  });
+}
+
 /** Primeiro dia com dado de cada indicador da unidade, para a comparação dizer "sem base" em vez de 0. */
 export function useCeoBuBases(bu: BuId) {
   return useQuery({

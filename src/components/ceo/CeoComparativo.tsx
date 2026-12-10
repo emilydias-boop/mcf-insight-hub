@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import { Pilula, type Patch } from "./CeoFiltros";
 import { useCeoBuBases, useCeoBuResumo, type BuId, type ResumoBU } from "@/hooks/useCeoBu";
-import { brl, brlCurto, dataCurta, num, paramsDoPeriodo, rotuloTurno, type Periodo } from "@/lib/ceoPainel";
+import { DIAS_SEMANA, brl, brlCurto, dataCurta, num, paramsDoPeriodo, rotuloTurno, type Periodo } from "@/lib/ceoPainel";
 import { COMPARACOES, comparacao, ehTipoComp, variacao, type Faixa, type TipoComp } from "@/lib/ceoComparativo";
 
 type Ind = {
@@ -40,6 +40,10 @@ const INDICADORES: Record<BuId, Ind[]> = {
     { id: "fila_entrada", rotulo: "Entradas em Novos licenciados", metrica: "fila_entrada", base: "fila_entrada", valor: cv("fila_entrada", "n") },
     { id: "viabilidade_concluida", rotulo: "Viabilidade Concluída", metrica: "viabilidade_concluida", base: "viabilidade", valor: cv("viabilidade_concluida", "n") },
     { id: "encaminhado_credito", rotulo: "Encaminhados a Crédito", metrica: "encaminhado_credito", base: "encaminhamento", valor: cv("encaminhado_credito", "n") },
+    { id: "enc_consorcio", rotulo: "Encaminhamentos ao Consórcio", metrica: "enc_consorcio", base: "enc_consorcio", valor: cv("enc_consorcio", "n") },
+    { id: "enc_consorcio_clientes", rotulo: "Clientes encaminhados ao Consórcio", metrica: "enc_consorcio", base: "enc_consorcio", valor: cv("enc_consorcio", "distintos") },
+    { id: "carta_encaminhada", rotulo: "Cartas fechadas de encaminhados", metrica: "carta_encaminhada", base: "enc_consorcio", valor: cv("carta_encaminhada", "n") },
+    { id: "carta_encaminhada_valor", rotulo: "Valor em cartas de encaminhados", metrica: "carta_encaminhada", base: "enc_consorcio", moeda: true, valor: cv("carta_encaminhada", "valor") },
   ],
   credito: [
     { id: "clientes", rotulo: "Clientes que entraram", metrica: "os_aberta", base: "os", valor: cv("os_aberta", "distintos") },
@@ -52,8 +56,8 @@ const rotuloFaixa = (f: Faixa) => (f.ini === f.fim ? dataCurta(f.ini) : `${dataC
 const sinal = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "");
 const COR_ATUAL = "hsl(var(--chart-1))";
 
-export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, params, set }: {
-  bu: BuId; periodo: Periodo; hoje: string; turno: string | null; pessoa: string | null; pessoaNome: string | null;
+export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, params, set, inicioSemana = 4 }: {
+  inicioSemana?: number; bu: BuId; periodo: Periodo; hoje: string; turno: string | null; pessoa: string | null; pessoaNome: string | null;
   params: URLSearchParams; set: (p: Patch) => void;
 }) {
   const ref = periodo.fim > hoje ? hoje : periodo.fim;
@@ -61,7 +65,7 @@ export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, p
   const pedido = params.get("cmp");
   const padrao: TipoComp = periodo.tipo;
   const tipo: TipoComp = ehTipoComp(pedido) && opcoes.some((o) => o.id === pedido) ? pedido : padrao;
-  const comp = comparacao(tipo, ref, { ini: periodo.ini, fim: periodo.fim });
+  const comp = comparacao(tipo, ref, { ini: periodo.ini, fim: periodo.fim }, inicioSemana);
 
   const at = useCeoBuResumo(bu, comp.atual.ini, comp.atual.fim, turno, pessoa);
   const an = useCeoBuResumo(bu, comp.anterior.ini, comp.anterior.fim, turno, pessoa);
@@ -73,7 +77,7 @@ export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, p
 
   const abrir = (i: Ind) => {
     if (!i.metrica) return;
-    const p = tipo === "dia" ? paramsDoPeriodo("dia", { d: comp.atual.ini }) : paramsDoPeriodo("intervalo", { de: comp.atual.ini, ate: comp.atual.fim });
+    const p = tipo === "dia" ? paramsDoPeriodo("dia", { d: comp.atual.ini }) : tipo === "semana" ? paramsDoPeriodo("semana", { s: comp.atual.ini }) : paramsDoPeriodo("intervalo", { de: comp.atual.ini, ate: comp.atual.fim });
     set({ ...p, cmp: tipo, card: i.metrica, grupo: null, pg: null });
     setTimeout(() => document.getElementById("ceo-detalhe")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
   };
@@ -98,6 +102,7 @@ export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, p
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COR_ATUAL }} />Atual: {rotuloFaixa(comp.atual)}</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-muted-foreground/40" />Anterior: {rotuloFaixa(comp.anterior)}</span>
             {tipo === "dia" && <span>Mesmo dia da semana anterior.</span>}
+            {tipo === "semana" && <span>Semana de 7 dias corridos começando na {DIAS_SEMANA[inicioSemana].nome}; mesmos dias da semana anterior.</span>}
             {comp.desigual && <span className="text-amber-600 dark:text-amber-400">Os períodos têm números de dias diferentes por causa do calendário.</span>}
             {filtros && <span>Filtros: {filtros}</span>}
           </div>

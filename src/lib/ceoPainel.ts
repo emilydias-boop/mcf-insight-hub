@@ -1,7 +1,7 @@
 // Regras de tela do Painel do CEO (abas por unidade e ranking): período na URL, turnos e prazos.
 // As contas ficam no banco (ceo_bu_resumo / ceo_bu_ranking / ceo_bu_registros / ceo_ranking).
 
-export type TipoPeriodo = "dia" | "mes" | "ano" | "intervalo";
+export type TipoPeriodo = "dia" | "semana" | "mes" | "ano" | "intervalo";
 export type Periodo = { tipo: TipoPeriodo; ini: string; fim: string; rotulo: string };
 
 export const MAX_DIAS_PERIODO = 400;
@@ -21,9 +21,35 @@ export function hojeSaoPaulo(agora: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(agora);
 }
 
+// ---------- semana configurável ----------
+// A semana do painel tem sempre 7 dias corridos e começa no dia escolhido (padrão: quinta → quinta a quarta).
+export const DIAS_SEMANA = [
+  { id: "dom", n: 0, nome: "domingo" }, { id: "seg", n: 1, nome: "segunda-feira" }, { id: "ter", n: 2, nome: "terça-feira" },
+  { id: "qua", n: 3, nome: "quarta-feira" }, { id: "qui", n: 4, nome: "quinta-feira" }, { id: "sex", n: 5, nome: "sexta-feira" },
+  { id: "sab", n: 6, nome: "sábado" },
+] as const;
+export type DiaSemanaId = (typeof DIAS_SEMANA)[number]["id"];
+export const SEMANA_INICIO_PADRAO: DiaSemanaId = "qui";
+export const ehDiaSemana = (v: string | null | undefined): v is DiaSemanaId => DIAS_SEMANA.some((d) => d.id === v);
+export const numeroDoDia = (id: string | null | undefined) => DIAS_SEMANA.find((d) => d.id === id)?.n ?? 4;
+const diaDaSemana = (iso: string) => new Date(iso + "T12:00:00Z").getUTCDay();
+/** Semana cheia (7 dias corridos) que contém `ref`, começando no dia `inicio` (0 = domingo … 6 = sábado). */
+export function semanaDe(ref: string, inicio: number): { ini: string; fim: string } {
+  const ini = somaDias(ref, -((diaDaSemana(ref) - inicio + 7) % 7));
+  return { ini, fim: somaDias(ini, 6) };
+}
+const diaCurto = (iso: string) => `${DIAS_SEMANA[diaDaSemana(iso)].id} ${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+/** "qui 03/12 – qua 09/12" */
+export const rotuloSemana = (ini: string, fim: string) => `${diaCurto(ini)} – ${diaCurto(fim)}`;
+/** Explica a regra no rótulo: sempre 7 dias, do dia escolhido até a véspera dele. */
+export function explicaSemana(inicio: number): string {
+  const a = DIAS_SEMANA[inicio], b = DIAS_SEMANA[(inicio + 6) % 7];
+  return `7 dias corridos, de ${a.nome} a ${b.nome} (não são 8 dias: a ${a.nome} seguinte já abre a próxima semana)`;
+}
+
 const p2 = (n: number) => String(n).padStart(2, "0");
 const ehData = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T12:00:00Z"));
-const somaDias = (iso: string, dias: number) => {
+export const somaDias = (iso: string, dias: number) => {
   const d = new Date(iso + "T12:00:00Z");
   d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);
@@ -33,16 +59,24 @@ const ultimoDia = (ano: number, mes: number) => new Date(Date.UTC(ano, mes, 0)).
 const dataBR = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
-/** Lê o período da URL (p = dia | mes | ano | intervalo). Valor inválido cai no padrão da aba. */
-export function periodoDaUrl(params: URLSearchParams, hoje: string, padrao: TipoPeriodo = "mes"): Periodo {
+/** Lê o período da URL (p = dia | semana | mes | ano | intervalo). Valor inválido cai no padrão da aba. */
+export function periodoDaUrl(params: URLSearchParams, hoje: string, padrao: TipoPeriodo = "mes", inicioSemana = 4): Periodo {
   const pedido = params.get("p");
-  const tipo: TipoPeriodo = pedido === "dia" || pedido === "mes" || pedido === "ano" || pedido === "intervalo" ? pedido : padrao;
+  const tipo: TipoPeriodo = pedido === "dia" || pedido === "semana" || pedido === "mes" || pedido === "ano" || pedido === "intervalo" ? pedido : padrao;
   const anoHoje = Number(hoje.slice(0, 4));
 
   if (tipo === "dia") {
     const d = params.get("d");
     const dia = ehData(d) ? d : hoje;
     return { tipo, ini: dia, fim: dia, rotulo: dataBR(dia) };
+  }
+  if (tipo === "semana") {
+    // s = qualquer dia da semana desejada; a semana corrente vai só até hoje.
+    const s = params.get("s");
+    const ref = ehData(s) && s <= hoje ? s : hoje;
+    const w = semanaDe(ref, inicioSemana);
+    const corrente = w.fim >= hoje;
+    return { tipo, ini: w.ini, fim: corrente ? hoje : w.fim, rotulo: rotuloSemana(w.ini, w.fim) + (corrente ? " (até hoje)" : "") };
   }
   if (tipo === "ano") {
     const a = Number(params.get("a"));
@@ -65,9 +99,10 @@ export function periodoDaUrl(params: URLSearchParams, hoje: string, padrao: Tipo
 }
 
 /** Parâmetros de URL que representam o período escolhido (os demais são limpos). */
-export function paramsDoPeriodo(tipo: TipoPeriodo, valores: { d?: string; m?: string; a?: string; de?: string; ate?: string }): Record<string, string | null> {
+export function paramsDoPeriodo(tipo: TipoPeriodo, valores: { d?: string; s?: string; m?: string; a?: string; de?: string; ate?: string }): Record<string, string | null> {
   return {
     p: tipo,
+    s: tipo === "semana" ? valores.s ?? null : null,
     d: tipo === "dia" ? valores.d ?? null : null,
     m: tipo === "mes" ? valores.m ?? null : null,
     a: tipo === "ano" ? valores.a ?? null : null,

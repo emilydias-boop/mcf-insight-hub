@@ -1,10 +1,14 @@
-// Barra de filtros do Painel do CEO: período (dia, mês, ano, intervalo) e turno, sempre na URL.
+// Barra de filtros do Painel do CEO: período (dia, semana, mês, ano, intervalo) e turno, sempre na URL.
+// A semana tem sempre 7 dias corridos; o dia de início vem de ceo_config (admin) ou de ?semana_inicio=.
 import { useCallback, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { TURNOS, paramsDoPeriodo, type Periodo, type TipoPeriodo } from "@/lib/ceoPainel";
+import { DIAS_SEMANA, TURNOS, explicaSemana, paramsDoPeriodo, somaDias, type DiaSemanaId, type Periodo, type TipoPeriodo } from "@/lib/ceoPainel";
+import { useSalvarSemanaInicio, useSemanaInicio } from "@/hooks/useCeoBu";
 
 export type Patch = Record<string, string | null>;
 
@@ -19,7 +23,7 @@ export function useCeoUrl() {
 }
 
 const TIPOS: { id: TipoPeriodo; rotulo: string }[] = [
-  { id: "dia", rotulo: "Dia" }, { id: "mes", rotulo: "Mês" }, { id: "ano", rotulo: "Ano" }, { id: "intervalo", rotulo: "Intervalo" },
+  { id: "dia", rotulo: "Dia" }, { id: "semana", rotulo: "Semana" }, { id: "mes", rotulo: "Mês" }, { id: "ano", rotulo: "Ano" }, { id: "intervalo", rotulo: "Intervalo" },
 ];
 
 export function Pilula({ ativo, onClick, children, title }: { ativo: boolean; onClick: () => void; children: ReactNode; title?: string }) {
@@ -38,8 +42,11 @@ export function CeoFiltros({ periodo, hoje, set, turno, comTurno = true, childre
   const anoHoje = Number(hoje.slice(0, 4));
   const anos = Array.from({ length: anoHoje - 2024 }, (_, i) => String(anoHoje - i));
   const mudar = (tipo: TipoPeriodo, v: Parameters<typeof paramsDoPeriodo>[1]) => set({ ...paramsDoPeriodo(tipo, v), pg: null, rpg: null });
+  const sem = useSemanaInicio();
+  const salvarSemana = useSalvarSemanaInicio();
+  const nomeDia = (id: DiaSemanaId) => DIAS_SEMANA.find((d) => d.id === id)!.nome;
   const trocarTipo = (tipo: TipoPeriodo) => mudar(tipo, {
-    d: hoje, m: hoje.slice(0, 7), a: String(anoHoje),
+    d: hoje, s: hoje, m: hoje.slice(0, 7), a: String(anoHoje),
     de: periodo.ini, ate: periodo.fim > hoje ? hoje : periodo.fim,
   });
 
@@ -51,6 +58,31 @@ export function CeoFiltros({ periodo, hoje, set, turno, comTurno = true, childre
         {periodo.tipo === "dia" && (
           <Input type="date" aria-label="Dia" className="h-8 w-40" value={periodo.ini} max={hoje}
             onChange={(e) => e.target.value && mudar("dia", { d: e.target.value })} />
+        )}
+        {periodo.tipo === "semana" && (
+          <>
+            <Button type="button" variant="outline" size="sm" className="h-8 px-2" aria-label="Semana anterior"
+              onClick={() => mudar("semana", { s: somaDias(periodo.ini, -7) })}><ChevronLeft className="h-4 w-4" /></Button>
+            <Button type="button" variant="outline" size="sm" className="h-8 px-2" aria-label="Próxima semana"
+              disabled={somaDias(periodo.ini, 7) > hoje} onClick={() => mudar("semana", { s: somaDias(periodo.ini, 7) })}><ChevronRight className="h-4 w-4" /></Button>
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              Começa em
+              <select aria-label="Dia de início da semana" className="h-8 rounded-md border border-input bg-background px-2 text-sm text-foreground" value={sem.id}
+                onChange={(e) => set({ semana_inicio: e.target.value === sem.padraoId ? null : e.target.value, pg: null, rpg: null })}>
+                {DIAS_SEMANA.map((d) => <option key={d.id} value={d.id}>{d.nome}{d.id === sem.padraoId ? " (padrão)" : ""}</option>)}
+              </select>
+            </label>
+            {sem.temporario && (
+              <>
+                <Button type="button" variant="outline" size="sm" className="h-8" disabled={salvarSemana.isPending}
+                  onClick={() => salvarSemana.mutate(sem.id, {
+                    onSuccess: () => { toast.success(`Semana padrão do painel: começa na ${nomeDia(sem.id)}.`); set({ semana_inicio: null }); },
+                    onError: (err: any) => toast.error(err?.message ?? "Não foi possível salvar."),
+                  })}>Salvar como padrão</Button>
+                <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => set({ semana_inicio: null, pg: null, rpg: null })}>Voltar ao padrão</Button>
+              </>
+            )}
+          </>
         )}
         {periodo.tipo === "mes" && (
           <Input type="month" aria-label="Mês" className="h-8 w-40" value={periodo.ini.slice(0, 7)} max={hoje.slice(0, 7)}
@@ -73,6 +105,12 @@ export function CeoFiltros({ periodo, hoje, set, turno, comTurno = true, childre
         )}
         <span className="text-sm text-muted-foreground ml-auto">{periodo.rotulo}</span>
       </div>
+      {periodo.tipo === "semana" && (
+        <p className="text-xs text-muted-foreground">
+          Semana = {explicaSemana(sem.inicio)}. A semana corrente vai até hoje.
+          {sem.temporario ? ` Você está vendo com início na ${nomeDia(sem.id)} só nesta visita; o padrão salvo é ${nomeDia(sem.padraoId)}.` : ""}
+        </p>
+      )}
       {(comTurno || children) && (
         <div className="flex flex-wrap items-center gap-2">
           {comTurno && (

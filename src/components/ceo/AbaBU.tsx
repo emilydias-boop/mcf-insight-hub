@@ -8,10 +8,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CeoFiltros, Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
-import { BlocoAdimplencia, BlocoFilaPosVenda, BlocoOsCredito } from "./CeoBlocos";
+import { BlocoAdimplencia, BlocoFilaPosVenda, BlocoOsCredito, BlocoPvConsorcio } from "./CeoBlocos";
 import { CeoComparativo } from "./CeoComparativo";
 import {
-  POR_PAGINA, useCeoBuRanking, useCeoBuRegistros, useCeoBuResumo, useCeoMetas,
+  POR_PAGINA, useCeoBuRanking, useCeoBuRegistros, useCeoBuResumo, useCeoMetas, useSemanaInicio,
   type BuId, type ResumoBU,
 } from "@/hooks/useCeoBu";
 import { TURNOS, brl, brlCurto, dataHora, ehTurno, hojeSaoPaulo, num, pct, periodoDaUrl, rotuloTurno } from "@/lib/ceoPainel";
@@ -95,6 +95,13 @@ const DEFS: Record<BuId, BuDef> = {
       { metrica: "viabilidade_concluida", titulo: "Viabilidade Concluída", campo: "n", quem: "Quem moveu", grupos: "Encaminhamento",
         sub: (r) => `${num(c(r, "encaminhado_credito").n)} encaminhamento(s) a Crédito pelo botão Encaminhar`,
         tambem: [{ metrica: "encaminhado_credito", rotulo: "Encaminhados a Crédito", quem: "Quem encaminhou" }] },
+      { metrica: "enc_consorcio", titulo: "Encaminhamentos para o Consórcio", campo: "n", quem: "GR que encaminhou", grupos: "Situação do cliente",
+        ajuda: "Encaminhamentos registrados pelo botão Encaminhar para o Consórcio. A situação é a do negócio criado no Consórcio, hoje.",
+        sub: (r) => `${num(c(r, "enc_consorcio").distintos)} clientes encaminhados` },
+      { metrica: "carta_encaminhada", titulo: "Cartas fechadas a partir de encaminhamento", campo: "valor", moeda: true, quem: "GR que encaminhou", grupos: "Tipo",
+        ajuda: "Cartas das propostas aceitas no período, no negócio que o encaminhamento criou no Consórcio, com aceite depois do encaminhamento.",
+        sub: (r) => `${num(c(r, "carta_encaminhada").n)} cartas em ${num(c(r, "carta_encaminhada").distintos)} propostas aceitas`,
+        tambem: [{ metrica: "carta_sem_vinculo", rotulo: "Sem vínculo (aceite antes do encaminhamento)", quem: "—" }] },
     ],
     operacional: [
       { metrica: "agendada", rotulo: "Reunião agendada", quem: "Quem agendou" },
@@ -136,7 +143,8 @@ export function AbaBU({ bu }: { bu: BuId }) {
   const def = DEFS[bu];
   const { params, set } = useCeoUrl();
   const hoje = hojeSaoPaulo();
-  const periodo = periodoDaUrl(params, hoje, "mes");
+  const semana = useSemanaInicio();
+  const periodo = periodoDaUrl(params, hoje, "mes", semana.inicio);
   const turno = ehTurno(params.get("turno")) ? params.get("turno") : null;
   const pessoa = params.get("pessoa");
   const pessoaNome = params.get("pn");
@@ -190,8 +198,9 @@ export function AbaBU({ bu }: { bu: BuId }) {
             </div>
           </section>
 
-          <CeoComparativo bu={bu} periodo={periodo} hoje={hoje} turno={turno} pessoa={pessoa} pessoaNome={pessoaNome} params={params} set={set} />
+          <CeoComparativo bu={bu} periodo={periodo} hoje={hoje} turno={turno} pessoa={pessoa} pessoaNome={pessoaNome} params={params} set={set} inicioSemana={semana.inicio} />
 
+          {bu === "pos_venda" && <BlocoPvConsorcio ini={periodo.ini} fim={periodo.fim} turno={turno} pessoa={pessoa} set={set} />}
           {bu === "pos_venda" && <BlocoFilaPosVenda backlog={r.extras?.backlog} falhas={r.extras?.falhas_entrada} />}
           {bu === "credito" && <BlocoOsCredito extras={r.extras} />}
 
@@ -359,7 +368,9 @@ function Detalhe(p: {
               : (
                 <ul className={cn("divide-y", reg.isFetching && "opacity-70")}>
                   {reg.data.map((x, i) => {
-                    const link = p.bu === "consorcio" && x.registro_tipo === "negocio" && x.registro_id ? `/consorcio/crm/relatorio-lead/${x.registro_id}` : null;
+                    const pvCons = p.bu === "pos_venda" && ["enc_consorcio", "carta_encaminhada", "carta_sem_vinculo"].includes(p.metrica);
+                    const negocio = (p.bu === "consorcio" || pvCons) && x.registro_tipo === "negocio" && x.registro_id ? `/consorcio/crm/relatorio-lead/${x.registro_id}` : null;
+                    const link = pvCons ? (x.extra?.contact_id ? `/clientes/${x.extra.contact_id}/360` : null) : negocio;
                     return (
                       <li key={`${x.registro_id}-${i}`} className="py-2 text-sm">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -375,6 +386,7 @@ function Detalhe(p: {
                           {p.metrica === "fila_entrada" && x.valor != null ? ` · ${num(x.valor, 1)} h úteis` : ""}
                         </div>
                         {x.detalhe && <div className="text-xs text-muted-foreground/80 break-words">{x.detalhe}</div>}
+                        {pvCons && negocio && <Link to={negocio} className="text-xs text-primary underline-offset-2 hover:underline">Abrir negócio no Consórcio</Link>}
                       </li>
                     );
                   })}

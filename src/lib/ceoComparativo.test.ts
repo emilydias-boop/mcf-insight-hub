@@ -81,3 +81,22 @@ describe("variação com e sem base de comparação", () => {
     assert.deepEqual(variacao(7, 0, "2025-01-01", ant), { estado: "anterior_zero", abs: 7, pct: null, parcial: false });
   });
 });
+
+describe("comparação por semana configurável", () => {
+  it("semana atual até hoje x os mesmos dias da semana anterior (início na quinta)", () => {
+    const c = comparacao("semana", "2026-12-12", undefined, 4); // sábado
+    assert.deepEqual(c.atual, f("2026-12-10", "2026-12-12", 3));
+    assert.deepEqual(c.anterior, f("2026-12-03", "2026-12-05", 3));
+    assert.equal(c.desigual, false);
+  });
+  it("semana cheia compara 7 dias com 7 dias", () => {
+    const c = comparacao("semana", "2026-12-09", undefined, 4); // quarta
+    assert.deepEqual(c.atual, f("2026-12-03", "2026-12-09", 7));
+    assert.deepEqual(c.anterior, f("2026-11-26", "2026-12-02", 7));
+  });
+  it("virada de ano e outro dia de início", () => {
+    assert.deepEqual(comparacao("semana", "2027-01-02", undefined, 4).atual, f("2026-12-31", "2027-01-02", 3));
+    assert.deepEqual(comparacao("semana", "2027-01-02", undefined, 4).anterior, f("2026-12-24", "2026-12-26", 3));
+    assert.deepEqual(comparacao("semana", "2026-12-09", undefined, 1).atual, f("2026-12-07", "2026-12-09", 3));
+  });
+});

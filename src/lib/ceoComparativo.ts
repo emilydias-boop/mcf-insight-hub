@@ -1,13 +1,14 @@
 // Comparação "período atual x período anterior" das abas por unidade do Painel do CEO.
 // Só datas e variação; os números vêm de ceo_bu_resumo, chamado uma vez para cada período.
-import { diasEntre } from "./ceoPainel";
+import { diasEntre, semanaDe } from "./ceoPainel";
 
-export type TipoComp = "dia" | "mes" | "trimestre" | "semestre" | "ano" | "intervalo";
+export type TipoComp = "dia" | "semana" | "mes" | "trimestre" | "semestre" | "ano" | "intervalo";
 export type Faixa = { ini: string; fim: string; dias: number };
 export type Comparacao = { tipo: TipoComp; atual: Faixa; anterior: Faixa; desigual: boolean };
 
 export const COMPARACOES: { id: TipoComp; rotulo: string; ajuda: string }[] = [
   { id: "dia", rotulo: "Dia", ajuda: "O dia x o mesmo dia da semana anterior (7 dias antes)" },
+  { id: "semana", rotulo: "Semana", ajuda: "Semana até a data x os mesmos dias da semana anterior (semana de 7 dias corridos a partir do dia de início)" },
   { id: "mes", rotulo: "Mês", ajuda: "Mês até a data x os mesmos dias do mês anterior" },
   { id: "trimestre", rotulo: "Trimestre", ajuda: "Trimestre até a data x o mesmo número de dias do trimestre anterior" },
   { id: "semestre", rotulo: "Semestre", ajuda: "Semestre até a data x o mesmo número de dias do semestre anterior" },
@@ -31,13 +32,18 @@ const faixa = (ini: string, fim: string): Faixa => ({ ini, fim, dias: diasEntre(
  * O período anterior tem sempre o mesmo número de dias corridos, salvo quando o calendário não deixa
  * (ex.: 31/03 x fevereiro): aí `desigual` vem verdadeiro e a tela avisa.
  */
-export function comparacao(tipo: TipoComp, ref: string, intervalo?: { ini: string; fim: string }): Comparacao {
+export function comparacao(tipo: TipoComp, ref: string, intervalo?: { ini: string; fim: string }, inicioSemana = 4): Comparacao {
   const y = Number(ref.slice(0, 4)), m = Number(ref.slice(5, 7)), d = Number(ref.slice(8, 10));
   let atual: Faixa, anterior: Faixa;
   if (tipo === "dia") {
     atual = faixa(ref, ref);
     const a = soma(ref, -7);
     anterior = faixa(a, a);
+  } else if (tipo === "semana") {
+    // semana atual até a data x os mesmos dias da semana anterior
+    const ini = semanaDe(ref, inicioSemana).ini;
+    atual = faixa(ini, ref);
+    anterior = faixa(soma(ini, -7), soma(ref, -7));
   } else if (tipo === "mes") {
     const pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
     atual = faixa(data(y, m, 1), ref);

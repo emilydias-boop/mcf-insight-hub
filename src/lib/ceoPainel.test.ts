@@ -38,3 +38,43 @@ describe("período do Painel do CEO na URL", () => {
     expect(hojeSaoPaulo(new Date("2026-12-09T03:00:00Z"))).toBe("2026-12-09");
   });
 });
+
+import { explicaSemana, numeroDoDia, paramsDoPeriodo, rotuloSemana, semanaDe } from "./ceoPainel";
+
+describe("semana configurável do Painel do CEO", () => {
+  const QUI = numeroDoDia("qui");
+  it("semana começando na quinta vai de quinta a quarta: sempre 7 dias, nunca 8", () => {
+    expect(QUI).toBe(4);
+    expect(semanaDe("2026-12-09", QUI)).toMatchObject({ ini: "2026-12-03", fim: "2026-12-09" }); // quarta fecha a semana
+    expect(semanaDe("2026-12-10", QUI)).toMatchObject({ ini: "2026-12-10", fim: "2026-12-16" }); // quinta já abre a seguinte
+    for (const d of ["2026-12-03", "2026-12-06", "2026-12-09", "2027-02-28"]) {
+      const w = semanaDe(d, QUI);
+      expect(diasEntre(w.ini, w.fim) + 1).toBe(7);
+      expect(new Date(w.ini + "T12:00:00Z").getUTCDay()).toBe(4);
+    }
+  });
+  it("vira o mês e o ano sem quebrar", () => {
+    expect(semanaDe("2026-12-01", QUI)).toMatchObject({ ini: "2026-11-26", fim: "2026-12-02" });
+    expect(semanaDe("2027-01-03", QUI)).toMatchObject({ ini: "2026-12-31", fim: "2027-01-06" });
+    expect(rotuloSemana("2026-12-31", "2027-01-06")).toBe("qui 31/12 – qua 06/01");
+  });
+  it("outro dia de início muda a semana (segunda a domingo, sábado a sexta)", () => {
+    expect(semanaDe("2026-12-09", numeroDoDia("seg"))).toMatchObject({ ini: "2026-12-07", fim: "2026-12-13" });
+    expect(semanaDe("2026-12-09", numeroDoDia("sab"))).toMatchObject({ ini: "2026-12-05", fim: "2026-12-11" });
+    expect(numeroDoDia("xyz")).toBe(4);
+  });
+  it("na URL: semana passada inteira; semana corrente só até hoje", () => {
+    expect(periodoDaUrl(url("p=semana&s=2026-12-05"), "2026-12-12", "mes", QUI))
+      .toMatchObject({ tipo: "semana", ini: "2026-12-03", fim: "2026-12-09", rotulo: "qui 03/12 – qua 09/12" });
+    expect(periodoDaUrl(url("p=semana"), "2026-12-12", "mes", QUI))
+      .toMatchObject({ ini: "2026-12-10", fim: "2026-12-12", rotulo: "qui 10/12 – qua 16/12 (até hoje)" });
+    // data futura ou inválida cai na semana de hoje; sem informar o início, vale quinta
+    expect(periodoDaUrl(url("p=semana&s=2027-05-01"), "2026-12-12")).toMatchObject({ ini: "2026-12-10", fim: "2026-12-12" });
+    expect(periodoDaUrl(url("p=semana&s=2026-12-09"), "2026-12-12", "mes", numeroDoDia("seg"))).toMatchObject({ ini: "2026-12-07", fim: "2026-12-12" });
+  });
+  it("os parâmetros da semana limpam os dos outros períodos e o rótulo explica os 7 dias", () => {
+    expect(paramsDoPeriodo("semana", { s: "2026-12-03", d: "2026-12-01" })).toMatchObject({ p: "semana", s: "2026-12-03", d: null, m: null });
+    expect(paramsDoPeriodo("mes", { m: "2026-12", s: "2026-12-03" })).toMatchObject({ s: null });
+    expect(explicaSemana(QUI).startsWith("7 dias corridos, de quinta-feira a quarta-feira")).toBe(true);
+  });
+});

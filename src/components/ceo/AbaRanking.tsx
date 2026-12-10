@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { CeoFiltros, Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
-import { POR_PAGINA, useCeoPesos, useCeoRanking, useCeoRankingVendas, useSalvarPeso, type LinhaRk, type Peso } from "@/hooks/useCeoBu";
+import { POR_PAGINA, useCeoPesos, useCeoRanking, useCeoRankingVendas, useSalvarPeso, useSemanaInicio, type LinhaRk, type Peso } from "@/hooks/useCeoBu";
 import { brl, dataCurta, dataHora, hojeSaoPaulo, num, periodoDaUrl, rotuloBU } from "@/lib/ceoPainel";
 
 const ORDEM_BU = ["incorporador", "consorcio", "credito"];
@@ -23,7 +23,7 @@ const PODIO = ["text-amber-500", "text-slate-400", "text-orange-700"];
 export function AbaRanking() {
   const { params, set } = useCeoUrl();
   const hoje = hojeSaoPaulo();
-  const periodo = periodoDaUrl(params, hoje, "ano");
+  const periodo = periodoDaUrl(params, hoje, "ano", useSemanaInicio().inicio);
   const { data, isLoading, error, isFetching } = useCeoRanking(periodo.ini, periodo.fim);
   const linhas = data ?? [];
   const bus = Array.from(new Set(linhas.map((l) => l.bu).filter((b) => b !== "sem_atribuicao")))

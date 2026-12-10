@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
-import { useCeoCreditoSlaResumo, useCeoCreditoSlaRegistros, useCeoPosVendaFila, type ResumoBU } from "@/hooks/useCeoBu";
+import { useCeoCreditoSlaResumo, useCeoCreditoSlaRegistros, useCeoPosVendaFila, useCeoPvConsorcio, type ResumoBU } from "@/hooks/useCeoBu";
 import { SITUACAO, brlCurto, dataCurta, dataHora, num, pct, type Situacao } from "@/lib/ceoPainel";
 
 export function TagPrazo({ situacao, estimada }: { situacao: string; estimada?: boolean }) {
@@ -194,4 +194,102 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
       )}
     </section>
   );
+}
+
+/** Pós-Venda → Consórcio: conversão dos encaminhados e ranking de GRs por cartas fechadas. Só leitura (ceo_bu_pv_consorcio). */
+export function BlocoPvConsorcio({ ini, fim, turno, pessoa, set }: {
+  ini: string; fim: string; turno: string | null; pessoa: string | null; set: (p: Record<string, string | null>) => void;
+}) {
+  const { data, isLoading, error, isFetching } = useCeoPvConsorcio(ini, fim, turno, pessoa);
+  const t = data?.total;
+  const sv = data?.sem_vinculo;
+  const abrir = (patch: Record<string, string | null>) => {
+    set({ grupo: null, pg: null, ...patch });
+    setTimeout(() => document.getElementById("ceo-detalhe")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+  };
+  const dias = (v: number | null | undefined) => (v == null ? "—" : `${num(v, 1)} ${Number(v) === 1 ? "dia" : "dias"}`);
+  return (
+    <section className="space-y-3" aria-label="Encaminhamentos para o Consórcio">
+      <div>
+        <h2 className="text-lg font-semibold">Encaminhamentos para o Consórcio</h2>
+        <p className="text-sm text-muted-foreground">
+          Vínculo: a carta conta quando a proposta aceita está no negócio que o encaminhamento criou no Consórcio (mesmo cliente) e o aceite veio depois do encaminhamento, sem limite de dias.
+          O crédito vai para o GR do encaminhamento mais recente antes do aceite.
+        </p>
+      </div>
+      <Card>
+        <CardContent className="p-4 space-y-4">
+          {isLoading || !data || !t ? (error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : <Skeleton className="h-40" />) : (
+            <div className={cn("space-y-4 transition-opacity", isFetching && "opacity-70")}>
+              <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
+                <Mini rotulo="Encaminhamentos" valor={num(t.encaminhamentos)} sub={`${num(t.clientes)} clientes`} onClick={() => abrir({ card: "enc_consorcio" })} />
+                <Mini rotulo="Cartas fechadas" valor={num(t.cartas)} sub={`${num(t.propostas)} propostas aceitas no período`} onClick={() => abrir({ card: "carta_encaminhada" })} />
+                <Mini rotulo="Valor em cartas" valor={brlCurto(t.valor)} sub="crédito das cartas fechadas" onClick={() => abrir({ card: "carta_encaminhada" })} />
+                <Mini rotulo="Conversão encaminhamento → carta" valor={t.conversao == null ? "—" : `${num(t.conversao, 1)}%`}
+                  sub={`${num(t.clientes_com_carta)} de ${num(t.clientes)} clientes encaminhados no período já fecharam carta`} />
+                <Mini rotulo="Tempo médio até a carta" valor={dias(t.dias_medio)} sub="do encaminhamento ao aceite" />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                      <th className="py-2 pr-2 text-left font-medium">#</th>
+                      <th className="py-2 pr-2 text-left font-medium">GR que encaminhou</th>
+                      <th className="py-2 pr-2 text-right font-medium">Encaminhamentos</th>
+                      <th className="py-2 pr-2 text-right font-medium">Cartas fechadas</th>
+                      <th className="py-2 pr-2 text-right font-medium">Valor</th>
+                      <th className="py-2 pr-2 text-right font-medium">Conversão</th>
+                      <th className="py-2 text-right font-medium">Tempo médio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {!data.grs.length && <tr><td colSpan={7} className="py-3 text-muted-foreground">Nenhum encaminhamento ou carta neste filtro.</td></tr>}
+                    {data.grs.map((g, i) => {
+                      const ativo = pessoa === g.pessoa_id;
+                      return (
+                        <tr key={g.pessoa_id} className={cn("border-b last:border-0", ativo && "bg-primary/5")}>
+                          <td className="py-2 pr-2 tabular-nums text-muted-foreground">{i + 1}</td>
+                          <td className="py-2 pr-2 font-medium break-words">
+                            <button type="button" className="text-left hover:text-primary" aria-label={`Ver clientes encaminhados por ${g.pessoa}`}
+                              onClick={() => abrir(ativo ? { pessoa: null, pn: null } : { pessoa: g.pessoa_id ?? null, pn: g.pessoa ?? null, card: "enc_consorcio" })}>{g.pessoa}</button>
+                          </td>
+                          <td className="py-2 pr-2 text-right tabular-nums">{num(g.encaminhamentos)}<span className="block text-xs text-muted-foreground">{num(g.clientes)} clientes</span></td>
+                          <td className="py-2 pr-2 text-right tabular-nums font-semibold">{num(g.cartas)}<span className="block text-xs font-normal text-muted-foreground">{num(g.propostas)} propostas</span></td>
+                          <td className="py-2 pr-2 text-right tabular-nums">{brlCurto(g.valor)}</td>
+                          <td className="py-2 pr-2 text-right tabular-nums">{g.conversao == null ? "—" : `${num(g.conversao, 1)}%`}<span className="block text-xs text-muted-foreground">{num(g.clientes_com_carta)} de {num(g.clientes)}</span></td>
+                          <td className="py-2 text-right tabular-nums">{dias(g.dias_medio)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Ordem por cartas fechadas no período. Encaminhamentos contam pela data do encaminhamento; cartas e valor, pela data do aceite. A conversão olha os clientes encaminhados no período que já têm carta fechada (até hoje),
+                por isso um GR pode ter cartas no período vindas de encaminhamentos de períodos anteriores. Clique em um GR para ver os clientes e a situação de cada um.
+                {sv && Number(sv.cartas) > 0 ? (
+                  <> {" "}<button type="button" className="text-primary underline-offset-2 hover:underline" onClick={() => abrir({ card: "carta_sem_vinculo" })}>
+                    Sem vínculo: {num(sv.cartas)} carta(s) em {num(sv.propostas)} proposta(s), {brlCurto(sv.valor)}
+                  </button> — aceitas antes do encaminhamento; entram na aba Consórcio, mas não aqui{pessoa ? " (não muda com o filtro de pessoa)" : ""}.</>
+                ) : " Nenhuma carta sem vínculo no período."}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function Mini({ rotulo, valor, sub, onClick }: { rotulo: string; valor: string; sub?: string; onClick?: () => void }) {
+  const corpo = (
+    <>
+      <span className="block text-xs uppercase tracking-wide text-muted-foreground">{rotulo}</span>
+      <span className="mt-1 block text-xl font-semibold tabular-nums text-foreground">{valor}</span>
+      {sub && <span className="block text-xs text-muted-foreground leading-snug">{sub}</span>}
+    </>
+  );
+  return onClick
+    ? <button type="button" aria-label={`Ver detalhe: ${rotulo}`} onClick={onClick} className="rounded-md border bg-background p-3 text-left transition-colors hover:border-primary">{corpo}</button>
+    : <div className="rounded-md border bg-background p-3">{corpo}</div>;
 }

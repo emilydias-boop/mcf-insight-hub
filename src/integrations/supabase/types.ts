@@ -5728,6 +5728,31 @@ export type Database = {
         }
         Relationships: []
       }
+      ceo_config: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          chave: string
+          descricao: string
+          valor: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave: string
+          descricao: string
+          valor: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave?: string
+          descricao?: string
+          valor?: string
+        }
+        Relationships: []
+      }
       ceo_consorcio_adimplencia_diaria: {
         Row: {
           clientes: number
@@ -29912,6 +29937,15 @@ export type Database = {
         }[]
       }
       ceo_bu_bases: { Args: { p_bu: string }; Returns: Json }
+      ceo_bu_pv_consorcio: {
+        Args: {
+          p_fim: string
+          p_ini: string
+          p_pessoa?: string
+          p_turno?: string
+        }
+        Returns: Json
+      }
       ceo_bu_ranking: {
         Args: {
           p_bu: string
