@@ -95,6 +95,6 @@
 - [x] Thobson — etapa 5 (final) visual MCF: tema claro com a mesma identidade e mesma escala de letra, Cliente 360/Crédito 360 seguindo o tema, c360.css herdando do tema global, Meu RH/Painel Comercial do Crédito/Script de Vendas conferidos. 117 telas × 5 larguras × 2 temas sem rolagem lateral nem texto <12px no celular; públicas/TV idênticas; 43 testes e build OK. Sem sessão logada; sem publicar. QA: docs/qa/mcf-tema-etapa5.md.
 
 # Revisita de Clientes — pedido atual
-- [ ] Estrutura aditiva, RPCs seguras, distribuição e vínculo de nova OS.
-- [ ] Tela, detalhe, indicadores, equipe/duplas/complemento e navegação.
-- [ ] Testes isolados, checagem de tipos, produção e navegador; sem publicar.
+- [x] Estrutura aditiva, RPCs seguras, distribuição por cliente e vínculo de nova OS.
+- [x] Tela, detalhe, indicadores, equipe/duplas/complemento e navegação.
+- [x] Testes PostgreSQL isolados com ROLLBACK, tipos e produção OK; 7 verificações no navegador com dados simulados. Nenhuma revisita real enviada; sessão real indisponível, sem publicar.
