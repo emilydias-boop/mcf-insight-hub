@@ -124,6 +124,7 @@ const TransacoesIncorp = lazy(() => import("./pages/bu-incorporador/TransacoesIn
 const Clientes = lazy(() => import("./pages/Clientes"));
 const Cliente360 = lazy(() => import("./pages/Cliente360"));
 const Credito360 = lazy(() => import("./pages/Credito360"));
+const RevisitaClientes = lazy(() => import("./pages/credito/RevisitaClientes"));
 const Cliente360Ajuda = lazy(() => import("./pages/Cliente360Ajuda"));
 const SalaCrise = lazy(() => import("./pages/SalaCrise"));
 const SalaCriseCaso = lazy(() => import("./pages/SalaCriseCaso"));
@@ -420,6 +421,7 @@ const App = () => (
               <Route path="agenda" element={<AgendaMCF />} />
               <Route path="sala-crise" element={<SalaCrise />} />
               <Route path="sala-crise/caso/:id" element={<SalaCriseCaso />} />
+              <Route path="credito/revisita" element={<RevisitaClientes />} />
               <Route path="credito/360" element={<CrmOuBuCreditoGuard><Credito360 /></CrmOuBuCreditoGuard>} />
               <Route path="bu-incorporador/relatorios" element={<ResourceGuard resource="relatorios"><IncorporadorRelatorios /></ResourceGuard>} />
               {/* [REMOVIDO 2026-09-22] Tela "Funil e Ciclo de Vendas" desativada — preservado para rollback. */}

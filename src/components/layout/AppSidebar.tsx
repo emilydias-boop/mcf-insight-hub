@@ -1,3 +1,4 @@
+import { useAcessoRevisita } from '@/hooks/useCreditoRevisita';
 import { usePresencaConfig } from '@/hooks/usePresencaDia';
 import mcfLogo from "@/assets/Group_1321316528.png.asset.json";
 // NATAL: decoração temporária (remover junto com src/components/natal)
@@ -247,6 +248,7 @@ export const menuItems: MenuItem[] = [
       { title: "Painel Comercial", url: "/credito/painel-comercial" },
       { title: "CRM", url: "/credito/crm" },
       { title: "Crédito 360", url: "/credito/360" },
+      { title: "Revisita de Clientes", url: "/credito/revisita" },
     ],
   },
 
@@ -657,7 +659,8 @@ export function AppSidebar() {
   };
 
   // Combinar menu items estáticos com itens dinâmicos de SDR/Closer
-  const allMenuItems = [...menuItems, ...dynamicSDRCloserItems];
+  const acessoRevisita = useAcessoRevisita();
+  const allMenuItems = [...menuItems, ...dynamicSDRCloserItems, ...(acessoRevisita.data && !['admin','manager','coordenador'].some(r => (allRoles as string[]).includes(r)) ? [{title:'Revisita de Clientes',url:'/credito/revisita',icon:Building2}] : [])];
 
   // Filtragem de menu items
   const filteredMenuItems = allMenuItems.filter((item) => {

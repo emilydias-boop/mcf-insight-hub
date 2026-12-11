@@ -30850,6 +30850,10 @@ export type Database = {
       credito_painel_selo: { Args: Record<PropertyKey, never>; Returns: Json }
       credito_renda_total: { Args: { p_answers: Json }; Returns: number }
       credito_revisita: { Args: { _acao: string; _p?: Json }; Returns: Json }
+      credito_revisita_acesso: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       crm_bus_da_origem: { Args: { _origin_id: string }; Returns: string[] }
       crm_deal_merge_custom_fields: {
         Args: { _deal_id: string; _patch: Json }
