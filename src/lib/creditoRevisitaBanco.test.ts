@@ -11,7 +11,7 @@ CREATE FUNCTION hc_private.cliente_selo(uuid[],text[],text[]) RETURNS jsonb LANG
 INSERT INTO profiles VALUES ('00000000-0000-4000-8000-000000000001','ativo','Admin'),('094a75c9-7e87-4886-be1a-1dba4297173f','ativo','Marceline'),('067914c8-9fc7-4701-a330-42e5e89adb00','ativo','Raquel'),('7af57c44-7f4e-45e9-8845-a81337a8c818','ativo','Thayna');
 INSERT INTO user_roles VALUES ('00000000-0000-4000-8000-000000000001','admin');
 SELECT set_config('test.uid','00000000-0000-4000-8000-000000000001',false);`);
-for(const file of ['20261211193554_5c20c7b0-e212-4cbf-85a1-acdce1b0f7e9.sql','20261211193730_31f061e9-bcf3-4e92-8895-f9167d8de0a5.sql']) await db.exec(readFileSync(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
+for(const file of ['20261211193554_5c20c7b0-e212-4cbf-85a1-acdce1b0f7e9.sql','20261211193730_31f061e9-bcf3-4e92-8895-f9167d8de0a5.sql','20261211194504_34f65f90-a656-425a-b278-c6e6f559b2b5.sql']) await db.exec(readFileSync(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
 const rpc=async(acao:string,p:unknown={})=>(await db.query<{r:any}>(`select credito_revisita($1,$2::jsonb) r`,[acao,JSON.stringify(p)])).rows[0].r;
 const reject=async(f:()=>Promise<any>)=>{await db.exec('SAVEPOINT rejeicao');let threw=false;try{await f()}catch{threw=true}await db.exec('ROLLBACK TO SAVEPOINT rejeicao');a.equal(threw,true)};
 await db.exec(`BEGIN; INSERT INTO harvey_credito_os(id,harvey_os_id,numero_os,cpf,nome_cliente,status,criado_em_harvey,atualizado_em_harvey,responsavel_nome) VALUES
@@ -26,8 +26,8 @@ const dupla1='cc000002-0000-4000-8000-000000000001';const eq1='cc000001-0000-400
 a.equal((await db.query<{r:any}>(`select cr_private.destino($1,$2) r`,[eq1,eq2])).rows[0].r.motivo,'heranca');
 a.equal((await db.query<{r:any}>(`select cr_private.destino(null,$1) r`,[eq2])).rows[0].r.motivo,'heranca_parcial');
 await rpc('complemento',{id:jan[0].id,banco:'Banco teste',closer_original_id:eq1,analista_original_id:eq2});
-a.equal((await rpc<any[]>('buscar_os',{q:'OS-'})).length,3);
-a.equal((await rpc<any[]>('usuarios')).length,4);
+a.equal((await rpc('buscar_os',{q:'OS-'})).length,3);
+a.equal((await rpc('usuarios')).length,4);
 console.log('OK herança integral/analista parcial e cadastros complementares');
 const ids=jan.map((x:any)=>x.id);const previa=await rpc('previa',{ids});a.equal(previa.length,2);a.equal(previa.find((x:any)=>x.nome==='Um').dupla_id,dupla1);
 const enviados=await rpc('enviar',{ids});a.equal(enviados.length,2);a.equal(new Set(enviados.map((x:any)=>x.dupla_id)).size,2);
@@ -42,7 +42,7 @@ await reject(()=>db.exec(`UPDATE credito_revisita_interacoes SET texto='alterado
 await db.exec(`SELECT set_config('test.uid','00000000-0000-4000-8000-000000000099',false)`);await reject(()=>rpc('lista'));console.log('OK histórico imutável e acesso negado a terceiro');
 await db.exec(`SELECT set_config('test.uid','00000000-0000-4000-8000-000000000001',false)`);
 const dois=enviados.find((x:any)=>x.nome==='Dois');
-await rpc('interagir',{id:dois.id,status:'sem_retorno',texto:'Tentativas sem retorno',oportunidade:'outro'});a.equal((await rpc<any>('detalhe',{id:dois.id})).revisita.status,'sem_retorno');
-a.equal((await rpc<any[]>('enviar',{ids:ids.filter((x:string)=>x!==um.os?.[0]?.id)})).length,2);
+await rpc('interagir',{id:dois.id,status:'sem_retorno',texto:'Tentativas sem retorno',oportunidade:'outro'});a.equal((await rpc('detalhe',{id:dois.id})).revisita.status,'sem_retorno');
+a.equal((await rpc('enviar',{ids:ids.filter((x:string)=>x!==um.os?.[0]?.id)})).length,1);
 console.log('OK reenvio após encerramento');
 await db.exec('ROLLBACK');await db.close();
