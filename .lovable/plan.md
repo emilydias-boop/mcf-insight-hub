@@ -1,136 +1,88 @@
-# Painel do CEO — redesenho por BU (levantamento e plano)
+# Revisita de Clientes — BU Crédito (`/credito/revisita`)
 
-Nada foi alterado. A implementação só começa depois que o draft da repaginação for aceito no main. O "Painel do Gestor" pedido é o Painel do CEO existente, que será evoluído.
+## O que a consulta mostrou e muda o desenho
 
-## 1. Painel do CEO hoje
+- A data de assinatura existe: é o evento "Status alterado para: Contrato assinado — concluído" em `harvey_credito_eventos` (18 eventos, um por OS, o primeiro em 01/06/2026). Não há contrato assinado registrado antes disso.
+- Hoje só 3 OSs (2 clientes) caem na janela de 6 a 12 meses. A lista cresce sozinha: mais 1 em janeiro, 4 em fevereiro, 1 em abril, 2 em maio e 7 em junho/2027.
+- O HARVEY não guarda banco, parceiro nem analista: só um responsável por OS e o histórico de transferências. Esses três dados precisam de um complemento por OS.
+- `profiles.squad` não serve para saber quem é da BU: Marceline e Thayná não têm BU marcada, Stephany está em Incorporador e Nathaly não tem usuário no MCF Gestão. A equipe e as duplas precisam de cadastro próprio.
 
-- Rota /ceo, src/pages/diretoria/PainelCEO.tsx. Acesso só admin, confirmado em três camadas: menu, rota e a própria leitura ceo_painel() no banco.
-- Sem filtros: mostra sempre o mês corrente até hoje, comparado aos mesmos dias do mês anterior, e uma série de 6 meses.
-- Fonte única: resumo gravado em ceo_painel_snapshots por rotina (de hora em hora o mês atual; 06:30 a série). Cada recálculo leva 6–10 s: não serve para filtro ao vivo. Metas em ceo_metas (9 metas).
-- Conteúdo: "O que pede atenção agora" e 7 seções: 1 Dinheiro, 2 Vendas, 3 A máquina se paga?, 4 Topo do funil e mídia, 5 Unidades de negócio, 6 Time, 7 Riscos e confiabilidade.
+## Telas
 
-### Mantido, aproveitado e substituído
+Novo subitem "Revisita de Clientes" no grupo "BU - Crédito Imobiliário", depois de "Crédito 360", com a mesma guarda de acesso do Crédito 360 e a identidade visual do Cliente 360.
 
-| Parte atual | Destino |
-|---|---|
-| Alertas, 1 Dinheiro, 3 A máquina se paga, 7 Riscos | Mantidos como estão na aba Resumo (visão da empresa, não de uma BU) |
-| 2 Vendas e 4 Topo do funil e mídia | Mantidos no Resumo; os mesmos números (parcerias, contratos, mídia Meta, leads) alimentam a aba Incorporador com filtro e drill down |
-| 5 Unidades de negócio (Consórcio, War Room, Pós-venda) | Substituída pelas abas Consórcio e Pós-Venda; no Resumo fica um card por BU que leva à aba. War Room continua só no Resumo |
-| 6 Time | Mantida no Resumo; rankings das abas complementam |
-| ceo_painel_snapshots, ceo_metas e as duas rotinas | Aproveitados sem mudança; metas viram linha de referência nos cards das abas |
-| Foto diária de selos de crédito | Aproveitada na aba Crédito |
+1. **Elegíveis** (só gestão): OSs com contrato assinado na janela. Filtro de meses (padrão 6–12, ajustável, e opção "mais de 12"), tipo, banco e responsável. Colunas: cliente, CPF, nº OS, tipo, banco, valor, data de assinatura, closer e analista originais, parceiro, selo da Visão 360 (quando existir) e situação ("disponível" ou "já em revisita"). Caixas de seleção e botão "Enviar para revisita".
+2. **Prévia do envio**: antes de gravar, mostra para cada OS o par de destino e o motivo (herança, herança parcial, redistribuição). A coordenação pode trocar o destino, e nesse caso o motivo fica "definido pela coordenação".
+3. **Revisitas**: lista por status (A contatar, Em contato, Com interesse, Nova OS aberta, Sem interesse, Sem retorno), com próximo contato, atrasados em destaque, tipo de oportunidade e par responsável. Closer e analista veem só as suas; gestão vê todas e filtra por dupla.
+4. **Detalhe da revisita** (painel lateral): dados da OS original, par original e motivo da atribuição, parceiro, mudar status, tipo de oportunidade, agendar próximo contato, registrar interação, histórico com data e autor, nova OS vinculada e atalho para a Visão 360.
+5. **Indicadores** (só gestão): revisitas abertas, taxa de contato (saíram de "A contatar" sobre enviadas), novas OSs geradas e valor gerado, no total e por dupla.
+6. **Equipe e duplas** (só gestão): quem é closer e analista da BU, as duplas atuais, o nome de cada pessoa como aparece no HARVEY e se está ativa. Também o complemento da OS (banco, parceiro, analista original).
 
-### Como migrar sem perder nada
+## Regra de distribuição
 
-- Opção 1 (escolhida): aba "Resumo" como primeira aba, com a tela atual inteira e intacta (mesmo resumo horário, sem filtro), e as abas Incorporador 50K, Consórcio, Pós-Venda e Crédito ao lado, com filtros, turnos e drill down. Nada do que a Diretoria usa some, e o Resumo serve de conferência das abas.
-- Opção 2: espalhar as 7 seções pelas abas. Perde a leitura única da empresa e exige recalcular ao vivo o que leva 6–10 s. Não recomendo.
-- Filtros valem só nas abas por BU; o Resumo continua "mês até hoje".
+```text
+par original = complemento da OS (closer + analista)
+               senão: responsável da OS na assinatura (HARVEY)
 
-## 2. Regras gerais
+closer e analista ativos na equipe  -> mesmo par            (herança)
+só um ativo                         -> ele + par atual dele (herança parcial)
+nenhum ativo                        -> dupla ativa com menos revisitas
+                                       abertas; empate pela ordem
+                                       cadastrada           (redistribuição)
+```
 
-- Filtros de dia, mês, ano e intervalo na URL, comuns a todos os cards; clicar em card, turno ou pessoa filtra os demais.
-- Turnos conforme decisão 2.
-- Timestamp que define o turno de cada evento:
+- "Ativo" = marcado como ativo no cadastro da equipe e com acesso ativo no sistema. Stephany entra como inativa.
+- Duplas iniciais: Marceline + Raquel e Thayná + Nathaly.
+- O envio em lote recalcula a carga a cada OS, para o rodízio ficar equilibrado dentro do próprio lote.
+- Uma OS com revisita aberta não pode ser enviada de novo; depois de encerrada (Nova OS aberta, Sem interesse, Sem retorno), pode.
+- O par original e o motivo ficam gravados e não mudam, mesmo que a revisita seja repassada.
 
-| Evento | Incorporador / Consórcio / Crédito (agenda) | Pós-Venda |
-|---|---|---|
-| Agendada | meeting_slot_attendees.booked_at (ato de agendar) | pos_venda_reunioes.created_at |
-| Realizada / No-show | meeting_slots.scheduled_at (hora da reunião) | pos_venda_reunioes.inicio |
-| Reagendamento | attendee_movement_logs.created_at | deal_activities (pos_venda_reuniao_reagendada).created_at |
-| Venda | contrato: contract_paid_at; consórcio: consorcio_proposals.aceite_at | viabilidade concluída: hora da mudança de etapa |
+## Times interno e externo
 
-- Drill down: card → ranking por pessoa → registros (negócio, Visão 360 ou OS).
+- Interno: cadastro de equipe e duplas, com vínculo ao usuário.
+- Externo: cadastro simples de parceiros (nome e contato), ligado à OS pelo complemento. Na primeira versão o parceiro não tem acesso: aparece como contexto na lista, no detalhe e como filtro. O cadastro já prevê um usuário opcional, para liberar a visão "minhas revisitas" do parceiro numa etapa futura sem refazer nada.
 
-## 3. Incorporador 50K
+## Vínculo com a nova OS
 
-| Métrica | Fonte e data do filtro | Situação |
-|---|---|---|
-| Leads que entraram na pipeline | crm_deals.created_at nas origens da BU (bu_origin_mapping) | Existe. Só entradas novas |
-| Investimento em ads | ads_insights_daily.spend por date; BU por ads_account_bu + ads_campaign_bu_regras (função ads_bu_do_gasto) | Existe, só Meta (desde 01/12/2025; 5 contas Incorporador, 1 Consórcio). Google Ads não é sincronizado |
-| Contratos vendidos menos reembolsos | A000 em hubla_transactions (sale_date) + contract_paid_at / refunded_at do participante | Existe. |
-| Venda total dos produtos | hubla_transactions por código no início do nome, sale_date, abatendo sale_status = refunded | Existe; mesma regra do faturamento atual |
-| Agendada, realizada, no-show, contrato (por turno) | meeting_slot_attendees + meeting_slots (R1), BU pelo closer | Confiável (desde setembro, 1 linha sem autor) |
-| Reagendamento | attendee_movement_logs (same_day_reschedule 2.058, no_show_reschedule 192) e is_reschedule | Existe. Troca de closer (453) não conta |
-| Rankings | booked_by (agendou), closer do slot (vendeu), moved_by (reagendou) | Existe |
-
-Produtos (decididos), vendas até hoje: A001 2.143 (+ "-#B" 16, "Oportunidade" 3), A002 51, A003 372, A004 204 (+ "Incorporador Start" 1), A005 1.070, A006 1.268, A007 14, A008 69, A009 1.603 (+ "Renovação Parceiro" 13), R001 46, R003 nenhuma, R005 6, R009 14. R013 fica fora. O cadastro de produtos não tem A005, A006 nem os R00x: a tela usa lista própria de códigos.
-
-## 4. Consórcio
-
-| Métrica | Fonte e data do filtro | Situação |
-|---|---|---|
-| Total vendido em cartas | consortium_cards.valor_credito por data_contratacao, sem canceladas/revertidas | Existe. data_contratacao é só data: turno vem de consorcio_proposals.aceite_at |
-| Clientes que compraram carta | distintos por CPF/CNPJ em consortium_cards | Existe |
-| Encaminhamentos Pós-Venda → Consórcio | deal_activities tipo encaminhamento_bu (bu = consorcio), com user_id = GR e negócio de destino | Existe desde 09/11/2026: 114 encaminhamentos, 89 clientes |
-| Vendido por esse caminho | propostas aceitas no negócio de destino | Existe: hoje 16 aceitas, R$ 15,53 mi. |
-| Adimplentes x inadimplentes | parcelas do cliente vencidas e não pagas (mesma regra da fila de cobrança) | Existe, mas é foto de hoje, não histórico. Para "como estava no mês X" seria preciso foto diária nova |
-| Operacional por turno | mesma agenda R1 do Incorporador, closers da BU Consórcio; venda = proposta aceita | Existe |
-| Quem mais agendou: SDR x Pós-Venda | booked_by; negócio com data_source = pos_venda_encaminhamento ou atividade de encaminhamento → mostra o GR | Existe |
-
-## 5. Pós-Venda
-
-| Métrica | Fonte | Situação |
-|---|---|---|
-| Vendas Incorporador x Novos licenciados | vendas A00x/R00x (hubla_transactions) x entradas (deal_activities pos_venda_entrada, crm_cliente_timeline entrada_venda/nova_compra) | Existe. Quem já tinha card só ganha "nova compra" e não volta à etapa: comparativo em 3 colunas (entrou, já era cliente, não entrou). Há 13 falhas de entrada registradas |
-| Saldo da fila | crm_deals na etapa Novos licenciados, idade por stage_moved_at | Existe: hoje 7 na etapa, o mais antigo desde 19/11. Backlog (1.169) fica separado |
-| SLA 120h | início: entrada na etapa; fim: primeira nota de contato ou primeira reunião agendada | Calculável sem dado novo (decisão 8: venda quinta 15h vence quinta seguinte 15h) |
-| Operacional por turno | pos_venda_reunioes (agendada 155, realizada 372, no-show 58, cancelada 67) | Existe |
-| Reagendamento | atividade pos_venda_reuniao_reagendada (40) | Existe |
-| Viabilidade concluída e encaminhamento a Crédito | mudança para a etapa Viabilidade Concluída; encaminhamento_bu (bu = credito) | Existe, mas só 2 encaminhamentos a Crédito registrados |
-
-## 6. Crédito Imobiliário
-
-| Métrica | Fonte | Situação |
-|---|---|---|
-| Clientes que entraram na pipeline | harvey_credito_os.criado_em_harvey (decisão 9) | Existe |
-| Crédito solicitado + OSs | harvey_credito_os.valor_solicitado, status, responsável; filtro por criado_em_harvey | Existe (1.319 OS) |
-| Operacional | agenda da BU Crédito | Quase sem dado: 3 reuniões desde setembro |
-| OS por prioridade com SLA 72h | status atual + evento "Status alterado para: …" (harvey_credito_eventos.ocorrido_em) | Parcial, ver abaixo |
-
-Correspondência dos três status:
-- Ajuste necessário nos documentos = revisao_solicitada: 44 OS, 25 com hora de entrada.
-- Em análise pela MCF = em_analise: 168 OS, só 7 com evento de mudança; 157 sem.
-- Enviado ao banco para análise = docs_aprovados: 107 OS, 101 com hora de entrada.
-
-Quando não há evento, a entrada seria estimada pelo evento "Enviado para análise" do cliente ou por atualizado_em_harvey, marcada na tela como "estimada". Definitivo só com a data vinda do HARVEY (decisão 10).
-
-## 7. Definições hoje
-
-- Agenda (Incorporador, Consórcio, Crédito): no-show = participante com status no_show; reagendamento = registro same_day_reschedule ou no_show_reschedule em attendee_movement_logs.
-- Pós-Venda: no-show = pos_venda_reunioes.status no_show; reagendamento = atividade pos_venda_reuniao_reagendada.
-
-## 8. Desempenho
-
-Uma leitura agregada nova por BU (início, fim, turno, pessoa) e uma de detalhe paginada (50 linhas) por card; nada calculado no navegador. O resumo horário atual segue servindo só a aba Resumo. Se alguma leitura nova passar de ~2 s em período anual, gravar resumo diário por rotina.
-
-## 9. Etapas de implementação
-
-Restrições: migrations só aditivas; ceo_painel e suas rotinas sem alteração; nada em webhooks ou funções de integração, Jornada pública, consulta por CPF ou distribuição automática; testes só com ROLLBACK; sem publicar.
-
-1. Validar por consulta os pontos parciais (entrada em status de OS, regra de adimplência).
-2. Mover a tela atual, sem mudar conteúdo, para a aba Resumo dentro de /ceo.
-3. Migration aditiva com as leituras por BU, só admin, e a foto diária de adimplência.
-4. Abas por BU com filtros e turnos; depois drill down por pessoa e registro.
-5. SLAs do Pós-Venda e das OS, com selos de vencimento.
-6. Trocar a seção 5 do Resumo pelos cards que levam às abas.
-7. Testes das regras (turno, SLA, reembolso) e conferência das abas contra o Resumo e a Visão Diária.
-
-## 10. Decisões registradas (Thobson, 08/12/2026)
-
-1. Evoluir o Painel do CEO existente (/ceo): Opção 1 confirmada, aba "Resumo" com a tela atual intacta e abas por BU ao lado. Thobson vai condensar depois as informações do Resumo.
-2. Turnos: Manhã 06–11:59, Tarde 12–17:59, Noite 18–23:59, Madrugada 00–05:59 (America/Sao_Paulo).
-3. Leads: só entradas novas; recompra e replicados contados à parte no drill down.
-4. Reembolso abatido pela data da venda original.
-5. Produtos: A001 (+ variações), A002, A003, A004 (+ "A004 Incorporador Start"), A005, A006, A007, A008, A009 (+ variação), R001, R003, R005 (recorrência do A003), R009. R013 não entra.
-6. Adimplência: situação atual + foto diária a partir da implementação.
-7. Pós-Venda → Crédito: contar toda Viabilidade Concluída; à parte, quantas usaram o botão Encaminhar.
-8. SLA 120h: opção B (horas úteis seg–sex desde a entrada na etapa); amarelo com 24h restantes, vermelho vencido.
-9. Entrada em Crédito = OS aberta no HARVEY (criado_em_harvey).
-10. SLA 72h das OS: hora estimada, marcada "estimada", quando faltar evento; pedido da data de entrada por status fica para outra etapa, no projeto HARVEY.
-11. Acesso só admin, checado no banco.
+Quando uma OS nova chega do HARVEY com o mesmo CPF (11 dígitos) de uma revisita aberta e data de criação posterior ao envio, a revisita passa a "Nova OS aberta", guarda o nº e o valor da OS e registra a interação automática. Se o cliente não tiver CPF, o vínculo é manual no detalhe. OSs que já existem hoje não são vinculadas retroativamente.
 
 ## Detalhes técnicos
 
-- BU da reunião: closers.bu via meeting_slots.closer_id; SDR conforme sdr_squad_history na data.
-- RPCs: SECURITY INVOKER em public com núcleo em esquema privado, REVOKE de PUBLIC/anon, checagem has_role admin.
-- Não verificado: comparativo venda a venda Incorporador x Novos licenciados; tempo das leituras novas em período anual.
+Tabelas novas (migração só aditiva; nenhuma tabela ou função existente alterada):
+
+- `credito_revisita_equipe`: usuário, papel (closer/analista), nomes no HARVEY, ativo.
+- `credito_revisita_duplas`: closer, analista, ordem, ativa.
+- `credito_revisita_parceiros`: nome, contato, usuário opcional.
+- `credito_revisita_os_complemento`: uma linha por OS, com banco, parceiro, closer e analista originais e data de assinatura corrigida (opcional).
+- `credito_revisitas`: OS de origem, CPF, cliente, status, tipo de oportunidade, closer/analista/dupla responsáveis, par original, motivo da atribuição, próximo contato, nova OS, valor gerado, quem enviou e quando, encerramento. Índice único parcial por OS enquanto aberta.
+- `credito_revisita_interacoes`: histórico imutável (texto, mudança de status, autor, data).
+
+Funções em schema privado novo (`cr_private`) com wrappers públicos, no padrão das sprints de crédito: listar elegíveis, prévia do envio, enviar em lote (transação com trava, para o rodízio não duplicar), listar revisitas, detalhe, mudar status, registrar interação, agendar contato, vincular OS, indicadores e cadastro da equipe.
+
+Data de assinatura: primeiro evento "Contrato assinado" da OS; se a OS estiver como contrato assinado sem evento, usa a última atualização do HARVEY; a data corrigida do complemento prevalece.
+
+Selo: leitura do retrato diário `credito_selo_snapshot` (o cálculo ao vivo leva cerca de 40 s).
+
+Vínculo automático: gatilho só de inserção em `harvey_credito_os`, que engole qualquer erro, para a ingestão do HARVEY nunca falhar por causa da revisita.
+
+Acesso (RLS ligado em todas; escrita só pelas funções):
+
+- Gestão (admin, manager, coordenador): lê tudo, envia, repassa e edita equipe, duplas e complemento.
+- Closer/analista: lê e atualiza só as revisitas em que é closer ou analista; não envia nem redistribui.
+- Demais usuários: nada.
+
+Front: `src/pages/credito/RevisitaClientes.tsx`, componentes em `src/components/credito-revisita/`, hooks `useCreditoRevisita.ts`, regras puras em `src/lib/creditoRevisita.ts` (janela, distribuição, rótulos), rota em `App.tsx` e item em `AppSidebar.tsx`.
+
+Testes: banco em PGlite (janela de 6–12 meses na virada de ano, trava de envio duplicado, herança/herança parcial/redistribuição equilibrada em lote, vínculo por CPF, acesso por papel) e funções puras; typecheck e build. Sem publicar.
+
+Sem mensagens a cliente, webhooks ou envio ao HARVEY.
+
+## Perguntas em aberto (com o que farei se não houver resposta)
+
+1. **Contratos anteriores ao HARVEY**: importar uma planilha histórica de contratos assinados para a lista não começar com 3 OSs? Padrão: não importar; só OSs do HARVEY.
+2. **Banco, parceiro e analista**: preencher manualmente na tela ou importar a planilha mensal? Padrão: preenchimento manual, com importação de planilha como etapa seguinte.
+3. **Nathaly** não tem usuário no MCF Gestão. Padrão: fica na dupla só pelo nome; a Thayná enxerga e opera as revisitas da dupla até a Nathaly ter acesso.
+4. **Thayná** tem perfil só de leitura e **Marceline** é manager (vê todas). Padrão: mantenho os perfis como estão; o acesso às próprias revisitas vem do cadastro da equipe, e Marceline vê todas.
+5. **"Mais de 12 meses"**: só consulta ou também pode ser enviado? Padrão: pode ser enviado.
+6. **Um cliente com mais de uma OS assinada** (já existe um caso com 3): uma revisita por OS ou uma por cliente? Padrão: uma por cliente, listando todas as OSs dele.
+7. **Reenvio**: depois de "Sem interesse" ou "Sem retorno", a OS volta para a lista de elegíveis? Padrão: volta, com o selo "já revisitada em dd/mm".
