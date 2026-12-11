@@ -11749,6 +11749,295 @@ export type Database = {
         }
         Relationships: []
       }
+      credito_revisita_duplas: {
+        Row: {
+          analista_id: string
+          ativa: boolean
+          closer_id: string
+          created_at: string
+          id: string
+          ordem: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          analista_id: string
+          ativa?: boolean
+          closer_id: string
+          created_at?: string
+          id?: string
+          ordem?: number
+          updated_at?: string
+        }
+        Update: {
+          analista_id?: string
+          ativa?: boolean
+          closer_id?: string
+          created_at?: string
+          id?: string
+          ordem?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credito_revisita_duplas_analista_id_fkey"
+            columns: ["analista_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisita_equipe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_revisita_duplas_closer_id_fkey"
+            columns: ["closer_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisita_equipe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credito_revisita_equipe: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          id: string
+          nome: string
+          nomes_harvey: string[]
+          papel: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          nome: string
+          nomes_harvey?: string[]
+          papel: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          nome?: string
+          nomes_harvey?: string[]
+          papel?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      credito_revisita_interacoes: {
+        Row: {
+          autor_id: string | null
+          created_at: string
+          id: string
+          revisita_id: string
+          texto: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          created_at?: string
+          id?: string
+          revisita_id: string
+          texto: string
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string | null
+          created_at?: string
+          id?: string
+          revisita_id?: string
+          texto?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credito_revisita_interacoes_revisita_id_fkey"
+            columns: ["revisita_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisitas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credito_revisita_os_complemento: {
+        Row: {
+          analista_original_id: string | null
+          assinatura_corrigida: string | null
+          banco: string | null
+          closer_original_id: string | null
+          created_at: string
+          id: string
+          parceiro_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          analista_original_id?: string | null
+          assinatura_corrigida?: string | null
+          banco?: string | null
+          closer_original_id?: string | null
+          created_at?: string
+          id: string
+          parceiro_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          analista_original_id?: string | null
+          assinatura_corrigida?: string | null
+          banco?: string | null
+          closer_original_id?: string | null
+          created_at?: string
+          id?: string
+          parceiro_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credito_revisita_os_complemento_analista_original_id_fkey"
+            columns: ["analista_original_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisita_equipe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_revisita_os_complemento_closer_original_id_fkey"
+            columns: ["closer_original_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisita_equipe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_revisita_os_complemento_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "harvey_credito_os"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_revisita_os_complemento_parceiro_id_fkey"
+            columns: ["parceiro_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisita_parceiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credito_revisita_parceiros: {
+        Row: {
+          contato: string | null
+          created_at: string
+          id: string
+          nome: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contato?: string | null
+          created_at?: string
+          id?: string
+          nome: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          contato?: string | null
+          created_at?: string
+          id?: string
+          nome?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      credito_revisitas: {
+        Row: {
+          cliente_chave: string
+          cpf: string | null
+          created_at: string
+          dupla_id: string
+          encerrado_em: string | null
+          enviado_por: string
+          id: string
+          motivo: string
+          nome: string
+          nova_os_id: string | null
+          oportunidade: string
+          os_ids: string[]
+          os_original: NonNullable<Json>
+          par_original: NonNullable<Json>
+          proximo_contato: string | null
+          status: string
+          updated_at: string
+          valor_gerado: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_chave: string
+          cpf?: string | null
+          created_at?: string
+          dupla_id: string
+          encerrado_em?: string | null
+          enviado_por: string
+          id?: string
+          motivo: string
+          nome: string
+          nova_os_id?: string | null
+          oportunidade?: string
+          os_ids: string[]
+          os_original: NonNullable<Json>
+          par_original: NonNullable<Json>
+          proximo_contato?: string | null
+          status?: string
+          updated_at?: string
+          valor_gerado?: number | null
+        }
+        Update: {
+          cliente_chave?: string
+          cpf?: string | null
+          created_at?: string
+          dupla_id?: string
+          encerrado_em?: string | null
+          enviado_por?: string
+          id?: string
+          motivo?: string
+          nome?: string
+          nova_os_id?: string | null
+          oportunidade?: string
+          os_ids?: string[]
+          os_original?: NonNullable<Json>
+          par_original?: NonNullable<Json>
+          proximo_contato?: string | null
+          status?: string
+          updated_at?: string
+          valor_gerado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credito_revisitas_dupla_id_fkey"
+            columns: ["dupla_id"]
+            isOneToOne: false
+            referencedRelation: "credito_revisita_duplas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credito_revisitas_nova_os_id_fkey"
+            columns: ["nova_os_id"]
+            isOneToOne: false
+            referencedRelation: "harvey_credito_os"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credito_selo_snapshot: {
         Row: {
           calculado_em: string
@@ -30560,6 +30849,7 @@ export type Database = {
       }
       credito_painel_selo: { Args: Record<PropertyKey, never>; Returns: Json }
       credito_renda_total: { Args: { p_answers: Json }; Returns: number }
+      credito_revisita: { Args: { _acao: string; _p?: Json }; Returns: Json }
       crm_bus_da_origem: { Args: { _origin_id: string }; Returns: string[] }
       crm_deal_merge_custom_fields: {
         Args: { _deal_id: string; _patch: Json }
