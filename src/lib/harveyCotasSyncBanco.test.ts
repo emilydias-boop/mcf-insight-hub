@@ -41,6 +41,7 @@ INSERT INTO consortium_installments(card_id,numero_parcela,tipo,valor_parcela,da
  ('${id(5)}',1,'cliente',900,current_date-10,current_date-10,'pago');`);
 await db.exec(readFileSync(MIGRACAO, 'utf8'));
 await db.exec(readFileSync(new URL('../../supabase/migrations/20261214182832_4804ad6e-3a5b-41cf-8ef3-fec6d784f9ff.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261214190322_8a0b433b-f8f2-48c3-bf9e-b8866b034e3a.sql', import.meta.url), 'utf8'));
 const q = async <T = any>(sql: string, p: unknown[] = []) => (await db.query<{ r: T }>(sql, p)).rows[0]?.r;
 const rejeita = async (f: () => Promise<unknown>, re?: RegExp) => { await db.exec('SAVEPOINT s'); let e: any = null; try { await f(); } catch (x) { e = x; } await db.exec('ROLLBACK TO SAVEPOINT s'); a.ok(e, 'deveria falhar'); if (re) a.match(String(e.message), re); };
 await db.exec('BEGIN');
@@ -99,6 +100,11 @@ a.deepEqual((await varrer(ex2)).map((x) => x.card_id), [id(2)]);
 const ex3 = await q<string>(`select harvey_private.iniciar('automatico',null,null) r`);
 a.equal((await varrer(ex3)).length, 0);
 console.log('OK erro é tentado de novo; sem mudança nada é reenviado');
+const igual = await q(`select harvey_private.item('${id(2)}') r`);
+await db.query(`select harvey_private.registrar(null,$1,$2::jsonb,$3,false,500,'falhou',null,'manual')`, [id(2), JSON.stringify(igual.payload), igual.hash]);
+a.deepEqual((await varrer(await q<string>(`select harvey_private.iniciar('automatico',null,null) r`))).map((x) => x.card_id), [id(2)]);
+console.log('OK erro posterior com conteúdo idêntico ao último aceito é tentado de novo');
+
 
 // 5) Mudança de conteúdo, cancelamento (uma única vez), exclusão e reativação
 await db.exec(`UPDATE consortium_installments SET data_pagamento=current_date, status='pago' WHERE card_id='${id(1)}' AND numero_parcela=2;

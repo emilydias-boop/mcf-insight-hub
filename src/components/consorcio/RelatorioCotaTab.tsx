@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -8,10 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { CalendarDays, Ticket, Gavel, Send } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { mesAtualSP, mesesHistoricos, mesSemRegistro, rotuloMes, rotuloTipoLance, } from '@/lib/relatorioCota';
+import { mesAtualSP, mesesHistoricos, mesSemRegistro, rotuloMes, rotuloTipoLance } from '@/lib/relatorioCota';
 import { HarveySyncPainel } from './HarveySyncPainel';
 import { SITUACAO_HARVEY, STATUS_COTA_HARVEY, type RelatorioCotaV2 } from '@/lib/harveyCotasSync';
-import { useQueryClient } from '@tanstack/react-query';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBR = (d?: string | null) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '—');
@@ -38,7 +37,7 @@ export function RelatorioCotaTab() {
     },
   });
 
-  const { data: rel, isLoading } = useQuery({
+  const { data: rel, isLoading, error: erroRelatorio } = useQuery({
     queryKey: ['relatorio-cota', cardId],
     enabled: !!cardId,
     queryFn: async () => {
@@ -91,6 +90,7 @@ export function RelatorioCotaTab() {
       <div className="space-y-4">
         {!cardId && <p className="text-sm text-muted-foreground">Escolha uma cota para ver a prévia do que o cliente vai receber no HARVEY.</p>}
         {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
+        {erroRelatorio && <p role="alert" className="text-sm text-destructive">Não foi possível carregar a cota. {erroRelatorio.message}</p>}
         {rel && (
           <>
             <Card>

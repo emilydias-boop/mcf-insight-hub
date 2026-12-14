@@ -101,6 +101,6 @@
 
 # HARVEY — cartas de Consórcio automáticas
 - [x] Conferir Noruylk, carteira e envio atual; ensaiar e aplicar controle aditivo/permissões.
-- [ ] Conteúdo v2, rotina em blocos, botão/painel admin e testes.
-- [ ] Enviar as três cotas do Noruylk e conferir a aceitação no HARVEY.
+- [x] Conteúdo v2, rotina em blocos, botão/painel admin; testes PGlite/helper/totais/legado e compilação passaram. Painel conferido no navegador com dados simulados; sessão real indisponível.
+- [x] Piloto real do Noruylk: 3 enviadas, HTTP 200, 0 erros, 0 sem documento. Aguarda confirmação da exibição no HARVEY.
 - [ ] Carga completa e habilitação diária: aguardam confirmação do v2 no HARVEY após piloto, conforme o plano aprovado.
