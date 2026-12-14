@@ -14628,6 +14628,7 @@ export type Database = {
           tipo: string | null
           titulo: string | null
           updated_at: string | null
+          visivel_colaborador: boolean
         }
         ComputedFields: never
         Insert: {
@@ -14640,6 +14641,7 @@ export type Database = {
           tipo?: string | null
           titulo?: string | null
           updated_at?: string | null
+          visivel_colaborador?: boolean
         }
         Update: {
           conteudo?: string
@@ -14651,12 +14653,46 @@ export type Database = {
           tipo?: string | null
           titulo?: string | null
           updated_at?: string | null
+          visivel_colaborador?: boolean
         }
         Relationships: [
           {
             foreignKeyName: "employee_notes_employee_id_fkey"
             columns: ["employee_id"]
             isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_observacoes_rh: {
+        Row: {
+          created_at: string
+          employee_id: string
+          observacao: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          employee_id: string
+          observacao?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          observacao?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_observacoes_rh_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
             referencedRelation: "employees"
             referencedColumns: ["id"]
           },

@@ -97,6 +97,8 @@ export interface EmployeeNote {
   conteudo: string;
   tipo: 'geral' | 'feedback' | 'advertencia' | 'elogio' | 'meta';
   privada: boolean;
+  /** Só notas marcadas pelo RH ficam legíveis para o colaborador. */
+  visivel_colaborador: boolean;
   created_at: string;
   updated_at: string;
   created_by: string | null;

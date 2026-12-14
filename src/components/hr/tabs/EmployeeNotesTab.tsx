@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { StickyNote, Plus, Lock, X, Pencil, Trash2, Check } from 'lucide-react';
+import { StickyNote, Plus, Lock, Eye, X, Pencil, Trash2, Check } from 'lucide-react';
 
 interface EmployeeNotesTabProps {
   employee: Employee;
@@ -30,14 +30,14 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
     titulo: '',
     conteudo: '',
     tipo: 'geral' as EmployeeNote['tipo'],
-    privada: false,
+    visivel_colaborador: false,
   });
 
   const [editData, setEditData] = useState({
     titulo: '',
     conteudo: '',
     tipo: 'geral' as EmployeeNote['tipo'],
-    privada: false,
+    visivel_colaborador: false,
   });
 
   const handleSubmit = () => {
@@ -47,10 +47,11 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
       {
         employee_id: employee.id,
         ...newNote,
+        privada: !newNote.visivel_colaborador,
       },
       {
         onSuccess: () => {
-          setNewNote({ titulo: '', conteudo: '', tipo: 'geral', privada: false });
+          setNewNote({ titulo: '', conteudo: '', tipo: 'geral', visivel_colaborador: false });
           setShowForm(false);
           refetch();
         },
@@ -64,7 +65,7 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
       titulo: note.titulo || '',
       conteudo: note.conteudo,
       tipo: note.tipo,
-      privada: note.privada,
+      visivel_colaborador: note.visivel_colaborador === true,
     });
   };
 
@@ -72,7 +73,7 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
     if (!editData.conteudo.trim()) return;
 
     updateNote.mutate(
-      { id: noteId, data: editData },
+      { id: noteId, data: { ...editData, privada: !editData.visivel_colaborador } },
       {
         onSuccess: () => {
           setEditingId(null);
@@ -149,12 +150,12 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  checked={newNote.privada}
-                  onChange={(e) => setNewNote({ ...newNote, privada: e.target.checked })}
+                  checked={newNote.visivel_colaborador}
+                  onChange={(e) => setNewNote({ ...newNote, visivel_colaborador: e.target.checked })}
                   className="rounded"
                 />
-                <Lock className="h-3 w-3" />
-                Nota privada
+                <Eye className="h-3 w-3" />
+                Visível ao colaborador
               </label>
               <div className="flex-1" />
               <Button onClick={handleSubmit} disabled={!newNote.conteudo.trim() || createNote.isPending}>
@@ -199,12 +200,12 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
                       <label className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
-                          checked={editData.privada}
-                          onChange={(e) => setEditData({ ...editData, privada: e.target.checked })}
+                          checked={editData.visivel_colaborador}
+                          onChange={(e) => setEditData({ ...editData, visivel_colaborador: e.target.checked })}
                           className="rounded"
                         />
-                        <Lock className="h-3 w-3" />
-                        Privada
+                        <Eye className="h-3 w-3" />
+                        Visível ao colaborador
                       </label>
                       <div className="flex-1" />
                       <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
@@ -224,8 +225,15 @@ export default function EmployeeNotesTab({ employee }: EmployeeNotesTabProps) {
                         <Badge className={NOTE_TYPE_LABELS[note.tipo].color}>
                           {NOTE_TYPE_LABELS[note.tipo].label}
                         </Badge>
-                        {note.privada && (
-                          <Lock className="h-3 w-3 text-muted-foreground" />
+                        {note.visivel_colaborador ? (
+                          <Badge variant="outline" className="gap-1">
+                            <Eye className="h-3 w-3" />
+                            Visível ao colaborador
+                          </Badge>
+                        ) : (
+                          <span title="Só RH e Admin veem esta nota">
+                            <Lock className="h-3 w-3 text-muted-foreground" />
+                          </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2">

@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Employee, EMPLOYEE_STATUS_LABELS, SQUAD_OPTIONS, TIPO_VINCULO_OPTIONS, DEPARTAMENTO_OPTIONS } from '@/types/hr';
 import { useEmployeeMutations, useEmployees } from '@/hooks/useEmployees';
 import { useDepartamentos, useSquads } from '@/hooks/useHRConfig';
@@ -44,15 +45,33 @@ export default function EmployeeGeneralTab({ employee }: EmployeeGeneralTabProps
   // Lista de possíveis gestores (excluindo o próprio colaborador)
   const gestorOptions = employees?.filter(e => e.id !== employee.id) || [];
 
-  const handleSave = () => {
+  // A observação do RH fica em tabela própria (só Admin/RH), fora do cadastro que o colaborador lê.
+  const queryClient = useQueryClient();
+  const observacaoRh = useQuery({ queryKey: ['employee-observacao-rh', employee.id], queryFn: async () => {
+    const { data, error } = await supabase.from('employee_observacoes_rh').select('observacao').eq('employee_id', employee.id).maybeSingle();
+    if (error) throw error;
+    return data?.observacao ?? '';
+  } });
+  const [observacao, setObservacao] = useState('');
+  useEffect(() => { setObservacao(observacaoRh.data ?? ''); }, [observacaoRh.data, employee.id]);
+
+  const handleSave = async () => {
+    const { observacao_geral: _legado, ...dados } = formData;
+    const texto = observacao.trim();
+    if (observacaoRh.isSuccess && texto !== (observacaoRh.data ?? '').trim()) {
+      const { error } = await supabase.from('employee_observacoes_rh').upsert({ employee_id: employee.id, observacao: texto || null }, { onConflict: 'employee_id' });
+      if (error) { toast.error('Erro ao salvar a observação: ' + error.message); return; }
+      queryClient.invalidateQueries({ queryKey: ['employee-observacao-rh', employee.id] });
+    }
     updateEmployee.mutate(
-      { id: employee.id, data: formData },
+      { id: employee.id, data: dados },
       { onSuccess: () => setEditing(false) }
     );
   };
 
   const handleCancel = () => {
     setFormData(employee);
+    setObservacao(observacaoRh.data ?? '');
     setEditing(false);
   };
 
@@ -198,11 +217,12 @@ export default function EmployeeGeneralTab({ employee }: EmployeeGeneralTabProps
             <div className="col-span-2 space-y-2">
               <Label>Observação Geral</Label>
               <Textarea
-                value={formData.observacao_geral || ''}
-                onChange={(e) => setFormData({ ...formData, observacao_geral: e.target.value })}
+                value={observacao}
+                onChange={(e) => setObservacao(e.target.value)}
                 rows={2}
                 placeholder="Observações sobre o colaborador..."
               />
+              <p className="text-xs text-muted-foreground">Visível só para Admin e RH. O colaborador não lê este campo.</p>
             </div>
           </CardContent>
         </Card>
@@ -353,10 +373,10 @@ export default function EmployeeGeneralTab({ employee }: EmployeeGeneralTabProps
             value={employee.data_demissao ? format(new Date(employee.data_demissao), 'dd/MM/yyyy', { locale: ptBR }) : null}
           />
           <InfoRow label="Status RH" value={EMPLOYEE_STATUS_LABELS[employee.status].label} />
-          {employee.observacao_geral && (
+          {observacaoRh.data && (
             <div className="py-2">
-              <span className="text-muted-foreground text-sm block mb-1">Observação</span>
-              <p className="text-sm">{employee.observacao_geral}</p>
+              <span className="text-muted-foreground text-sm block mb-1">Observação (só Admin e RH)</span>
+              <p className="text-sm whitespace-pre-wrap">{observacaoRh.data}</p>
             </div>
           )}
         </CardContent>
