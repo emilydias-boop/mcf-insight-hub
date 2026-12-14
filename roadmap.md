@@ -103,4 +103,4 @@
 - [x] Conferir Noruylk, carteira e envio atual; ensaiar e aplicar controle aditivo/permissões.
 - [x] Conteúdo v2, rotina em blocos, botão/painel admin; testes PGlite/helper/totais/legado e compilação passaram. Painel conferido no navegador com dados simulados; sessão real indisponível.
 - [x] Piloto real do Noruylk: 3 enviadas, HTTP 200, 0 erros, 0 sem documento. Thobson confirmou a exibição no HARVEY e autorizou a carteira completa.
-- [ ] Carga completa autorizada por Thobson após conferir o piloto; execução 5f4c5737-7baf-4436-9945-12a8e2b83fcf iniciada; rotina diária 06:11 Brasília ativada. Aguardar término e conferir resumo.
+- [x] Carga completa 5f4c5737 concluída: 1.581 envios HTTP 200, 0 erros, 46 sem documento, 3 canceladas; 3 sem mudança. Cota criada durante a carga enviada no complemento b91da758: 1/HTTP 200. Consulta final: carteira 1.581, 0 nunca enviadas, 0 erros, 45 ativas sem documento. Rotina diária 06:11 Brasília ativa; sem publicar o site.
