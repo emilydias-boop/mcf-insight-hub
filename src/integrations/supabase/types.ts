@@ -7861,12 +7861,16 @@ export type Database = {
           created_at: string
           enviado_por: string | null
           erro: string | null
+          execucao_id: string | null
           http_status: number | null
           id: string
           mes_referencia: string
+          origem: string | null
           payload: Json | null
+          payload_hash: string | null
           status: string
           updated_at: string
+          versao: string | null
         }
         ComputedFields: never
         Insert: {
@@ -7874,24 +7878,32 @@ export type Database = {
           created_at?: string
           enviado_por?: string | null
           erro?: string | null
+          execucao_id?: string | null
           http_status?: number | null
           id?: string
           mes_referencia: string
+          origem?: string | null
           payload?: Json | null
+          payload_hash?: string | null
           status?: string
           updated_at?: string
+          versao?: string | null
         }
         Update: {
           card_id?: string
           created_at?: string
           enviado_por?: string | null
           erro?: string | null
+          execucao_id?: string | null
           http_status?: number | null
           id?: string
           mes_referencia?: string
+          origem?: string | null
           payload?: Json | null
+          payload_hash?: string | null
           status?: string
           updated_at?: string
+          versao?: string | null
         }
         Relationships: [
           {
@@ -7906,6 +7918,140 @@ export type Database = {
             columns: ["card_id"]
             isOneToOne: false
             referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consorcio_harvey_sync_estado: {
+        Row: {
+          card_id: string
+          encerrado_em: string | null
+          payload: Json | null
+          payload_hash: string | null
+          sem_documento: boolean
+          status_enviado: string | null
+          tentativas: number
+          ultimo_envio_em: string | null
+          ultimo_erro: string | null
+          ultimo_erro_em: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          encerrado_em?: string | null
+          payload?: Json | null
+          payload_hash?: string | null
+          sem_documento?: boolean
+          status_enviado?: string | null
+          tentativas?: number
+          ultimo_envio_em?: string | null
+          ultimo_erro?: string | null
+          ultimo_erro_em?: string | null
+          updated_at?: string
+        }
+        Update: {
+          card_id?: string
+          encerrado_em?: string | null
+          payload?: Json | null
+          payload_hash?: string | null
+          sem_documento?: boolean
+          status_enviado?: string | null
+          tentativas?: number
+          ultimo_envio_em?: string | null
+          ultimo_erro?: string | null
+          ultimo_erro_em?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      consorcio_harvey_sync_execucoes: {
+        Row: {
+          canceladas: number
+          disparado_por: string | null
+          enviadas: number
+          erros: number
+          examinadas: number
+          filtro_card_ids: string[] | null
+          finalizado_em: string | null
+          id: string
+          iniciado_em: string
+          mensagem: string | null
+          origem: string
+          sem_documento: number
+          status: string
+          ultimo_passo_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          canceladas?: number
+          disparado_por?: string | null
+          enviadas?: number
+          erros?: number
+          examinadas?: number
+          filtro_card_ids?: string[] | null
+          finalizado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          mensagem?: string | null
+          origem: string
+          sem_documento?: number
+          status?: string
+          ultimo_passo_em?: string
+        }
+        Update: {
+          canceladas?: number
+          disparado_por?: string | null
+          enviadas?: number
+          erros?: number
+          examinadas?: number
+          filtro_card_ids?: string[] | null
+          finalizado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          mensagem?: string | null
+          origem?: string
+          sem_documento?: number
+          status?: string
+          ultimo_passo_em?: string
+        }
+        Relationships: []
+      }
+      consorcio_harvey_sync_tickets: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          cursor_id: string | null
+          execucao_id: string
+          expires_at: string
+          id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          cursor_id?: string | null
+          execucao_id: string
+          expires_at: string
+          id?: string
+          token_hash: string
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          cursor_id?: string | null
+          execucao_id?: string
+          expires_at?: string
+          id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_harvey_sync_tickets_execucao_id_fkey"
+            columns: ["execucao_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_harvey_sync_execucoes"
             referencedColumns: ["id"]
           },
         ]
@@ -30721,6 +30867,44 @@ export type Database = {
         Args: { p_card_id: string; p_parcelas: Json }
         Returns: number
       }
+      consorcio_harvey_sync_continuar: {
+        Args: { p_cursor: string; p_execucao: string }
+        Returns: undefined
+      }
+      consorcio_harvey_sync_encerrar: {
+        Args: { p_execucao: string; p_mensagem?: string; p_status: string }
+        Returns: undefined
+      }
+      consorcio_harvey_sync_iniciar: {
+        Args: { p_card_ids?: string[] }
+        Returns: string
+      }
+      consorcio_harvey_sync_item: {
+        Args: { p_card_id: string; p_mes?: string }
+        Returns: Json
+      }
+      consorcio_harvey_sync_lote: {
+        Args: { p_cursor: string; p_execucao: string; p_tamanho?: number }
+        Returns: Json
+      }
+      consorcio_harvey_sync_painel: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      consorcio_harvey_sync_registrar: {
+        Args: {
+          p_card_id: string
+          p_erro: string
+          p_execucao: string
+          p_hash: string
+          p_http: number
+          p_ok: boolean
+          p_origem: string
+          p_payload: Json
+          p_user: string
+        }
+        Returns: undefined
+      }
       consorcio_name_key: { Args: { p_name: string }; Returns: string }
       consorcio_parcelas_cota: {
         Args: { p_ate?: number; p_card_id: string; p_de?: number }
@@ -30761,6 +30945,10 @@ export type Database = {
         Returns: Json
       }
       consorcio_relatorio_cota: { Args: { p_card_id: string }; Returns: Json }
+      consorcio_relatorio_cota_v2: {
+        Args: { p_card_id: string }
+        Returns: Json
+      }
       consorcio_resumo_cotas: {
         Args: {
           p_busca?: string
