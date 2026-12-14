@@ -8,7 +8,10 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { CalendarDays, Ticket, Gavel, Send } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { mesAtualSP, mesesHistoricos, mesSemRegistro, rotuloMes, rotuloTipoLance, type RelatorioCota } from '@/lib/relatorioCota';
+import { mesAtualSP, mesesHistoricos, mesSemRegistro, rotuloMes, rotuloTipoLance, } from '@/lib/relatorioCota';
+import { HarveySyncPainel } from './HarveySyncPainel';
+import { SITUACAO_HARVEY, STATUS_COTA_HARVEY, type RelatorioCotaV2 } from '@/lib/harveyCotasSync';
+import { useQueryClient } from '@tanstack/react-query';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dataBR = (d?: string | null) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '—');
@@ -18,6 +21,7 @@ export function RelatorioCotaTab() {
   const [cardId, setCardId] = useState<string | null>(null);
   const { hasRole } = useAuth();
   const isAdmin = hasRole('admin');
+  const qc = useQueryClient();
   const mesAtual = mesAtualSP();
 
   const { data: cotas = [] } = useQuery({
@@ -38,9 +42,9 @@ export function RelatorioCotaTab() {
     queryKey: ['relatorio-cota', cardId],
     enabled: !!cardId,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('consorcio_relatorio_cota' as any, { p_card_id: cardId });
+      const { data, error } = await supabase.rpc('consorcio_relatorio_cota_v2', { p_card_id: cardId });
       if (error) throw error;
-      return data as unknown as RelatorioCota;
+      return data as unknown as RelatorioCotaV2;
     },
   });
 
@@ -58,12 +62,15 @@ export function RelatorioCotaTab() {
     onSuccess: (d: any) => {
       const ok = d.resultados.filter((r: any) => r.status === 'enviado').length;
       toast.success(`${ok} de ${d.resultados.length} cota(s) enviada(s) ao HARVEY`);
+      qc.invalidateQueries({ queryKey: ['harvey-cotas-painel'] });
     },
     onError: (e: any) => toast.error(e.message),
   });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+    <div className="space-y-4">
+      {isAdmin && <HarveySyncPainel onSelecionarCota={setCardId} />}
+      <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
       <Card>
         <CardHeader><CardTitle className="text-base">Buscar cota</CardTitle></CardHeader>
         <CardContent className="space-y-2">
@@ -92,6 +99,8 @@ export function RelatorioCotaTab() {
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Acompanhamento da sua cota</p>
                   <h2 className="text-xl font-semibold">{rel.cota.cliente}</h2>
                   <p className="text-sm text-muted-foreground">Grupo {rel.cota.grupo} • Cota {rel.cota.cota} • Crédito {brl(Number(rel.cota.valor_credito))}</p>
+                  <div className="flex flex-wrap gap-2 mt-2"><Badge variant="outline">{STATUS_COTA_HARVEY[rel.cota.status]}</Badge><Badge variant="secondary">{rel.cota.tipo_produto_label ?? 'Produto não informado'}</Badge></div>
+                  {isAdmin && !rel.cota.documento && <p className="text-sm text-destructive mt-2">Sem documento no cadastro — o HARVEY pode não identificar o cliente.</p>}
                   {rel.cota.data_contemplacao && <Badge className="mt-2">Contemplada em {dataBR(rel.cota.data_contemplacao)}</Badge>}
                 </div>
                 {isAdmin && (
@@ -101,6 +110,17 @@ export function RelatorioCotaTab() {
                 )}
               </CardContent>
             </Card>
+
+            <Card><CardHeader><CardTitle className="text-base">Adimplência da cota</CardTitle></CardHeader><CardContent className="space-y-3 text-sm">
+              <Badge variant={rel.adimplencia.situacao === 'em_atraso' ? 'destructive' : 'outline'}>{SITUACAO_HARVEY[rel.adimplencia.situacao]}</Badge>
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div><p className="text-muted-foreground">Parcelas pagas / total</p><p className="font-medium">{rel.adimplencia.parcelas_pagas} / {rel.adimplencia.parcelas_total}</p></div>
+                <div><p className="text-muted-foreground">Valor pago</p><p className="font-medium">{brl(Number(rel.adimplencia.valor_pago))}</p></div>
+                <div><p className="text-muted-foreground">Parcelas do cliente em atraso</p><p className="font-medium">{rel.adimplencia.parcelas_em_atraso} · {brl(Number(rel.adimplencia.valor_em_atraso))}</p></div>
+              </div>
+              <p className="text-muted-foreground">{rel.adimplencia.proxima_parcela ? `Próxima parcela: nº ${rel.adimplencia.proxima_parcela.numero} · ${dataBR(rel.adimplencia.proxima_parcela.vencimento)} · ${brl(Number(rel.adimplencia.proxima_parcela.valor))}` : 'Nenhuma próxima parcela registrada.'}</p>
+              <p className="text-xs text-muted-foreground">Cronograma integral, incluindo parcelas da MCF. Atraso e próxima parcela consideram só as parcelas do cliente.</p>
+            </CardContent></Card>
 
             {meses.length === 0 && <p className="text-sm text-muted-foreground">Nenhum mês com registro desde a contratação.</p>}
             {meses.map((m) => (
@@ -128,6 +148,7 @@ export function RelatorioCotaTab() {
             ))}
           </>
         )}
+      </div>
       </div>
     </div>
   );
