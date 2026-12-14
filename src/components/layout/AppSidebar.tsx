@@ -436,6 +436,16 @@ export const menuItems: MenuItem[] = [
     requiredBU: ["credito"],
   },
 
+  // Painel Comercial do Consórcio (SDRs, Closers e Closer Sombra da BU Consórcio)
+  {
+    title: "Painel Comercial",
+    url: "/consorcio/painel-equipe",
+    icon: BarChart3,
+    resource: "crm",
+    requiredRoles: ["sdr", "closer", "closer_sombra"],
+    requiredBU: ["consorcio"],
+  },
+
   // ===== CONFIGURAÇÕES =====
 
   {
