@@ -102,5 +102,5 @@
 # HARVEY — cartas de Consórcio automáticas
 - [x] Conferir Noruylk, carteira e envio atual; ensaiar e aplicar controle aditivo/permissões.
 - [x] Conteúdo v2, rotina em blocos, botão/painel admin; testes PGlite/helper/totais/legado e compilação passaram. Painel conferido no navegador com dados simulados; sessão real indisponível.
-- [x] Piloto real do Noruylk: 3 enviadas, HTTP 200, 0 erros, 0 sem documento. Aguarda confirmação da exibição no HARVEY.
-- [ ] Carga completa e habilitação diária: aguardam confirmação do v2 no HARVEY após piloto, conforme o plano aprovado.
+- [x] Piloto real do Noruylk: 3 enviadas, HTTP 200, 0 erros, 0 sem documento. Thobson confirmou a exibição no HARVEY e autorizou a carteira completa.
+- [ ] Carga completa autorizada por Thobson após conferir o piloto; execução 5f4c5737-7baf-4436-9945-12a8e2b83fcf iniciada; rotina diária 06:11 Brasília ativada. Aguardar término e conferir resumo.

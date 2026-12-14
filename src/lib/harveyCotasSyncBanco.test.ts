@@ -60,6 +60,14 @@ a.deepEqual([p3.cota.documento, p3.adimplencia.situacao, p3.adimplencia.proxima_
 a.equal((await q(`select harvey_private.payload_v2('${id(4)}') r`)).cota.status, 'cancelada');
 a.equal((await q(`select harvey_private.payload_v2('${id(5)}') r`)).cota.status, 'quitada');
 console.log('OK conteúdo v2: documento PF/PJ, rótulo, atraso, próxima parcela, quitada, cancelada, sem informação');
+const h1 = await q<string>(`select harvey_private.hash_payload($1::jsonb) r`, [JSON.stringify(p1)]);
+const outroHorario = { ...p1, adimplencia: { ...p1.adimplencia, atualizado_em: '2099-01-01T00:00:00Z' } };
+a.equal(await q(`select harvey_private.hash_payload($1::jsonb) r`, [JSON.stringify(outroHorario)]), h1);
+const outraProx = { ...p1, adimplencia: { ...p1.adimplencia, proxima_parcela: { ...p1.adimplencia.proxima_parcela, valor: 701 } } };
+a.notEqual(await q(`select harvey_private.hash_payload($1::jsonb) r`, [JSON.stringify(outraProx)]), h1);
+a.notEqual(await q(`select harvey_private.hash_payload($1::jsonb) r`, [JSON.stringify({ ...p1, mes_referencia: '2027-01' })]), h1);
+console.log('OK hash ignora somente o horário; valor da próxima parcela e mês alterados exigem reenvio');
+
 
 // 2) Só admin dispara; rotina é chamada com bilhete
 await db.exec(`SELECT set_config('test.uid','${comum}',false)`);
