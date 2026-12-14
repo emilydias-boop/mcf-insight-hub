@@ -8,13 +8,16 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import { Pilula, type Patch } from "./CeoFiltros";
 import { useCeoBuBases, useCeoBuResumo, type BuId, type ResumoBU } from "@/hooks/useCeoBu";
-import { DIAS_SEMANA, brl, brlCurto, dataCurta, num, paramsDoPeriodo, rotuloTurno, type Periodo } from "@/lib/ceoPainel";
+import { DIAS_SEMANA, METRICA_REUNIOES, brl, brlCurto, dataCurta, num, paramsDoPeriodo, rotuloTurno, type Periodo } from "@/lib/ceoPainel";
 import { COMPARACOES, comparacao, ehTipoComp, variacao, type Faixa, type TipoComp } from "@/lib/ceoComparativo";
 
 type Ind = {
   id: string; rotulo: string; base: string; valor: (r: ResumoBU) => number | null;
   metrica?: string; moeda?: boolean; inverso?: boolean; fixo?: boolean;
+  /** Contado pela data da reunião: compara o período inteiro, inclusive dias futuros. */
+  futuro?: boolean;
 };
+const REUNIOES: Ind = { id: METRICA_REUNIOES, rotulo: "Reuniões no período (data da reunião)", metrica: METRICA_REUNIOES, base: "agenda", futuro: true, valor: (r) => Number(r.cards?.[METRICA_REUNIOES]?.n ?? 0) };
 const cv = (m: string, campo: "n" | "valor" | "distintos") => (r: ResumoBU) => Number(r.cards?.[m]?.[campo] ?? 0);
 const foto = (r: ResumoBU) => r.extras?.adimplencia_fim_periodo as { clientes: number; clientes_inadimplentes: number } | null | undefined;
 
@@ -25,6 +28,7 @@ const INDICADORES: Record<BuId, Ind[]> = {
     { id: "ads", rotulo: "Investimento em anúncios", base: "ads", moeda: true, fixo: true, valor: (r) => (r.extras?.ads ? Number(r.extras.ads.bruto ?? 0) : null) },
     { id: "contrato", rotulo: "Contratos líquidos", metrica: "contrato", base: "venda", valor: cv("contrato", "n") },
     { id: "produto", rotulo: "Produtos finais", metrica: "produto", base: "venda", moeda: true, valor: cv("produto", "valor") },
+    REUNIOES,
   ],
   consorcio: [
     { id: "carta", rotulo: "Vendido em cartas", metrica: "carta", base: "carta", moeda: true, valor: cv("carta", "valor") },
@@ -34,6 +38,7 @@ const INDICADORES: Record<BuId, Ind[]> = {
     { id: "venda_encaminhada", rotulo: "Vendido pelos encaminhados", metrica: "venda_encaminhada", base: "encaminhamento", moeda: true, valor: cv("venda_encaminhada", "valor") },
     { id: "adimplentes", rotulo: "Clientes adimplentes", base: "adimplencia", fixo: true, valor: (r) => { const x = foto(r); return x ? Number(x.clientes) - Number(x.clientes_inadimplentes) : null; } },
     { id: "inadimplentes", rotulo: "Clientes inadimplentes", base: "adimplencia", fixo: true, inverso: true, valor: (r) => { const x = foto(r); return x ? Number(x.clientes_inadimplentes) : null; } },
+    REUNIOES,
   ],
   pos_venda: [
     { id: "venda_inc", rotulo: "Vendas do Incorporador", metrica: "venda_inc", base: "venda", valor: cv("venda_inc", "n") },
@@ -44,11 +49,13 @@ const INDICADORES: Record<BuId, Ind[]> = {
     { id: "enc_consorcio_clientes", rotulo: "Clientes encaminhados ao Consórcio", metrica: "enc_consorcio", base: "enc_consorcio", valor: cv("enc_consorcio", "distintos") },
     { id: "carta_encaminhada", rotulo: "Cartas fechadas de encaminhados", metrica: "carta_encaminhada", base: "enc_consorcio", valor: cv("carta_encaminhada", "n") },
     { id: "carta_encaminhada_valor", rotulo: "Valor em cartas de encaminhados", metrica: "carta_encaminhada", base: "enc_consorcio", moeda: true, valor: cv("carta_encaminhada", "valor") },
+    REUNIOES,
   ],
   credito: [
     { id: "clientes", rotulo: "Clientes que entraram", metrica: "os_aberta", base: "os", valor: cv("os_aberta", "distintos") },
     { id: "os", rotulo: "OS abertas", metrica: "os_aberta", base: "os", valor: cv("os_aberta", "n") },
     { id: "credito", rotulo: "Crédito solicitado", metrica: "os_aberta", base: "os", moeda: true, valor: cv("os_aberta", "valor") },
+    REUNIOES,
   ],
 };
 
@@ -66,18 +73,24 @@ export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, p
   const padrao: TipoComp = periodo.tipo;
   const tipo: TipoComp = ehTipoComp(pedido) && opcoes.some((o) => o.id === pedido) ? pedido : padrao;
   const comp = comparacao(tipo, ref, { ini: periodo.ini, fim: periodo.fim }, inicioSemana);
+  // Os indicadores do que já aconteceu param em hoje; as reuniões pela data da reunião comparam o período inteiro.
+  const cortado = periodo.fimCheio > hoje;
+  const compF = cortado ? comparacao(tipo, periodo.fimCheio, { ini: periodo.ini, fim: periodo.fimCheio }, inicioSemana) : comp;
 
   const at = useCeoBuResumo(bu, comp.atual.ini, comp.atual.fim, turno, pessoa);
   const an = useCeoBuResumo(bu, comp.anterior.ini, comp.anterior.fim, turno, pessoa);
+  const atF = useCeoBuResumo(bu, compF.atual.ini, compF.atual.fim, turno, pessoa);
+  const anF = useCeoBuResumo(bu, compF.anterior.ini, compF.anterior.fim, turno, pessoa);
   const bases = useCeoBuBases(bu);
-  const carregando = at.isLoading || an.isLoading || !at.data || !an.data;
-  const erro = at.error ?? an.error;
+  const carregando = at.isLoading || an.isLoading || atF.isLoading || anF.isLoading || !at.data || !an.data || !atF.data || !anF.data;
+  const erro = at.error ?? an.error ?? atF.error ?? anF.error;
   const filtros = [turno && rotuloTurno(turno), pessoa && (pessoaNome ?? "pessoa selecionada")].filter(Boolean).join(" · ");
   const inds = INDICADORES[bu];
 
   const abrir = (i: Ind) => {
     if (!i.metrica) return;
-    const p = tipo === "dia" ? paramsDoPeriodo("dia", { d: comp.atual.ini }) : tipo === "semana" ? paramsDoPeriodo("semana", { s: comp.atual.ini }) : paramsDoPeriodo("intervalo", { de: comp.atual.ini, ate: comp.atual.fim });
+    const c = i.futuro ? compF : comp;
+    const p = tipo === "dia" ? paramsDoPeriodo("dia", { d: c.atual.ini }) : tipo === "semana" ? paramsDoPeriodo("semana", { s: c.atual.ini }) : paramsDoPeriodo("intervalo", { de: c.atual.ini, ate: c.atual.fim });
     set({ ...p, cmp: tipo, card: i.metrica, grupo: null, pg: null });
     setTimeout(() => document.getElementById("ceo-detalhe")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
   };
@@ -99,19 +112,25 @@ export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, p
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COR_ATUAL }} />Atual: {rotuloFaixa(comp.atual)}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: COR_ATUAL }} />Atual: {rotuloFaixa(comp.atual)}{cortado ? " — até hoje" : ""}</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-muted-foreground/40" />Anterior: {rotuloFaixa(comp.anterior)}</span>
             {tipo === "dia" && <span>Mesmo dia da semana anterior.</span>}
             {tipo === "semana" && <span>Semana de 7 dias corridos começando na {DIAS_SEMANA[inicioSemana].nome}; mesmos dias da semana anterior.</span>}
             {comp.desigual && <span className="text-amber-600 dark:text-amber-400">Os períodos têm números de dias diferentes por causa do calendário.</span>}
             {filtros && <span>Filtros: {filtros}</span>}
+            {cortado && (
+              <span className="basis-full">
+                O filtro vai até {dataCurta(periodo.fimCheio)}: o que já aconteceu é comparado até hoje. Só "Reuniões no período (data da reunião)" usa o período inteiro:
+                {" "}{rotuloFaixa(compF.atual)} x {rotuloFaixa(compF.anterior)}.
+              </span>
+            )}
           </div>
           {erro ? <p className="text-sm text-destructive">Não foi possível carregar a comparação: {(erro as any)?.message ?? "erro desconhecido"}</p>
             : carregando ? <Skeleton className="h-44" /> : (
               <TooltipProvider delayDuration={150}>
-                <div className={cn("flex gap-3 overflow-x-auto pb-1 transition-opacity", (at.isFetching || an.isFetching) && "opacity-70")}>
-                  {inds.map((i) => <Indicador key={i.id} i={i} atual={i.valor(at.data!)} anterior={i.valor(an.data!)}
-                    base={bases.data ? bases.data[i.base] ?? null : undefined} comp={comp} comFiltro={!!filtros} onClick={i.metrica ? () => abrir(i) : undefined} />)}
+                <div className={cn("flex gap-3 overflow-x-auto pb-1 transition-opacity", (at.isFetching || an.isFetching || atF.isFetching || anF.isFetching) && "opacity-70")}>
+                  {inds.map((i) => <Indicador key={i.id} i={i} atual={i.valor((i.futuro ? atF : at).data!)} anterior={i.valor((i.futuro ? anF : an).data!)}
+                    base={bases.data ? bases.data[i.base] ?? null : undefined} comp={i.futuro ? compF : comp} comFiltro={!!filtros} onClick={i.metrica ? () => abrir(i) : undefined} />)}
                 </div>
               </TooltipProvider>
             )}
@@ -174,6 +193,7 @@ function Indicador({ i, atual, anterior, base, comp, comFiltro, onClick }: {
         <p>Anterior ({dataCurta(comp.anterior.ini)} a {dataCurta(comp.anterior.fim)}): <strong>{semBase ? "sem base de comparação" : cheio(anterior)}</strong></p>
         {v.abs != null && <p>Variação: {dif || "0"}{pctTxt ? ` (${pctTxt})` : ""}</p>}
         {(semBase || v.parcial) && <p>{base ? `Este dado só existe a partir de ${dataCurta(base)}.` : "Este dado ainda não tem histórico."}</p>}
+        {i.futuro && <p>Conta pelo dia da reunião, inclusive as já marcadas para os próximos dias.</p>}
         {i.fixo && comFiltro && <p>Não muda com turno ou pessoa.</p>}
         {!onClick && <p>Sem detalhe por pessoa.</p>}
       </TooltipContent>

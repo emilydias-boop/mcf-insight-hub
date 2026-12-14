@@ -2,7 +2,7 @@
 // (card → ranking por pessoa → registros). Só exibe o que o banco devolve em ceo_bu_*.
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { X } from "lucide-react";
+import { Filter, X } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import {
   POR_PAGINA, useCeoBuRanking, useCeoBuRegistros, useCeoBuResumo, useCeoMetas, useSemanaInicio,
   type BuId, type ResumoBU,
 } from "@/hooks/useCeoBu";
-import { TURNOS, brl, brlCurto, dataHora, ehTurno, hojeSaoPaulo, num, pct, periodoDaUrl, rotuloTurno } from "@/lib/ceoPainel";
+import { METRICA_REUNIOES, TURNOS, brl, brlCurto, dataCurta, dataHora, ehTurno, hojeSaoPaulo, num, pct, periodoDaUrl, rotuloTurno } from "@/lib/ceoPainel";
 
 type Campo = "n" | "valor" | "distintos";
 type Metas = Record<string, { valor: number }>;
@@ -22,7 +22,10 @@ type CardDef = {
   metrica: string; titulo: string; campo: Campo; moeda?: boolean; quem: string; ajuda?: string;
   sub?: (r: ResumoBU, metas: Metas) => ReactNode; grupos?: string; tambem?: { metrica: string; rotulo: string; quem?: string }[];
 };
-type BuDef = { id: BuId; geral: CardDef[]; operacional: { metrica: string; rotulo: string; quem: string }[]; nota?: string };
+type BuDef = { id: BuId; geral: CardDef[]; operacional: { metrica: string; rotulo: string; quem: string; grupos?: string }[]; nota?: string };
+// Duas contas diferentes, com nomes que não se confundem: pela data da reunião (inclui futuras) e pela data em que foi marcada.
+const reunioes = (quem: string) => ({ metrica: METRICA_REUNIOES, rotulo: "Reuniões no período (pela data da reunião)", quem, grupos: "Situação" });
+const ROTULO_AGENDAMENTOS = "Agendamentos feitos no período (data em que foi marcada)";
 
 const c = (r: ResumoBU, m: string) => r.cards?.[m] ?? { n: 0, valor: 0, distintos: 0 };
 
@@ -49,7 +52,8 @@ const DEFS: Record<BuId, BuDef> = {
         tambem: [{ metrica: "produto_reembolsado", rotulo: "Reembolsadas" }, { metrica: "produto_parcela", rotulo: "Parcelas seguintes" }] },
     ],
     operacional: [
-      { metrica: "agendada", rotulo: "Reunião agendada", quem: "Quem agendou" },
+      reunioes("Closer"),
+      { metrica: "agendada", rotulo: ROTULO_AGENDAMENTOS, quem: "Quem agendou" },
       { metrica: "realizada", rotulo: "Reunião realizada", quem: "Closer" },
       { metrica: "no_show", rotulo: "No-show", quem: "Quem agendou" },
       { metrica: "reagendamento", rotulo: "Reagendamento", quem: "Quem reagendou" },
@@ -71,7 +75,8 @@ const DEFS: Record<BuId, BuDef> = {
         sub: (r) => `${num(c(r, "venda_encaminhada").n)} propostas aceitas de clientes encaminhados` },
     ],
     operacional: [
-      { metrica: "agendada", rotulo: "Reunião agendada", quem: "Quem agendou" },
+      reunioes("Closer"),
+      { metrica: "agendada", rotulo: ROTULO_AGENDAMENTOS, quem: "Quem agendou" },
       { metrica: "agendada_pos_venda", rotulo: "Agendada vinda do Pós-Venda", quem: "GR que encaminhou" },
       { metrica: "realizada", rotulo: "Reunião realizada", quem: "Closer" },
       { metrica: "no_show", rotulo: "No-show", quem: "Quem agendou" },
@@ -104,7 +109,8 @@ const DEFS: Record<BuId, BuDef> = {
         tambem: [{ metrica: "carta_sem_vinculo", rotulo: "Sem vínculo (aceite antes do encaminhamento)", quem: "—" }] },
     ],
     operacional: [
-      { metrica: "agendada", rotulo: "Reunião agendada", quem: "Quem agendou" },
+      reunioes("Gerente"),
+      { metrica: "agendada", rotulo: ROTULO_AGENDAMENTOS, quem: "Quem agendou" },
       { metrica: "realizada", rotulo: "Reunião realizada", quem: "Gerente" },
       { metrica: "no_show", rotulo: "No-show", quem: "Gerente" },
       { metrica: "reagendamento", rotulo: "Reagendamento", quem: "Quem reagendou" },
@@ -120,7 +126,8 @@ const DEFS: Record<BuId, BuDef> = {
         sub: (r) => `Em ${num(c(r, "os_aberta").n)} OS abertas no período` },
     ],
     operacional: [
-      { metrica: "agendada", rotulo: "Reunião agendada", quem: "Quem agendou" },
+      reunioes("Closer"),
+      { metrica: "agendada", rotulo: ROTULO_AGENDAMENTOS, quem: "Quem agendou" },
       { metrica: "realizada", rotulo: "Reunião realizada", quem: "Closer" },
       { metrica: "no_show", rotulo: "No-show", quem: "Quem agendou" },
       { metrica: "reagendamento", rotulo: "Reagendamento", quem: "Quem reagendou" },
@@ -136,7 +143,7 @@ function metaDaMetrica(def: BuDef, metrica: string) {
     if (t) return { titulo: `${k.titulo}: ${t.rotulo.toLowerCase()}`, quem: t.quem ?? k.quem, grupos: k.grupos };
   }
   const o = def.operacional.find((x) => x.metrica === metrica);
-  return o ? { titulo: o.rotulo, quem: o.quem, grupos: undefined } : null;
+  return o ? { titulo: o.rotulo, quem: o.quem, grupos: o.grupos } : null;
 }
 
 export function AbaBU({ bu }: { bu: BuId }) {
@@ -156,18 +163,38 @@ export function AbaBU({ bu }: { bu: BuId }) {
 
   const { data: r, isLoading, error, isFetching } = useCeoBuResumo(bu, periodo.ini, periodo.fim, turno, pessoa);
   const { data: metas } = useCeoMetas();
+  // Reuniões pela data da reunião olham o período inteiro, inclusive os dias que ainda vão chegar.
+  const futuro = periodo.fimCheio > hoje;
+  const reun = useCeoBuResumo(bu, periodo.ini, periodo.fimCheio, turno, pessoa);
+  const limparPessoa = () => set({ pessoa: null, pn: null, pg: null });
   const abrir = (m: string, patch: Record<string, string | null> = {}) => set({ card: m, grupo: null, pg: null, ...patch });
 
   return (
     <div className="space-y-5">
       <CeoFiltros periodo={periodo} hoje={hoje} set={set} turno={turno}>
         {pessoa && (
-          <button type="button" onClick={() => set({ pessoa: null, pn: null, pg: null })}
+          <button type="button" onClick={limparPessoa}
             className="ml-auto inline-flex items-center gap-1 rounded-full border border-primary px-3 py-1 text-xs font-medium text-primary">
             Pessoa: {pessoaNome ?? "selecionada"} <X className="h-3 w-3" />
           </button>
         )}
       </CeoFiltros>
+
+      {pessoa && (
+        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+          <Filter className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+          <span className="min-w-0 flex-1 break-words">
+            Mostrando só os dados de <strong>{pessoaNome ?? "uma pessoa selecionada"}</strong>. Os números desta aba não são o total da unidade.
+          </span>
+          <Button type="button" size="sm" variant="outline" onClick={limparPessoa}>Limpar filtro</Button>
+        </div>
+      )}
+      {futuro && (
+        <p className="rounded-lg border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
+          O período escolhido vai até {dataCurta(periodo.fimCheio)}, depois de hoje. Os indicadores do que já aconteceu contam até hoje ({dataCurta(hoje)});
+          só "Reuniões no período (pela data da reunião)" considera o período inteiro, com as reuniões já marcadas para os próximos dias.
+        </p>
+      )}
 
       {error ? (
         <Card><CardContent className="p-6 text-sm">Não foi possível carregar esta unidade: {(error as any)?.message ?? "erro desconhecido"}. O painel é só para admin.</CardContent></Card>
@@ -205,7 +232,7 @@ export function AbaBU({ bu }: { bu: BuId }) {
           {bu === "credito" && <BlocoOsCredito extras={r.extras} />}
 
           <section className="space-y-3">
-            <Titulo titulo="Visão Operacional por turno" sub="Clique em um número para filtrar o turno e abrir o detalhe." />
+            <Titulo titulo="Visão Operacional por turno" sub="Clique em um número para filtrar o turno e abrir o detalhe. Reuniões no período contam pelo dia e horário da reunião; agendamentos feitos, pelo dia em que foram marcados." />
             <Card>
               <CardContent className="p-0 overflow-x-auto">
                 <table className="w-full text-sm">
@@ -219,11 +246,26 @@ export function AbaBU({ bu }: { bu: BuId }) {
                   </thead>
                   <tbody>
                     {def.operacional.map((o) => {
-                      const t = r.turnos?.[o.metrica] ?? {};
+                      const ehReun = o.metrica === METRICA_REUNIOES;
+                      const fonte = ehReun ? reun.data : r;
+                      const t = fonte?.turnos?.[o.metrica] ?? {};
                       const total = Object.values(t).reduce((s, x) => s + Number(x), 0);
+                      const situacoes = ehReun ? fonte?.grupos?.[o.metrica] ?? [] : [];
+                      if (ehReun && !fonte) return <tr key={o.metrica} className="border-b"><td colSpan={TURNOS.length + 3} className="px-4 py-2.5"><Skeleton className="h-8" /></td></tr>;
                       return (
                         <tr key={o.metrica} className={cn("border-b last:border-0", metrica === o.metrica && "bg-primary/5")}>
-                          <td className="px-4 py-2.5 font-medium">{o.rotulo}<span className="block text-xs font-normal text-muted-foreground">{o.quem}</span></td>
+                          <td className="px-4 py-2.5 font-medium">{o.rotulo}
+                            <span className="block text-xs font-normal text-muted-foreground">
+                              {o.quem}{ehReun ? ` · ${dataCurta(periodo.ini)} a ${dataCurta(periodo.fimCheio)}${futuro ? ", inclui reuniões futuras" : ""}` : futuro ? " · até hoje" : ""}
+                            </span>
+                            {situacoes.length > 0 && (
+                              <span className="mt-1.5 flex flex-wrap gap-1.5">
+                                {situacoes.map((g) => (
+                                  <Pilula key={g.grupo} ativo={metrica === o.metrica && grupo === g.grupo} onClick={() => abrir(o.metrica, { turno: null, grupo: g.grupo })}>{g.grupo}: {num(g.n)}</Pilula>
+                                ))}
+                              </span>
+                            )}
+                          </td>
                           {TURNOS.map((tu) => (
                             <td key={tu.id} className="px-3 py-2.5 text-right tabular-nums">
                               <button type="button" className="rounded px-1.5 hover:bg-muted hover:text-primary" onClick={() => abrir(o.metrica, { turno: tu.id })}>{num(t[tu.id] ?? 0)}</button>
@@ -244,8 +286,8 @@ export function AbaBU({ bu }: { bu: BuId }) {
           </section>
 
           {metrica && sel && (
-            <Detalhe bu={bu} ini={periodo.ini} fim={periodo.fim} metrica={metrica} titulo={sel.titulo} quem={sel.quem} rotuloGrupos={sel.grupos}
-              turno={turno} pessoa={pessoa} pessoaNome={pessoaNome} grupo={grupo} grupos={r.grupos?.[metrica] ?? []} pagina={pagina} set={set} />
+            <Detalhe bu={bu} ini={periodo.ini} fim={metrica === METRICA_REUNIOES ? periodo.fimCheio : periodo.fim} metrica={metrica} titulo={sel.titulo} quem={sel.quem} rotuloGrupos={sel.grupos}
+              turno={turno} pessoa={pessoa} pessoaNome={pessoaNome} grupo={grupo} grupos={(metrica === METRICA_REUNIOES ? reun.data : r)?.grupos?.[metrica] ?? []} pagina={pagina} set={set} />
           )}
         </div>
       )}

@@ -96,10 +96,10 @@ export function CeoFiltros({ periodo, hoje, set, turno, comTurno = true, childre
         )}
         {periodo.tipo === "intervalo" && (
           <>
-            <Input type="date" aria-label="De" className="h-8 w-40" value={periodo.ini} max={hoje}
+            <Input type="date" aria-label="De" className="h-8 w-40" value={periodo.ini}
               onChange={(e) => e.target.value && mudar("intervalo", { de: e.target.value, ate: periodo.fim })} />
             <span className="text-xs text-muted-foreground">a</span>
-            <Input type="date" aria-label="Até" className="h-8 w-40" value={periodo.fim} max={hoje}
+            <Input type="date" aria-label="Até" className="h-8 w-40" value={periodo.fim}
               onChange={(e) => e.target.value && mudar("intervalo", { de: periodo.ini, ate: e.target.value })} />
           </>
         )}

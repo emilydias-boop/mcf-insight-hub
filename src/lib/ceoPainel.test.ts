@@ -77,4 +77,11 @@ describe("semana configurável do Painel do CEO", () => {
     expect(paramsDoPeriodo("mes", { m: "2026-12", s: "2026-12-03" })).toMatchObject({ s: null });
     expect(explicaSemana(QUI).startsWith("7 dias corridos, de quinta-feira a quarta-feira")).toBe(true);
   });
+  it("fimCheio guarda o fim do período escolhido: a semana corrente corta em hoje, o intervalo futuro não", () => {
+    // semana corrente (seg 14 a dom 20/12), hoje = 14/12: os indicadores vão até hoje; as reuniões, até domingo
+    expect(periodoDaUrl(url("p=semana"), "2026-12-14", "mes", numeroDoDia("seg"))).toMatchObject({ ini: "2026-12-14", fim: "2026-12-14", fimCheio: "2026-12-20" });
+    expect(periodoDaUrl(url("p=intervalo&de=2026-12-14&ate=2026-12-20"), "2026-12-14")).toMatchObject({ ini: "2026-12-14", fim: "2026-12-20", fimCheio: "2026-12-20" });
+    expect(periodoDaUrl(url("p=semana&s=2026-12-05"), "2026-12-12", "mes", QUI)).toMatchObject({ fim: "2026-12-09", fimCheio: "2026-12-09" });
+    expect(periodoDaUrl(url("p=mes&m=2026-12"), "2026-12-14")).toMatchObject({ fim: "2026-12-31", fimCheio: "2026-12-31" });
+  });
 });

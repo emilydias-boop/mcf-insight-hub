@@ -2,7 +2,10 @@
 // As contas ficam no banco (ceo_bu_resumo / ceo_bu_ranking / ceo_bu_registros / ceo_ranking).
 
 export type TipoPeriodo = "dia" | "semana" | "mes" | "ano" | "intervalo";
-export type Periodo = { tipo: TipoPeriodo; ini: string; fim: string; rotulo: string };
+/** `fimCheio` = último dia do período escolhido, mesmo quando `fim` foi cortado em hoje (semana corrente). */
+export type Periodo = { tipo: TipoPeriodo; ini: string; fim: string; rotulo: string; fimCheio: string };
+/** Indicador contado pela data da reunião: é o único que olha os dias futuros do período. */
+export const METRICA_REUNIOES = "reuniao_periodo";
 
 export const MAX_DIAS_PERIODO = 400;
 
@@ -68,7 +71,7 @@ export function periodoDaUrl(params: URLSearchParams, hoje: string, padrao: Tipo
   if (tipo === "dia") {
     const d = params.get("d");
     const dia = ehData(d) ? d : hoje;
-    return { tipo, ini: dia, fim: dia, rotulo: dataBR(dia) };
+    return { tipo, ini: dia, fim: dia, fimCheio: dia, rotulo: dataBR(dia) };
   }
   if (tipo === "semana") {
     // s = qualquer dia da semana desejada; a semana corrente vai só até hoje.
@@ -76,12 +79,12 @@ export function periodoDaUrl(params: URLSearchParams, hoje: string, padrao: Tipo
     const ref = ehData(s) && s <= hoje ? s : hoje;
     const w = semanaDe(ref, inicioSemana);
     const corrente = w.fim >= hoje;
-    return { tipo, ini: w.ini, fim: corrente ? hoje : w.fim, rotulo: rotuloSemana(w.ini, w.fim) + (corrente ? " (até hoje)" : "") };
+    return { tipo, ini: w.ini, fim: corrente ? hoje : w.fim, fimCheio: w.fim, rotulo: rotuloSemana(w.ini, w.fim) + (corrente ? " (até hoje)" : "") };
   }
   if (tipo === "ano") {
     const a = Number(params.get("a"));
     const ano = Number.isInteger(a) && a >= 2020 && a <= anoHoje + 1 ? a : anoHoje;
-    return { tipo, ini: `${ano}-01-01`, fim: `${ano}-12-31`, rotulo: String(ano) };
+    return { tipo, ini: `${ano}-01-01`, fim: `${ano}-12-31`, fimCheio: `${ano}-12-31`, rotulo: String(ano) };
   }
   if (tipo === "intervalo") {
     const de = params.get("de"), ate = params.get("ate");
@@ -89,13 +92,14 @@ export function periodoDaUrl(params: URLSearchParams, hoje: string, padrao: Tipo
     let fim = ehData(ate) ? ate : hoje;
     if (fim < ini) [ini, fim] = [fim, ini];
     if (diasEntre(ini, fim) > MAX_DIAS_PERIODO) fim = somaDias(ini, MAX_DIAS_PERIODO);
-    return { tipo, ini, fim, rotulo: `${dataBR(ini)} a ${dataBR(fim)}` };
+    return { tipo, ini, fim, fimCheio: fim, rotulo: `${dataBR(ini)} a ${dataBR(fim)}` };
   }
   const m = params.get("m");
   const ok = !!m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
   const ano = ok ? Number(m!.slice(0, 4)) : anoHoje;
   const mes = ok ? Number(m!.slice(5, 7)) : Number(hoje.slice(5, 7));
-  return { tipo: "mes", ini: `${ano}-${p2(mes)}-01`, fim: `${ano}-${p2(mes)}-${p2(ultimoDia(ano, mes))}`, rotulo: `${MESES[mes - 1]} de ${ano}` };
+  const fimMes = `${ano}-${p2(mes)}-${p2(ultimoDia(ano, mes))}`;
+  return { tipo: "mes", ini: `${ano}-${p2(mes)}-01`, fim: fimMes, fimCheio: fimMes, rotulo: `${MESES[mes - 1]} de ${ano}` };
 }
 
 /** Parâmetros de URL que representam o período escolhido (os demais são limpos). */

@@ -100,3 +100,18 @@ describe("comparação por semana configurável", () => {
     assert.deepEqual(comparacao("semana", "2026-12-09", undefined, 1).atual, f("2026-12-07", "2026-12-09", 3));
   });
 });
+
+describe("período que termina depois de hoje (14 a 20/12, hoje = 14/12)", () => {
+  const filtro = { ini: "2026-12-14", fim: "2026-12-20" };
+  it("o que já aconteceu é comparado até hoje: 1 dia x o dia anterior", () => {
+    const c = comparacao("intervalo", "2026-12-14", filtro);
+    assert.deepEqual(c.atual, f("2026-12-14", "2026-12-14", 1));
+    assert.deepEqual(c.anterior, f("2026-12-13", "2026-12-13", 1));
+  });
+  it("reuniões pela data da reunião comparam o período inteiro: 7 dias x os 7 anteriores", () => {
+    const c = comparacao("intervalo", filtro.fim, filtro);
+    assert.deepEqual(c.atual, f("2026-12-14", "2026-12-20", 7));
+    assert.deepEqual(c.anterior, f("2026-12-07", "2026-12-13", 7));
+    assert.equal(c.desigual, false);
+  });
+});
