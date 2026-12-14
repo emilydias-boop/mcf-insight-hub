@@ -331,3 +331,10 @@ verify_jwt = false
 
 [functions.sala-crise-publico]
 verify_jwt = false
+
+# Envio manual valida admin; sincronização valida bilhete interno de uso único.
+[functions.harvey-relatorio-cota]
+verify_jwt = false
+
+[functions.harvey-cotas-sync]
+verify_jwt = false

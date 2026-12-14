@@ -98,3 +98,9 @@
 - [x] Estrutura aditiva, RPCs seguras, distribuição por cliente e vínculo de nova OS.
 - [x] Tela, detalhe, indicadores, equipe/duplas/complemento e navegação.
 - [x] Testes PostgreSQL isolados com ROLLBACK, tipos e produção OK; 7 verificações no navegador com dados simulados. Nenhuma revisita real enviada; sessão real indisponível, sem publicar.
+
+# HARVEY — cartas de Consórcio automáticas
+- [x] Conferir Noruylk, carteira e envio atual; ensaiar e aplicar controle aditivo/permissões.
+- [ ] Conteúdo v2, rotina em blocos, botão/painel admin e testes.
+- [ ] Enviar as três cotas do Noruylk e conferir a aceitação no HARVEY.
+- [ ] Carga completa e habilitação diária: aguardam confirmação do v2 no HARVEY após piloto, conforme o plano aprovado.

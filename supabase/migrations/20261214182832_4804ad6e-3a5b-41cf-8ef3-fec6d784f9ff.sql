@@ -1,0 +1,2 @@
+ALTER FUNCTION harvey_private.hash_payload(jsonb) SET search_path = public;
+CREATE POLICY "Somente rotina acessa bilhetes HARVEY" ON public.consorcio_harvey_sync_tickets FOR ALL TO service_role USING (true) WITH CHECK (true);

@@ -1,9 +1,10 @@
 // Execute com: bun src/lib/harveyCotasSyncBanco.test.ts — PostgreSQL isolado (PGlite); nada sai para o HARVEY.
 import { strict as a } from 'node:assert';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const MIGRACAO = process.env.HARVEY_SYNC_SQL ?? new URL('../../supabase/migrations/__MIGRACAO__', import.meta.url);
+const MIGRACAO = process.env.HARVEY_SYNC_SQL ?? new URL('../../supabase/migrations/20261214182208_eca2c541-2aa0-4d22-8da2-4b91d52a04e1.sql', import.meta.url);
 const db = new PGlite();
 const admin = '00000000-0000-4000-8000-000000000001', comum = '00000000-0000-4000-8000-000000000002';
 const id = (n: number) => `10000000-0000-4000-8000-00000000000${n}`;
@@ -39,6 +40,7 @@ INSERT INTO consortium_installments(card_id,numero_parcela,tipo,valor_parcela,da
  ('${id(2)}',1,'cliente',900,current_date+10,NULL,'pendente'),
  ('${id(5)}',1,'cliente',900,current_date-10,current_date-10,'pago');`);
 await db.exec(readFileSync(MIGRACAO, 'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261214182832_4804ad6e-3a5b-41cf-8ef3-fec6d784f9ff.sql', import.meta.url), 'utf8'));
 const q = async <T = any>(sql: string, p: unknown[] = []) => (await db.query<{ r: T }>(sql, p)).rows[0]?.r;
 const rejeita = async (f: () => Promise<unknown>, re?: RegExp) => { await db.exec('SAVEPOINT s'); let e: any = null; try { await f(); } catch (x) { e = x; } await db.exec('ROLLBACK TO SAVEPOINT s'); a.ok(e, 'deveria falhar'); if (re) a.match(String(e.message), re); };
 await db.exec('BEGIN');
@@ -70,7 +72,7 @@ const ch = (await db.query<any>(`select * from net.chamadas`)).rows;
 a.equal(ch.length, 1); a.match(ch[0].url, /harvey-cotas-sync$/); a.equal(ch[0].headers['x-harvey-sync-token'].length, 72);
 const tk = (await db.query<any>(`select * from consorcio_harvey_sync_tickets`)).rows;
 a.equal(tk.length, 1); a.equal(tk[0].consumed_at, null);
-a.equal(tk[0].token_hash, new Bun.CryptoHasher('sha256').update(ch[0].headers['x-harvey-sync-token']).digest('hex'));
+a.equal(tk[0].token_hash, createHash('sha256').update(ch[0].headers['x-harvey-sync-token']).digest('hex'));
 console.log('OK só admin dispara, uma execução por vez, bilhete com hash SHA-256');
 
 // 3) Primeira varredura em blocos: envia a carteira, ignora cancelada nunca enviada
