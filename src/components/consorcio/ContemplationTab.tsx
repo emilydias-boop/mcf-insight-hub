@@ -16,17 +16,18 @@ import { cn } from '@/lib/utils';
 import { useContemplationCards, useGruposDisponiveis, useRegistrarConsultaLoteria } from '@/hooks/useContemplacao';
 import { linhasResultadoLoteria } from '@/lib/consultaLoteriaResultado';
 import { ConsorcioCard } from '@/types/consorcio';
+import { getCorChanceFaixa, type RecomendacaoFaixa } from '@/lib/contemplacao';
 import {
-  calcularNumeroAplicado,
-  calcularRecomendacoesPorFaixa,
-  getCorChanceFaixa,
-  type RecomendacaoFaixa,
-  type ResultadoFallback,
-} from '@/lib/contemplacao';
+  calcularConsultaLoteria,
+  mascararPeriodo,
+  periodoValido,
+  textoVagasGrupo,
+  ERRO_PERIODO,
+  type ResultadoGrupoLoteria,
+} from '@/lib/consultaLoteriaCalculo';
 import {
   useFaixasRecomendacao,
-  useHistoricoAssembleiasGrupo,
-  calcularVagasEstimadas,
+  useHistoricoAssembleiasGrupos,
   type CategoriaBem,
 } from '@/hooks/useContemplacaoEngine';
 import { VerificarSorteioModal } from './VerificarSorteioModal';
@@ -74,7 +75,7 @@ export function ContemplationTab() {
   const [consultaNumero, setConsultaNumero] = useState('');
   const [categoria, setCategoria] = useState<CategoriaBem>('imovel');
   const [resultados, setResultados] = useState<RecomendacaoFaixa[] | null>(null);
-  const [fallbackInfo, setFallbackInfo] = useState<ResultadoFallback | null>(null);
+  const [porGrupo, setPorGrupo] = useState<ResultadoGrupoLoteria[] | null>(null);
   const [consultaAtiva, setConsultaAtiva] = useState(false);
   const [faixasOpen, setFaixasOpen] = useState(false);
   const [posFiltro, setPosFiltro] = useState<string>('todos');
@@ -91,54 +92,38 @@ export function ContemplationTab() {
   });
   const registrarConsulta = useRegistrarConsultaLoteria();
   const { data: faixas = [] } = useFaixasRecomendacao();
-  const primeiroGrupo = consultaGrupos[0] || null;
-  const { data: historico = [] } = useHistoricoAssembleiasGrupo(primeiroGrupo);
-  const { vagas, media, baseAssembleias } = useMemo(
-    () => calcularVagasEstimadas(historico, 2),
-    [historico],
-  );
+  // Histórico de cada grupo selecionado: as vagas estimadas são sempre as do próprio grupo.
+  const { porGrupo: historicoPorGrupo, carregando: historicoCarregando } = useHistoricoAssembleiasGrupos(consultaGrupos);
+  const periodoOk = periodoValido(consultaPeriodo);
 
   const handleCalcular = () => {
-    if (consultaGrupos.length === 0 || !consultaPeriodo || !consultaNumero || !cards) return;
+    if (consultaGrupos.length === 0 || !periodoOk || !consultaNumero || !cards) return;
 
-    // Calcular maior número de cota para fallback
-    let maxCota = 0;
-    for (const c of cards) {
-      const n = parseInt(c.cota.replace(/\D/g, ''), 10);
-      if (!isNaN(n) && n > maxCota) maxCota = n;
-    }
-    if (maxCota === 0) maxCota = 9999;
-
-    const fallback = calcularNumeroAplicado(consultaNumero, maxCota);
-    const recs = calcularRecomendacoesPorFaixa(cards, fallback.numeroAplicado, categoria, faixas, vagas);
-    setResultados(recs);
-    setFallbackInfo(fallback);
+    // Cada grupo é calculado sozinho (maior cota, número aplicado, posição e vagas dele); a junção é só para exibir.
+    const consulta = calcularConsultaLoteria(cards, consultaGrupos, consultaNumero, categoria, faixas, historicoPorGrupo, 2);
+    setResultados(consulta.resultados);
+    setPorGrupo(consulta.porGrupo);
     setConsultaAtiva(true);
 
-    const cotasMatch = recs.filter((r) => r.distancia === 0).length;
-    const cotasZona50 = recs.filter((r) => r.distancia > 0 && r.distancia <= 50).length;
-    const cotasZona100 = recs.filter((r) => r.distancia > 50 && r.distancia <= 100).length;
-
-    // Registrar uma consulta por grupo selecionado (auditoria por grupo)
-    consultaGrupos.forEach((g) => {
-      const recsDoGrupo = recs.filter((r) => r.card.grupo === g);
+    // Registrar uma consulta por grupo selecionado, com os valores do próprio grupo
+    consulta.porGrupo.forEach((g) => {
       registrarConsulta.mutate({
-        grupo: g,
+        grupo: g.grupo,
         periodo: consultaPeriodo,
         numeroLoteria: consultaNumero,
-        numeroBase: fallback.numeroBase,
-        numeroAplicado: String(fallback.numeroAplicado),
-        cotasMatch: recsDoGrupo.filter((r) => r.distancia === 0).length,
-        cotasZona50: recsDoGrupo.filter((r) => r.distancia > 0 && r.distancia <= 50).length,
-        cotasZona100: recsDoGrupo.filter((r) => r.distancia > 50 && r.distancia <= 100).length,
-        detalhes: linhasResultadoLoteria(recs, g, categoria),
+        numeroBase: g.fallback.numeroBase,
+        numeroAplicado: String(g.fallback.numeroAplicado),
+        cotasMatch: g.recs.filter((r) => r.distancia === 0).length,
+        cotasZona50: g.recs.filter((r) => r.distancia > 0 && r.distancia <= 50).length,
+        cotasZona100: g.recs.filter((r) => r.distancia > 50 && r.distancia <= 100).length,
+        detalhes: linhasResultadoLoteria(g.recs, g.grupo, categoria),
       });
     });
   };
 
   const handleLimpar = () => {
     setResultados(null);
-    setFallbackInfo(null);
+    setPorGrupo(null);
     setConsultaAtiva(false);
   };
 
@@ -155,7 +140,8 @@ export function ContemplationTab() {
   const openLance = (card: ConsorcioCard) => { setSelectedCard(card); setLanceOpen(true); };
   const openDetails = (card: ConsorcioCard) => { setSelectedCard(card); setDetailsOpen(true); };
 
-  const canCalculate = consultaGrupos.length > 0 && !!consultaPeriodo && consultaNumero.length >= 1;
+  const periodoComErro = consultaPeriodo.length > 0 && !periodoOk;
+  const canCalculate = consultaGrupos.length > 0 && periodoOk && consultaNumero.length >= 1 && !historicoCarregando;
 
   const toggleGrupo = (g: string) => {
     setConsultaGrupos((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]));
@@ -257,14 +243,24 @@ export function ContemplationTab() {
               </Select>
             </div>
 
-            <div className="space-y-2">
-              <Label>Assembleia / Período *</Label>
+            <div className="space-y-2 relative">
+              <Label htmlFor="consulta-periodo">Assembleia / Período *</Label>
               <Input
+                id="consulta-periodo"
                 placeholder="MM/AAAA"
+                inputMode="numeric"
                 value={consultaPeriodo}
-                onChange={(e) => setConsultaPeriodo(e.target.value)}
+                onChange={(e) => setConsultaPeriodo(mascararPeriodo(e.target.value))}
                 maxLength={7}
+                aria-invalid={periodoComErro}
+                aria-describedby={periodoComErro ? 'consulta-periodo-erro' : undefined}
+                className={cn(periodoComErro && 'border-destructive focus-visible:ring-destructive')}
               />
+              {periodoComErro && (
+                <p id="consulta-periodo-erro" role="alert" className="text-xs text-destructive md:absolute md:top-full md:mt-1 md:whitespace-nowrap">
+                  {ERRO_PERIODO}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -314,28 +310,38 @@ export function ContemplationTab() {
       )}
 
       {/* Legal disclaimer */}
-      {consultaAtiva && (
+      {consultaAtiva && porGrupo && (
         <Alert>
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            Estimativa baseada em: faixas do tipo "{categoria}" + {baseAssembleias > 0
-              ? `média histórica de ${media.toFixed(2)} contemplados (${baseAssembleias} assembleias) → ${vagas} vaga(s) estimadas`
-              : `${vagas} vaga(s) por padrão (sem histórico)`}. Não substitui a apuração oficial da Embracon.
+            {porGrupo.length === 1 ? (
+              <>Estimativa baseada em: faixas do tipo "{categoria}" + {textoVagasGrupo(porGrupo[0])}. Não substitui a apuração oficial da Embracon.</>
+            ) : (
+              <>
+                Estimativa baseada em: faixas do tipo "{categoria}" + vagas estimadas pelo histórico de cada grupo:
+                <ul className="mt-1 list-disc pl-5" data-testid="vagas-por-grupo">
+                  {porGrupo.map((g) => (
+                    <li key={g.grupo}>Grupo {g.grupo}: {textoVagasGrupo(g)}</li>
+                  ))}
+                </ul>
+                <span className="block mt-1">Não substitui a apuração oficial da Embracon.</span>
+              </>
+            )}
           </AlertDescription>
         </Alert>
       )}
 
       {/* Summary badges */}
-      {consultaAtiva && resultados && fallbackInfo && (
+      {consultaAtiva && resultados && porGrupo && (
         <>
-          {fallbackInfo.fallbackAplicado && (
-            <Alert>
+          {porGrupo.filter((g) => g.fallback.fallbackAplicado).map((g) => (
+            <Alert key={g.grupo}>
               <Info className="h-4 w-4" />
               <AlertDescription>
-                Número digitado <strong>{consultaNumero}</strong> fora do range do grupo. Aplicado <strong>{fallbackInfo.numeroAplicado}</strong> por redução de dígitos. {fallbackInfo.motivoFallback}.
+                Número digitado <strong>{consultaNumero}</strong> fora do range do grupo{porGrupo.length > 1 ? ` ${g.grupo}` : ''}. Aplicado <strong>{g.fallback.numeroAplicado}</strong> por redução de dígitos. {g.fallback.motivoFallback}.
               </AlertDescription>
             </Alert>
-          )}
+          ))}
           <div className="flex items-center gap-3 flex-wrap">
             <Badge className="bg-emerald-600 text-white">
               Sorteio: {resultados.filter((r) => r.chanceLabel === 'Sorteio').length}
@@ -353,7 +359,13 @@ export function ContemplationTab() {
               Fora das faixas: {resultados.filter((r) => r.chanceLabel === 'Fora').length}
             </Badge>
             <span className="text-sm font-medium ml-auto">
-              Número aplicado: <strong>{fallbackInfo.numeroAplicado}</strong>
+              {porGrupo.length === 1 ? (
+                <>Número aplicado: <strong>{porGrupo[0].fallback.numeroAplicado}</strong></>
+              ) : (
+                <>Número aplicado: {porGrupo.map((g, i) => (
+                  <span key={g.grupo}>{i > 0 && ' · '}grupo {g.grupo} <strong>{g.fallback.numeroAplicado}</strong></span>
+                ))}</>
+              )}
             </span>
           </div>
         </>

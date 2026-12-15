@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -103,6 +103,28 @@ export function useHistoricoAssembleiasGrupo(grupo: string | null) {
       if (error) throw error;
       return (data || []) as unknown as AssembleiaHistorico[];
     },
+  });
+}
+
+/** Histórico de vários grupos de uma vez (mesmas chaves de cache do hook de um grupo). */
+export function useHistoricoAssembleiasGrupos(grupos: string[]) {
+  return useQueries({
+    queries: grupos.map((grupo) => ({
+      queryKey: ['consorcio-assembleias', grupo],
+      queryFn: async () => {
+        const { data, error } = await supabase
+          .from('consorcio_assembleias_historico' as any)
+          .select('*')
+          .eq('grupo', grupo)
+          .order('data_assembleia', { ascending: false });
+        if (error) throw error;
+        return (data || []) as unknown as AssembleiaHistorico[];
+      },
+    })),
+    combine: (results) => ({
+      porGrupo: Object.fromEntries(grupos.map((g, i) => [g, results[i]?.data])) as Record<string, AssembleiaHistorico[] | undefined>,
+      carregando: results.some((r) => r.isLoading),
+    }),
   });
 }
 
