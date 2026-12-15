@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { ConsorcioCard } from '@/types/consorcio';
+import { blocos, type LinhaResultadoLoteria } from '@/lib/consultaLoteriaResultado';
 
 const CONTEMPLATION_CARD_SELECT = `
   id, created_at, updated_at, tipo_pessoa, status, categoria,
@@ -233,9 +234,11 @@ export function useRegistrarConsultaLoteria() {
       cotasMatch: number;
       cotasZona50: number;
       cotasZona100: number;
+      /** Resultado por cota do grupo (foto do que a tela calculou). */
+      detalhes?: LinhaResultadoLoteria[];
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
-      const { error } = await supabase
+      const { data: consulta, error } = await supabase
         .from('consorcio_consulta_loteria' as any)
         .insert({
           grupo: params.grupo,
@@ -247,8 +250,29 @@ export function useRegistrarConsultaLoteria() {
           cotas_zona_50: params.cotasZona50,
           cotas_zona_100: params.cotasZona100,
           created_by: user?.id,
-        });
+        })
+        .select('id')
+        .single();
       if (error) throw error;
+      const consultaId = (consulta as any)?.id as string | undefined;
+
+      // O resumo já está gravado; falha no detalhe por cota só avisa, não derruba a consulta.
+      if (params.detalhes?.length) {
+        try {
+          if (!consultaId) throw new Error('consulta sem identificador');
+          for (const bloco of blocos(params.detalhes)) {
+            const { error: detErr } = await supabase
+              .from('consorcio_consulta_loteria_resultado' as any)
+              .insert(bloco.map((l) => ({ ...l, consulta_id: consultaId })));
+            if (detErr) throw detErr;
+          }
+        } catch (e: any) {
+          toast.warning(`Consulta do grupo ${params.grupo} registrada, mas o resultado por cota não foi guardado`, {
+            description: e?.message ?? 'Tente calcular novamente.',
+          });
+        }
+      }
+      return consultaId;
     },
     onError: (e: any) => toast.error(e.message),
   });

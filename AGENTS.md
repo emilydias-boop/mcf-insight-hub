@@ -27,7 +27,7 @@
 - CRM timeline, notes, and call history share presentation-only recording and note renderers under timeline/; data fetching and mutations stay in their original hooks so legacy tabs keep their behavior.
 - Deal drawer contact logging goes only through the registrar_contato RPC (src/components/crm/drawer/); next-action reminders come from the DB cron, so the front end never inserts into alertas for them.
 - CRM Overview classifies stage moves via src/lib/crmStageClassification.ts (metadata.to_stage_id > UUID to_stage > name resolved in crm_stages), because trigger rows store stage names.
-- Consórcio HARVEY v2 uses harvey_private payload/hash/state RPCs; manual admin and ticket-only batch delivery share _shared/harveyCota.ts, so unchanged payloads are skipped and deleted quotas get one final cancellation. Billing/assignment and consorcio_relatorio_cota stay untouched.
+- Consórcio HARVEY v2: harvey_private payload/hash/state RPCs; manual admin and ticket-only batch share _shared/harveyCota.ts; unchanged payloads skipped, deleted quotas get one final cancellation. Billing/assignment untouched.
 - Agenda grids/lists read briefing only via the batched useBriefingsResumo (one query per screen); full BriefingLeadCard/ResumoAnamneseCard mount only inside meeting details via MeetingBriefingSection, to avoid per-card fetches.
 - Daily presence/capacity is derived on read by capacidade_dia/equipe_agora from page_access_log plus leader corrections (presenca_correcoes); person exceptions live only in presenca_config_pessoas, so closer/sdr records are never edited for capacity rules. FinanceHub reads them only via the external-query whitelist.
 
@@ -60,3 +60,4 @@
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Font scale: tema-mcf.css only, not index.css.
+- Loteria per-quota snapshot: consorcio_consulta_loteria_resultado, immutable; consorcio_relatorio_cota publishes only the month's latest group consultation as `posicionamento`.

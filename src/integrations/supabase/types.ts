@@ -7547,6 +7547,95 @@ export type Database = {
         }
         Relationships: []
       }
+      consorcio_consulta_loteria_resultado: {
+        Row: {
+          card_id: string
+          categoria: string | null
+          chance_label: string | null
+          chance_percent: number | null
+          consulta_id: string
+          cota: string | null
+          created_at: string
+          created_by: string | null
+          distancia: number
+          faixa_aplicada: string | null
+          grupo: string
+          id: string
+          numero_aplicado: string | null
+          numero_loteria: string
+          percentual_lance_sugerido: number | null
+          periodo: string | null
+          posicao: number | null
+          vagas: number | null
+          valor_lance: number
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          categoria?: string | null
+          chance_label?: string | null
+          chance_percent?: number | null
+          consulta_id: string
+          cota?: string | null
+          created_at?: string
+          created_by?: string | null
+          distancia: number
+          faixa_aplicada?: string | null
+          grupo: string
+          id?: string
+          numero_aplicado?: string | null
+          numero_loteria: string
+          percentual_lance_sugerido?: number | null
+          periodo?: string | null
+          posicao?: number | null
+          vagas?: number | null
+          valor_lance?: number
+        }
+        Update: {
+          card_id?: string
+          categoria?: string | null
+          chance_label?: string | null
+          chance_percent?: number | null
+          consulta_id?: string
+          cota?: string | null
+          created_at?: string
+          created_by?: string | null
+          distancia?: number
+          faixa_aplicada?: string | null
+          grupo?: string
+          id?: string
+          numero_aplicado?: string | null
+          numero_loteria?: string
+          percentual_lance_sugerido?: number | null
+          periodo?: string | null
+          posicao?: number | null
+          vagas?: number | null
+          valor_lance?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consorcio_consulta_loteria_resultado_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_cobranca_cotas"
+            referencedColumns: ["card_id"]
+          },
+          {
+            foreignKeyName: "consorcio_consulta_loteria_resultado_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "consortium_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consorcio_consulta_loteria_resultado_consulta_id_fkey"
+            columns: ["consulta_id"]
+            isOneToOne: false
+            referencedRelation: "consorcio_consulta_loteria"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consorcio_cotas_fora_funil: {
         Row: {
           consortium_card_id: string

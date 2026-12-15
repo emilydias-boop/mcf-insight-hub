@@ -14,6 +14,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import { useContemplationCards, useGruposDisponiveis, useRegistrarConsultaLoteria } from '@/hooks/useContemplacao';
+import { linhasResultadoLoteria } from '@/lib/consultaLoteriaResultado';
 import { ConsorcioCard } from '@/types/consorcio';
 import {
   calcularNumeroAplicado,
@@ -130,6 +131,7 @@ export function ContemplationTab() {
         cotasMatch: recsDoGrupo.filter((r) => r.distancia === 0).length,
         cotasZona50: recsDoGrupo.filter((r) => r.distancia > 0 && r.distancia <= 50).length,
         cotasZona100: recsDoGrupo.filter((r) => r.distancia > 50 && r.distancia <= 100).length,
+        detalhes: linhasResultadoLoteria(recs, g, categoria),
       });
     });
   };

@@ -1,9 +1,13 @@
 /** Regras puras do Relatório da Cota (prévia interna do que vai ao HARVEY). */
+import type { PosicionamentoMes } from './consultaLoteriaResultado';
+
 export type LanceMes = { data: string; tipo: string | null; percentual: number; valor: number; chance: string; posicao_estimada: number | null };
 export type MesRelatorio = {
   mes: string; // YYYY-MM
   assembleia: { numero: number; data: string; sorteio: string | null } | null;
   loteria: { numero: string; aplicado: string | null; consultado_em: string } | null;
+  /** Posição da cota na última consulta da loteria do mês; ausente/null quando não há. */
+  posicionamento?: PosicionamentoMes | null;
   lances: LanceMes[];
   resultados: { modalidade: string | null; percentual: number | null; data: string | null }[];
 };

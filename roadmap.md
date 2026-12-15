@@ -7,6 +7,7 @@
 - [x] Navegador isolado desktop/mobile, build/typecheck e 40 testes locais OK; relatório docs/qa/ceo-painel-2026-12-08.md registra limites de sessão real e HARVEY. Não publicado.
 
 # Roadmap
+- [x] Thobson — posicionamento da loteria por cota: tabela de resultado por consulta, gravação ao calcular, campo `posicionamento` no Relatório da Cota/HARVEY v2 e na prévia. Testes em banco isolado, teste real desfeito e telas com dados simulados passaram; sessão real indisponível; sem publicar. Amanhã 06:11 a carteira inteira é reenviada uma vez (campo novo).
 - [x] Thobson — RH: contratos PJ (45 documentos, conferência, importação de PDFs), admissão pelo contrato, 7 modelos de PDI e 1:1 mensal com card no Dossiê, cobrança e painel. Testes em banco isolado e telas com dados simulados passaram; sessão real indisponível. 10 vinculados/5 a confirmar/14 pendentes; 1 admissão preenchida; 4 PDIs; dezembro/2026 aberto para 41 ativos, sem avisos.
 - [ ] Thobson — enviar o .zip dos contratos em RH › Contratos PJ; vincular os 14 pendentes e confirmar os 5 por primeiro+último nome; definir gestor direto de 23 ativos sem gestor.
 - [x] Thobson — consultas originais restauradas sem pipeline nas quatro telas, inclusive duplicação (Git confirmou seleção antes do destino); testes isolados de consultas/alternância e regras BU aprovados, sem alterar BU/gatilhos/webhooks ou publicar.

@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { CalendarDays, Ticket, Gavel, Send } from 'lucide-react';
+import { CalendarDays, Ticket, Gavel, Send, Crosshair } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { mesAtualSP, mesesHistoricos, mesSemRegistro, rotuloMes, rotuloTipoLance } from '@/lib/relatorioCota';
 import { HarveySyncPainel } from './HarveySyncPainel';
+import { rotuloLanceSugerido } from '@/lib/consultaLoteriaResultado';
 import { SITUACAO_HARVEY, STATUS_COTA_HARVEY, type RelatorioCotaV2 } from '@/lib/harveyCotasSync';
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -143,6 +144,17 @@ export function RelatorioCotaTab() {
                         <p key={i} className="font-medium">{rotuloTipoLance(l.tipo)} • {Number(l.percentual).toLocaleString('pt-BR')}% ({brl(Number(l.valor))}) • chance {l.chance}</p>
                       ))}
                       {m.resultados.map((r, i) => <p key={i} className="text-xs text-muted-foreground">Resultado: {r.modalidade ?? '—'}{r.percentual ? ` ${r.percentual}%` : ''}</p>)}</div></div>
+                  {m.posicionamento && (
+                    <div className="flex gap-2 sm:col-span-3 border-t pt-3" data-testid={`posicionamento-${m.mes}`}><Crosshair className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+                      <div className="space-y-1 min-w-0"><p className="text-muted-foreground">Posicionamento da cota no sorteio</p>
+                        <p className="font-medium">
+                          {m.posicionamento.posicao != null ? `${m.posicionamento.posicao}º` : '—'}{m.posicionamento.vagas != null ? ` para ${m.posicionamento.vagas} vaga(s) estimada(s)` : ''} • distância {m.posicionamento.distancia}{m.posicionamento.faixa_aplicada ? ` (faixa ${m.posicionamento.faixa_aplicada})` : ''}
+                        </p>
+                        <p className="font-medium">
+                          Chance: {m.posicionamento.chance_label ?? '—'}{m.posicionamento.chance_percent != null ? ` ${Number(m.posicionamento.chance_percent).toLocaleString('pt-BR')}%` : ''} • Lance sugerido: {rotuloLanceSugerido(m.posicionamento)}{Number(m.posicionamento.valor_lance) > 0 ? ` (${brl(Number(m.posicionamento.valor_lance))})` : ''}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Número aplicado ao grupo: {m.posicionamento.numero_aplicado ?? m.posicionamento.numero_loteria} • consulta de {dataBR(m.posicionamento.consultado_em)}</p></div></div>
+                  )}
                 </CardContent>
               </Card>
             ))}
