@@ -100,6 +100,11 @@ async function fetchHorariosOcupados(closerId: string, date: Date): Promise<Inte
 }
 
 /** Horário [inicio, inicio+dur) choca com alguma reunião ativa do closer? */
+// Na agenda com horários exclusivos, só vale o horário que está na lista livre do closer naquele dia.
+export function horarioNaGrade(horario: string, livres: string[]): boolean {
+  return !!horario && livres.includes(horario);
+}
+
 export function horarioSobrepoe(inicio: number, durMin: number, ocupados: IntervaloOcupado[]): boolean {
   const fim = inicio + durMin * 60000;
   return ocupados.some(o => inicio < o.fim && o.ini < fim);
@@ -482,6 +487,10 @@ export function QuickScheduleModal({
   const handleSubmit = async () => {
     if (!selectedDeal || !selectedCloser || !selectedDate) return;
     if (exclusiveSlots) {
+      if (!horarioNaGrade(selectedTime, timeSlots)) {
+        toast.error('Escolha um horário disponível na agenda do closer.');
+        return;
+      }
       try {
         const ocupados = await fetchHorariosOcupados(selectedCloser, selectedDate);
         const [hh, mm] = selectedTime.split(':').map(Number);
@@ -659,6 +668,9 @@ export function QuickScheduleModal({
       return d.getTime() > agora.getTime();
     });
   }, [closerDaySlots, selectedCloser, dayOfWeek, exclusiveSlots, selectedDate, horariosOcupados, duracaoDoHorario, ajustarOcupados]);
+
+  // O horário inicial (09:00) não pode valer se não estiver na agenda livre do closer
+  const horarioForaDaGrade = exclusiveSlots && !!selectedCloser && !!selectedDate && !horarioNaGrade(selectedTime, timeSlots);
 
   const duracaoSelecionada = useMemo(() => {
     if (!exclusiveSlots || !selectedTime || !closerDaySlots || !selectedCloser) return undefined;
@@ -1317,7 +1329,7 @@ export function QuickScheduleModal({
             <div className="space-y-2">
               <Label>Horário</Label>
               <Select 
-                value={selectedTime} 
+                value={horarioForaDaGrade ? '' : selectedTime} 
                 onValueChange={setSelectedTime}
                 disabled={!selectedCloser || !selectedDate}
               >
@@ -1625,7 +1637,7 @@ export function QuickScheduleModal({
             <Button
               className="w-full"
               onClick={handleSubmit}
-              disabled={!selectedDeal || !selectedCloser || !selectedDate || !isNotesValid(notes) || createMeeting.isPending || needsQualification || (!isCoordinatorOrAbove && slotAvailability?.available === false)}
+              disabled={!selectedDeal || !selectedCloser || !selectedDate || !isNotesValid(notes) || createMeeting.isPending || needsQualification || horarioForaDaGrade || (!isCoordinatorOrAbove && slotAvailability?.available === false)}
             >
               {createMeeting.isPending
                 ? 'Agendando...'
