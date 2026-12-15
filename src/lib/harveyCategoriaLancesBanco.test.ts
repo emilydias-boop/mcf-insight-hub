@@ -4,8 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const dir = new URL('../../supabase/migrations/', import.meta.url);
-const MIGRACAO = process.env.HARVEY_CATEGORIA_SQL
-  ?? new URL(readdirSync(dir).filter((f) => readFileSync(new URL(f, dir), 'utf8').includes('FUNCTION harvey_private.categoria_bem')).sort().at(-1)!, dir);
+const MIGRACOES = readdirSync(dir).filter((f) => readFileSync(new URL(f, dir), 'utf8').includes('FUNCTION harvey_private.categoria_bem')).sort();
 const db = new PGlite();
 const id = (n: number) => `10000000-0000-4000-8000-00000000000${n}`;
 await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth; CREATE SCHEMA harvey_private;
@@ -42,7 +41,8 @@ INSERT INTO consorcio_lance_history(card_id,created_at,tipo_lance,percentual_lan
  ('${id(9)}','2026-08-10T12:00:00Z','embutido',30,30000,'media',5,true),
  ('${id(9)}','2026-09-10T12:00:00Z','livre',30,30000,'alta',2,true),
  ('${id(9)}','2026-09-10T15:00:00Z','livre',45,45000,'alta',1,true);`);
-await db.exec(readFileSync(MIGRACAO, 'utf8'));
+for (const arquivo of MIGRACOES) await db.exec(readFileSync(new URL(arquivo, dir), 'utf8'));
+if (process.env.HARVEY_CATEGORIA_SQL) await db.exec(readFileSync(process.env.HARVEY_CATEGORIA_SQL, 'utf8'));
 const pl = async (n: number) => (await db.query<{ r: any }>(`select harvey_private.payload_v2('${id(n)}','2026-12') r`)).rows[0].r;
 const cat = async (n: number) => { const p = await pl(n); return [p.cota.categoria, p.cota.categoria_label]; };
 
@@ -51,11 +51,13 @@ a.deepEqual(await cat(1), ['auto', 'Automóvel']);
 a.deepEqual(await cat(2), ['imovel', 'Imóvel']);
 a.deepEqual(await cat(3), ['imovel', 'Imóvel'], 'vazio em grupo unânime herda');
 a.deepEqual(await cat(4), [null, null], 'vazio em grupo misto fica sem categoria');
-a.deepEqual(await cat(7), [null, null], 'pesado não tem código no contrato');
+a.deepEqual(await cat(7), ['pesados', 'Pesados'], 'objetivo pesado usa a nova categoria');
 a.deepEqual(await cat(8), [null, null], 'grupo sem nenhuma cota com objetivo');
+await db.exec(`UPDATE consortium_cards SET grupo='9932' WHERE id='${id(8)}'`);
+a.deepEqual(await cat(8), ['pesados', 'Pesados'], 'objetivo vazio herda Pesados do grupo unânime');
 a.deepEqual((await db.query<{ r: string | null }>(`select harvey_private.categoria_bem(x) r from unnest(array['Imóvel',' AUTO ','moto','Serviços','inside','life','']) x`)).rows.map((x) => x.r),
   ['imovel', 'auto', 'moto', 'servicos', null, null, null]);
-console.log('OK categoria: objetivo da cota, herança só com grupo unânime, pesado/misto/vazio = null');
+console.log('OK categoria: pesado = pesados/Pesados; herança unânime preservada; misto/vazio = null');
 
 // 2) Lances: só registrados (salvo), do mais recente para o mais antigo; lance_atual = primeiro
 const p1 = await pl(1);
