@@ -27,7 +27,7 @@
 - CRM timeline, notes, and call history share presentation-only recording and note renderers under timeline/; data fetching and mutations stay in their original hooks so legacy tabs keep their behavior.
 - Deal drawer contact logging goes only through the registrar_contato RPC (src/components/crm/drawer/); next-action reminders come from the DB cron, so the front end never inserts into alertas for them.
 - CRM Overview classifies stage moves via src/lib/crmStageClassification.ts (metadata.to_stage_id > UUID to_stage > name resolved in crm_stages), because trigger rows store stage names.
-- Consórcio HARVEY v2: harvey_private RPCs; admin/ticket batch share _shared/harveyCota.ts; hash-skip; category from cards.objetivo, bids only salvo rows.
+- HARVEY cotas: harvey_private RPCs; admin/ticket batch share _shared/harveyCota.ts; hash-skip; category from cards.objetivo, bids: salvo rows.
 - Agenda grids/lists read briefing only via the batched useBriefingsResumo (one query per screen); full BriefingLeadCard/ResumoAnamneseCard mount only inside meeting details via MeetingBriefingSection, to avoid per-card fetches.
 - Daily presence/capacity is derived on read by capacidade_dia/equipe_agora from page_access_log plus leader corrections (presenca_correcoes); person exceptions live only in presenca_config_pessoas, so closer/sdr records are never edited for capacity rules. FinanceHub reads them only via the external-query whitelist.
 
