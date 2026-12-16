@@ -338,7 +338,7 @@ assert.deepEqual((await como<{ r: any[] }>(beto, 'SELECT sala_crise_reembolso_ca
 assert.deepEqual((await como<{ r: any[] }>(beto, 'SELECT sala_crise_reembolso_candidatos($1) r', [casoR]))[0].r, []);
 await assert.rejects(() => como(beto, 'SELECT sala_crise_reembolso_vincular($1,$2)', [casoS, reemb2]), /já está vinculado/);
 await como(beto, 'SELECT sala_crise_reembolso_vincular($1,$2)', [casoS, reemb3]);
-assert.deepEqual((await evR(casoS)).map((e) => e.evento), ['reembolso_vinculado', 'reembolso_pago']);
+assert.deepEqual((await evR(casoS)).map((e) => e.evento).sort(), ['reembolso_pago', 'reembolso_vinculado']); // gravados no mesmo instante: a ordem entre os dois não é garantida
 assert.equal((await casoDe(casoS)).status, 'encerrado');
 // Caso reaberto à mão pela moderação deixa de ser "encerrado por reembolso": uma correção posterior do pagamento só registra o evento.
 await como(mod, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoS, 'reaberto', '{}']);
