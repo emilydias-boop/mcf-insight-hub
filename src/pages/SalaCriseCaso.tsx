@@ -12,11 +12,16 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
-import { BUS_SC, CANAL, CAUSAS, GRAVIDADE, REEMBOLSO_AGUARDANDO, STATUS_REEMBOLSO_SC, STATUS_SC, seloReembolso, brlSC, dtDia, dtHora, scdb, type CasoResumo, type ReembolsoCasoSC } from '@/lib/salaCrise';
+import { BUS_SC, CANAL, GRAVIDADE, REEMBOLSO_AGUARDANDO, STATUS_REEMBOLSO_SC, STATUS_SC, seloReembolso, brlSC, dtDia, dtHora, scdb, type CasoResumo, type ReembolsoCasoSC } from '@/lib/salaCrise';
 import { SolicitarReembolsoDialog, VincularReembolsoDialog } from '@/components/sala-crise/ReembolsoCasoDialog';
 import { classifyPaymentMethod } from '@/lib/refundWindow';
 import { useAuth } from '@/contexts/AuthContext';
 import { CHAVE_ALERTAS_SC } from '@/hooks/useSalaCriseAlertas';
+import { JornadaCaso } from '@/components/sala-crise/JornadaCaso';
+import { MetricasCaso } from '@/components/sala-crise/MetricasCaso';
+import { FinalizarAtendimento } from '@/components/sala-crise/FinalizarAtendimento';
+import { chaveMetricasSC, useMetricasCasoSC } from '@/hooks/useSalaCriseMetricas';
+import { jornadaCaso, rotuloDesfecho, rotuloSatisfacao } from '@/lib/salaCriseJornada';
 
 interface CasoDetalhe extends CasoResumo {
   limitado: boolean; descricao?: string; cpf?: string; telefone?: string; email?: string; eh_mod?: boolean;
@@ -39,7 +44,7 @@ export default function SalaCriseCaso() {
     const { data, error } = await scdb.rpc('sala_crise_caso', { _id: id }); if (error) throw error; return data as CasoDetalhe;
   } });
   const { user } = useAuth();
-  const inval = () => { qc.invalidateQueries({ queryKey: ['sc-caso', id] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); };
+  const inval = () => { qc.invalidateQueries({ queryKey: ['sc-caso', id] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); qc.invalidateQueries({ queryKey: chaveMetricasSC(id) }); };
   // Primeira abertura pelo responsável: fica registrada no caso (o banco ignora quem não é o responsável e repetições).
   const d = q.data;
   const marcar = !!d && !!user?.id && d.responsavel_id === user.id && !d.visualizado_pelo_responsavel_em && !['resolvido', 'encerrado', 'mesclado'].includes(d.status);
@@ -75,7 +80,9 @@ export default function SalaCriseCaso() {
       <div className="text-sm text-muted-foreground break-words">
         {c.tipo ?? 'sem tipo'} · {c.bu ? BUS_SC.find((b) => b.v === c.bu)?.l ?? c.bu : 'sem BU'}{c.produto ? ` · ${c.produto}` : ''} · {CANAL[c.canal]} · aberto {dtHora(c.created_at)}{c.autor ? ` por ${c.autor}` : ''}
       </div>
+      <JornadaCaso j={jornadaCaso(c, user?.id, !!c.eh_mod)} pendente={rpc.isPending} onRetomar={() => rpc.mutate({ fn: 'sala_crise_mudar_status', args: { _caso: c.id, _status: 'em_tratativa', p: {} } })} />
       {c.limitado ? <Card><CardContent className="p-4 text-sm">Você abriu este caso. O acompanhamento detalhado fica com a moderação e o responsável. Responsável atual: {c.responsavel ?? 'aguardando delegação'}.</CardContent></Card> : <>
+        {(c.status === 'resolvido' || c.status === 'encerrado') && <Encerramento c={c} onRpc={(fn, args) => rpc.mutate({ fn, args })} pendente={rpc.isPending} />}
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="md:col-span-2"><CardHeader><CardTitle className="text-base">Reclamação</CardTitle></CardHeader><CardContent className="text-sm space-y-2">
             <p className="whitespace-pre-wrap break-words">{c.descricao}</p>
@@ -92,11 +99,6 @@ export default function SalaCriseCaso() {
         {(c.reembolso || c.pode_reembolso) && <Reembolso c={c} />}
         {c.eh_mod && c.status !== 'mesclado' && c.status !== 'encerrado' && <Moderacao c={c} onRpc={(fn, args) => rpc.mutate({ fn, args })} />}
         {c.pode_tratar && <Tratativa c={c} onRpc={(fn, args) => rpc.mutate({ fn, args })} pendente={rpc.isPending} />}
-        {(c.status === 'resolvido' || c.status === 'encerrado') && <Card><CardHeader><CardTitle className="text-base">Encerramento</CardTitle></CardHeader><CardContent className="text-sm space-y-1 break-words">
-          <div><b>Causa raiz:</b> {c.causa_raiz}{c.causa_raiz_detalhe ? ` — ${c.causa_raiz_detalhe}` : ''}</div><div><b>Solução:</b> {c.solucao}</div>
-          <div><b>Cliente satisfeito:</b> {({ sim: 'Sim', nao: 'Não', sem_retorno: 'Sem retorno' } as Record<string, string>)[c.satisfeito ?? ''] ?? '—'} · <b>Desfecho:</b> {({ retido: 'Retido', perdido: 'Perdido', indefinido: 'Indefinido' } as Record<string, string>)[c.desfecho ?? ''] ?? '—'}</div>
-          <div className="text-muted-foreground">Resolvido {dtHora(c.resolvido_em)}{c.encerrado_em ? ` · encerrado ${dtHora(c.encerrado_em)}` : ''}</div>
-        </CardContent></Card>}
         <div className="grid gap-4 md:grid-cols-2">
           <Card><CardHeader><CardTitle className="text-base">Interações</CardTitle></CardHeader><CardContent className="text-sm space-y-2">
             {(c.interacoes ?? []).length === 0 ? <p className="text-muted-foreground">Nenhuma interação ainda.</p> : c.interacoes!.map((i) => (
@@ -156,6 +158,28 @@ function Reembolso({ c }: { c: CasoDetalhe }) {
   );
 }
 
+/** Resumo do atendimento finalizado com os indicadores gravados. Resolvido: a moderação encerra ou reabre daqui (quem pode não mudou). */
+function Encerramento({ c, onRpc, pendente }: { c: CasoDetalhe; onRpc: (fn: string, args: Record<string, unknown>) => void; pendente: boolean }) {
+  const met = useMetricasCasoSC(c.id);
+  const aguardaMod = c.status === 'resolvido';
+  return (
+    <Card className={aguardaMod && c.eh_mod ? 'border-primary/50 ring-1 ring-primary/30' : ''}><CardHeader><CardTitle className="text-base">{aguardaMod ? 'Atendimento finalizado — aguardando a moderação encerrar' : 'Encerramento'}</CardTitle></CardHeader>
+      <CardContent className="text-sm space-y-3 break-words">
+        <div className="space-y-1">
+          <div><b>Causa raiz:</b> {c.causa_raiz}{c.causa_raiz_detalhe ? ` — ${c.causa_raiz_detalhe}` : ''}</div><div><b>Solução:</b> {c.solucao}</div>
+          <div><b>Cliente satisfeito:</b> {rotuloSatisfacao(c.satisfeito)} · <b>Desfecho:</b> {rotuloDesfecho(c.desfecho)}</div>
+          <div className="text-muted-foreground">Resolvido {dtHora(c.resolvido_em)}{c.encerrado_em ? ` · encerrado ${dtHora(c.encerrado_em)}` : ''}</div>
+        </div>
+        <MetricasCaso m={met.data} carregando={met.isLoading} erro={!!met.error} reembolso={c.reembolso} />
+        {aguardaMod && c.eh_mod && <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+          <span className="basis-full text-muted-foreground sm:basis-auto sm:flex-1">Moderação: confira o resumo e encerre o caso, ou reabra para o responsável continuar.</span>
+          <Button disabled={pendente} onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'encerrado', p: {} })}>Encerrar caso</Button>
+          <Button variant="outline" disabled={pendente} onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'reaberto', p: {} })}>Reabrir</Button>
+        </div>}
+      </CardContent></Card>
+  );
+}
+
 function AnexoLink({ a }: { a: { path: string; nome: string } }) {
   const abrir = async () => {
     const { data, error } = await scdb.storage.from('sala-crise').createSignedUrl(a.path, 300);
@@ -206,10 +230,6 @@ function Moderacao({ c, onRpc }: { c: CasoDetalhe; onRpc: (fn: string, args: Rec
         <Input placeholder="Protocolo do caso principal, ex.: SC-2026-000001" value={prot} onChange={(e) => setProt(e.target.value)} />
         {prot.length > 5 && <p className="text-xs text-muted-foreground">{principal ? `Principal: ${principal.cliente ?? principal.nome} · ${STATUS_SC[principal.status]}` : 'Protocolo não encontrado'}</p>}
         <Button variant="outline" disabled={!principal || principal.id === c.id} onClick={() => principal && onRpc('sala_crise_mesclar', { _caso: c.id, _principal: principal.id })}>Mesclar</Button>
-        <div className="pt-3 flex flex-wrap gap-2">
-          {c.status === 'resolvido' && <Button onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'encerrado', p: {} })}>Encerrar caso</Button>}
-          {(c.status === 'resolvido') && <Button variant="outline" onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'reaberto', p: {} })}>Reabrir</Button>}
-        </div>
       </div>
     </CardContent></Card>
   );
@@ -218,7 +238,6 @@ function Moderacao({ c, onRpc }: { c: CasoDetalhe; onRpc: (fn: string, args: Rec
 function Tratativa({ c, onRpc, pendente }: { c: CasoDetalhe; onRpc: (fn: string, args: Record<string, unknown>) => void; pendente: boolean }) {
   const qc = useQueryClient();
   const [tipo, setTipo] = useState('nota'); const [texto, setTexto] = useState(''); const [arq, setArq] = useState<File | null>(null);
-  const [res, setRes] = useState({ causa_raiz: '', causa_raiz_detalhe: '', solucao: '', satisfeito: '', desfecho: '' });
   const podeMudar = ['delegado', 'em_tratativa', 'aguardando_cliente', 'reaberto'].includes(c.status);
   const enc = c.status === 'encerrado' && c.eh_mod;
   const interagir = useMutation({
@@ -234,7 +253,6 @@ function Tratativa({ c, onRpc, pendente }: { c: CasoDetalhe; onRpc: (fn: string,
     onSuccess: () => { setTexto(''); setArq(null); toast.success('Interação registrada'); qc.invalidateQueries({ queryKey: ['sc-caso', c.id] }); qc.invalidateQueries({ queryKey: ['sc-lista'] }); qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); },
     onError: (e: Error) => toast.error(e.message),
   });
-  const okRes = res.causa_raiz && res.solucao.trim().length >= 5 && res.satisfeito && res.desfecho;
   return (
     <Card><CardHeader><CardTitle className="text-base">Tratativa</CardTitle></CardHeader><CardContent className="grid gap-4 md:grid-cols-2 text-sm">
       <div className="space-y-2">
@@ -244,22 +262,12 @@ function Tratativa({ c, onRpc, pendente }: { c: CasoDetalhe; onRpc: (fn: string,
         <Input type="file" onChange={(e) => setArq(e.target.files?.[0] ?? null)} />
         <Button disabled={texto.trim().length < 3 || interagir.isPending || c.status === 'mesclado'} onClick={() => interagir.mutate()}>Registrar</Button>
         {podeMudar && <div className="flex flex-wrap gap-2 pt-2">
-          {c.status !== 'em_tratativa' && <Button size="sm" variant="outline" disabled={pendente} onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'em_tratativa', p: {} })}>Em tratativa</Button>}
+          {c.status !== 'em_tratativa' && <Button size="sm" variant="outline" disabled={pendente} onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'em_tratativa', p: {} })}>{c.status === 'aguardando_cliente' ? 'Retomar tratativa' : 'Em tratativa'}</Button>}
           {c.status !== 'aguardando_cliente' && <Button size="sm" variant="outline" disabled={pendente} onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'aguardando_cliente', p: {} })}>Aguardando cliente (pausa o prazo)</Button>}
         </div>}
         {enc && <Button size="sm" variant="outline" onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'reaberto', p: {} })}>Reabrir caso encerrado</Button>}
       </div>
-      {podeMudar && <div className="space-y-2">
-        <Label>Resolver</Label>
-        <Select value={res.causa_raiz} onValueChange={(v) => setRes({ ...res, causa_raiz: v })}><SelectTrigger><SelectValue placeholder="Causa raiz" /></SelectTrigger><SelectContent>{CAUSAS.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select>
-        <Input placeholder="Detalhe da causa (opcional)" value={res.causa_raiz_detalhe} onChange={(e) => setRes({ ...res, causa_raiz_detalhe: e.target.value })} />
-        <Textarea rows={2} placeholder="Solução aplicada" value={res.solucao} onChange={(e) => setRes({ ...res, solucao: e.target.value })} />
-        <div className="grid grid-cols-2 gap-2">
-          <Select value={res.satisfeito} onValueChange={(v) => setRes({ ...res, satisfeito: v })}><SelectTrigger><SelectValue placeholder="Cliente satisfeito?" /></SelectTrigger><SelectContent><SelectItem value="sim">Sim</SelectItem><SelectItem value="nao">Não</SelectItem><SelectItem value="sem_retorno">Sem retorno</SelectItem></SelectContent></Select>
-          <Select value={res.desfecho} onValueChange={(v) => setRes({ ...res, desfecho: v })}><SelectTrigger><SelectValue placeholder="Desfecho" /></SelectTrigger><SelectContent><SelectItem value="retido">Retido</SelectItem><SelectItem value="perdido">Perdido</SelectItem><SelectItem value="indefinido">Indefinido</SelectItem></SelectContent></Select>
-        </div>
-        <Button disabled={!okRes || pendente} onClick={() => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'resolvido', p: res })}>Marcar como resolvido</Button>
-      </div>}
+      {podeMudar && <FinalizarAtendimento casoId={c.id} protocolo={c.protocolo} reembolso={c.reembolso} pendente={pendente} onConfirmar={(r) => onRpc('sala_crise_mudar_status', { _caso: c.id, _status: 'resolvido', p: r })} />}
     </CardContent></Card>
   );
 }

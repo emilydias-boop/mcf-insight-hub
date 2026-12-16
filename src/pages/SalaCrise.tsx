@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RegistrarReclamacaoDialog, useTiposSC } from '@/components/sala-crise/RegistrarReclamacaoDialog';
 import { SlaDelegacao, SlaSolucao } from '@/components/sala-crise/SlaBadge';
+import { IndicadoresSC } from '@/components/sala-crise/IndicadoresSC';
 import { BUS_SC, GRAVIDADE, seloReembolso, estagioTexto, STATUS_SC, CANAL, dtHora, estagioCaso, fmtDecorrido, scdb, semDelegacao, situacaoSla, type CasoResumo } from '@/lib/salaCrise';
 
 export function usePapelSC() {
@@ -74,32 +75,6 @@ function TabelaCasos({ casos, filtros = false }: { casos: CasoResumo[]; filtros?
           <div className="text-xs text-muted-foreground break-words">Aberto {dtHora(c.created_at)} · Responsável: {c.responsavel ?? 'não delegado'}{c.responsavel_bu ? ` (${c.responsavel_bu})` : ''}</div>
         </button>
       ); })}
-    </div>
-  );
-}
-
-function Indicadores() {
-  const hoje = new Date(); const ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-  const [de, setDe] = useState(ini.toISOString().slice(0, 10)); const [ate, setAte] = useState(hoje.toISOString().slice(0, 10));
-  const q = useQuery({ queryKey: ['sc-ind', de, ate], queryFn: async () => {
-    const { data, error } = await scdb.rpc('sala_crise_indicadores', { _de: de, _ate: ate }); if (error) throw error; return data;
-  } });
-  const d = q.data as Record<string, unknown> | undefined;
-  const Kpi = ({ t, v, s }: { t: string; v: unknown; s?: string }) => <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">{t}</div><div className="text-2xl font-semibold">{v == null ? 'sem dado' : String(v)}{v != null && s ? s : ''}</div></CardContent></Card>;
-  const Lista = ({ t, k }: { t: string; k: string }) => <Card><CardHeader><CardTitle className="text-sm">{t}</CardTitle></CardHeader><CardContent className="text-sm space-y-1">
-    {((d?.[k] as { chave: string; n: number }[]) ?? []).length === 0 ? <p className="text-muted-foreground">Sem casos.</p> : (d?.[k] as { chave: string; n: number }[]).map((x) => <div key={x.chave} className="flex justify-between"><span>{GRAVIDADE[x.chave] ?? x.chave}</span><span>{x.n}</span></div>)}</CardContent></Card>;
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2 items-center"><span className="text-sm">De</span><Input type="date" className="w-40" value={de} onChange={(e) => setDe(e.target.value)} /><span className="text-sm">até</span><Input type="date" className="w-40" value={ate} onChange={(e) => setAte(e.target.value)} /></div>
-      {q.isLoading ? <Skeleton className="h-32" /> : q.error ? <p className="text-destructive text-sm">{(q.error as Error).message}</p> : <>
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          <Kpi t="Casos no período" v={d?.total} /><Kpi t="Taxa de resolução" v={d?.taxa_resolucao} s="%" />
-          <Kpi t="Tempo médio para delegar" v={d?.horas_media_delegar} s=" h" /><Kpi t="Tempo médio para resolver (sem pausas)" v={d?.horas_media_resolver} s=" h" />
-          <Kpi t="% delegados no prazo" v={d?.pct_sla_delegacao} s="%" /><Kpi t="% resolvidos no prazo" v={d?.pct_sla_solucao} s="%" />
-          <Kpi t="Clientes reincidentes (90 dias)" v={d?.reincidentes} /><Kpi t="Resolvidos" v={d?.resolvidos} />
-        </div>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4"><Lista t="Por BU" k="por_bu" /><Lista t="Por tipo" k="por_tipo" /><Lista t="Por gravidade" k="por_gravidade" /><Lista t="Desfecho" k="por_desfecho" /></div>
-      </>}
     </div>
   );
 }
@@ -190,7 +165,7 @@ export default function SalaCrise() {
           <p className="text-xs text-muted-foreground mb-2">Casos que você abriu, que foram delegados a você ou à sua BU. <Link to="/cliente-360/ajuda" className="underline">Ajuda</Link></p>
           {minhas.isLoading ? <Skeleton className="h-40" /> : minhas.error ? <p className="text-destructive text-sm">{(minhas.error as Error).message}</p> : <TabelaCasos casos={minhas.data ?? []} />}
         </TabsContent>
-        {pode && <TabsContent value="indicadores"><Indicadores /></TabsContent>}
+        {pode && <TabsContent value="indicadores"><IndicadoresSC /></TabsContent>}
         {papel.data?.admin && <TabsContent value="config"><Configuracao /></TabsContent>}
       </Tabs>
       <RegistrarReclamacaoDialog open={abrir} onOpenChange={setAbrir} />

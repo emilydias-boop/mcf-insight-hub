@@ -347,3 +347,62 @@ await como(fin, `UPDATE ar_reembolsos SET status='pendente', data_pagamento=NULL
 assert.equal((await casoDe(casoS)).status, 'resolvido'); assert.match((await evR(casoS)).at(-1)!.para, /^caso mantido como estava/);
 await assert.rejects(() => como(ana, 'SELECT sc_private.tg_reembolso()'), /permission denied|trigger/);
 console.log('reembolso ligado à Sala de crise: ok');
+
+// ---- Indicadores gravados na resolução (tabela nova, sem alterar casos nem histórico) ----
+const MIGRACAO_METRICAS = process.env.MIGRACAO_METRICAS_TESTE || new URL('../../supabase/migrations/20261216192609_2b228800-a7cc-45c7-b7a6-193d30d3ec6d.sql', import.meta.url);
+const antes = await q<{ h: string }>(`SELECT md5(string_agg(c::text, '|' ORDER BY id)) h FROM sala_crise_casos c`);
+const evAntes = (await q<{ n: number }>('SELECT count(*)::int n FROM sala_crise_eventos'))[0].n;
+await db.exec(readFileSync(MIGRACAO_METRICAS, 'utf8'));
+// A carga só preenche a tabela nova: casos e histórico ficam idênticos; um registro por caso resolvido/encerrado (inclusive o encerrado por reembolso).
+assert.deepEqual(await q(`SELECT md5(string_agg(c::text, '|' ORDER BY id)) h FROM sala_crise_casos c`), antes);
+assert.equal((await q<{ n: number }>('SELECT count(*)::int n FROM sala_crise_eventos'))[0].n, evAntes);
+const resolvidos = (await q<{ n: number }>(`SELECT count(*)::int n FROM sala_crise_casos WHERE resolvido_em IS NOT NULL AND status IN ('resolvido','encerrado')`))[0].n;
+assert.ok(resolvidos >= 2);
+assert.equal((await q<{ n: number }>(`SELECT count(*)::int n FROM sala_crise_metricas WHERE origem='backfill'`))[0].n, resolvidos);
+assert.equal((await q<{ n: number }>(`SELECT count(*)::int n FROM sala_crise_metricas m JOIN sala_crise_casos c ON c.id=m.caso_id WHERE c.id='${casoR}' AND m.resolvido_em=c.resolvido_em`))[0].n, 1);
+
+const casoM = u(300), casoN = u(301);
+await q(`INSERT INTO sala_crise_casos(id,protocolo,nome,bu,created_at,prazo_delegacao,prazo_solucao) VALUES
+  ('${casoM}','SC-2026-000300','Cliente Métrica','credito',now()-interval '10 hours',now()+interval '14 hours',now()+interval '62 hours'),
+  ('${casoN}','SC-2026-000301','Cliente Atrasado','credito',now()-interval '80 hours',now()-interval '56 hours',now()-interval '8 hours')`);
+const met = async (uid: string, c = casoM) => (await como<{ r: any }>(uid, 'SELECT sala_crise_caso_metricas($1) r', [c]))[0].r;
+const gravado = async (c = casoM) => (await q<any>('SELECT * FROM sala_crise_metricas WHERE caso_id=$1', [c]))[0];
+const fim = JSON.stringify({ causa_raiz: 'Prazo', solucao: 'Resolvido com o cliente', satisfeito: 'sim', desfecho: 'retido' });
+await como(mod, 'SELECT sc_private.delegar($1,$2,$3,$4)', [casoM, ana, 'credito', null]);
+await como(ana, 'SELECT sc_private.interagir($1,$2,$3)', [casoM, 'contato', 'Liguei para o cliente']);
+await q(`UPDATE sala_crise_casos SET sla_pausado_segundos=3600 WHERE id='${casoM}'`); // 1h aguardando o cliente
+// Prévia antes de gravar: delegado em 10h (dentro das 24h), solução 10h - 1h de pausa = 9h (dentro das 72h); quem não vê o caso não lê.
+let pm = await met(ana);
+assert.equal(pm.previa, true); assert.equal(pm.min_delegacao, 600); assert.equal(pm.dentro_sla_delegacao, true);
+assert.equal(pm.min_solucao, 540); assert.equal(pm.min_pausado, 60); assert.equal(pm.dentro_sla_solucao, true);
+assert.equal(pm.min_primeira_tratativa, 0); assert.equal(pm.interacoes, 1); assert.equal(pm.reaberturas, 0);
+await assert.rejects(() => met(beto), /sem_permissao/);
+assert.equal(await gravado(), undefined); // nada gravado antes de resolver
+// Resolver grava os valores; o caso passa a devolver o gravado.
+await como(ana, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoM, 'resolvido', fim]);
+let g = await gravado();
+assert.equal(g.origem, 'resolucao'); assert.equal(g.min_delegacao, 600); assert.equal(g.min_solucao, 540); assert.equal(g.dentro_sla_delegacao, true); assert.equal(g.dentro_sla_solucao, true);
+assert.equal(g.reaberturas, 0); assert.equal(g.interacoes, 1); assert.equal(g.sla_solucao_horas, 72);
+pm = await met(ana); assert.equal(pm.previa, false); assert.equal(pm.min_solucao, 540);
+// Reaberto pela moderação volta a ser prévia e conta a reabertura; resolvido de novo regrava com a reabertura.
+await como(mod, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoM, 'reaberto', '{}']);
+pm = await met(ana); assert.equal(pm.previa, true); assert.equal(pm.reaberturas, 1);
+await como(ana, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoM, 'resolvido', fim]);
+g = await gravado(); assert.equal(g.reaberturas, 1); assert.equal(g.origem, 'resolucao');
+// Fora do prazo: delegado com 80h (SLA 24h) e resolvido com 80h (SLA 72h).
+await como(mod, 'SELECT sc_private.delegar($1,$2,$3,$4)', [casoN, ana, 'credito', null]);
+await como(ana, 'SELECT sc_private.mudar_status($1,$2,$3)', [casoN, 'resolvido', fim]);
+g = await gravado(casoN);
+assert.equal(g.min_delegacao, 4800); assert.equal(g.dentro_sla_delegacao, false); assert.equal(g.min_solucao, 4800); assert.equal(g.dentro_sla_solucao, false); assert.equal(g.min_primeira_tratativa, null);
+// A tabela não é lida nem escrita direto pela API; o cálculo interno e o gatilho também não.
+await assert.rejects(() => como(ana, 'SELECT * FROM sala_crise_metricas'), /permission denied/);
+await assert.rejects(() => como(ana, `SELECT sc_private.metricas_calcular(c) FROM sala_crise_casos c`), /permission denied/);
+// Aba Indicadores: só moderação/gestão; traz os casos do período com os indicadores e o que está em aberto hoje.
+await assert.rejects(() => como(ana, `SELECT sala_crise_indicadores_casos(CURRENT_DATE-30, CURRENT_DATE+1)`), /Sem permissão/);
+const ind = (await como<{ r: any }>(mod, `SELECT sala_crise_indicadores_casos(CURRENT_DATE-30, CURRENT_DATE+1) r`))[0].r;
+const iM = ind.casos.find((x: any) => x.id === casoM), iN = ind.casos.find((x: any) => x.id === casoN);
+assert.equal(iM.metricas.dentro_sla_solucao, true); assert.equal(iM.reaberturas, 1); assert.equal(iM.responsavel, 'Ana'); assert.equal(iM.desfecho, 'retido');
+assert.equal(iN.metricas.dentro_sla_solucao, false);
+assert.ok(ind.backlog.every((x: any) => !['resolvido', 'encerrado', 'mesclado'].includes(x.status) && x.metricas === null));
+assert.ok(!ind.casos.some((x: any) => x.status === 'mesclado'));
+console.log('indicadores gravados na resolução: ok');

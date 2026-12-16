@@ -24126,6 +24126,66 @@ export type Database = {
           },
         ]
       }
+      sala_crise_metricas: {
+        Row: {
+          calculado_em: string
+          caso_id: string
+          dentro_sla_delegacao: boolean | null
+          dentro_sla_solucao: boolean | null
+          interacoes: number
+          min_delegacao: number | null
+          min_pausado: number
+          min_primeira_tratativa: number | null
+          min_solucao: number | null
+          origem: string
+          reaberturas: number
+          resolvido_em: string | null
+          sla_delegacao_horas: number | null
+          sla_solucao_horas: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          calculado_em?: string
+          caso_id: string
+          dentro_sla_delegacao?: boolean | null
+          dentro_sla_solucao?: boolean | null
+          interacoes?: number
+          min_delegacao?: number | null
+          min_pausado?: number
+          min_primeira_tratativa?: number | null
+          min_solucao?: number | null
+          origem?: string
+          reaberturas?: number
+          resolvido_em?: string | null
+          sla_delegacao_horas?: number | null
+          sla_solucao_horas?: number | null
+        }
+        Update: {
+          calculado_em?: string
+          caso_id?: string
+          dentro_sla_delegacao?: boolean | null
+          dentro_sla_solucao?: boolean | null
+          interacoes?: number
+          min_delegacao?: number | null
+          min_pausado?: number
+          min_primeira_tratativa?: number | null
+          min_solucao?: number | null
+          origem?: string
+          reaberturas?: number
+          resolvido_em?: string | null
+          sla_delegacao_horas?: number | null
+          sla_solucao_horas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sala_crise_metricas_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: true
+            referencedRelation: "sala_crise_casos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sala_crise_tipos: {
         Row: {
           ativo: boolean
@@ -34131,6 +34191,7 @@ export type Database = {
         Returns: undefined
       }
       sala_crise_caso: { Args: { _id: string }; Returns: Json }
+      sala_crise_caso_metricas: { Args: { _caso: string }; Returns: Json }
       sala_crise_confirmar_ciencia: { Args: { _caso: string }; Returns: string }
       sala_crise_confirmar_ciencia_encerramento: {
         Args: { _caso: string }
@@ -34141,6 +34202,10 @@ export type Database = {
         Returns: undefined
       }
       sala_crise_indicadores: {
+        Args: { _ate: string; _de: string }
+        Returns: Json
+      }
+      sala_crise_indicadores_casos: {
         Args: { _ate: string; _de: string }
         Returns: Json
       }
