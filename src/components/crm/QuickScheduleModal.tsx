@@ -1265,6 +1265,9 @@ export function QuickScheduleModal({
 
                       // Encaminhamento do Pós-venda: qualquer dia futuro; horários validados pela agenda do closer
                       if (exclusiveSlots) return false;
+
+                      // BU War Room (chave 'solar'): qualquer dia futuro, sem a trava de hoje/amanhã
+                      if (activeBU === 'solar') return false;
                       
                       // Check if date is in released dates list
                       const targetDateStr = format(targetDate, 'yyyy-MM-dd');
