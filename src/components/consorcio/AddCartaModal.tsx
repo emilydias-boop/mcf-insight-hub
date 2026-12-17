@@ -11,7 +11,7 @@
  * "Cotas a Fazer" depois do termo assinado — regra do dono, válida para toda
  * carta de consórcio.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -44,6 +44,9 @@ import { CONSORCIO_LABELS } from '@/lib/consorcioLabels';
 import { fetchR1ConsorcioDetalhePorDeal, R1ConsorcioInfo } from '@/hooks/useCorrigirVinculoCota';
 import { useBuscarReuniaoConsorcio, ReuniaoConsorcioCandidato } from '@/hooks/useBuscarReuniaoConsorcio';
 import { nameKey } from '@/hooks/useConsorcioCotasContratadas';
+import { useClienteExistente } from '@/hooks/useClienteExistente';
+import { buscarClienteExistente, criarContatoConfirmado, type ClienteExistente } from '@/lib/clienteExistente';
+import { ClienteExistenteAviso, ClienteExistenteDialog } from '@/components/crm/ClienteExistenteAviso';
 
 /** E-mail do closer da BU Consórcio que casa (nameKey) com o vendedor escolhido — vira owner do lead novo. */
 async function emailDoCloserPorNome(nome: string): Promise<string | null> {
@@ -250,6 +253,42 @@ function useConsorcioLeadSearch(
   });
 }
 
+/** Negócio mais recente do cliente nas esteiras do consórcio, pronto para vincular a carta; null se não houver. */
+async function leadDoContatoNoConsorcio(c: ClienteExistente, originIds: string[]): Promise<DealMatch | null> {
+  if (originIds.length === 0) return null;
+  const { data: ds } = await supabase
+    .from('crm_deals')
+    .select('id, origin_id, stage_id')
+    .eq('contact_id', c.id)
+    .eq('is_archived', false)
+    .in('origin_id', originIds)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  const d: any = ds?.[0];
+  if (!d) return null;
+  const [{ data: o }, { data: st }, r1Map] = await Promise.all([
+    supabase.from('crm_origins').select('display_name, name').eq('id', d.origin_id).maybeSingle(),
+    d.stage_id
+      ? supabase.from('crm_stages').select('stage_name').eq('id', d.stage_id).maybeSingle()
+      : Promise.resolve({ data: null as any }),
+    fetchR1ConsorcioDetalhePorDeal([String(d.id)]).catch(() => new Map()),
+  ]);
+  const r1: any = r1Map.get(String(d.id));
+  return {
+    deal_id: d.id,
+    origin_id: d.origin_id,
+    contact_name: c.name,
+    contact_email: c.email,
+    contact_phone: c.phone,
+    origin_label: (o as any)?.display_name || (o as any)?.name || null,
+    stage_name: (st as any)?.stage_name || null,
+    r1: r1 ? { dia: r1.dia, closerName: r1.closerName, temAgendador: r1.temAgendador } : null,
+  };
+}
+
+/** Lead criado por este modal. contatoExistente: o negócio usa um cliente que já existia — o contato nunca é alterado. */
+type LeadCriado = { dealId: string; contactId: string; contatoExistente?: boolean };
+
 export function AddCartaModal({ open, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const enviarProposta = useEnviarProposta();
@@ -277,7 +316,16 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
   const [cadastroAberto, setCadastroAberto] = useState(true);
   const [salvando, setSalvando] = useState(false);
   /** Lead criado por ESTE modal — único contato/deal que o submit pode complementar. */
-  const [leadCriadoAqui, setLeadCriadoAqui] = useState<{ dealId: string; contactId: string } | null>(null);
+  const [leadCriadoAqui, setLeadCriadoAqui] = useState<LeadCriado | null>(null);
+  /** Espelho síncrono: o envio pode seguir logo após a escolha "Usar este cliente", antes do novo render. */
+  const leadCriadoRef = useRef<LeadCriado | null>(null);
+  const definirLeadCriado = (v: LeadCriado | null) => { leadCriadoRef.current = v; setLeadCriadoAqui(v); };
+  /** Cliente já existente encontrado ao criar o lead (dupLead) ou ao lançar a carta (dupEnvio). */
+  const [dupLead, setDupLead] = useState<{ nome: string; clientes: ClienteExistente[] } | null>(null);
+  const [dupEnvio, setDupEnvio] = useState<ClienteExistente[] | null>(null);
+  const [dupOcupado, setDupOcupado] = useState(false);
+  /** "Criar mesmo assim" ao lançar: cliente com quem o cadastro coincidia, para ficar registrado no contato novo. */
+  const dupConfirmadoRef = useRef<string | null>(null);
   /** Candidatos com R1 de consórcio encontrados na verificação do submit — abre o diálogo de atrito. */
   const [candidatosReuniao, setCandidatosReuniao] = useState<ReuniaoConsorcioCandidato[] | null>(null);
   const [motivoSemR1, setMotivoSemR1] = useState('');
@@ -290,6 +338,12 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
   const { data: leadMatches = [], isFetching: isSearching } = useConsorcioLeadSearch(
     leadSearch, originIds, { cpf: cpfBusca, cnpj: cnpjBusca }, leadOpen,
   );
+
+  // Aviso de cliente já existente enquanto se digita e-mail/telefone do cadastro (só para lead novo ou criado aqui)
+  const emailDigitado = String(cliente.form.watch('email') || cliente.form.watch('email_comercial') || '');
+  const telDigitado = String(cliente.form.watch('telefone') || cliente.form.watch('telefone_comercial') || '');
+  const avisoAtivo = open && (!lead || (!!leadCriadoAqui && !leadCriadoAqui.contatoExistente && leadCriadoAqui.dealId === lead.deal_id));
+  const { data: existentes = [] } = useClienteExistente(emailDigitado, telDigitado, avisoAtivo, leadCriadoAqui?.contactId);
 
   const closerNome = (() => {
     const c: any = vendedorOptions.find((v: any) => v.id === closerId);
@@ -321,13 +375,14 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
     setNovoLeadAberto(false); setNovoLeadNome('');
     setCloserId(''); setAceiteDate(new Date().toISOString().split('T')[0]);
     setObs(''); setCartas([novaCartaDraft()]); setMostrarErros(false);
-    setLeadCriadoAqui(null); setCandidatosReuniao(null); setMotivoSemR1('');
+    definirLeadCriado(null); setCandidatosReuniao(null); setMotivoSemR1('');
+    setDupLead(null); setDupEnvio(null); dupConfirmadoRef.current = null;
     cliente.form.reset();
   };
 
   const selecionarLead = (m: DealMatch) => {
     setLead(m);
-    setLeadCriadoAqui(null);
+    definirLeadCriado(null);
     cliente.form.setValue('nome_completo', m.contact_name || '');
     if (m.contact_phone) cliente.form.setValue('telefone', m.contact_phone);
     if (m.contact_email) cliente.form.setValue('email', m.contact_email);
@@ -346,7 +401,10 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
 
 
   /** Cria contato + negócio de verdade na esteira do consórcio. */
-  const criarLeadNovo = async (nomeInformado: string) => {
+  const criarLeadNovo = async (
+    nomeInformado: string,
+    decisao?: { usar?: ClienteExistente; criar?: ClienteExistente },
+  ) => {
     console.log('[AddCartaModal] criarLeadNovo INICIADO', { nomeInformado, criandoLead });
     const nome = (nomeInformado || '').trim();
     if (nome.length < 3) {
@@ -367,25 +425,54 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
       if (mail) contatoInsert.email = mail;
       if (docDigits.length >= 11) contatoInsert.custom_fields = { documento: docDigits };
 
-      console.log('[AddCartaModal] inserindo crm_contacts...', nome);
-      const { data: contato, error: cErr } = await supabase
-        .from('crm_contacts')
-        .insert(contatoInsert as any)
-        .select('id, name')
-        .single();
-      console.log('[AddCartaModal] resposta crm_contacts', { contato, cErr });
-      if (cErr) throw cErr;
-      if (!contato?.id) throw new Error('Contato criado sem ID retornado.');
+      // Já existe cliente com este e-mail/telefone? Pergunta antes de criar (não bloqueia).
+      if (!decisao && (tel || mail)) {
+        const achados = await buscarClienteExistente(mail, tel);
+        if (achados.length > 0) {
+          setDupLead({ nome, clientes: achados });
+          return;
+        }
+      }
+
+      let contatoId: string;
+      if (decisao?.usar) {
+        // "Usar este cliente": se ele já tem negócio na esteira do consórcio, a carta usa esse negócio.
+        const jaTem = await leadDoContatoNoConsorcio(decisao.usar, originIds);
+        if (jaTem) {
+          selecionarLead(jaTem);
+          setNovoLeadNome('');
+          toast.success('Carta vinculada ao cliente que já existia.');
+          return;
+        }
+        contatoId = decisao.usar.id;
+      } else if (decisao?.criar) {
+        contatoId = await criarContatoConfirmado({
+          name: nome, email: mail, phone: tel, existenteId: decisao.criar.id,
+          customFields: docDigits.length >= 11 ? { documento: docDigits } : {},
+        });
+      } else {
+        console.log('[AddCartaModal] inserindo crm_contacts...', nome);
+        const { data: contato, error: cErr } = await supabase
+          .from('crm_contacts')
+          .insert(contatoInsert as any)
+          .select('id, name')
+          .single();
+        console.log('[AddCartaModal] resposta crm_contacts', { contato, cErr });
+        if (cErr) throw cErr;
+        if (!contato?.id) throw new Error('Contato criado sem ID retornado.');
+        contatoId = contato.id;
+      }
+      const usouExistente = !!decisao?.usar;
 
       const ownerEmail = closerNome ? await emailDoCloserPorNome(closerNome) : null;
       const { data: deal, error: dErr } = await supabase
         .from('crm_deals')
         .insert({
           name: nome,
-          contact_id: contato.id,
+          contact_id: contatoId,
           origin_id: EA_ORIGIN_ID,
           stage_id: EA_ENTRADA_STAGE_ID,
-          clint_id: `manual_${Date.now()}_${String(contato.id).slice(0, 8)}`,
+          clint_id: `manual_${Date.now()}_${String(contatoId).slice(0, 8)}`,
           ...(ownerEmail ? { owner_id: ownerEmail } : {}),
         } as any)
         .select('id')
@@ -397,17 +484,17 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
       selecionarLead({
         deal_id: deal.id,
         origin_id: EA_ORIGIN_ID,
-        contact_name: nome,
-        contact_email: mail || null,
-        contact_phone: tel || null,
+        contact_name: usouExistente ? (decisao?.usar?.name || nome) : nome,
+        contact_email: usouExistente ? (decisao?.usar?.email || null) : (mail || null),
+        contact_phone: usouExistente ? (decisao?.usar?.phone || null) : (tel || null),
         origin_label: 'Efeito Alavanca + Clube',
         stage_name: 'Parceiros',
         r1: null,
       });
-      setLeadCriadoAqui({ dealId: deal.id, contactId: contato.id });
+      definirLeadCriado({ dealId: deal.id, contactId: contatoId, contatoExistente: usouExistente });
       queryClient.invalidateQueries({ queryKey: ['crm-deals'] });
       setNovoLeadNome('');
-      toast.success('Lead criado no CRM do consórcio.');
+      toast.success(usouExistente ? 'Negócio criado para o cliente que já existia.' : 'Lead criado no CRM do consórcio.');
 
     } catch (e: any) {
       console.error('[AddCartaModal] ERRO ao criar lead', e);
@@ -427,16 +514,74 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
   };
 
 
-  const handleSubmit = async () => {
+  /** No aviso/diálogo de cliente existente, sem lead vinculado: cria (ou reaproveita) o negócio do cliente. */
+  const nomeParaLead = (c?: ClienteExistente) => {
+    const v = cliente.form.getValues();
+    return String(novoLeadNome || v.nome_completo || v.razao_social || leadSearch || c?.name || '').trim();
+  };
+
+  /**
+   * Lead criado aqui sem e-mail/telefone e, depois, o cadastro recebeu dados de um cliente que já existe:
+   * o negócio criado aqui passa para o cliente existente e o contato vazio criado aqui é arquivado.
+   * Nenhum dado do cliente existente é alterado.
+   */
+  const trocarParaClienteExistente = async (c: ClienteExistente): Promise<boolean> => {
+    const criado = leadCriadoRef.current;
+    if (!criado) return false;
+    setDupOcupado(true);
+    try {
+      const { error } = await supabase.from('crm_deals').update({ contact_id: c.id } as any).eq('id', criado.dealId);
+      if (error) throw error;
+      await supabase.from('crm_contacts').update({ is_archived: true } as any).eq('id', criado.contactId);
+      definirLeadCriado({ dealId: criado.dealId, contactId: c.id, contatoExistente: true });
+      setLead(prev => (prev && prev.deal_id === criado.dealId
+        ? { ...prev, contact_name: c.name || prev.contact_name, contact_email: c.email, contact_phone: c.phone }
+        : prev));
+      queryClient.invalidateQueries({ queryKey: ['crm-deals'] });
+      toast.success('Negócio vinculado ao cliente que já existia.');
+      return true;
+    } catch (e: any) {
+      toast.error(`Não foi possível vincular ao cliente existente: ${e?.message || 'erro'}`);
+      return false;
+    } finally {
+      setDupOcupado(false);
+    }
+  };
+
+  const usarExistenteDoAviso = (c: ClienteExistente) => {
+    if (!lead) {
+      const nome = nomeParaLead(c);
+      void criarLeadNovo(nome, { usar: c });
+    } else {
+      void trocarParaClienteExistente(c);
+    }
+  };
+
+  const handleSubmit = async (opc?: { dupOk?: boolean }) => {
     // Reentrada: se o diálogo de atrito já está aberto, um novo clique no
     // "Lançar carta" não refaz a verificação nem reempilha diálogo.
     if (candidatosReuniao) return;
+    if (dupEnvio && !opc?.dupOk) return;
     if (pendencias.length > 0) {
       setMostrarErros(true);
       toast.error(`Falta preencher: ${pendencias.join(' ')}`);
       return;
     }
     if (!lead) return;
+
+    // O contato criado aqui vai receber e-mail/telefone no lançamento: se já existe cliente com eles,
+    // pergunta antes (usar o existente ou criar mesmo assim). Falha na consulta não impede o lançamento.
+    const criado = leadCriadoRef.current;
+    if (!opc?.dupOk && criado && !criado.contatoExistente && criado.dealId === lead.deal_id) {
+      const v = cliente.form.getValues();
+      const achados = await buscarClienteExistente(
+        String(v.email || v.email_comercial || ''), String(v.telefone || v.telefone_comercial || ''), criado.contactId,
+      );
+      if (achados.length > 0) {
+        setDupEnvio(achados);
+        return;
+      }
+    }
 
     // Trava anti-órbita: lead sem R1 de consórcio pode ser um lead novo criado
     // enquanto a R1 verdadeira está em outro lead (casos Rodrigo/Naufel).
@@ -497,6 +642,7 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
   };
 
   const executarSubmit = async (leadFinal: DealMatch, obsFinal: string) => {
+    const leadCriadoAqui = leadCriadoRef.current;
     setSalvando(true);
     try {
       const resultado = await enviarProposta.mutateAsync({
@@ -528,7 +674,8 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
         const patchContato: Record<string, unknown> = {};
         if (tel) patchContato.phone = tel;
         if (mail) patchContato.email = mail;
-        if (docDigits.length >= 11) {
+        const confirmadoCom = leadCriadoAqui.contatoExistente ? null : dupConfirmadoRef.current;
+        if (docDigits.length >= 11 || confirmadoCom) {
           // Merge — nunca sobrescreve custom_fields existentes: lê o atual e
           // espalha o documento por cima. Trata nulo/ausente como {}.
           const { data: contatoAtual } = await supabase
@@ -537,9 +684,17 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
             .eq('id', leadCriadoAqui.contactId)
             .maybeSingle();
           const atual = (contatoAtual as any)?.custom_fields ?? {};
-          patchContato.custom_fields = { ...atual, documento: docDigits };
+          const { data: quem } = confirmadoCom ? await supabase.auth.getUser() : { data: null as any };
+          patchContato.custom_fields = {
+            ...atual,
+            ...(docDigits.length >= 11 ? { documento: docDigits } : {}),
+            ...(confirmadoCom
+              ? { duplicado_confirmado: { por: quem?.user?.id ?? null, em: new Date().toISOString(), contato_existente: confirmadoCom } }
+              : {}),
+          };
         }
-        if (Object.keys(patchContato).length > 0) {
+        // Cliente que já existia nunca é alterado por este modal.
+        if (!leadCriadoAqui.contatoExistente && Object.keys(patchContato).length > 0) {
           await supabase.from('crm_contacts').update(patchContato as any).eq('id', leadCriadoAqui.contactId);
         }
         if (closerNome) {
@@ -816,6 +971,9 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-3 space-y-4">
                 <TipoPessoaSelect bloco={cliente} />
+                {avisoAtivo && (
+                  <ClienteExistenteAviso clientes={existentes} onUsar={usarExistenteDoAviso} ocupado={dupOcupado || criandoLead} />
+                )}
                 <DadosClienteFields bloco={cliente} />
               </CollapsibleContent>
             </div>
@@ -833,7 +991,7 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
           )}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={salvando || !!candidatosReuniao}>
+            <Button onClick={() => handleSubmit()} disabled={salvando || !!candidatosReuniao || !!dupEnvio}>
               {salvando && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {salvando ? 'Lançando...' : 'Lançar carta'}
             </Button>
@@ -842,6 +1000,26 @@ export function AddCartaModal({ open, onOpenChange }: Props) {
 
       </DialogContent>
     </Dialog>
+
+    {/* ===== Cliente já existente ao criar o lead ===== */}
+    <ClienteExistenteDialog
+      clientes={dupLead?.clientes ?? null}
+      ocupado={criandoLead}
+      efeitoUsar="Usar este cliente vincula a carta ao cadastro que já existe (ao negócio dele no consórcio, ou a um negócio novo para ele), sem criar outro contato."
+      onUsar={(c) => { const n = dupLead?.nome || nomeParaLead(c); setDupLead(null); void criarLeadNovo(n, { usar: c }); }}
+      onCriarMesmoAssim={(c) => { const n = dupLead?.nome || nomeParaLead(c); setDupLead(null); void criarLeadNovo(n, { criar: c }); }}
+      onFechar={() => setDupLead(null)}
+    />
+
+    {/* ===== Cliente já existente ao lançar a carta de um lead criado aqui ===== */}
+    <ClienteExistenteDialog
+      clientes={dupEnvio}
+      ocupado={dupOcupado || salvando}
+      efeitoUsar="Usar este cliente passa o negócio desta carta para o cadastro que já existe e segue o lançamento."
+      onUsar={async (c) => { if (await trocarParaClienteExistente(c)) { setDupEnvio(null); void handleSubmit({ dupOk: true }); } }}
+      onCriarMesmoAssim={(c) => { dupConfirmadoRef.current = c.id; setDupEnvio(null); void handleSubmit({ dupOk: true }); }}
+      onFechar={() => setDupEnvio(null)}
+    />
 
     {/* ===== Diálogo de atrito: possível R1 de consórcio em outro lead ===== */}
     <Dialog open={!!candidatosReuniao} onOpenChange={(o) => { if (!o && !salvando) setCandidatosReuniao(null); }}>

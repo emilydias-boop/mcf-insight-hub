@@ -9,7 +9,9 @@ import { useBuOwnerOptions, tipoLabel } from '@/hooks/useBuOwnerOptions';
 import { useCreateCRMDeal, useCRMStages } from '@/hooks/useCRMData';
 import { useCreateDealActivity } from '@/hooks/useDealActivities';
 import { useActiveBU } from '@/hooks/useActiveBU';
-import { checkDuplicateContactByIdentity } from '@/hooks/useDuplicateContactIds';
+import { useClienteExistente } from '@/hooks/useClienteExistente';
+import { buscarClienteExistente, criarContatoConfirmado, linhaCliente, type ClienteExistente } from '@/lib/clienteExistente';
+import { ClienteExistenteAviso, ClienteExistenteDialog } from './ClienteExistenteAviso';
 import { toast } from 'sonner';
 
 import {
@@ -149,35 +151,28 @@ export function DealFormDialog({
     },
   });
 
-  const onSubmit = async (data: DealFormValues) => {
+  // Aviso de cliente já existente enquanto digita e-mail/telefone, e a escolha feita antes de salvar
+  const { data: existentes = [] } = useClienteExistente(form.watch('contact_email'), form.watch('contact_phone'), open);
+  const [escolhido, setEscolhido] = useState<ClienteExistente | null>(null);
+  const [pendente, setPendente] = useState<{ data: DealFormValues; clientes: ClienteExistente[] } | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const escolhidoVale = !!escolhido && existentes.some((c) => c.id === escolhido.id);
+
+  const onSubmit = (data: DealFormValues) => salvar(data);
+
+  const decidir = async (decisao: { usar?: ClienteExistente; criar?: ClienteExistente }) => {
+    if (!pendente) return;
+    const { data } = pendente;
+    setOcupado(true);
+    try { await salvar(data, decisao); } finally { setOcupado(false); setPendente(null); }
+  };
+
+  const salvar = async (data: DealFormValues, decisao?: { usar?: ClienteExistente; criar?: ClienteExistente }) => {
     try {
-      // 1. Try to find existing contact by email or phone
-      let contactId: string | null = null;
+      let contactId: string | null = decisao?.usar?.id ?? null;
       const emailNorm = (data.contact_email || '').toLowerCase().trim();
       const phoneClean = (data.contact_phone || '').replace(/\D/g, '');
       const phoneSuffix = phoneClean.length >= 9 ? phoneClean.slice(-9) : phoneClean;
-
-      // Use the centralized RPC for duplicate detection
-      const existingMatch = await checkDuplicateContactByIdentity(
-        emailNorm || null,
-        data.contact_phone || null
-      );
-
-      if (existingMatch) {
-        const matchLabel = existingMatch.match_type === 'email' ? 'mesmo email' : 'mesmo telefone';
-        const useExisting = window.confirm(
-          `Já existe um contato com ${matchLabel}:\n\n` +
-          `${existingMatch.contact_name}\n` +
-          `${existingMatch.contact_email || 'sem email'} • ${existingMatch.contact_phone || 'sem telefone'}\n\n` +
-          `Deseja vincular o novo negócio a este contato existente?\n\n` +
-          `OK = Usar contato existente\nCancelar = Abortar criação`
-        );
-        if (!useExisting) {
-          toast.info('Criação cancelada. Localize o contato existente para criar o negócio.');
-          return;
-        }
-        contactId = existingMatch.contact_id;
-      }
 
       // 2. Check if active deal already exists by email OR phone suffix in this pipeline
       if (defaultOriginId && (emailNorm || (phoneSuffix && phoneSuffix.length >= 8))) {
@@ -224,7 +219,26 @@ export function DealFormDialog({
         }
       }
 
-      // 3. Create contact if not found
+      // 3. Já existe cliente com este e-mail/telefone? O usuário escolhe: usar o existente ou criar mesmo assim.
+      if (!decisao) {
+        const achados = await buscarClienteExistente(emailNorm, data.contact_phone);
+        if (achados.length > 0) {
+          const jaEscolhido = escolhido && achados.find((c) => c.id === escolhido.id);
+          if (jaEscolhido) contactId = jaEscolhido.id;
+          else { setPendente({ data, clientes: achados }); return; }
+        }
+      }
+
+      // 4. Create contact if not found
+      if (!contactId && decisao?.criar) {
+        contactId = await criarContatoConfirmado({
+          name: data.contact_name,
+          email: data.contact_email,
+          phone: data.contact_phone,
+          existenteId: decisao.criar.id,
+          originId: defaultOriginId,
+        });
+      }
       if (!contactId) {
         const { data: newContact, error: contactError } = await supabase
           .from('crm_contacts')
@@ -242,7 +256,7 @@ export function DealFormDialog({
         contactId = newContact.id;
       }
 
-      // 4. Create deal linked to contact
+      // 5. Create deal linked to contact
       const selectedProfile = dealOwners.find((p: any) => p.id === data.owner_id);
       
       const payload = {
@@ -259,7 +273,7 @@ export function DealFormDialog({
 
       const newDeal = await createDealMutation.mutateAsync(payload);
 
-      // 5. Log activity
+      // 6. Log activity
       if (newDeal) {
         await createActivityMutation.mutateAsync({
           deal_id: newDeal.id,
@@ -274,6 +288,7 @@ export function DealFormDialog({
 
       toast.success(`Negócio "${data.contact_name}" criado com sucesso!`);
       form.reset();
+      setEscolhido(null);
       setOpen(false);
     } catch (error) {
       console.error('Error creating deal:', error);
@@ -442,6 +457,19 @@ export function DealFormDialog({
               />
             </div>
 
+            <ClienteExistenteAviso
+              clientes={escolhidoVale ? [] : existentes}
+              onUsar={(c) => setEscolhido(c)}
+            />
+            {escolhidoVale && escolhido && (
+              <div data-testid="cliente-escolhido" className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/50 p-3 text-sm">
+                <span className="min-w-0 break-words">
+                  <span className="font-medium">O negócio será vinculado ao cliente existente:</span> {linhaCliente(escolhido)}
+                </span>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setEscolhido(null)}>Desfazer</Button>
+              </div>
+            )}
+
             {/* Observações */}
             <FormField
               control={form.control}
@@ -488,6 +516,14 @@ export function DealFormDialog({
           </form>
         </Form>
       </DialogContent>
+      <ClienteExistenteDialog
+        clientes={pendente?.clientes ?? null}
+        ocupado={ocupado}
+        efeitoUsar="Usar este cliente vincula o novo negócio ao cadastro que já existe, sem criar outro contato."
+        onUsar={(c) => decidir({ usar: c })}
+        onCriarMesmoAssim={(c) => decidir({ criar: c })}
+        onFechar={() => setPendente(null)}
+      />
     </Dialog>
   );
 }

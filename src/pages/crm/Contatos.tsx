@@ -562,7 +562,7 @@ const Contatos = () => {
             }}
           />
 
-          <ContactFormDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
+          <ContactFormDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} onUsarExistente={handleContactClick} />
         </>
       )}
 

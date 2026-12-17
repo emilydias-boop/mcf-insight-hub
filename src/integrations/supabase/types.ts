@@ -31240,6 +31240,30 @@ export type Database = {
         Returns: boolean
       }
       crm_bus_da_origem: { Args: { _origin_id: string }; Returns: string[] }
+      crm_contato_criar_confirmado: {
+        Args: {
+          _custom_fields?: Json
+          _email: string
+          _existente: string
+          _name: string
+          _notes?: string
+          _organization_name?: string
+          _origin_id?: string
+          _phone: string
+        }
+        Returns: string
+      }
+      crm_contato_existente: {
+        Args: { _email?: string; _ignorar?: string; _phone?: string }
+        Returns: {
+          cadastros: number
+          coincide: string
+          email: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
       crm_deal_merge_custom_fields: {
         Args: { _deal_id: string; _patch: Json }
         Returns: Json
