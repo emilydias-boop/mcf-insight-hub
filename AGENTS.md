@@ -54,7 +54,7 @@
 - Card owner options: useBuOwnerOptions→crm_owner_opcoes (BU via bu_origin_mapping); out-of-BU changes only logged, never blocked, to spare webhooks.
 - Bulk/import/roleta owner pickers: useBuOwnerOptions(Multi), per-card pipelines, union across BUs.
 - Visão 360 reads: c360_pode_ler (active user or unchanged _c360_pode_ver); edits via c360_permissoes + guarded RPCs.
-- Cliente 360: carteira só compras (negócios só em Oportunidades); busca via c360_buscar_agrupado (por identidade), c360_buscar fica por contato p/ Sala de crise.
+- Cliente 360: carteira só compras; busca c360_buscar_agrupado (identidade), c360_buscar por contato (Sala de crise).
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
