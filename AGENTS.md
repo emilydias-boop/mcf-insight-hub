@@ -55,6 +55,7 @@
 - Bulk/import/roleta owner pickers: useBuOwnerOptions(Multi), per-card pipelines, union across BUs.
 - Visão 360 reads: c360_pode_ler (active user or unchanged _c360_pode_ver); edits via c360_permissoes + guarded RPCs.
 - Cliente 360 carteira lista só compras; negócios do CRM só em Oportunidades.
+- Cliente 360 search reads c360_buscar_agrupado (one card per e-mail/phone9 identity, count mirrors _c360_ident); c360_buscar stays per-contact because Sala de crise links a specific contact.
 - Crédito painel/alertas: pode_ler_credito RPCs; selo distribution = daily credito_selo_snapshot (live calc ~40 s).
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.

@@ -37,9 +37,10 @@ function Busca() {
   const res = useQuery({
     queryKey: ['c360-busca', q], enabled: q.trim().length >= 3,
     queryFn: async () => {
-      const { data, error } = await db.rpc('c360_buscar', { _q: q.trim() });
+      // Um item por cliente (mesma identidade da Visão 360); c360_buscar segue por contato para a Sala de crise.
+      const { data, error } = await db.rpc('c360_buscar_agrupado', { _q: q.trim() });
       if (error) throw error;
-      return data as { id: string; name: string; email: string; phone: string }[];
+      return data as { id: string; name: string; email: string | null; phone: string | null; emails: string[] | null; phones: string[] | null; cadastros: number }[];
     },
   });
   const semContato = useQuery({
@@ -72,16 +73,27 @@ function Busca() {
 
         {buscando && <div className="space-y-3"><Skeleton className="h-[4.75rem] rounded-2xl" /><Skeleton className="h-[4.75rem] rounded-2xl" /></div>}
         <div className="space-y-3">
-          {res.data?.map((c) => (
+          {res.data?.map((c) => {
+            // Dados do cadastro principal primeiro; os demais vêm da identidade unificada.
+            const pe = (c.email ?? '').trim().toLowerCase();
+            const emails = [...(pe ? [pe] : []), ...(c.emails ?? []).filter((e) => e !== pe)];
+            const d9 = (f: string) => f.replace(/\D/g, '').slice(-9);
+            const fones = [...(c.phone ? [c.phone] : []), ...(c.phones ?? []).filter((f) => !c.phone || d9(f) !== d9(c.phone))];
+            return (
             <button key={c.id} onClick={() => nav(`/clientes/${c.id}/360`)} className={`c360-card ${temaDe(c.name)} group w-full text-left p-4 flex items-center gap-3 sm:gap-4 min-h-[2.75rem] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
               <span className="c360-avatar h-11 w-11 sm:h-12 sm:w-12 text-base">{iniciaisDe(c.name)}</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-semibold break-words">{c.name}</span>
-                <span className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-2 text-sm text-muted-foreground"><span className="break-all min-w-0">{c.email}</span>{c.phone && <span className="whitespace-nowrap"><span className="hidden sm:inline">· </span>{c.phone}</span>}</span>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold break-words min-w-0">{c.name}</span>{c.cadastros > 1 && <Pill title="Cadastros deste cliente com o mesmo e-mail ou telefone, reunidos na Visão 360">{c.cadastros} cadastros</Pill>}</span>
+                <span className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-2 text-sm text-muted-foreground">
+                  {emails.slice(0, 2).map((e) => <span key={e} className="break-all min-w-0">{e}</span>)}
+                  {fones.slice(0, 2).map((f) => <span key={f} className="whitespace-nowrap"><span className="hidden sm:inline">· </span>{f}</span>)}
+                  {emails.length + fones.length > Math.min(emails.length, 2) + Math.min(fones.length, 2) && <span className="whitespace-nowrap">+{emails.length + fones.length - Math.min(emails.length, 2) - Math.min(fones.length, 2)} na Visão 360</span>}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1 text-sm font-semibold c360-cor shrink-0"><span className="hidden min-[400px]:inline">Abrir</span><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
             </button>
-          ))}
+            );
+          })}
           {semContato.data?.map((c) => (
             <div key={c.email} className="c360-card c360-tracejado t-ambar w-full p-4 flex items-start gap-3 sm:gap-4">
               <span className="c360-icone redondo"><UserX className="h-5 w-5" /></span>
