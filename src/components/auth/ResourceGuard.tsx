@@ -12,6 +12,23 @@ interface ResourceGuardProps {
   fallback?: React.ReactNode;
 }
 
+const Denied = ({ fallback }: { fallback?: React.ReactNode }) => {
+  if (fallback) {
+    return <>{fallback}</>;
+  }
+
+  return (
+    <Alert variant="destructive" className="max-w-2xl mx-auto my-8">
+      <ShieldAlert className="h-4 w-4" />
+      <AlertTitle>Acesso Negado</AlertTitle>
+      <AlertDescription>
+        Você não tem permissão para acessar este recurso. 
+        Entre em contato com um administrador para solicitar acesso.
+      </AlertDescription>
+    </Alert>
+  );
+};
+
 export const ResourceGuard = ({ 
   resource, 
   allowedRoles = [],
@@ -20,7 +37,7 @@ export const ResourceGuard = ({
   fallback 
 }: ResourceGuardProps) => {
   const { hasRole, loading } = useAuth();
-  const { getPermissionLevel, isAdmin, isLoading: permLoading } = useMyPermissions();
+  const { getPermissionLevel, isAdmin, isBlocked, isLoading: permLoading } = useMyPermissions();
   
   if (loading || permLoading) {
     return (
@@ -28,6 +45,12 @@ export const ResourceGuard = ({
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
+  }
+  
+  // Bloqueio individual do colaborador: vale antes de qualquer outra regra,
+  // inclusive antes da liberação por papel ou por ser admin.
+  if (isBlocked(resource)) {
+    return <Denied fallback={fallback} />;
   }
   
   if (isAdmin || allowedRoles.some(hasRole)) {
@@ -42,20 +65,7 @@ export const ResourceGuard = ({
     requiredLevel === 'full' ? level === 'full' : false;
   
   if (!hasAccess) {
-    if (fallback) {
-      return <>{fallback}</>;
-    }
-
-    return (
-      <Alert variant="destructive" className="max-w-2xl mx-auto my-8">
-        <ShieldAlert className="h-4 w-4" />
-        <AlertTitle>Acesso Negado</AlertTitle>
-        <AlertDescription>
-          Você não tem permissão para acessar este recurso. 
-          Entre em contato com um administrador para solicitar acesso.
-        </AlertDescription>
-      </Alert>
-    );
+    return <Denied fallback={fallback} />;
   }
   
   return <>{children}</>;

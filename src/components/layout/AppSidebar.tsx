@@ -135,6 +135,8 @@ interface MenuItem {
   requiredProducts?: string[];
   requiredBU?: BusinessUnit[];
   resource?: ResourceType;
+  /** Ambiente bloqueado individualmente para este colaborador (user_access_restrictions). */
+  blockedResource?: string;
   items?: SubMenuItem[];
   separator?: boolean;
 }
@@ -452,6 +454,7 @@ export const menuItems: MenuItem[] = [
     title: "Configurações",
     url: "/configuracoes",
     icon: Settings,
+    blockedResource: "configuracoes",
   },
 
   // ===== ADMINISTRAÇÃO =====
@@ -488,6 +491,8 @@ interface PersonalMenuItem {
   url: string;
   icon: any;
   requiredRoles?: AppRole[];
+  /** Ambiente bloqueado individualmente para este colaborador (user_access_restrictions). */
+  blockedResource?: string;
   /** Só para quem a RLS de presenca_config_bu devolve linhas (líder da BU ou admin). */
   presencaLider?: boolean;
 }
@@ -496,9 +501,9 @@ const personalMenuItems: PersonalMenuItem[] = [
   { title: "Meu RH", url: "/meu-rh", icon: UserCircle },
   { title: "Minhas aprovações", url: "/aprovacoes", icon: FileSignature },
   { title: "Documentos Internos", url: "/documentos-internos", icon: FolderOpen },
-  { title: "Meu Playbook", url: "/playbook", icon: BookOpen },
+  { title: "Meu Playbook", url: "/playbook", icon: BookOpen, blockedResource: "playbook" },
   { title: "Meu Fechamento", url: "/meu-fechamento", icon: Receipt },
-  { title: "Meus Equipamentos", url: "/patrimonio/meus-equipamentos", icon: Laptop },
+  { title: "Meus Equipamentos", url: "/patrimonio/meus-equipamentos", icon: Laptop, blockedResource: "patrimonio" },
   { title: "Presença do dia", url: "/presenca-do-dia", icon: UserCircle, presencaLider: true },
   
 ];
@@ -529,7 +534,7 @@ const hasBU = (userBUs: BusinessUnit[], bu: BusinessUnit) => userBUs.includes(bu
 
 export function AppSidebar() {
   const { user, role, allRoles, signOut, loading: authLoading } = useAuth();
-  const { canAccessResource, isAdmin } = useMyPermissions();
+  const { canAccessResource, isAdmin, isBlocked } = useMyPermissions();
   const { data: myProducts = [] } = useMyProducts();
   const { data: myBUs = [] } = useMyBU();
   const { canManage: canManageAr } = useCanManageAr();
@@ -705,6 +710,10 @@ export function AppSidebar() {
       if (!myBUs.some(bu => item.requiredBU!.includes(bu))) return false;
     }
 
+    // Bloqueio individual do colaborador: esconde a tela antes de qualquer liberação
+    if (item.blockedResource && isBlocked(item.blockedResource)) return false;
+    if (item.resource && isBlocked(item.resource)) return false;
+
     if (isAdmin) return true;
     if (item.resource && !canAccessResource(item.resource)) {
       return false;
@@ -740,6 +749,7 @@ export function AppSidebar() {
   const qtdAprovacoes = minhasAprovacoes.data?.length ?? 0;
   const filteredPersonalItems = personalMenuItems.filter((item) => {
     if (item.presencaLider) return !!presencaConfigs?.length;
+    if (item.blockedResource && isBlocked(item.blockedResource)) return false;
     if (!item.requiredRoles) return true;
     if (isAdmin) return true;
     return role && item.requiredRoles.some(r => (allRoles as string[]).includes(r));
