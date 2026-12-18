@@ -26343,6 +26343,31 @@ export type Database = {
         }
         Relationships: []
       }
+      user_access_restrictions: {
+        Row: {
+          blocked_resources: string[]
+          created_at: string
+          note: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_resources?: string[]
+          created_at?: string
+          note?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          blocked_resources?: string[]
+          created_at?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_employment_data: {
         Row: {
           commission_rate: number | null
@@ -34620,6 +34645,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      user_resource_blocked: { Args: { _resource: string }; Returns: boolean }
       usuario_bus_permitidas: {
         Args: Record<PropertyKey, never>
         Returns: string[]
