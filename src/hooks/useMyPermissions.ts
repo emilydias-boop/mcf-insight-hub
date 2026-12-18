@@ -15,8 +15,8 @@ interface RolePermission {
  *
  * `user_access_restrictions` guarda, por colaborador, a lista de recursos
  * bloqueados. A tabela ainda não está em `src/integrations/supabase/types.ts`,
- * por isso a leitura é feita com cast. Se a consulta falhar, a lista volta
- * vazia e ninguém é bloqueado por engano.
+ * por isso a leitura é feita com cast. Se a consulta falhar, o acesso
+ * permanece bloqueado até ser possível verificar as restrições.
  */
 const fetchBlockedResources = async (userId: string): Promise<string[]> => {
   const { data, error } = await (supabase as any)
@@ -52,7 +52,7 @@ export const useMyPermissions = () => {
   });
   
   // Bloqueios individuais do colaborador logado
-  const { data: blockedResources = [], isLoading: blockedLoading } = useQuery({
+  const { data: blockedResources = [], isLoading: blockedLoading, isError: blockedError } = useQuery({
     queryKey: ['user-access-restrictions', user?.id],
     queryFn: () => fetchBlockedResources(user!.id),
     enabled: !!user?.id,
@@ -60,7 +60,7 @@ export const useMyPermissions = () => {
   });
   
   const blocked = new Set(blockedResources);
-  const isBlocked = (resource: string) => blocked.has(resource);
+  const isBlocked = (resource: string) => blockedError || blocked.has(resource);
   
   const isAdmin = role === 'admin';
   
