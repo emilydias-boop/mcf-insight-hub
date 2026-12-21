@@ -31380,6 +31380,7 @@ export type Database = {
       e_produto_parceria: { Args: { p: string }; Returns: boolean }
       e_produto_war_room: { Args: { p_name: string }; Returns: boolean }
       eh_produto_parceria: { Args: { p_nome: string }; Returns: boolean }
+      email_descadastrar: { Args: { p_email: string }; Returns: boolean }
       email_event_norm: { Args: { p_raw: string }; Returns: string }
       email_events_ingest: {
         Args: { p_items: Json; p_via?: string }
@@ -31420,6 +31421,7 @@ export type Database = {
         }
         Returns: Json
       }
+      email_suprimido: { Args: { p_email: string }; Returns: string }
       embracon_indices_class: {
         Args: { p_fonte?: string; p_mes: string }
         Returns: {
