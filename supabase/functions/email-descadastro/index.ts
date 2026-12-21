@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
   const wantsJson = (req.headers.get('Accept') || '').toLowerCase().includes('application/json');
 
   if (req.method === 'GET') {
-    // Navegador: a confirmação mora no app, que também trata link inválido ou ausente.
+    // Navegador: a confirmação mora no site, que também trata link inválido ou ausente.
     if (!wantsJson) {
       return new Response(null, {
         status: 302,
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
     return emailGet ? json({ valid: true, email_masked: maskEmail(emailGet) }, 200) : json({ valid: false }, 200);
   }
 
-  // POST: página do app (JSON) ou clique único do leitor de e-mail (List-Unsubscribe=One-Click, HTML).
+  // POST: página do site (JSON) ou clique único do leitor de e-mail (List-Unsubscribe=One-Click, HTML).
   const email = await readUnsubToken(token);
   if (!email) {
     return wantsJson
