@@ -1,17 +1,8 @@
 // Descadastro de e-mails de divulgação. Função pública: a autorização é o token cifrado do link.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { readUnsubToken } from '../_shared/emailUnsub.ts';
+import { readUnsubToken, unsubPageUrlFromToken } from '../_shared/emailUnsub.ts';
 
 const HTML_HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function page(body: string, status: number): Response {
   const html = `<!doctype html>
@@ -31,6 +22,15 @@ ${body}
   return new Response(html, { status, headers: HTML_HEADERS });
 }
 
+const CORS_ORIGIN = { 'Access-Control-Allow-Origin': '*' };
+
+function json(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS_ORIGIN, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
 function maskEmail(email: string): string {
   const at = email.lastIndexOf('@');
   if (at < 0) return '***';
@@ -38,6 +38,17 @@ function maskEmail(email: string): string {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...CORS_ORIGIN,
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'accept, content-type',
+      },
+    });
+  }
+
   if (req.method !== 'GET' && req.method !== 'POST') {
     return new Response('Method Not Allowed', {
       status: 405,
@@ -46,31 +57,37 @@ Deno.serve(async (req) => {
   }
 
   const token = new URL(req.url).searchParams.get('t') ?? '';
-  const email = await readUnsubToken(token);
-  if (!email) {
-    return page('<p>Link inválido ou expirado.</p>', 400);
-  }
+  const wantsJson = (req.headers.get('Accept') || '').toLowerCase().includes('application/json');
 
   if (req.method === 'GET') {
-    // Só mostra a confirmação: nada é gravado no GET.
-    return page(
-      `<h1 style="font-size:20px;margin:0 0 16px;">Descadastro de e-mails</h1>
-<p>Deixar de receber e-mails de divulgação da MCF Capital em <strong>${escapeHtml(maskEmail(email))}</strong>?</p>
-<form method="POST" action="?t=${encodeURIComponent(token)}">
-<button type="submit" style="margin-top:16px;padding:12px 20px;font-size:16px;border:0;border-radius:6px;background:#1a1a1a;color:#ffffff;cursor:pointer;">Confirmar descadastro</button>
-</form>`,
-      200,
-    );
+    // Navegador: a confirmação mora no app, que também trata link inválido ou ausente.
+    if (!wantsJson) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: unsubPageUrlFromToken(token), 'Cache-Control': 'no-store' },
+      });
+    }
+    // Só consulta: nada é gravado no GET.
+    const emailGet = await readUnsubToken(token);
+    return emailGet ? json({ valid: true, email_masked: maskEmail(emailGet) }, 200) : json({ valid: false }, 200);
   }
 
-  // POST: formulário da página ou clique único do leitor de e-mail (List-Unsubscribe=One-Click).
+  // POST: página do app (JSON) ou clique único do leitor de e-mail (List-Unsubscribe=One-Click, HTML).
+  const email = await readUnsubToken(token);
+  if (!email) {
+    return wantsJson
+      ? json({ ok: false, error: 'invalid_token' }, 400)
+      : page('<p>Link inválido ou expirado.</p>', 400);
+  }
+
   const erro = '<p>Não foi possível concluir agora. Tente de novo em alguns minutos.</p>';
+  const falha = () => (wantsJson ? json({ ok: false, error: 'failed' }, 500) : page(erro, 500));
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
     if (!supabaseUrl || !serviceKey) {
       console.error('[EMAIL-DESCADASTRO] configuração ausente');
-      return page(erro, 500);
+      return falha();
     }
     const supabaseAdmin = createClient(supabaseUrl, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
@@ -78,12 +95,14 @@ Deno.serve(async (req) => {
     const { error } = await supabaseAdmin.rpc('email_descadastrar', { p_email: email });
     if (error) {
       console.error('[EMAIL-DESCADASTRO] rpc falhou:', error.code || 'sem_codigo');
-      return page(erro, 500);
+      return falha();
     }
   } catch {
     console.error('[EMAIL-DESCADASTRO] erro inesperado');
-    return page(erro, 500);
+    return falha();
   }
 
-  return page('<p>Pronto. Você não recebe mais e-mails de divulgação da MCF Capital.</p>', 200);
+  return wantsJson
+    ? json({ ok: true }, 200)
+    : page('<p>Pronto. Você não recebe mais e-mails de divulgação da MCF Capital.</p>', 200);
 });

@@ -70,3 +70,17 @@ export async function unsubUrl(email: string): Promise<string> {
   const token = await makeUnsubToken(email);
   return `${base}/functions/v1/email-descadastro?t=${token}`;
 }
+
+function appBase(): string {
+  return (Deno.env.get('APP_PUBLIC_URL') || 'https://mcfgestao.com').replace(/\/+$/, '');
+}
+
+// Página de confirmação no app (link do rodapé dos e-mails).
+export function unsubPageUrlFromToken(token: string): string {
+  return `${appBase()}/descadastro?t=${encodeURIComponent(token)}`;
+}
+
+export async function unsubPageUrl(email: string): Promise<string> {
+  const token = await makeUnsubToken(email);
+  return `${appBase()}/descadastro?t=${token}`;
+}

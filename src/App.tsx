@@ -129,6 +129,7 @@ const Cliente360Ajuda = lazy(() => import("./pages/Cliente360Ajuda"));
 const SalaCrise = lazy(() => import("./pages/SalaCrise"));
 const SalaCriseCaso = lazy(() => import("./pages/SalaCriseCaso"));
 const ReclamacaoPublica = lazy(() => import("./pages/public/ReclamacaoPublica"));
+const Descadastro = lazy(() => import("./pages/Descadastro"));
 const AgendaMCF = lazy(() => import("./pages/AgendaMCF"));
 import { CrmOuBuCreditoGuard } from "@/components/auth/CrmOuBuCreditoGuard";
 const IncorporadorRelatorios = lazy(() => import("./pages/bu-incorporador/Relatorios"));
@@ -257,6 +258,7 @@ const App = () => (
             <Route path="/checkin/sala/:token" element={<CustomerRoom />} />
             <Route path="/termo/:token" element={<TermoAssinatura />} />
             <Route path="/reclamacao" element={<ReclamacaoPublica />} />
+            <Route path="/descadastro" element={<Descadastro />} />
             
             {/* Protected routes */}
             <Route

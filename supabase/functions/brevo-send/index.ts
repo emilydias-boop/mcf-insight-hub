@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { unsubUrl } from '../_shared/emailUnsub.ts';
+import { unsubPageUrl, unsubUrl } from '../_shared/emailUnsub.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -107,7 +107,8 @@ serve(async (req) => {
         );
       }
       unsubscribeUrl = await unsubUrl(to);
-      finalHtmlContent = `${htmlContent}<p style="margin-top:32px;color:#888888;font-size:12px;line-height:1.5;">Você recebeu este e-mail porque deixou seu contato com a MCF Capital. Se não quiser mais receber, <a href="${unsubscribeUrl}" style="color:#888888;">descadastre-se aqui</a>.</p>`;
+      const unsubscribePageUrl = await unsubPageUrl(to);
+      finalHtmlContent = `${htmlContent}<p style="margin-top:32px;color:#888888;font-size:12px;line-height:1.5;">Você recebeu este e-mail porque deixou seu contato com a MCF Capital. Se não quiser mais receber, <a href="${unsubscribePageUrl}" style="color:#888888;">descadastre-se aqui</a>.</p>`;
     }
 
     // Use individual @mcf email as sender if provided, otherwise fallback
