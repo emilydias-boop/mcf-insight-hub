@@ -338,3 +338,7 @@ verify_jwt = false
 
 [functions.harvey-cotas-sync]
 verify_jwt = false
+
+# Página pública de descadastro: a autorização é o token cifrado do link.
+[functions.email-descadastro]
+verify_jwt = false

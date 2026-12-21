@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { unsubUrl } from '../_shared/emailUnsub.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -29,6 +30,7 @@ interface BrevoSendRequest {
   senderEmail?: string;
   senderName?: string;
   dealId?: string;
+  unsubscribe?: boolean;
 }
 
 serve(async (req) => {
@@ -74,10 +76,38 @@ serve(async (req) => {
     }
 
     const body: BrevoSendRequest = await req.json();
-    const { to, name, subject, htmlContent, cc, tags, senderEmail, senderName, dealId } = body;
+    const { to, name, subject, htmlContent, cc, tags, senderEmail, senderName, dealId, unsubscribe } = body;
 
     if (!to || !subject || !htmlContent) {
       throw new Error('Missing required fields: to, subject, htmlContent');
+    }
+
+    // E-mail de divulgação (unsubscribe === true): respeita a lista de supressão e leva link de descadastro.
+    let finalHtmlContent = htmlContent;
+    let unsubscribeUrl: string | null = null;
+    if (unsubscribe === true) {
+      if (!supabaseAdmin) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'suppression_check_failed' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+        );
+      }
+      const { data: motivoSup, error: supError } = await supabaseAdmin.rpc('email_suprimido', { p_email: to });
+      if (supError) {
+        console.error('[BREVO-SEND] Suppression check failed:', supError.message);
+        return new Response(
+          JSON.stringify({ success: false, error: 'suppression_check_failed' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+        );
+      }
+      if (motivoSup) {
+        return new Response(
+          JSON.stringify({ success: false, skipped: 'suppressed', reason: motivoSup }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      unsubscribeUrl = await unsubUrl(to);
+      finalHtmlContent = `${htmlContent}<p style="margin-top:32px;color:#888888;font-size:12px;line-height:1.5;">Você recebeu este e-mail porque deixou seu contato com a MCF Capital. Se não quiser mais receber, <a href="${unsubscribeUrl}" style="color:#888888;">descadastre-se aqui</a>.</p>`;
     }
 
     // Use individual @mcf email as sender if provided, otherwise fallback
@@ -94,7 +124,7 @@ serve(async (req) => {
           recipient: to,
           status: 'pending',
           deal_id: dealId || null,
-          content_sent: htmlContent,
+          content_sent: finalHtmlContent,
           metadata: {
             tags: tags || [],
             subject,
@@ -120,7 +150,7 @@ serve(async (req) => {
       },
       to: [{ email: to, name: name || to }],
       subject,
-      htmlContent,
+      htmlContent: finalHtmlContent,
     };
 
     // Add replyTo when a sender email is provided
@@ -137,6 +167,13 @@ serve(async (req) => {
 
     if (tags && tags.length > 0) {
       payload.tags = tags;
+    }
+
+    if (unsubscribeUrl) {
+      payload.headers = {
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      };
     }
 
     console.log(`[BREVO-SEND] Sending from ${finalSenderEmail} to ${to}, subject: ${subject}`);

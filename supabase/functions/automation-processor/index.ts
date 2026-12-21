@@ -222,6 +222,35 @@ serve(async (req) => {
           }
         }
 
+        // Lista de supressão de e-mail: bounce/spam/inválido barram todo passo de e-mail;
+        // descadastro barra só passos de divulgação (conditions.marketing === true).
+        if (step.channel === 'email' && contact.email) {
+          const isMarketing = step?.conditions?.marketing === true;
+          const { data: motivoSup, error: supErr } = await supabase.rpc('email_suprimido', { p_email: contact.email });
+          if (supErr) {
+            const supAttempts = (item.attempts || 0) + 1;
+            await supabase
+              .from('automation_queue')
+              .update({
+                status: supAttempts >= MAX_RETRIES ? 'failed' : 'pending',
+                attempts: supAttempts,
+                last_attempt_at: new Date().toISOString(),
+                error_message: 'suppression_check_failed'
+              })
+              .eq('id', item.id);
+            results.failed++;
+            continue;
+          }
+          if (
+            motivoSup === 'hard_bounce' || motivoSup === 'spam' || motivoSup === 'invalid' ||
+            (motivoSup === 'unsubscribed' && isMarketing)
+          ) {
+            await markAsSkipped(supabase, item.id, `email_suppressed:${motivoSup}`);
+            results.skipped++;
+            continue;
+          }
+        }
+
         // 6. Resolver dono dinâmico (SDR/Closer conforme estágio)
         const { data: ownerRows, error: ownerErr } = await supabase
           .rpc('resolve_deal_owner_automacao', { _deal_id: item.deal_id, _dono: (typeof step?.conditions?.dono === 'string' && step.conditions.dono.trim()) ? step.conditions.dono.trim() : null });
@@ -503,8 +532,14 @@ serve(async (req) => {
             name: contact.name,
             subject: subject || 'Mensagem automática',
             content,
-            templateId: template.activecampaign_template_id
+            templateId: template.activecampaign_template_id,
+            unsubscribe: step?.conditions?.marketing === true
           });
+          if (sendResult.pular) {
+            await markAsSkipped(supabase, item.id, sendResult.pular);
+            results.skipped++;
+            continue;
+          }
         } else {
           sendResult = { success: false, error: `Unknown channel: ${step.channel}` };
         }
@@ -887,8 +922,8 @@ async function sendWhatsApp(
 
 async function sendEmail(
   supabase: any,
-  params: { to: string; name: string; subject: string; content: string; templateId?: string }
-): Promise<{ success: boolean; externalId?: string; error?: string }> {
+  params: { to: string; name: string; subject: string; content: string; templateId?: string; unsubscribe?: boolean }
+): Promise<{ success: boolean; externalId?: string; error?: string; pular?: string }> {
   try {
     if (!params.to) {
       return { success: false, error: 'No email address' };
@@ -902,6 +937,7 @@ async function sendEmail(
         subject: params.subject,
         htmlContent: params.content,
         tags: ['automation', params.templateId || 'generic'],
+        ...(params.unsubscribe === true ? { unsubscribe: true } : {}),
       }
     });
 
@@ -915,6 +951,10 @@ async function sendEmail(
         }
       } catch (_) { /* ignore */ }
       return { success: false, error: detailed };
+    }
+
+    if (data?.skipped === 'suppressed') {
+      return { success: false, pular: `email_suppressed:${data?.reason ?? 'unknown'}` };
     }
 
     return { success: data?.success, externalId: data?.messageId, error: data?.error };
