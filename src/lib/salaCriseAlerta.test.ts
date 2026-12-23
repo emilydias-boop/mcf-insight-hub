@@ -406,3 +406,122 @@ assert.equal(iN.metricas.dentro_sla_solucao, false);
 assert.ok(ind.backlog.every((x: any) => !['resolvido', 'encerrado', 'mesclado'].includes(x.status) && x.metricas === null));
 assert.ok(!ind.casos.some((x: any) => x.status === 'mesclado'));
 console.log('indicadores gravados na resolução: ok');
+
+// ---- Avisos de andamento e de conclusão a quem abriu a reclamação ----
+const MIGRACAO_AVISOS = process.env.MIGRACAO_AVISOS_TESTE || new URL('../../supabase/migrations/20261223144914_c3538cbf-3792-4cca-9699-38317d40cf83.sql', import.meta.url);
+await db.exec(readFileSync(MIGRACAO_AVISOS, 'utf8'));
+const novos = async (uid: string, c?: string) => (await avisos(uid)).filter((x) => ['andamento', 'conclusao'].includes(x.tipo) && (!c || x.id === c));
+const evCaso = async (c: string, ev: string) => (await q<{ para: string }>('SELECT para FROM sala_crise_eventos WHERE caso_id=$1 AND evento=$2 ORDER BY created_at, id', [c, ev])).map((e) => e.para);
+const cienteAnd = async (uid: string, c: string, ate: string | null) => (await como<{ r: Date | null }>(uid, 'SELECT sala_crise_confirmar_ciencia_andamento($1,$2) r', [c, ate]))[0].r;
+const cienteConc = async (uid: string, c: string) => (await como<{ r: Date | null }>(uid, 'SELECT sala_crise_confirmar_ciencia_conclusao($1) r', [c]))[0].r;
+const tratar = (uid: string, c: string, tipo: string, texto: string) => como(uid, 'SELECT sc_private.interagir($1,$2,$3)', [c, tipo, texto]);
+const status = (uid: string, c: string, st: string, p = '{}') => como(uid, 'SELECT sc_private.mudar_status($1,$2,$3)', [c, st, p]);
+// O que já existia antes desta etapa não vira aviso (nem os casos já resolvidos, nem as tratativas antigas).
+assert.deepEqual(await novos(ana), []); assert.deepEqual(await novos(beto), []); assert.deepEqual(await novos(mod), []);
+const casoP = u(400), casoQ = u(401), casoT = u(402), casoU = u(403), casoW = u(404);
+await q(`INSERT INTO sala_crise_casos(id,protocolo,nome,bu,autor_id) VALUES('${casoP}','SC-2026-000400','Cliente Andamento','credito','${ana}'),('${casoQ}','SC-2026-000401','Cliente do Link','credito',NULL),
+  ('${casoT}','SC-2026-000402','Cliente do Beto','credito','${beto}'),('${casoU}','SC-2026-000403','Cliente Dois Avisos','credito','${ana}'),('${casoW}','SC-2026-000404','Cliente Mesclado','credito','${ana}')`);
+for (const c of [casoP, casoQ, casoT, casoU, casoW]) await delegarC(c, beto, null);
+for (const c of [casoP, casoU, casoW]) await ciente(ana, c);
+
+// Andamento: nota da moderação não avisa; tratativa do responsável avisa só quem abriu, com quem registrou, tipo e texto, e chega pelo sinal.
+await tratar(mod, casoP, 'nota', 'Nota interna da moderação');
+assert.deepEqual(await novos(ana, casoP), []);
+const sAnaAv = await sinais(ana);
+await tratar(beto, casoP, 'contato', 'Liguei para o cliente');
+assert.ok((await sinais(ana)) > sAnaAv);
+let nv = await novos(ana, casoP);
+assert.equal(nv.length, 1); assert.equal(nv[0].tipo, 'andamento'); assert.equal(nv[0].protocolo, 'SC-2026-000400'); assert.equal(nv[0].pode_ver, false);
+assert.equal(nv[0].itens.length, 1); assert.ok(nv[0].itens[0].quando);
+assert.deepEqual({ por: nv[0].itens[0].por, tipo: nv[0].itens[0].tipo, texto: nv[0].itens[0].texto }, { por: 'Beto', tipo: 'contato', texto: 'Liguei para o cliente' });
+assert.deepEqual(await novos(beto, casoP), []); assert.deepEqual(await novos(mod, casoP), []);
+// Várias tratativas e mudança de status sem ciência: um aviso só por caso, do mais recente para o mais antigo, sem a nota da moderação.
+await tratar(beto, casoP, 'acao', 'Enviei o boleto corrigido');
+await status(beto, casoP, 'aguardando_cliente');
+await tratar(mod, casoP, 'nota', 'Outra nota interna');
+nv = await novos(ana, casoP);
+assert.equal(nv.length, 1);
+assert.deepEqual(nv[0].itens.map((i: any) => i.tipo), ['status', 'acao', 'contato']);
+assert.deepEqual({ de: nv[0].itens[0].de, para: nv[0].itens[0].para }, { de: 'delegado', para: 'aguardando_cliente' });
+assert.ok(!JSON.stringify(nv[0].itens).includes('interna'));
+// Só quem abriu confirma. A ciência cobre o que foi mostrado: o que chegou depois continua pendente; confirmado, o aviso não volta.
+assert.equal(await cienteAnd(beto, casoP, null), null); assert.equal(await cienteAnd(mod, casoP, null), null);
+const visto = nv[0].itens[0].quando;
+await tratar(beto, casoP, 'contato', 'Cliente respondeu');
+assert.ok(await cienteAnd(ana, casoP, visto));
+nv = await novos(ana, casoP);
+assert.equal(nv.length, 1); assert.deepEqual(nv[0].itens.map((i: any) => i.texto), ['Cliente respondeu']);
+assert.ok(await cienteAnd(ana, casoP, nv[0].itens[0].quando));
+assert.deepEqual(await novos(ana, casoP), []);
+assert.equal(await cienteAnd(ana, casoP, null) !== null, true); assert.deepEqual(await novos(ana, casoP), []); // repetir não cria nada
+assert.deepEqual(await evCaso(casoP, 'ciencia_andamento'), ['3 andamentos', '1 andamento']);
+await assert.rejects(() => q(`UPDATE sala_crise_eventos SET para='x' WHERE caso_id=$1 AND evento='ciencia_andamento'`, [casoP]), /imutável/);
+
+// Quem abriu e também trata o caso não recebe aviso do que ele mesmo registrou ou finalizou.
+const fimAv = JSON.stringify({ causa_raiz: 'Prazo', causa_raiz_detalhe: 'Boleto vencido', solucao: 'Boleto reemitido e pago', satisfeito: 'sim', desfecho: 'retido' });
+await tratar(beto, casoT, 'contato', 'Tratativa do próprio autor'); await status(beto, casoT, 'em_tratativa'); await status(beto, casoT, 'resolvido', fimAv);
+assert.deepEqual(await novos(beto, casoT), []);
+await status(mod, casoE, 'em_tratativa'); await status(mod, casoE, 'resolvido', fimAv); // caso que a moderadora abriu e ela mesma finaliza
+assert.deepEqual(await novos(mod, casoE), []);
+// Formulário público (sem autor logado): nada é marcado, ninguém é avisado.
+const sTodos = (await q<{ n: number }>(`SELECT count(*)::int n FROM sala_crise_alerta_sinais WHERE user_id NOT IN ('${beto}','${mod}')`))[0].n;
+await tratar(beto, casoQ, 'contato', 'Tratativa no caso do link'); await status(beto, casoQ, 'resolvido', fimAv); await status(mod, casoQ, 'encerrado');
+assert.deepEqual((await q<any>('SELECT aviso_andamento_desde a, aviso_conclusao_desde b FROM sala_crise_casos WHERE id=$1', [casoQ]))[0], { a: null, b: null });
+assert.equal((await q<{ n: number }>(`SELECT count(*)::int n FROM sala_crise_alerta_sinais WHERE user_id NOT IN ('${beto}','${mod}')`))[0].n, sTodos);
+for (const uid of [ana, beto, mod]) assert.deepEqual(await novos(uid, casoQ), []);
+
+// Conclusão: resolvido avisa quem abriu com os dados do resumo e o tempo até a solução.
+await status(beto, casoP, 'resolvido', fimAv);
+nv = await novos(ana, casoP);
+assert.equal(nv.length, 1); assert.equal(nv[0].tipo, 'conclusao'); assert.equal(nv[0].status, 'resolvido'); assert.equal(nv[0].responsavel, 'Beto');
+assert.deepEqual({ a: nv[0].causa_raiz, b: nv[0].causa_raiz_detalhe, c: nv[0].solucao, d: nv[0].satisfeito, e: nv[0].desfecho }, { a: 'Prazo', b: 'Boleto vencido', c: 'Boleto reemitido e pago', d: 'sim', e: 'retido' });
+assert.equal(typeof nv[0].min_solucao, 'number'); assert.ok(nv[0].concluido_em); assert.deepEqual(nv[0].itens, []);
+assert.deepEqual(await novos(beto, casoP), []);
+// Encerrado antes da ciência do "Resolvido": continua um aviso só, agora como Encerrado.
+await status(mod, casoP, 'encerrado');
+nv = await novos(ana, casoP);
+assert.equal(nv.length, 1); assert.equal(nv[0].tipo, 'conclusao'); assert.equal(nv[0].status, 'encerrado');
+assert.equal(await cienteConc(beto, casoP), null); assert.equal(await cienteConc(mod, casoP), null);
+const k1 = await cienteConc(ana, casoP), k2 = await cienteConc(ana, casoP);
+assert.ok(k1); assert.equal(+k1!, +k2!);
+assert.deepEqual(await novos(ana, casoP), []);
+assert.deepEqual(await evCaso(casoP, 'ciencia_conclusao'), ['Encerrado']);
+// Reaberto depois de concluído: avisa como andamento; resolvido de novo pede nova ciência.
+await status(mod, casoP, 'reaberto');
+nv = await novos(ana, casoP);
+assert.equal(nv.length, 1); assert.equal(nv[0].tipo, 'andamento');
+assert.deepEqual(nv[0].itens.map((i: any) => [i.tipo, i.de, i.para, i.por]), [['status', 'encerrado', 'reaberto', 'Moderadora']]);
+await status(beto, casoP, 'resolvido', fimAv);
+nv = await novos(ana, casoP);
+assert.equal(nv.length, 1); assert.equal(nv[0].tipo, 'conclusao'); assert.equal(nv[0].itens.length, 1); // a reabertura não lida vai junto, sem segundo aviso
+await cienteConc(ana, casoP);
+assert.deepEqual(await novos(ana, casoP), []);
+assert.deepEqual(await evCaso(casoP, 'ciencia_conclusao'), ['Encerrado', 'Resolvido']);
+
+// Resolvido com ciência e encerrado depois: o encerramento avisa de novo. Tratativa não lida entra no aviso de conclusão e sai com a mesma ciência.
+await tratar(beto, casoU, 'acao', 'Ajuste feito'); await status(beto, casoU, 'resolvido', fimAv);
+nv = await novos(ana, casoU);
+assert.equal(nv.length, 1); assert.equal(nv[0].tipo, 'conclusao'); assert.deepEqual(nv[0].itens.map((i: any) => i.texto), ['Ajuste feito']);
+await cienteConc(ana, casoU);
+assert.deepEqual(await novos(ana, casoU), []);
+await status(mod, casoU, 'encerrado');
+nv = await novos(ana, casoU);
+assert.equal(nv.length, 1); assert.equal(nv[0].status, 'encerrado'); assert.deepEqual(nv[0].itens, []);
+await cienteConc(ana, casoU);
+assert.deepEqual(await evCaso(casoU, 'ciencia_conclusao'), ['Resolvido', 'Encerrado']);
+
+// Caso mesclado não gera aviso (o que estava pendente some).
+await tratar(beto, casoW, 'contato', 'Antes de mesclar');
+assert.equal((await novos(ana, casoW)).length, 1);
+await q(`UPDATE sala_crise_casos SET status='mesclado', mesclado_em_id='${casoP}' WHERE id='${casoW}'`);
+assert.deepEqual(await novos(ana, casoW), []);
+assert.equal(await cienteAnd(ana, casoW, null), null);
+
+// Encerramento por reembolso pago continua com o aviso próprio, sem um segundo aviso de conclusão; delegação também não muda.
+const avReemb = (await avisos(ana)).filter((x) => x.id === casoR);
+assert.deepEqual(avReemb.map((x) => x.tipo), ['encerrado_reembolso']);
+// Ninguém grava a ciência direto nem chama as rotinas internas pela API.
+await assert.rejects(() => como(ana, `UPDATE sala_crise_casos SET autor_ciente_conclusao_em=now(), aviso_andamento_desde=NULL WHERE id='${casoP}'`), /permission denied/);
+await assert.rejects(() => como(ana, `SELECT sc_private.aviso_andamento_itens(c) FROM sala_crise_casos c`), /permission denied/);
+await assert.rejects(() => como(ana, 'SELECT sc_private.tg_aviso_autor_sinal()'), /permission denied|trigger/);
+console.log('avisos de andamento e conclusão a quem abriu: ok');

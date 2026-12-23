@@ -5,20 +5,21 @@ import { BellRing, ChevronDown, Siren } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useConfirmarCienciaSC, useSalaCriseAlertas, useSalaCriseAvisosAbertura } from '@/hooks/useSalaCriseAlertas';
-import { alertaComoModal, estagioTexto, alertaUrgente, buRotuloSC, dtHora, estagioCaso, fmtDecorrido, textoAvisoAbertura, type AlertaSC, type AvisoAberturaSC } from '@/lib/salaCrise';
+import { STATUS_SC, alertaComoModal, avisoInformativo, avisosNaTela, estagioTexto, alertaUrgente, buRotuloSC, dtHora, estagioCaso, fmtDecorrido, rotuloAndamento, textoAvisoAbertura, tituloAvisosAbertura, type AlertaSC, type AvisoAberturaSC, type ItemAndamentoSC } from '@/lib/salaCrise';
+import { fmtMin, rotuloDesfecho, rotuloSatisfacao } from '@/lib/salaCriseJornada';
 
 const ORDEM = { nao_visualizado: 0, aberto_sem_tratativa: 1, em_tratativa: 2, resolvido: 3 } as const;
 const buRotulo = buRotuloSC;
 
 /**
  * Alerta persistente da Sala de crise para o responsável do caso. Montado no layout global.
- * Também avisa quem abriu a reclamação quando ela é delegada ou redelegada: aviso informativo, que fica até o "Ciente" ser gravado no banco.
+ * Também avisa quem abriu a reclamação quando ela é delegada ou redelegada, tem andamento ou é concluída: aviso informativo, que fica até o "Ciente" ser gravado no banco.
  * Não tem "fechar": só some quando o caso é resolvido ou redelegado. "Minimizar" vale para a tela atual e o modal volta ao navegar ou recarregar.
  */
 export function SalaCriseAlerta() {
   const { pathname } = useLocation();
   const q = useSalaCriseAlertas();
-  const avisos = useSalaCriseAvisosAbertura().data ?? [];
+  const avisos = avisosNaTela(useSalaCriseAvisosAbertura().data ?? [], pathname);
   const [minimizadoEm, setMinimizadoEm] = useState<string | null>(null);
   const [abertoManual, setAbertoManual] = useState(false);
   const vistos = useRef<Set<string>>(new Set());
@@ -97,10 +98,14 @@ function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; 
           <p className="break-words text-sm font-semibold text-foreground">{textoAvisoAbertura(a)}</p>
           <div className="mt-1 space-y-0.5 text-sm text-muted-foreground">
             <p className="break-words">Cliente: <span className="text-foreground">{a.cliente}</span> · BU {buRotuloSC(a.bu)}</p>
-            <p className="break-words">Aberta em {dtHora(a.created_at)} · {a.tipo === 'encerrado_reembolso' ? `encerrada em ${dtHora(a.encerrado_em)}` : `${a.redelegado ? 'redelegada' : 'delegada'} em ${dtHora(a.responsavel_desde)}`}</p>
+            <p className="break-words">Aberta em {dtHora(a.created_at)}{avisoInformativo(a) ? '' : ` · ${a.tipo === 'encerrado_reembolso' ? `encerrada em ${dtHora(a.encerrado_em)}` : `${a.redelegado ? 'redelegada' : 'delegada'} em ${dtHora(a.responsavel_desde)}`}`}</p>
           </div>
+          {a.tipo === 'conclusao' && <ResumoConclusao a={a} />}
+          {avisoInformativo(a) && !!a.itens?.length && <ListaAndamento itens={a.itens} titulo={a.tipo === 'conclusao' ? 'Andamentos que você ainda não tinha visto' : undefined} />}
           <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <Button variant="outline" size="sm" disabled={ciencia.isPending} onClick={() => confirmar(a, true)}>Ciente e ver caso</Button>
+            {avisoInformativo(a)
+              ? a.pode_ver && <Button variant="outline" size="sm" disabled={ciencia.isPending} onClick={() => navigate(`/sala-crise/caso/${a.id}`)}>Ver caso</Button>
+              : <Button variant="outline" size="sm" disabled={ciencia.isPending} onClick={() => confirmar(a, true)}>Ciente e ver caso</Button>}
             <Button size="sm" disabled={ciencia.isPending} onClick={() => confirmar(a, false)}>Ciente</Button>
           </div>
         </li>
@@ -124,7 +129,7 @@ function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; 
             <span className="mcf-icone inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><BellRing className="h-5 w-5" aria-hidden /></span>
             <div className="min-w-0 space-y-1 text-left">
               <p className="mcf-eyebrow text-xs font-bold uppercase tracking-widest text-primary">Sala de crise · {n === 1 ? 'aviso' : `${n} avisos`}</p>
-              <DialogTitle className="text-lg leading-snug">{n === 1 ? textoAvisoAbertura(avisos[0]) : avisos.every((a) => a.tipo !== 'encerrado_reembolso') ? `${n} reclamações que você abriu foram delegadas` : `${n} avisos sobre reclamações que você abriu`}</DialogTitle>
+              <DialogTitle className="text-lg leading-snug">{n === 1 ? textoAvisoAbertura(avisos[0]) : tituloAvisosAbertura(avisos)}</DialogTitle>
               <DialogDescription>Confirme a ciência para este aviso não aparecer de novo.</DialogDescription>
             </div>
           </div>
@@ -132,6 +137,38 @@ function AvisosAbertura({ avisos, modal = false }: { avisos: AvisoAberturaSC[]; 
         {lista}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Andamentos ainda sem ciência, do mais recente para o mais antigo: data e hora, quem registrou, tipo e o texto da tratativa. */
+function ListaAndamento({ itens, titulo }: { itens: ItemAndamentoSC[]; titulo?: string }) {
+  return (
+    <div className="mt-2 space-y-2" data-testid="sc-aviso-andamento">
+      {titulo && <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titulo}</p>}
+      <ul className="space-y-2">
+        {itens.map((i, k) => (
+          <li key={`${i.quando}-${k}`} className="rounded-md border border-border bg-background/60 p-2 text-sm">
+            <p className="break-words text-xs text-muted-foreground">{dtHora(i.quando)} · {i.por?.trim() || 'Sistema'} · {rotuloAndamento(i)}</p>
+            {i.tipo !== 'status' && <p className="mt-1 whitespace-pre-wrap break-words text-foreground">{i.texto}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Conclusão para quem abriu: os mesmos campos do resumo de finalização e o tempo até a solução. */
+function ResumoConclusao({ a }: { a: AvisoAberturaSC }) {
+  const linha = 'break-words';
+  return (
+    <dl className="mt-2 space-y-1 rounded-md border border-border bg-background/60 p-2 text-sm" data-testid="sc-aviso-conclusao">
+      <div className={linha}><dt className="inline font-semibold">Status: </dt><dd className="inline">{STATUS_SC[a.status ?? ''] ?? a.status ?? '—'} em {dtHora(a.concluido_em)}</dd></div>
+      <div className={linha}><dt className="inline font-semibold">Responsável: </dt><dd className="inline">{a.responsavel?.trim() || '—'}</dd></div>
+      <div className={linha}><dt className="inline font-semibold">Causa raiz: </dt><dd className="inline">{a.causa_raiz || '—'}{a.causa_raiz_detalhe ? ` — ${a.causa_raiz_detalhe}` : ''}</dd></div>
+      <div className={linha}><dt className="inline font-semibold">Solução: </dt><dd className="inline whitespace-pre-wrap">{a.solucao || '—'}</dd></div>
+      <div className={linha}><dt className="inline font-semibold">Cliente satisfeito: </dt><dd className="inline">{rotuloSatisfacao(a.satisfeito)}</dd> · <dt className="inline font-semibold">Desfecho: </dt><dd className="inline">{rotuloDesfecho(a.desfecho)}</dd></div>
+      <div className={linha}><dt className="inline font-semibold">Tempo até a solução: </dt><dd className="inline">{a.min_solucao == null ? '—' : fmtMin(a.min_solucao)}</dd></div>
+    </dl>
   );
 }
 

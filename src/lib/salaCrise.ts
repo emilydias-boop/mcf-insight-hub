@@ -134,12 +134,29 @@ export function alertaComoModal(pend: (MarcosSC & { id: string })[], caminho: st
 export interface AvisoAberturaSC {
   id: string; protocolo: string; cliente: string; bu: string | null; created_at: string;
   responsavel: string | null; responsavel_bu: string | null; responsavel_desde: string | null; redelegado: boolean;
-  tipo?: 'delegacao' | 'encerrado_reembolso'; encerrado_em?: string | null;
+  tipo?: 'delegacao' | 'encerrado_reembolso' | 'andamento' | 'conclusao'; encerrado_em?: string | null;
+  /** Andamento e conclusão: quem abriu só ganha "Ver caso" quando tem acesso ao detalhe. */
+  pode_ver?: boolean; status?: string; itens?: ItemAndamentoSC[];
+  concluido_em?: string | null; causa_raiz?: string | null; causa_raiz_detalhe?: string | null; solucao?: string | null;
+  satisfeito?: string | null; desfecho?: string | null; min_solucao?: number | null;
 }
+/** Andamento ainda sem ciência de quem abriu: tratativa do responsável (nota, contato, ação) ou mudança de status. */
+export interface ItemAndamentoSC { quando: string; por: string | null; tipo: 'nota' | 'contato' | 'acao' | 'status'; texto?: string; de?: string | null; para?: string | null }
+export const TIPO_INTERACAO_SC: Record<string, string> = { nota: 'Nota', contato: 'Contato feito', acao: 'Ação tomada' };
+/** Tipo do andamento como aparece no aviso: o da interação ou a mudança de status. */
+export const rotuloAndamento = (i: Pick<ItemAndamentoSC, 'tipo' | 'de' | 'para'>) =>
+  i.tipo === 'status' ? `Status: ${STATUS_SC[i.de ?? ''] ?? i.de ?? '—'} → ${STATUS_SC[i.para ?? ''] ?? i.para ?? '—'}` : TIPO_INTERACAO_SC[i.tipo] ?? i.tipo;
+/** Avisos novos (andamento e conclusão) deixam ver o caso sem dar ciência; por isso somem enquanto o caso está aberto na tela e voltam ao sair dela. */
+export const avisoInformativo = (a: Pick<AvisoAberturaSC, 'tipo'>) => a.tipo === 'andamento' || a.tipo === 'conclusao';
+export const avisosNaTela = <T extends Pick<AvisoAberturaSC, 'id' | 'tipo'>>(avisos: T[], caminho: string) =>
+  avisos.filter((a) => !(avisoInformativo(a) && caminho === `/sala-crise/caso/${a.id}`));
+/** Título do aviso quando há mais de um. */
+export const tituloAvisosAbertura = (avisos: Pick<AvisoAberturaSC, 'tipo'>[]) =>
+  avisos.every((a) => (a.tipo ?? 'delegacao') === 'delegacao') ? `${avisos.length} reclamações que você abriu foram delegadas` : `${avisos.length} avisos sobre reclamações que você abriu`;
 export const buRotuloSC = (bu: string | null | undefined) => (bu ? BUS_SC.find((b) => b.v === bu)?.l ?? bu : 'sem BU');
 /** Frase do aviso a quem abriu: delegação ou redelegação, sempre com o responsável atual. */
 export const textoAvisoAbertura = (a: Pick<AvisoAberturaSC, 'protocolo' | 'responsavel' | 'redelegado' | 'tipo'>) =>
-  a.tipo === 'encerrado_reembolso' ? `Sua reclamação ${a.protocolo} foi encerrada: reembolso pago` : `Sua reclamação ${a.protocolo} foi ${a.redelegado ? 'redelegada' : 'delegada'} a ${a.responsavel?.trim() || 'um novo responsável'}`;
+  a.tipo === 'andamento' ? `Sua reclamação ${a.protocolo} teve andamento` : a.tipo === 'conclusao' ? `Sua reclamação ${a.protocolo} foi concluída` : a.tipo === 'encerrado_reembolso' ? `Sua reclamação ${a.protocolo} foi encerrada: reembolso pago` : `Sua reclamação ${a.protocolo} foi ${a.redelegado ? 'redelegada' : 'delegada'} a ${a.responsavel?.trim() || 'um novo responsável'}`;
 
 /** Reclamação em aberto que ainda não tem responsável. Mesma regra da contagem do menu (sc_private.sem_delegacao_qtd). */
 export const semDelegacao = (c: { responsavel_id: string | null; status: string }) =>

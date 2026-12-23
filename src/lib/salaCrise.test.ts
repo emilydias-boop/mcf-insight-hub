@@ -58,3 +58,21 @@ assert.equal(seloReembolso({ status: 'novo', reembolso_status: 'pendente' })?.ro
 assert.equal(seloReembolso({ status: 'novo', reembolso_status: 'cancelado' }), null);
 assert.equal(textoAvisoAbertura({ protocolo: 'SC-2026-000012', responsavel: 'Ana', redelegado: false, tipo: 'encerrado_reembolso' }), 'Sua reclamação SC-2026-000012 foi encerrada: reembolso pago');
 assert.equal(dtDia('2026-12-15'), '15/12/2026'); assert.equal(dtDia(null), '—');
+
+// Avisos de andamento e conclusão a quem abriu: textos, rótulos e a regra de sumir enquanto o caso está aberto na tela.
+{
+  const { textoAvisoAbertura, rotuloAndamento, avisosNaTela, tituloAvisosAbertura } = await import('./salaCrise');
+  const base = { protocolo: 'SC-2026-000001', responsavel: 'Beto', redelegado: false };
+  assert.equal(textoAvisoAbertura({ ...base, tipo: 'andamento' }), 'Sua reclamação SC-2026-000001 teve andamento');
+  assert.equal(textoAvisoAbertura({ ...base, tipo: 'conclusao' }), 'Sua reclamação SC-2026-000001 foi concluída');
+  assert.equal(textoAvisoAbertura({ ...base, tipo: 'encerrado_reembolso' }), 'Sua reclamação SC-2026-000001 foi encerrada: reembolso pago');
+  assert.equal(textoAvisoAbertura({ ...base, tipo: 'delegacao' }), 'Sua reclamação SC-2026-000001 foi delegada a Beto');
+  assert.equal(rotuloAndamento({ tipo: 'contato' }), 'Contato feito');
+  assert.equal(rotuloAndamento({ tipo: 'status', de: 'encerrado', para: 'reaberto' }), 'Status: Encerrado → Reaberto');
+  const av = [{ id: 'a', tipo: 'andamento' as const }, { id: 'a', tipo: 'delegacao' as const }, { id: 'b', tipo: 'conclusao' as const }];
+  assert.deepEqual(avisosNaTela(av, '/sala-crise/caso/a').map((x) => x.tipo), ['delegacao', 'conclusao']); // delegação continua exigindo a ciência
+  assert.equal(avisosNaTela(av, '/crm').length, 3);
+  assert.equal(tituloAvisosAbertura([{ tipo: 'delegacao' }, {}]), '2 reclamações que você abriu foram delegadas');
+  assert.equal(tituloAvisosAbertura(av), '3 avisos sobre reclamações que você abriu');
+  console.log('avisos de andamento e conclusão (textos): ok');
+}

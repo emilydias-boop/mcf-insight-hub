@@ -30,7 +30,7 @@ export function useSalaCriseAlertas() {
   });
 }
 
-/** Avisos de delegação pendentes de ciência nas reclamações que o usuário logado abriu. Usa o mesmo sinal de tempo real (a chave começa por CHAVE_ALERTAS_SC). */
+/** Avisos pendentes de ciência (delegação, andamento, conclusão e encerramento por reembolso) nas reclamações que o usuário logado abriu. Usa o mesmo sinal de tempo real (a chave começa por CHAVE_ALERTAS_SC). */
 export function useSalaCriseAvisosAbertura() {
   const { user } = useAuth();
   const uid = user?.id;
@@ -47,15 +47,21 @@ export function useSalaCriseAvisosAbertura() {
 export function useConfirmarCienciaSC() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (a: string | Pick<AvisoAberturaSC, 'id' | 'tipo'>) => {
+    mutationFn: async (a: string | Pick<AvisoAberturaSC, 'id' | 'tipo' | 'itens'>) => {
       const casoId = typeof a === 'string' ? a : a.id;
-      // Aviso de encerramento por reembolso pago tem ciência própria; o de delegação segue como antes.
-      const fn = typeof a !== 'string' && a.tipo === 'encerrado_reembolso' ? 'sala_crise_confirmar_ciencia_encerramento' : 'sala_crise_confirmar_ciencia';
-      const { data, error } = await scdb.rpc(fn, { _caso: casoId }); if (error) throw error;
+      const tipo = typeof a === 'string' ? undefined : a.tipo;
+      // Cada aviso tem a sua ciência: delegação (como antes), encerramento por reembolso pago, andamento e conclusão.
+      const fn = tipo === 'encerrado_reembolso' ? 'sala_crise_confirmar_ciencia_encerramento' : tipo === 'andamento' ? 'sala_crise_confirmar_ciencia_andamento'
+        : tipo === 'conclusao' ? 'sala_crise_confirmar_ciencia_conclusao' : 'sala_crise_confirmar_ciencia';
+      // No andamento a ciência vale até o item mais recente mostrado: o que chegar depois continua avisando.
+      const args = tipo === 'andamento' && typeof a !== 'string' ? { _caso: casoId, _ate: a.itens?.[0]?.quando ?? null } : { _caso: casoId };
+      const { data, error } = await scdb.rpc(fn, args); if (error) throw error;
       if (!data) throw new Error('Ciência não registrada');
       return casoId;
     },
-    onSuccess: (casoId) => { qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); qc.invalidateQueries({ queryKey: ['sc-caso', casoId] }); },
+    onSuccess: (casoId) => { qc.invalidateQueries({ queryKey: ['sc-caso', casoId] }); },
+    // Mesmo quando a gravação falha (ex.: o caso mudou enquanto o aviso estava aberto), a lista é relida.
+    onSettled: () => { qc.invalidateQueries({ queryKey: CHAVE_ALERTAS_SC }); },
   });
 }
 

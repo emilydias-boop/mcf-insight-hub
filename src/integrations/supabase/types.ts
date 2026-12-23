@@ -23952,9 +23952,13 @@ export type Database = {
       }
       sala_crise_casos: {
         Row: {
+          autor_ciente_andamento_em: string | null
+          autor_ciente_conclusao_em: string | null
           autor_ciente_delegacao_em: string | null
           autor_ciente_encerramento_em: string | null
           autor_id: string | null
+          aviso_andamento_desde: string | null
+          aviso_conclusao_desde: string | null
           bu: string | null
           canal: string
           candidatos: Json | null
@@ -23999,9 +24003,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          autor_ciente_andamento_em?: string | null
+          autor_ciente_conclusao_em?: string | null
           autor_ciente_delegacao_em?: string | null
           autor_ciente_encerramento_em?: string | null
           autor_id?: string | null
+          aviso_andamento_desde?: string | null
+          aviso_conclusao_desde?: string | null
           bu?: string | null
           canal?: string
           candidatos?: Json | null
@@ -24045,9 +24053,13 @@ export type Database = {
           visualizado_pelo_responsavel_em?: string | null
         }
         Update: {
+          autor_ciente_andamento_em?: string | null
+          autor_ciente_conclusao_em?: string | null
           autor_ciente_delegacao_em?: string | null
           autor_ciente_encerramento_em?: string | null
           autor_id?: string | null
+          aviso_andamento_desde?: string | null
+          aviso_conclusao_desde?: string | null
           bu?: string | null
           canal?: string
           candidatos?: Json | null
@@ -24174,6 +24186,7 @@ export type Database = {
       sala_crise_interacoes: {
         Row: {
           autor_id: string | null
+          aviso_autor: boolean
           caso_id: string
           created_at: string
           id: string
@@ -24183,6 +24196,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           autor_id?: string | null
+          aviso_autor?: boolean
           caso_id: string
           created_at?: string
           id?: string
@@ -24191,6 +24205,7 @@ export type Database = {
         }
         Update: {
           autor_id?: string | null
+          aviso_autor?: boolean
           caso_id?: string
           created_at?: string
           id?: string
@@ -34346,6 +34361,14 @@ export type Database = {
       sala_crise_caso: { Args: { _id: string }; Returns: Json }
       sala_crise_caso_metricas: { Args: { _caso: string }; Returns: Json }
       sala_crise_confirmar_ciencia: { Args: { _caso: string }; Returns: string }
+      sala_crise_confirmar_ciencia_andamento: {
+        Args: { _ate: string; _caso: string }
+        Returns: string
+      }
+      sala_crise_confirmar_ciencia_conclusao: {
+        Args: { _caso: string }
+        Returns: string
+      }
       sala_crise_confirmar_ciencia_encerramento: {
         Args: { _caso: string }
         Returns: string

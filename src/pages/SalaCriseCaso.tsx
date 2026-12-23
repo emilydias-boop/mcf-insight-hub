@@ -35,7 +35,7 @@ interface CasoDetalhe extends CasoResumo {
 const TIPO_INT: Record<string, string> = { nota: 'Nota', contato: 'Contato feito', acao: 'Ação tomada' };
 const EVT: Record<string, string> = { aberto: 'Caso aberto', status: 'Status', delegacao: 'Delegação', vinculo: 'Vínculo de cliente', mesclado: 'Mesclado em', visualizado: 'Aberto pelo responsável', ciencia_autor: 'Ciência de quem abriu', tratativa_iniciada: 'Primeira tratativa do responsável',
   reembolso_solicitado: 'Reembolso solicitado', reembolso_vinculado: 'Reembolso existente vinculado', reembolso_pago: 'Reembolso pago', reembolso_estornado: 'Reembolso estornado/corrigido',
-  reembolso_cancelado: 'Reembolso cancelado', reembolso_aprovado: 'Reembolso aprovado pelo Financeiro', reembolso_recusado: 'Reembolso recusado pelo Financeiro', ciencia_encerramento: 'Ciência do encerramento por quem abriu' };
+  reembolso_cancelado: 'Reembolso cancelado', reembolso_aprovado: 'Reembolso aprovado pelo Financeiro', reembolso_recusado: 'Reembolso recusado pelo Financeiro', ciencia_encerramento: 'Ciência do encerramento por quem abriu', ciencia_andamento: 'Autor ciente do andamento', ciencia_conclusao: 'Autor ciente da conclusão' };
 
 export default function SalaCriseCaso() {
   const { id } = useParams();
