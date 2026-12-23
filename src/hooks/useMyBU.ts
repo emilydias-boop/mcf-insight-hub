@@ -2,7 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type BusinessUnit = 'incorporador' | 'consorcio' | 'credito' | 'projetos' | 'leilao' | 'marketing' | 'solar' | 'pos_venda';
+export type BusinessUnit = 'incorporador' | 'consorcio' | 'credito' | 'projetos' | 'leilao' | 'marketing' | 'solar' | 'pos_venda' | 'radar_leiloes';
 
 export const BU_OPTIONS: { value: BusinessUnit | ""; label: string }[] = [
   { value: "", label: "Nenhuma" },
@@ -14,6 +14,7 @@ export const BU_OPTIONS: { value: BusinessUnit | ""; label: string }[] = [
   { value: "marketing", label: "BU - Marketing" },
   { value: "solar", label: "BU - War Room" },
   { value: "pos_venda", label: "BU - Pós Venda" },
+  { value: "radar_leiloes", label: "BU - Radar de Leilões" },
 ];
 
 export function useMyBU() {

@@ -28,6 +28,7 @@ const BU_NAMES: Record<BusinessUnit, string> = {
   marketing: 'BU - Marketing',
   solar: 'BU - War Room',
   pos_venda: 'BU - Pós Venda',
+  radar_leiloes: 'BU - Radar de Leilões',
 };
 
 interface BUReportCenterProps {

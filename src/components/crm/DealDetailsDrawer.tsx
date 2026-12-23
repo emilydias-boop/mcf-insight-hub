@@ -6,6 +6,8 @@ import { JornadaClienteCard } from '@/components/crm/pos-venda/JornadaClienteCar
 import { EncaminhamentoPosVendaCard } from '@/components/crm/pos-venda/EncaminhamentoPosVendaCard';
 import { PosVendaEntregaveisSection } from '@/components/crm/pos-venda/PosVendaEntregaveisSection';
 import { isPosVendaDeal, POS_VENDA_NOVOS_LICENCIADOS_STAGE_ID } from '@/lib/posVenda';
+import { isRadarLeiloesDeal } from '@/lib/radarLeiloes';
+import { RadarImoveisSection } from '@/components/crm/radar-leiloes/RadarImoveisSection';
 import { Badge } from '@/components/ui/badge';
 import { useState, useMemo, useEffect } from 'react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -200,6 +202,10 @@ export const DealDetailsDrawer = ({ dealId, open, onOpenChange, initialDeal, onS
                 </div>
 
                 <TabsContent value="resumo" className="mt-0 p-4 space-y-3">
+              {/* ===== IMÓVEIS DO RADAR — só pipeline Radar de Leilões ===== */}
+              {isRadarLeiloesDeal(deal) && (
+                <RadarImoveisSection dealId={deal.id} customFields={deal.custom_fields} onChanged={() => refetchDeal()} />
+              )}
               {!isPosVendaDeal(deal) && <EncaminhamentoPosVendaCard dealId={deal.id} />}
               {/* ===== BRIEFING IA (só aparece se existir linha em deal_briefing_ia) ===== */}
               <BriefingLeadCard dealId={deal.id} />

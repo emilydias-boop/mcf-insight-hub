@@ -20,6 +20,7 @@ const BU_OPTIONS: { value: BusinessUnit; label: string; short: string }[] = [
   { value: 'leilao', label: 'BU - Leilão', short: 'Leilão' },
   { value: 'marketing', label: 'BU - Marketing', short: 'Marketing' },
   { value: 'solar', label: 'BU - War Room', short: 'War Room' },
+  { value: 'radar_leiloes', label: 'BU - Radar de Leilões', short: 'Radar de Leilões' },
 ];
 
 interface OriginItem {

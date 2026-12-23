@@ -134,6 +134,8 @@ interface MenuItem {
   requiredRoles?: AppRole[];
   requiredProducts?: string[];
   requiredBU?: BusinessUnit[];
+  /** Com requiredBU: administradores também veem o item, mesmo sem a BU no cadastro. */
+  adminOuBU?: boolean;
   resource?: ResourceType;
   /** Ambiente bloqueado individualmente para este colaborador (user_access_restrictions). */
   blockedResource?: string;
@@ -294,6 +296,18 @@ export const menuItems: MenuItem[] = [
       { title: "Distribuição de novos licenciados", url: "/pos-venda/distribuicao" },
       { title: "Etapas da Jornada", url: "/pos-venda/etapas-jornada", requiredRoles: ["admin"] },
       { title: "Mapa de estágios da Jornada", url: "/pos-venda/mapa-jornada", requiredRoles: ["admin"] },
+    ],
+  },
+
+  // BU - RADAR DE LEILÕES (criada 2026-12-23) — admin ou quem tem a BU no cadastro
+  {
+    title: "BU - Radar de Leilões",
+    icon: Building2,
+    requiredBU: ["radar_leiloes"],
+    adminOuBU: true,
+    items: [
+      { title: "Negócios", url: "/radar-leiloes/crm/negocios" },
+      { title: "Contatos", url: "/radar-leiloes/crm/contatos" },
     ],
   },
 
@@ -705,7 +719,7 @@ export function AppSidebar() {
     }
 
     // Verificação de BU - ATUALIZADO PARA ARRAY
-    if (item.requiredBU && item.requiredBU.length > 0) {
+    if (item.requiredBU && item.requiredBU.length > 0 && !(item.adminOuBU && isAdmin)) {
       if (!myBUs || myBUs.length === 0) return false;
       if (!myBUs.some(bu => item.requiredBU!.includes(bu))) return false;
     }

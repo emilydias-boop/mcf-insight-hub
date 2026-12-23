@@ -342,3 +342,7 @@ verify_jwt = false
 # Página pública de descadastro: a autorização é o token cifrado do link.
 [functions.email-descadastro]
 verify_jwt = false
+
+# Pedidos do Radar de Leilões vindos do HARVEY: autorização pelo cabeçalho x-harvey-secret.
+[functions.harvey-radar-pedido]
+verify_jwt = false

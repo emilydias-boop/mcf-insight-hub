@@ -42,6 +42,8 @@ import { useAgoraMinuto } from "@/hooks/useWaResumoDeals";
 import { LeadTemperatureDot, type LeadTemperature } from "./LeadTemperatureSelector";
 import { AnamneseExternaButton, getAnamneseV2 } from "./AnamneseExternaButton";
 import { isPosVendaDeal, precisaVerificarHarvey } from "@/lib/posVenda";
+import { isRadarLeiloesDeal, lerRadarResumo } from "@/lib/radarLeiloes";
+import { RadarKanbanResumo } from "@/components/crm/radar-leiloes/RadarKanbanResumo";
 import { diasCalendarioDesde, rotuloContato } from "@/lib/diasCalendario";
 import { estadoContato } from '@/lib/contatoPosVenda';
 import { LeadTotalCompradoBadge } from "./LeadTotalCompradoBadge";
@@ -450,6 +452,7 @@ export const DealKanbanCard = ({
         faixaWa && FUNDO_FAIXA[faixaWa],
         isDragging && "shadow-lg ring-2 ring-primary",
         isSelected && "ring-2 ring-primary bg-primary/5",
+        isRadarLeiloesDeal(deal) && lerRadarResumo(cf)?.novoPedidoEm && "ring-2 ring-amber-500/80",
       )}
       onClick={onClick}
     >
@@ -517,6 +520,7 @@ export const DealKanbanCard = ({
         </div>
 
         <AcessoVinculadoBadge deal={deal} />
+        {isRadarLeiloesDeal(deal) && <RadarKanbanResumo customFields={cf} />}
 
         {/* Linha 3: status */}
         {temStatus && (

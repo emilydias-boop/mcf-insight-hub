@@ -42,6 +42,9 @@ export function otherActivityPresentation(type: string, meta: Record<string, any
     merge: { type: 'entry', title: 'Negócios unificados' },
     recompra_a010_reativada: { type: 'entry', title: 'Lead reativado por recompra A010' },
     call_result: { type: 'call', title: 'Resultado da ligação registrado' },
+    radar_pedido_recebido: { type: 'entry', title: 'Pedido recebido do Radar de Leilões' },
+    radar_novo_imovel: { type: 'entry', title: 'Novo imóvel pedido' },
+    radar_pedido_retirado: { type: 'automation', title: 'Pedido retirado pelo cliente' },
   };
   if (labels[type]) return labels[type];
   if (type.startsWith('venda_direta_')) return { type: type.includes('estornada') ? 'refund' : 'purchase', title: `Venda direta · ${humanize(type.slice(13))}` };

@@ -55,6 +55,7 @@ const SQUAD_OPTIONS = [
   { value: "leilao", label: "Leilão" },
   { value: "projetos", label: "Projetos" },
   { value: "solar", label: "War Room" },
+  { value: "radar_leiloes", label: "Radar de Leilões" },
 ];
 
 type Step = "form" | "review" | "created";

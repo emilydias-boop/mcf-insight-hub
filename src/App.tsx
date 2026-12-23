@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { BUProvider } from "@/contexts/BUContext";
+import { RadarLeiloesGuard } from "@/components/auth/RadarLeiloesGuard";
 import { AuthProvider } from "./contexts/AuthContext";
 import { TwilioProvider } from "./contexts/TwilioContext";
 import { AppearanceProvider } from "./contexts/AppearanceContext";
@@ -336,6 +337,13 @@ const App = () => (
                 <Route path="discador" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador', 'sdr', 'closer']}><Discador /></RoleGuard>} />
                 <Route path="meu-historico" element={<RoleGuard allowedRoles={['admin', 'manager', 'coordenador', 'sdr', 'closer', 'closer_sombra']}><MeuHistorico /></RoleGuard>} />
                 <Route path="configuracoes" element={<ConfiguracoesCRM />} />
+              </Route>
+
+              {/* BU Radar de Leilões — criada 2026-12-23. Acesso: admin ou BU radar_leiloes no cadastro (o banco aplica a mesma regra). */}
+              <Route path="radar-leiloes/crm" element={<RadarLeiloesGuard><BUCRMLayout bu="radar_leiloes" basePath="/radar-leiloes/crm" /></RadarLeiloesGuard>}>
+                <Route index element={<Navigate to="negocios" replace />} />
+                <Route path="negocios" element={<Negocios />} />
+                <Route path="contatos" element={<Contatos />} />
               </Route>
 
               {/* BU Pós Venda — criada 2026-10-08. Acesso: admin e gerente_relacionamento. */}

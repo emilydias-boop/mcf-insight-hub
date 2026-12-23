@@ -23179,6 +23179,87 @@ export type Database = {
           },
         ]
       }
+      radar_leiloes_imoveis: {
+        Row: {
+          avaliacao: number | null
+          bairro: string | null
+          cidade: string | null
+          created_at: string
+          deal_id: string
+          endereco: string | null
+          etapa_cliente: string | null
+          harvey_cliente_id: string
+          id: string
+          imovel_id: string
+          ja_pedido: boolean
+          modalidade: string | null
+          pedido_em: string | null
+          pedido_mcf: boolean
+          preco: number | null
+          removido: boolean
+          removido_em: string | null
+          situacao_pedido: string | null
+          titulo: string | null
+          uf: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avaliacao?: number | null
+          bairro?: string | null
+          cidade?: string | null
+          created_at?: string
+          deal_id: string
+          endereco?: string | null
+          etapa_cliente?: string | null
+          harvey_cliente_id: string
+          id?: string
+          imovel_id: string
+          ja_pedido?: boolean
+          modalidade?: string | null
+          pedido_em?: string | null
+          pedido_mcf?: boolean
+          preco?: number | null
+          removido?: boolean
+          removido_em?: string | null
+          situacao_pedido?: string | null
+          titulo?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avaliacao?: number | null
+          bairro?: string | null
+          cidade?: string | null
+          created_at?: string
+          deal_id?: string
+          endereco?: string | null
+          etapa_cliente?: string | null
+          harvey_cliente_id?: string
+          id?: string
+          imovel_id?: string
+          ja_pedido?: boolean
+          modalidade?: string | null
+          pedido_em?: string | null
+          pedido_mcf?: boolean
+          preco?: number | null
+          removido?: boolean
+          removido_em?: string | null
+          situacao_pedido?: string | null
+          titulo?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_leiloes_imoveis_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       regra_transferencia_r1_parado: {
         Row: {
           ativo: boolean
@@ -33985,6 +34066,15 @@ export type Database = {
           status: string
         }[]
       }
+      radar_leiloes_marcar_visto: {
+        Args: { p_deal_id: string }
+        Returns: boolean
+      }
+      radar_leiloes_pode_acessar: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      radar_leiloes_registrar_pedido: { Args: { p: Json }; Returns: Json }
       reativar_recompra_a010: {
         Args: { p_compra_em?: string; p_deal_id: string; p_fonte?: string }
         Returns: Json

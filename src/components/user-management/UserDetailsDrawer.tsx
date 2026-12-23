@@ -576,6 +576,7 @@ export function UserDetailsDrawer({ userId, open, onOpenChange }: UserDetailsDra
                       { value: 'marketing', label: 'BU - Marketing' },
                       { value: 'solar', label: 'BU - War Room' },
                       { value: 'pos_venda', label: 'BU - Pós Venda' },
+                      { value: 'radar_leiloes', label: 'BU - Radar de Leilões' },
                     ].map((bu) => (
                       <label key={bu.value} className="flex items-center gap-2 cursor-pointer">
                         <input

@@ -54,6 +54,8 @@ const BU_VISIBLE_TABS: Record<BusinessUnit, string[]> = {
     'agenda', 'discador', 'meu-historico', 'meus-no-shows', 'configuracoes'
   ],
   pos_venda: ['visao-geral', 'contatos', 'negocios', 'agenda-pos-venda', 'discador'],
+  // BU Radar de Leilões: só Negócios (tela inicial) e Contatos.
+  radar_leiloes: ['negocios', 'contatos'],
 };
 
 interface BUCRMLayoutProps {
@@ -89,6 +91,7 @@ export function BUCRMLayout({ bu, basePath }: BUCRMLayoutProps) {
     marketing: 'Marketing',
     solar: 'War Room',
     pos_venda: 'Pós Venda',
+    radar_leiloes: 'Radar de Leilões',
   };
   
   // Redirecionar para agenda se for role restrita
@@ -121,6 +124,10 @@ export function BUCRMLayout({ bu, basePath }: BUCRMLayoutProps) {
   // Primeiro filtrar por BU
   const buVisibleTabs = BU_VISIBLE_TABS[bu] || [];
   let navItems = allNavItems.filter(item => buVisibleTabs.includes(item.key));
+  // Radar de Leilões: a ordem do menu segue a lista da BU (Negócios primeiro).
+  if (bu === 'radar_leiloes') {
+    navItems = [...navItems].sort((a, b) => buVisibleTabs.indexOf(a.key) - buVisibleTabs.indexOf(b.key));
+  }
   
   // Depois aplicar filtro de roles (sdr/closer)
   if (isAgendaOnly) {
