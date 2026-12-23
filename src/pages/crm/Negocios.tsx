@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, AlertCircle, RefreshCw, Settings, FileSpreadsheet, ExternalLink, X, User, CalendarDays, MoreHorizontal, Users as UsersIcon, UserCheck } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -52,6 +52,7 @@ import { OutsideDistributionButton } from '@/components/crm/OutsideDistributionB
 import { MovePartnersButton } from '@/components/crm/MovePartnersButton';
 import { SpreadsheetCompareDialog } from '@/components/crm/SpreadsheetCompareDialog';
 import { DealDetailsDrawer } from '@/components/crm/DealDetailsDrawer';
+import { RadarNegociosExtras } from '@/components/crm/radar-leiloes/RadarNegociosExtras';
 import { ExportDealsDialog } from '@/components/crm/ExportDealsDialog';
 import { DeleteDealsConfirmDialog } from '@/components/crm/DeleteDealsConfirmDialog';
 import { BulkMoveStageDialog } from '@/components/crm/BulkMoveStageDialog';
@@ -516,6 +517,12 @@ const Negocios = () => {
     }
   }, []);
   
+  // BU Radar de Leilões: o alerta de cliente novo pede a abertura do detalhe do card nesta tela.
+  const abrirCardRadar = useCallback((id: string) => {
+    setCrossPipelineDealId(id);
+    setCrossPipelineDrawerOpen(true);
+  }, []);
+
   // Derivar opções de owners a partir dos deals carregados
   const { ownerOptions } = useDealOwnerOptions(donosKanban as any, activeBU);
   const { data: closerFilterOptions } = useCloserFilterOptions(activeBU);
@@ -1197,6 +1204,7 @@ const Negocios = () => {
                     <Settings className="h-4 w-4 text-muted-foreground" />
                   </Button>
                 )}
+                {activeBU === 'radar_leiloes' && <RadarNegociosExtras onAbrirCard={abrirCardRadar} />}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground">
                 {(() => {

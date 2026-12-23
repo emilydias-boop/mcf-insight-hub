@@ -23179,6 +23179,39 @@ export type Database = {
           },
         ]
       }
+      radar_leiloes_alertas: {
+        Row: {
+          criado_em: string
+          deal_id: string
+          id: string
+          user_id: string
+          visto_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          deal_id: string
+          id?: string
+          user_id: string
+          visto_em?: string | null
+        }
+        Update: {
+          criado_em?: string
+          deal_id?: string
+          id?: string
+          user_id?: string
+          visto_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_leiloes_alertas_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       radar_leiloes_imoveis: {
         Row: {
           avaliacao: number | null
@@ -34081,9 +34114,23 @@ export type Database = {
           status: string
         }[]
       }
+      radar_leiloes_alertas_marcar_vistos: {
+        Args: { p_ids?: string[] }
+        Returns: number
+      }
       radar_leiloes_marcar_visto: {
         Args: { p_deal_id: string }
         Returns: boolean
+      }
+      radar_leiloes_meus_alertas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          criado_em: string
+          deal_id: string
+          id: string
+          nome: string
+          radar: Json
+        }[]
       }
       radar_leiloes_pode_acessar: {
         Args: Record<PropertyKey, never>

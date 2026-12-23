@@ -21,6 +21,7 @@ import { AutoDialerDealDrawer } from "@/components/sdr/AutoDialerDealDrawer";
 import { Menu } from "lucide-react";
 import { PresencaAvisoBanner } from "@/components/presenca/PresencaAvisoBanner";
 import { SalaCriseAlerta } from "@/components/sala-crise/SalaCriseAlerta";
+import { RadarAlertaNovoCliente } from "@/components/crm/radar-leiloes/RadarAlertaNovoCliente";
 import { useAuth } from "@/contexts/AuthContext";
 
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
@@ -98,6 +99,7 @@ export function MainLayout() {
           <OverdueAlertOverlay />
           <AceiteDocumentosObrigatorios />
           <AvisosGeraisOverlay />
+          <RadarAlertaNovoCliente />{/* BU Radar de Leilões: cliente novo na pipeline (admin e BU) */}
           <CloserPendingDocsAlert />
           <GlobalQualificationModal />
           <PapaiNoelEasterEgg usuarioId={user?.id} />{/* NATAL */}

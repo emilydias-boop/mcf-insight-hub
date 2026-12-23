@@ -29,4 +29,21 @@ a.equal(lerRadarResumo({}), null);
 // Isolamento: só a pipeline do Radar
 a.equal(isRadarLeiloesDeal({ origin_id: RADAR_LEILOES_ORIGIN_ID }), true);
 a.equal(isRadarLeiloesDeal({ origin_id: 'b05a0000-0000-4000-8000-000000000002' }), false);
+// Alerta de cliente novo: mesmos textos do card, fila um por vez e prévia do admin fora da fila
+{
+  const { textosAlertaRadar, filaAlertasRadar } = await import('./radarLeiloesAlerta');
+  const al = (id: string) => ({ id, deal_id: `d-${id}`, criado_em: null, nome: 'Maria', radar: { pedidos_ativos: 2, carteira_total: 5, ultimo_pedido: { imovel_id: '1', titulo: 'Casa', cidade: 'Recife', uf: 'PE', preco: 100000, pedido_em: '2026-12-23T10:00:00Z' } } });
+  const tx = textosAlertaRadar(al('1'));
+  a.equal(tx.cliente, 'Maria');
+  a.equal(tx.contagem, '2 imóveis pedidos · 5 na carteira');
+  a.equal(tx.imovel, 'Casa'); a.equal(tx.local, 'Recife/PE'); a.equal(tx.preco, 100000);
+  a.equal(textosAlertaRadar({ nome: '  ', radar: null }).cliente, 'Cliente Radar de Leilões');
+  a.equal(textosAlertaRadar({ nome: 'X', radar: null }).contagem, null);
+  a.deepEqual(filaAlertasRadar([], null), { atual: null, naFila: 0 });
+  const f = filaAlertasRadar([al('1'), al('2'), al('3')], null);
+  a.equal(f.atual?.id, '1'); a.equal(f.naFila, 2);
+  const ex = filaAlertasRadar([al('1'), al('2')], { ...al('e'), exemplo: true });
+  a.equal(ex.atual?.id, 'e'); a.equal(ex.naFila, 0);
+}
+
 console.log('ok radarLeiloes');
