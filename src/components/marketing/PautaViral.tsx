@@ -13,13 +13,11 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Config = Tables<"pauta_viral_config">;
 type Coleta = Tables<"pauta_viral_coletas">;
-type Noticia = Tables<"pauta_viral_referencias">;
-type Referencia = Pick<Noticia, "url" | "dono" | "tipo" | "titulo" | "cobertura" | "fontes_noticia" | "views" | "views_estimadas" | "curtidas" | "comentarios" | "publicado_em"> & { transcricao?: string | null };
+type Referencia = Pick<Tables<"pauta_viral_referencias">, "url" | "dono" | "tipo" | "titulo" | "cobertura" | "views" | "views_estimadas"> & { transcricao?: string | null };
 type Roteiro = Tables<"pauta_viral_roteiros"> & { referencia: Referencia | null; coleta?: { gatilho: string } | null; versao?: number | null; ajustado_em?: string | null };
 type Ajuste = { id: string; roteiro_id: string; papel: "time" | "claude"; autor: string | null; texto: string; versao: number | null; modelo: string | null; criado_em: string };
 
@@ -133,7 +131,7 @@ const FILTROS_STATUS = [
   { value: "abertas", label: "Novas e aprovadas" }, { value: "gravada", label: "Gravadas" }, { value: "publicada", label: "Publicadas" },
   { value: "descartada", label: "Descartadas" }, { value: "todas", label: "Todas" },
 ];
-const LIMITES = { hashtags: 20, perfis: 30, termos_noticias: 15 } as const;
+const LIMITES = { perfis: 30, termos_busca: 15 } as const;
 
 const RECOLHIDOS_KEY = "pauta-viral:lotes-recolhidos";
 const lerRecolhidos = (): string[] | null => {
@@ -156,13 +154,6 @@ const ddmmData = (d: string) => { const [, m, dia] = d.split("-"); return `${dia
 const hhmm = (iso?: string | null) => iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
 const fmtNum = (n?: number | null) => (n ?? 0).toLocaleString("pt-BR");
 const lista = (v: unknown): string[] => Array.isArray(v) ? v.map(x => typeof x === "string" ? x : JSON.stringify(x)) : [];
-
-type Fonte = { titulo: string; url?: string; veiculo?: string };
-const fontes = (v: unknown): Fonte[] => Array.isArray(v) ? v.map(x => {
-  if (typeof x === "string") return { titulo: x };
-  const o = (x ?? {}) as Record<string, unknown>;
-  return { titulo: String(o.titulo ?? o.title ?? o.manchete ?? ""), url: o.url ? String(o.url) : undefined, veiculo: (o.veiculo ?? o.fonte ?? o.dono) ? String(o.veiculo ?? o.fonte ?? o.dono) : undefined };
-}).filter(f => f.titulo) : [];
 
 async function chamar(body: Record<string, unknown>): Promise<boolean> {
   const { data, error } = await supabase.functions.invoke("pauta-viral", { body });
@@ -282,7 +273,7 @@ function linhaColeta(c: Coleta) {
   if (c.gatilho === "link" && c.status === "importando") return "Lendo o post do link…";
   if (c.gatilho === "link" && (c.status === "importada" || c.status === "gerando")) return "Gerando o roteiro do link…";
   if (c.gatilho === "link" && c.status === "coletando") return "Lendo o vídeo do link…";
-  if (c.status === "coletando" || c.status === "importando") return "Coletando no Instagram e nas notícias…";
+  if (c.status === "coletando" || c.status === "importando") return "Buscando Reels no Instagram…";
   if (c.status === "importada" || c.status === "gerando") return "Gerando roteiros…";
   if (c.status === "concluida") return (c.roteiros_gerados ?? 0) === 0 ? `Nenhuma referência nova · ${hhmm(c.atualizada_em)}` : `Pronta: ${c.roteiros_gerados} roteiros às ${hhmm(c.atualizada_em)}`;
   return c.status;
@@ -340,23 +331,11 @@ function PautaViralConteudo() {
     queryFn: async () => {
       const desde = new Date(Date.now() - 60 * 86400000).toISOString();
       const { data, error } = await supabase.from("pauta_viral_roteiros")
-        .select("*, referencia:pauta_viral_referencias(url, dono, tipo, titulo, cobertura, fontes_noticia, views, views_estimadas, curtidas, comentarios, publicado_em, transcricao), coleta:pauta_viral_coletas(gatilho)")
+        .select("*, referencia:pauta_viral_referencias(url, dono, tipo, titulo, cobertura, views, views_estimadas, transcricao), coleta:pauta_viral_coletas(gatilho)")
         .gte("criado_em", desde)
         .order("lote", { ascending: false }).order("criado_em", { ascending: true });
       if (error) throw error;
       return (data ?? []) as unknown as Roteiro[];
-    },
-  });
-
-  const noticiasQ = useQuery({
-    queryKey: ["pauta-viral", "noticias", config?.janela_noticias_dias],
-    enabled: !!config,
-    queryFn: async () => {
-      const desde = new Date(Date.now() - (config!.janela_noticias_dias ?? 3) * 86400000).toISOString();
-      const { data, error } = await supabase.from("pauta_viral_referencias").select("*")
-        .eq("tipo", "noticia").gte("publicado_em", desde).order("score", { ascending: false }).limit(30);
-      if (error) throw error;
-      return (data ?? []) as Noticia[];
     },
   });
 
@@ -431,10 +410,10 @@ function PautaViralConteudo() {
     <header className="flex flex-wrap items-start justify-between gap-[16px]">
       <div className="min-w-0 space-y-[6px]">
         <h2 className="text-[20px] font-semibold leading-tight">Pauta Viral</h2>
-        <p className="text-[13px] leading-[1.6] text-muted-foreground">Os vídeos que mais viralizaram no nicho e as notícias do mercado, adaptados para o Diego gravar</p>
+        <p className="text-[13px] leading-[1.6] text-muted-foreground">Os Reels que mais viralizaram no nicho, adaptados para o Diego gravar</p>
       </div>
       <div className="flex flex-wrap gap-[8px]">
-        <Button disabled={travado} onClick={() => acao({ acao: "coletar" }, "Coleta iniciada")} className="h-[36px] px-[12px] text-[12px]">Buscar virais e notícias agora</Button>
+        <Button disabled={travado} onClick={() => acao({ acao: "coletar" }, "Coleta iniciada")} className="h-[36px] px-[12px] text-[12px]">Buscar Reels virais agora</Button>
         <Button variant="outline" disabled={travado} onClick={() => acao({ acao: "gerar" }, "Gerando roteiros")} className="h-[36px] px-[12px] text-[12px]">Gerar roteiros com o que já tenho</Button>
       </div>
     </header>
@@ -466,7 +445,7 @@ function PautaViralConteudo() {
     </div>
 
     {roteirosQ.isLoading ? <Skeleton className="h-[200px] w-full" />
-      : roteiros.length === 0 ? <Card><CardContent className="p-[24px] text-[13px] text-muted-foreground">Nenhum roteiro ainda. Clique em Buscar virais e notícias agora.</CardContent></Card>
+      : roteiros.length === 0 ? <Card><CardContent className="p-[24px] text-[13px] text-muted-foreground">Nenhum roteiro ainda. Clique em Buscar Reels virais agora.</CardContent></Card>
       : lotes.length === 0 ? <p className="text-[13px] text-muted-foreground">Nenhum roteiro com esses filtros.</p>
       : lotes.map(([lote, itens]) => {
         const aberto = abertos.has(lote);
@@ -486,9 +465,6 @@ function PautaViralConteudo() {
           </CollapsibleContent>
         </Collapsible>;
       })}
-
-    <Noticias noticias={noticiasQ.data ?? []} loading={configQ.isLoading || noticiasQ.isLoading} travado={travado}
-      onVirar={code => acao({ acao: "gerar", referencias: [code] }, "Gerando roteiro da notícia")} />
 
     {config && <Fontes config={config} onSalvo={refazer} />}
   </div>;
@@ -587,52 +563,6 @@ function RoteiroCard({ r, onMudou }: { r: Roteiro; onMudou: () => void }) {
   </Card>;
 }
 
-function Noticias({ noticias, loading, travado, onVirar }: { noticias: Noticia[]; loading: boolean; travado: boolean; onVirar: (code: string) => void }) {
-  const [aberto, setAberto] = useState(true);
-  return <Collapsible open={aberto} onOpenChange={setAberto}>
-    <Card>
-      <CollapsibleTrigger asChild>
-        <button className="flex w-full items-center justify-between p-[16px] text-left">
-          <span className="text-[15px] font-semibold">Notícias do mercado</span>
-          <ChevronDown className={`h-[16px] w-[16px] transition-transform ${aberto ? "rotate-180" : ""}`} />
-        </button>
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <CardContent className="p-[16px] pt-0">
-          {loading ? <Skeleton className="h-[80px] w-full" />
-            : noticias.length === 0 ? <p className="text-[13px] text-muted-foreground">Nenhuma notícia na janela configurada.</p>
-            : <TooltipProvider delayDuration={200}><ul className="divide-y divide-border">{noticias.map(n => <NoticiaLinha key={n.id} n={n} travado={travado} onVirar={onVirar} />)}</ul></TooltipProvider>}
-        </CardContent>
-      </CollapsibleContent>
-    </Card>
-  </Collapsible>;
-}
-
-function NoticiaLinha({ n, travado, onVirar }: { n: Noticia; travado: boolean; onVirar: (code: string) => void }) {
-  const [mais, setMais] = useState(false);
-  const outras = fontes(n.fontes_noticia).filter(f => f.titulo !== n.titulo);
-  return <li className="flex flex-col gap-[8px] py-[10px] text-[13px] sm:flex-row sm:items-start">
-    <span className="w-[44px] shrink-0 text-[12px] text-muted-foreground">{ddmm(n.publicado_em)}</span>
-    <div className="min-w-0 flex-1 space-y-[4px]">
-      <a href={n.url} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline">{n.titulo ?? n.url}</a>
-      <div className="flex flex-wrap items-center gap-[6px] text-[12px] text-muted-foreground">
-        {n.dono && <span>{n.dono}</span>}
-        {(n.cobertura ?? 0) >= 2 && <Badge variant="secondary" className="text-[11px]">{n.cobertura} veículos</Badge>}
-        {outras.length > 0 && <button className="underline underline-offset-2" onClick={() => setMais(v => !v)}>{mais ? "ver menos" : "ver mais"}</button>}
-      </div>
-      {mais && <ul className="space-y-[2px] pl-[12px] text-[12px] text-muted-foreground">{outras.map((f, i) => <li key={i}>
-        {f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{f.titulo}</a> : f.titulo}{f.veiculo ? ` · ${f.veiculo}` : ""}
-      </li>)}</ul>}
-    </div>
-    <div className="flex shrink-0 flex-wrap items-center gap-[6px]">
-      {n.usada && <Badge className="text-[11px]">Virou roteiro</Badge>}
-      {n.descartada && <Tooltip><TooltipTrigger asChild><span tabIndex={0}><Badge variant="outline" className="text-[11px] text-muted-foreground">Descartada pela IA</Badge></span></TooltipTrigger>
-        <TooltipContent className="max-w-[300px] text-[11px]">{n.motivo_descarte ?? "Sem motivo registrado"}</TooltipContent></Tooltip>}
-      {!n.usada && <Button size="sm" variant="outline" disabled={travado} onClick={() => onVirar(n.short_code)} className="h-[30px] text-[12px]">Virar roteiro</Button>}
-    </div>
-  </li>;
-}
-
 function VisaoImpressao({ roteiros, onFechar }: { roteiros: Roteiro[]; onFechar: () => void }) {
   return <div className="space-y-[16px]">
     <div className="flex gap-[8px] print:hidden">
@@ -655,13 +585,16 @@ function VisaoImpressao({ roteiros, onFechar }: { roteiros: Roteiro[]; onFechar:
   </div>;
 }
 
-type Form = Pick<Config, "ativo" | "hora_lote" | "roteiros_por_lote" | "min_noticias_por_lote" | "instagram_ativo" | "hashtags" | "perfis" | "min_views" | "janela_dias" | "posts_por_hashtag" | "posts_por_perfil" | "noticias_ativo" | "termos_noticias" | "janela_noticias_dias">;
+type Form = Pick<Config, "ativo" | "hora_lote" | "roteiros_por_lote" | "instagram_ativo" | "perfis" | "min_views" | "janela_dias" | "posts_por_perfil" | "termos_busca" | "posts_por_busca" | "janela_busca_dias">;
 const paraForm = (c: Config): Form => ({
-  ativo: c.ativo, hora_lote: c.hora_lote, roteiros_por_lote: c.roteiros_por_lote, min_noticias_por_lote: c.min_noticias_por_lote,
-  instagram_ativo: c.instagram_ativo, hashtags: c.hashtags ?? [], perfis: c.perfis ?? [], min_views: c.min_views, janela_dias: c.janela_dias,
-  posts_por_hashtag: c.posts_por_hashtag, posts_por_perfil: c.posts_por_perfil, noticias_ativo: c.noticias_ativo,
-  termos_noticias: c.termos_noticias ?? [], janela_noticias_dias: c.janela_noticias_dias,
+  ativo: c.ativo, hora_lote: c.hora_lote, roteiros_por_lote: c.roteiros_por_lote,
+  instagram_ativo: c.instagram_ativo, perfis: c.perfis ?? [], min_views: c.min_views, janela_dias: c.janela_dias,
+  posts_por_perfil: c.posts_por_perfil, termos_busca: c.termos_busca ?? [], posts_por_busca: c.posts_por_busca,
+  janela_busca_dias: c.janela_busca_dias,
 });
+
+const limparTermoBusca = (s: string) => s.toLowerCase().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 
 function Chips({ valores, onChange, limpar, limite, rotulo }: { valores: string[]; onChange: (v: string[]) => void; limpar: (s: string) => string; limite: number; rotulo: string }) {
   const [novo, setNovo] = useState("");
@@ -698,10 +631,12 @@ function Fontes({ config, onSalvo }: { config: Config; onSalvo: () => void }) {
   useEffect(() => { setForm(paraForm(config)); }, [config.atualizado_em]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm(f => ({ ...f, [k]: v }));
   const dentro = (n: number, a: number, b?: number) => Number.isInteger(n) && n >= a && (b == null || n <= b);
-  const valido = dentro(form.hora_lote, 0, 23) && dentro(form.roteiros_por_lote, 1, 10) && dentro(form.min_noticias_por_lote, 0, 5)
-    && dentro(form.min_views, 0) && dentro(form.janela_dias, 1, 60) && dentro(form.posts_por_hashtag, 5, 100) && dentro(form.posts_por_perfil, 3, 50)
-    && dentro(form.janela_noticias_dias, 1, 7)
-    && form.hashtags.length <= LIMITES.hashtags && form.perfis.length <= LIMITES.perfis && form.termos_noticias.length <= LIMITES.termos_noticias;
+  const totalBusca = form.termos_busca.length * form.posts_por_busca;
+  const excedeBusca = totalBusca > 700;
+  const valido = dentro(form.hora_lote, 0, 23) && dentro(form.roteiros_por_lote, 1, 10)
+    && dentro(form.min_views, 0) && dentro(form.janela_dias, 1, 60) && dentro(form.posts_por_perfil, 3, 50)
+    && dentro(form.posts_por_busca, 5, 60) && dentro(form.janela_busca_dias, 7, 365)
+    && form.perfis.length <= LIMITES.perfis && form.termos_busca.length <= LIMITES.termos_busca && !excedeBusca;
 
   const salvar = async () => {
     setSalvando(true);
@@ -724,24 +659,31 @@ function Fontes({ config, onSalvo }: { config: Config; onSalvo: () => void }) {
             <div className="flex flex-wrap gap-[12px]">
               <Num rotulo="Hora do lote (Brasília)" valor={form.hora_lote} min={0} max={23} onChange={v => set("hora_lote", v)} />
               <Num rotulo="Roteiros por lote" valor={form.roteiros_por_lote} min={1} max={10} onChange={v => set("roteiros_por_lote", v)} />
-              <Num rotulo="Mín. roteiros de notícia" valor={form.min_noticias_por_lote} min={0} max={5} onChange={v => set("min_noticias_por_lote", v)} />
             </div>
           </Bloco>
           <Bloco titulo="Instagram">
             <Liga rotulo="Instagram ligado" valor={form.instagram_ativo} onChange={v => set("instagram_ativo", v)} />
-            <Chips rotulo="Hashtags (sem #)" valores={form.hashtags} limite={LIMITES.hashtags} limpar={s => s.replace(/^#+/, "")} onChange={v => set("hashtags", v)} />
+            <div className="space-y-[4px]">
+              <p className="text-[12px] font-medium">Perfis de referência</p>
+              <p className="text-[11px] text-muted-foreground">Lidos de graça pela Meta. Só funciona com perfil profissional (comercial ou criador).</p>
+            </div>
             <Chips rotulo="Perfis (sem @)" valores={form.perfis} limite={LIMITES.perfis} limpar={s => s.replace(/^@+/, "")} onChange={v => set("perfis", v)} />
             <div className="flex flex-wrap gap-[12px]">
-              <Num rotulo="Views mínimas" valor={form.min_views} min={0} onChange={v => set("min_views", v)} />
-              <Num rotulo="Janela em dias" valor={form.janela_dias} min={1} max={60} onChange={v => set("janela_dias", v)} />
-              <Num rotulo="Posts por hashtag" valor={form.posts_por_hashtag} min={5} max={100} onChange={v => set("posts_por_hashtag", v)} />
-              <Num rotulo="Posts por perfil" valor={form.posts_por_perfil} min={3} max={50} onChange={v => set("posts_por_perfil", v)} />
+              <Num rotulo="Reels por perfil" valor={form.posts_por_perfil} min={3} max={50} onChange={v => set("posts_por_perfil", v)} />
+              <Num rotulo="Janela dos perfis em dias" valor={form.janela_dias} min={1} max={60} onChange={v => set("janela_dias", v)} />
             </div>
-          </Bloco>
-          <Bloco titulo="Notícias">
-            <Liga rotulo="Notícias ligadas" valor={form.noticias_ativo} onChange={v => set("noticias_ativo", v)} />
-            <Chips rotulo='Termos de busca (aspas buscam a frase exata)' valores={form.termos_noticias} limite={LIMITES.termos_noticias} limpar={s => s} onChange={v => set("termos_noticias", v)} />
-            <Num rotulo="Janela em dias" valor={form.janela_noticias_dias} min={1} max={7} onChange={v => set("janela_noticias_dias", v)} />
+            <div className="space-y-[4px]">
+              <p className="text-[12px] font-medium">Busca por palavra-chave</p>
+              <p className="text-[11px] text-muted-foreground">Reels populares de qualquer perfil, pelo Apify (pago por resultado).</p>
+            </div>
+            <Chips rotulo="Termos de busca" valores={form.termos_busca} limite={LIMITES.termos_busca} limpar={limparTermoBusca} onChange={v => set("termos_busca", v)} />
+            <div className="flex flex-wrap gap-[12px]">
+              <Num rotulo="Reels por termo" valor={form.posts_por_busca} min={5} max={60} onChange={v => set("posts_por_busca", v)} />
+              <Num rotulo="Janela da busca em dias" valor={form.janela_busca_dias} min={7} max={365} onChange={v => set("janela_busca_dias", v)} />
+            </div>
+            <p className="text-[11px] text-muted-foreground">Até {totalBusca} Reels por busca, cerca de US$ {(totalBusca * 0.0027).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+            {excedeBusca && <p className="text-[11px] text-destructive">Máximo de 700 Reels por busca. Diminua os termos ou os Reels por termo.</p>}
+            <Num rotulo="Views mínimas" valor={form.min_views} min={0} onChange={v => set("min_views", v)} />
           </Bloco>
           <div className="flex flex-wrap items-center gap-[12px]">
             <Button disabled={!valido || salvando} onClick={salvar} className="h-[36px] text-[12px]">Salvar fontes</Button>
