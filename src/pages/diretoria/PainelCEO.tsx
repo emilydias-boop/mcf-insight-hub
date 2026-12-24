@@ -14,6 +14,7 @@ import { ResponsiveContainer, LineChart, Line, Tooltip as RTooltip, XAxis, Refer
 import { AlertTriangle, ArrowRight, CheckCircle2, CircleDashed, Crown, Info } from "lucide-react";
 import { AbaBU as AbaBUView } from "@/components/ceo/AbaBU";
 import { AbaRanking } from "@/components/ceo/AbaRanking";
+import { AbaLucro } from "@/components/ceo/AbaLucro";
 import type { BuId } from "@/hooks/useCeoBu";
 
 // ---------- tipos (só o que a tela usa) ----------
@@ -203,7 +204,7 @@ function AbrirAba({ rotulo, onClick }: { rotulo: string; onClick: () => void }) 
 export default function PainelCEO() {
   const [params, setParams] = useSearchParams();
   const pedida = params.get("aba");
-  const aba = pedida === "ranking" || ABAS_BU.some((a) => a.id === pedida) ? pedida! : "resumo";
+  const aba = pedida === "ranking" || pedida === "lucro" || ABAS_BU.some((a) => a.id === pedida) ? pedida! : "resumo";
   const abrir = (id: string) => setParams((prev) => {
     const p = new URLSearchParams(prev);
     if (id === "resumo") p.delete("aba"); else p.set("aba", id);
@@ -220,6 +221,7 @@ export default function PainelCEO() {
           <TabsTrigger value="resumo">Resumo</TabsTrigger>
           {ABAS_BU.map((a) => <TabsTrigger key={a.id} value={a.id}>{a.rotulo}</TabsTrigger>)}
           <TabsTrigger value="ranking">Ranking</TabsTrigger>
+          <TabsTrigger value="lucro">Lucro Operacional</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="resumo" className="mt-4"><ResumoCEO onAbrirBU={abrir} /></TabsContent>
@@ -227,6 +229,7 @@ export default function PainelCEO() {
         <TabsContent key={a.id} value={a.id} className="mt-4">{aba === a.id && <AbaBUView bu={a.bu} />}</TabsContent>
       ))}
       <TabsContent value="ranking" className="mt-4">{aba === "ranking" && <AbaRanking />}</TabsContent>
+      <TabsContent value="lucro" className="mt-4">{aba === "lucro" && <AbaLucro />}</TabsContent>
     </Tabs>
   );
 }

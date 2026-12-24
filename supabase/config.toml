@@ -346,3 +346,7 @@ verify_jwt = false
 # Pedidos do Radar de Leilões vindos do HARVEY: autorização pelo cabeçalho x-harvey-secret.
 [functions.harvey-radar-pedido]
 verify_jwt = false
+
+# Lucro Operacional do Painel do CEO: a função valida o login e o papel admin antes de ler a planilha.
+[functions.ceo-lucro-operacional]
+verify_jwt = false

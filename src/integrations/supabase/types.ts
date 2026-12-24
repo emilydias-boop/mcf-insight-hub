@@ -30817,6 +30817,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      ceo_lucro_operacional_cache_gravar: {
+        Args: { p_linhas: Json }
+        Returns: number
+      }
+      ceo_lucro_operacional_cache_ler: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       ceo_painel: { Args: Record<PropertyKey, never>; Returns: Json }
       ceo_painel_atualizar: {
         Args: { p_completo?: boolean }
