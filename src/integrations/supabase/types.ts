@@ -21259,15 +21259,18 @@ export type Database = {
           hora_lote: number
           id: number
           instagram_ativo: boolean
+          janela_busca_dias: number
           janela_dias: number
           janela_noticias_dias: number
           min_noticias_por_lote: number
           min_views: number
           noticias_ativo: boolean
           perfis: string[]
+          posts_por_busca: number
           posts_por_hashtag: number
           posts_por_perfil: number
           roteiros_por_lote: number
+          termos_busca: string[]
           termos_noticias: string[]
           transcricao: boolean
         }
@@ -21280,15 +21283,18 @@ export type Database = {
           hora_lote?: number
           id?: number
           instagram_ativo?: boolean
+          janela_busca_dias?: number
           janela_dias?: number
           janela_noticias_dias?: number
           min_noticias_por_lote?: number
           min_views?: number
           noticias_ativo?: boolean
           perfis?: string[]
+          posts_por_busca?: number
           posts_por_hashtag?: number
           posts_por_perfil?: number
           roteiros_por_lote?: number
+          termos_busca?: string[]
           termos_noticias?: string[]
           transcricao?: boolean
         }
@@ -21300,15 +21306,18 @@ export type Database = {
           hora_lote?: number
           id?: number
           instagram_ativo?: boolean
+          janela_busca_dias?: number
           janela_dias?: number
           janela_noticias_dias?: number
           min_noticias_por_lote?: number
           min_views?: number
           noticias_ativo?: boolean
           perfis?: string[]
+          posts_por_busca?: number
           posts_por_hashtag?: number
           posts_por_perfil?: number
           roteiros_por_lote?: number
+          termos_busca?: string[]
           termos_noticias?: string[]
           transcricao?: boolean
         }
