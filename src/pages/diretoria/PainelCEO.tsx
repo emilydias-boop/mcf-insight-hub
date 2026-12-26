@@ -221,7 +221,7 @@ export default function PainelCEO() {
           <TabsTrigger value="resumo">Resumo</TabsTrigger>
           {ABAS_BU.map((a) => <TabsTrigger key={a.id} value={a.id}>{a.rotulo}</TabsTrigger>)}
           <TabsTrigger value="ranking">Ranking</TabsTrigger>
-          <TabsTrigger value="lucro">Lucro Operacional</TabsTrigger>
+          <TabsTrigger value="lucro">Business Health</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="resumo" className="mt-4"><ResumoCEO onAbrirBU={abrir} /></TabsContent>

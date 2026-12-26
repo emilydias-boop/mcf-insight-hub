@@ -10,3 +10,12 @@
 - [x] Compilação da plataforma OK; teste de bloqueio das seis tabelas passou em PostgreSQL isolado
 - [ ] Conferir com a conta criada: depende da criação segura da conta
 - [x] NÃO publicar
+
+# Roadmap — 26/12/2026 (Thobson)
+
+- [x] Remover o tema de Natal do app (front apenas)
+- [x] DESIGN.md na raiz; Cliente 360 › Consulta no novo design, preso a data-ds="mcf"
+- [x] Busca mais rápida: nova RPC c360_buscar_agrupado_v2 (antiga mantida), debounce, cancelamento, cache, prefetch
+- [x] Painel do CEO: rótulo da aba "Lucro Operacional" → "Business Health" (valor/URL/conteúdo iguais)
+- [ ] Linha do tempo do cliente (cliente_timeline) falha no banco: aguarda decisão do Thobson sobre a correção
+- [x] NÃO publicar

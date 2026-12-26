@@ -1,0 +1,2 @@
+- DESIGN.md (Frost/Graphite + lima) applies only under `data-ds="mcf"`, set by Tela360 and styled in ds-mcf.css with rem tokens, so Crédito 360 and every other `.c360` screen keep the current look.
+- Search uses c360_buscar_agrupado_v2 (index-driven); it must return exactly what c360_buscar_agrupado returns (src/lib/cliente360Busca.test.ts compares both), because the old RPC stays for other callers.
