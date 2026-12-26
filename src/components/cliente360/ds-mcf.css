@@ -430,7 +430,7 @@
 }
 @media (max-width: 639.98px) {
   .c360[data-ds="mcf"] .ds-item { gap: var(--space-3); }
-  .c360[data-ds="mcf"] .ds-item-abrir > span:first-child, .c360[data-ds="mcf"] .ds-item-abrir .ds-kbd, .c360[data-ds="mcf"] .ds-teclado { display: none; }
+  .c360[data-ds="mcf"] .ds-item-abrir > span:first-child, .c360[data-ds="mcf"] .ds-item-abrir .ds-kbd, .c360[data-ds="mcf"] .ds-teclado, .c360[data-ds="mcf"] .ds-dicas > .ds-teclado { display: none; }
   .c360[data-ds="mcf"] .ds-busca > input { padding-right: var(--space-12); }
 }
 
