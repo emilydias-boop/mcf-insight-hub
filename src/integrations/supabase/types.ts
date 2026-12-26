@@ -32772,6 +32772,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      ig_auto_cron_auth: { Args: { p_secret: string }; Returns: boolean }
       ig_auto_desligar: { Args: Record<PropertyKey, never>; Returns: undefined }
       ig_auto_frear: { Args: { p_motivo: string }; Returns: undefined }
       ig_auto_ligar: { Args: Record<PropertyKey, never>; Returns: undefined }
