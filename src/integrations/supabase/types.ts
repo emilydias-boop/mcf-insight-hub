@@ -21323,6 +21323,70 @@ export type Database = {
         }
         Relationships: []
       }
+      pauta_viral_estilo: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          curtidas: number | null
+          dono: string
+          erro: string | null
+          exemplo: boolean
+          id: string
+          legenda: string | null
+          media_id: string | null
+          observacao: string | null
+          publicado_em: string | null
+          short_code: string
+          status: string
+          tentativas: number
+          transcricao: string | null
+          url: string
+          video_url: string | null
+          views: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          curtidas?: number | null
+          dono: string
+          erro?: string | null
+          exemplo?: boolean
+          id?: string
+          legenda?: string | null
+          media_id?: string | null
+          observacao?: string | null
+          publicado_em?: string | null
+          short_code: string
+          status?: string
+          tentativas?: number
+          transcricao?: string | null
+          url: string
+          video_url?: string | null
+          views?: number | null
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          curtidas?: number | null
+          dono?: string
+          erro?: string | null
+          exemplo?: boolean
+          id?: string
+          legenda?: string | null
+          media_id?: string | null
+          observacao?: string | null
+          publicado_em?: string | null
+          short_code?: string
+          status?: string
+          tentativas?: number
+          transcricao?: string | null
+          url?: string
+          video_url?: string | null
+          views?: number | null
+        }
+        Relationships: []
+      }
       pauta_viral_referencias: {
         Row: {
           cobertura: number | null
