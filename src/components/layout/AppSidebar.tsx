@@ -1,9 +1,6 @@
 import { useAcessoRevisita } from '@/hooks/useCreditoRevisita';
 import { usePresencaConfig } from '@/hooks/usePresencaDia';
 import mcfLogo from "@/assets/Group_1321316528.png.asset.json";
-// NATAL: decoração temporária (remover junto com src/components/natal)
-import { SidebarNatal, GorroNatal } from "@/components/natal/SidebarNatal";
-import { registrarCliqueLogoNatal } from "@/components/natal/useNatal";
 import { useState } from "react";
 import { CalendarDays, FileSignature, Siren } from "lucide-react";
 import { useMinhasAprovacoes } from "@/hooks/useMinhasAprovacoes";
@@ -809,7 +806,6 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarNatal />{/* NATAL */}
       <SidebarContent>
         {/* Toggle button always visible */}
         <div className="flex items-center justify-center px-2 py-3 border-b border-sidebar-border">
@@ -826,9 +822,8 @@ export function AppSidebar() {
           ) : (
             <div className="flex items-center justify-between w-full">
               <div className="relative">
-              <GorroNatal />{/* NATAL */}
               <button 
-                onClick={() => { registrarCliqueLogoNatal(); navigate('/home'); }} 
+                onClick={() => navigate('/home')} 
                 className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#bfff00] hover:opacity-80 transition-opacity cursor-pointer overflow-hidden"
                 title="MCF Gestão"
               >

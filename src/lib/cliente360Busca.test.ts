@@ -5,7 +5,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const dir = new URL('../../supabase/migrations/', import.meta.url);
-const MIGRACAO = process.env.MIGRACAO_TESTE || new URL(readdirSync(dir).filter((f) => readFileSync(new URL(f, dir), 'utf8').includes('FUNCTION hc_private.c360_buscar_agrupado')).sort().pop()!, dir);
+const ultima = (trecho: string) => new URL(readdirSync(dir).filter((f) => readFileSync(new URL(f, dir), 'utf8').includes(trecho)).sort().pop()!, dir);
+const MIGRACAO = process.env.MIGRACAO_TESTE || ultima('FUNCTION hc_private.c360_buscar_agrupado(');
+// Versão 2 (lida pelos índices): tem de devolver exatamente o mesmo que a original.
+const MIGRACAO_V2 = ultima('FUNCTION hc_private.c360_buscar_agrupado_v2(');
 const db = new PGlite();
 const u = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const PV = 'b05a0000-0000-4000-8000-000000000002';
@@ -36,12 +39,15 @@ INSERT INTO crm_contacts(id,name,email,phone,merged_into_contact_id,created_at) 
 INSERT INTO crm_deals(contact_id,origin_id,cpf) VALUES('${u(31)}','${PV}','123.456.789-09');
 `);
 await db.exec(readFileSync(MIGRACAO, 'utf8'));
+await db.exec(readFileSync(MIGRACAO_V2, 'utf8'));
+let FN = 'c360_buscar_agrupado';
 type L = { id: string; name: string; email: string; phone: string; emails: string[]; phones: string[]; cadastros: number };
 const buscar = async (q: string, lim?: number, uid = u(1)) => {
   await db.exec(`RESET ROLE; SELECT set_config('test.uid','${uid}',false); SET ROLE authenticated;`);
-  try { return (await db.query<L>(lim ? 'SELECT * FROM public.c360_buscar_agrupado($1,$2)' : 'SELECT * FROM public.c360_buscar_agrupado($1)', lim ? [q, lim] : [q])).rows; } finally { await db.exec('RESET ROLE'); }
+  try { return (await db.query<L>(lim ? `SELECT * FROM public.${FN}($1,$2)` : `SELECT * FROM public.${FN}($1)`, lim ? [q, lim] : [q])).rows; } finally { await db.exec('RESET ROLE'); }
 };
 
+async function conferir() {
 // "Léa": Cléa aparece uma vez só, com o cadastro vigente mais antigo como principal; Léa é outro cliente.
 let r = await buscar('Léa');
 assert.deepEqual(r.map((x) => x.id), [u(10), u(20)]);
@@ -74,5 +80,16 @@ for (const x of await buscar('x.com')) {
 // Menos de 3 letras não busca; sem acesso é recusado; função interna não é chamável sem login.
 assert.equal((await buscar('Lé')).length, 0);
 await assert.rejects(() => buscar('Léa', undefined, u(2)), /Sem permissão/);
-await db.exec('SET ROLE anon'); await assert.rejects(() => db.query(`SELECT * FROM public.c360_buscar_agrupado('Léa')`), /permission denied/); await db.exec('RESET ROLE');
-console.log('ok c360_buscar_agrupado');
+await db.exec('SET ROLE anon'); await assert.rejects(() => db.query(`SELECT * FROM public.${FN}('Léa')`), /permission denied/); await db.exec('RESET ROLE');
+console.log(`ok ${FN}`);
+}
+await conferir();
+FN = 'c360_buscar_agrupado_v2'; await conferir();
+
+// As duas versões devolvem as mesmas linhas, na mesma ordem, para nome, e-mail, telefone, CPF, curingas e limite.
+for (const [q, lim] of [['Léa'], ['clea@x.com'], ['CLEA@X'], ['32984058864'], ['984058864'], ['84058864'], ['12345678909'], ['x.com'], ['x.com', 2], ['x.com', 1], ['Zé Sem'], ['%%%'], ['a_b'], ['___'], ['Bruno'], ['soares']] as [string, number?][]) {
+  FN = 'c360_buscar_agrupado'; const antes = await buscar(q, lim);
+  FN = 'c360_buscar_agrupado_v2'; const depois = await buscar(q, lim);
+  assert.deepEqual(depois, antes, `resultado diferente para "${q}"`);
+}
+console.log('ok versões idênticas');

@@ -55,7 +55,6 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow, .tema-mcf.light [data-sidebar="s
 .tema-mcf .mcf-cabecalho { height: 56px; min-height: 56px; position: relative; z-index: var(--z-cabecalho); }
 .tema-mcf:is(.dark, .light) .mcf-cabecalho { background: hsl(var(--background) / 0.82); backdrop-filter: blur(10px); }
 .tema-mcf .mcf-gatilho { min-height: 44px; min-width: 44px; }
-/* Do not overwrite the natal-sidebar gradient, logo, event handlers or decoration. */
 .tema-mcf:is(.dark, .light) [data-sidebar="group-label"] {
   font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: hsl(var(--sidebar-foreground) / 0.65);

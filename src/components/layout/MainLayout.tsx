@@ -25,8 +25,6 @@ import { RadarAlertaNovoCliente } from "@/components/crm/radar-leiloes/RadarAler
 import { useAuth } from "@/contexts/AuthContext";
 
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
-// NATAL: decoração temporária (remover junto com src/components/natal)
-import { PapaiNoelEasterEgg } from "@/components/natal/PapaiNoelEasterEgg";
 
 function GlobalQualificationModal() {
   const { 
@@ -50,7 +48,7 @@ function GlobalQualificationModal() {
 }
 
 export function MainLayout() {
-  const { allRoles, user } = useAuth();
+  const { allRoles } = useAuth();
   usePageAccessLog();
   // Theme lifetime follows the logged-in layout, including body portals; public routes stay unchanged.
   useLayoutEffect(() => {
@@ -102,7 +100,6 @@ export function MainLayout() {
           <RadarAlertaNovoCliente />{/* BU Radar de Leilões: cliente novo na pipeline (admin e BU) */}
           <CloserPendingDocsAlert />
           <GlobalQualificationModal />
-          <PapaiNoelEasterEgg usuarioId={user?.id} />{/* NATAL */}
         </div>
         </DialerLauncherProvider>
         </AutoDialerProvider>

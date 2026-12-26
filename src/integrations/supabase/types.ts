@@ -30458,6 +30458,18 @@ export type Database = {
           phones: string[]
         }[]
       }
+      c360_buscar_agrupado_v2: {
+        Args: { _limite?: number; _q: string }
+        Returns: {
+          cadastros: number
+          email: string
+          emails: string[]
+          id: string
+          name: string
+          phone: string
+          phones: string[]
+        }[]
+      }
       c360_compradores_sem_contato: { Args: { _q: string }; Returns: Json }
       c360_criar_renovacao: { Args: { p_deal_id: string }; Returns: string }
       c360_permissoes: { Args: Record<PropertyKey, never>; Returns: Json }

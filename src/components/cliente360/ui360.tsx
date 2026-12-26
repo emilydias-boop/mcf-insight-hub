@@ -2,6 +2,8 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import './c360.css';
+import './ds-mcf.css';
+import { useDensidade } from './dsMcf';
 
 export type Tema = 'lima' | 'esmeralda' | 'ambar' | 'roxo' | 'azul' | 'vermelho' | 'neutro';
 type Icone = ComponentType<{ className?: string }>;
@@ -22,11 +24,13 @@ export function useEscala() {
   return z;
 }
 
-/** Fundo azul-marinho, variáveis locais e ampliação da tela. */
+/** Raiz da tela Cliente 360 › Consulta: ampliação para a base de 16px e Design System MCF (DESIGN.md), preso a data-ds="mcf".
+ * As demais telas que usam a classe .c360 não passam por aqui e seguem com a aparência atual. */
 export function Tela360({ children }: { children: ReactNode }) {
   const z = useEscala();
+  const densidade = useDensidade();
   return (
-    <div className="c360 c360-tela -m-2 sm:-m-4 md:-m-5 min-h-screen p-4 md:p-6">
+    <div data-ds="mcf" data-density={densidade} className="c360 c360-tela -m-2 sm:-m-4 md:-m-5 min-h-screen p-4 md:p-6">
       <div className="c360-zoom p-1 md:p-2" style={{ zoom: z }}>{children}</div>
     </div>
   );

@@ -1,12 +1,11 @@
 import { statusAporte } from '@/components/cliente360/tipos';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { Phone, Mail, MapPin, Wallet, Package, Clock, AlertTriangle, Search, ArrowLeft, ArrowRight, HeartPulse, Check, Pencil, MoreHorizontal, Copy, Sparkles, Award, Siren, MessageSquare, Briefcase, Route, Landmark, Gauge, Lightbulb, FileText, History, RefreshCw, RotateCcw, Target, UserX, CircleHelp } from 'lucide-react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Phone, Mail, MapPin, Wallet, Package, Clock, AlertTriangle, Search, ArrowLeft, ArrowRight, HeartPulse, Check, Pencil, MoreHorizontal, Copy, Sparkles, Award, Siren, MessageSquare, Briefcase, Route, Landmark, Gauge, Lightbulb, FileText, History, RefreshCw, RotateCcw, Target, UserX, CircleHelp, Lock, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,6 +23,7 @@ import { calcularIndice, rotuloSaude } from '@/lib/indiceRelacionamento';
 import { ehTheClub, rotuloFunil, statusNegocio, temVendaSolar } from '@/lib/cliente360Carteira';
 import { SalaCriseBloco, WarRoomCards, eventosSalaCrise, useSalaCriseCliente } from '@/components/cliente360/WarRoomSalaCrise';
 import { Bloco, Chip, Kpi, Pill, Status, Tela360, Vazio, type Tema } from '@/components/cliente360/ui360';
+import { EstadoTela, Kbd, SeletorDensidade, Skel, ehSemPermissao, mensagemErro, useDebounced } from '@/components/cliente360/dsMcf';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -31,88 +31,248 @@ const db = supabase as any;
 const TIPOS: Record<string, string> = { lead: 'Lead', atividade: 'Atividade', etapa: 'Etapa', ligacao: 'Ligação', reuniao: 'Reunião', contrato: 'Contrato A000', venda: 'Compra', reembolso: 'Reembolso', consorcio: 'Consórcio', credito: 'Crédito (operação)', credito_os: 'OS aberta', credito_status: 'Mudança de status da OS', credito_transf: 'Troca de responsável', preanalise: 'Pré-análise', aporte: 'Aporte holding', troca_gerente: 'Troca de gerente', sala_crise: 'Sala de crise' };
 const ABAS = ['visao', 'produtos', 'financeiro', 'interacoes', 'documentos', 'historico', 'oportunidades', 'credito'] as const;
 
+type ClienteBusca = { id: string; name: string; email: string | null; phone: string | null; emails: string[] | null; phones: string[] | null; cadastros: number };
+type CompradorSemContato = { email: string; nome: string; telefone: string | null; produto: string; data: string };
+const MIN_LETRAS = 3;
+const ESPERA_MS = 280;
+const FRESCO_BUSCA = 60_000;
+const FRESCO_CLIENTE = 30_000;
+
+// Leituras da tela. O sinal cancela a requisição quando a busca muda antes da resposta.
+// c360_buscar_agrupado_v2 devolve o mesmo que c360_buscar_agrupado, lendo pelos índices; c360_buscar segue por contato na Sala de crise.
+const comSinal = (r: { abortSignal: (s: AbortSignal) => unknown }, signal?: AbortSignal) => (signal ? r.abortSignal(signal) : r) as Promise<{ data: unknown; error: unknown }>;
+async function lerBusca(termo: string, signal?: AbortSignal) {
+  const { data, error } = await comSinal(db.rpc('c360_buscar_agrupado_v2', { _q: termo }), signal);
+  if (error) throw error;
+  return data as ClienteBusca[];
+}
+async function lerSemContato(termo: string, signal?: AbortSignal) {
+  const { data, error } = await comSinal(db.rpc('c360_compradores_sem_contato', { _q: termo }), signal);
+  if (error) throw error;
+  return data as CompradorSemContato[];
+}
+async function lerDados360(contactId: string, signal?: AbortSignal) {
+  const { data, error } = await comSinal(db.rpc('cliente_360', { _contact_id: contactId }), signal);
+  if (error) throw error;
+  return data as Dados360;
+}
+async function lerExtra360(contactId: string, signal?: AbortSignal) {
+  const { data, error } = await comSinal(db.rpc('cliente_360_extra', { _contact_id: contactId }), signal);
+  if (error) throw error;
+  return data as Extra360;
+}
+
+const ehMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+
 function Busca() {
-  const [q, setQ] = useState('');
+  const [sp, setSp] = useSearchParams();
+  const [q, setQ] = useState(() => sp.get('q') ?? '');
+  const termo = useDebounced(q.trim(), ESPERA_MS);
+  const ativo = termo.length >= MIN_LETRAS;
   const nav = useNavigate();
-  const res = useQuery({
-    queryKey: ['c360-busca', q], enabled: q.trim().length >= 3,
-    queryFn: async () => {
-      // Um item por cliente (mesma identidade da Visão 360); c360_buscar segue por contato para a Sala de crise.
-      const { data, error } = await db.rpc('c360_buscar_agrupado', { _q: q.trim() });
-      if (error) throw error;
-      return data as { id: string; name: string; email: string | null; phone: string | null; emails: string[] | null; phones: string[] | null; cadastros: number }[];
-    },
-  });
-  const semContato = useQuery({
-    queryKey: ['c360-busca-sem-contato', q], enabled: q.trim().length >= 3,
-    queryFn: async () => {
-      const { data, error } = await db.rpc('c360_compradores_sem_contato', { _q: q.trim() });
-      if (error) throw error;
-      return data as { email: string; nome: string; telefone: string | null; produto: string; data: string }[];
-    },
-  });
-  const buscando = q.trim().length >= 3 && (res.isLoading || semContato.isLoading);
+  const qc = useQueryClient();
+  const campo = useRef<HTMLInputElement>(null);
+  const [sel, setSel] = useState(-1);
+  const espera = useRef<number>();
+
+  const res = useQuery({ queryKey: ['c360-busca', termo], enabled: ativo, staleTime: FRESCO_BUSCA, placeholderData: keepPreviousData, queryFn: ({ signal }) => lerBusca(termo, signal) });
+  const semContato = useQuery({ queryKey: ['c360-busca-sem-contato', termo], enabled: ativo, staleTime: FRESCO_BUSCA, placeholderData: keepPreviousData, queryFn: ({ signal }) => lerSemContato(termo, signal) });
+
+  // A busca fica no endereço (?q=), para o botão Voltar do navegador devolver a mesma lista.
+  useEffect(() => {
+    setSp((p) => { const n = new URLSearchParams(p); if (termo) n.set('q', termo); else n.delete('q'); return n; }, { replace: true });
+    setSel(-1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [termo]);
+
+  // ⌘K / Ctrl+K foca a busca; ao abrir a tela no computador o campo já fica pronto para digitar.
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); campo.current?.focus(); campo.current?.select(); }
+    };
+    window.addEventListener('keydown', aoTeclar);
+    try { if (window.matchMedia('(pointer: fine)').matches) campo.current?.focus(); } catch { /* sem matchMedia */ }
+    return () => { window.removeEventListener('keydown', aoTeclar); window.clearTimeout(espera.current); };
+  }, []);
+
+  const digitando = q.trim() !== termo;
+  const erro = ativo ? (res.error ?? semContato.error) : null;
+  const clientes = ativo && !erro ? res.data ?? [] : [];
+  const compradores = ativo && !erro ? semContato.data ?? [] : [];
+  const primeiraCarga = ativo && !erro && (res.data === undefined || semContato.data === undefined);
+  // Lista antiga na tela enquanto a nova não chega: fica esmaecida e ↵ não abre nada dela.
+  const atualizando = digitando || (ativo && (res.isFetching || semContato.isFetching || res.isPlaceholderData || semContato.isPlaceholderData));
+  const pronto = ativo && !erro && !primeiraCarga;
+  const nada = pronto && !atualizando && !clientes.length && !compradores.length;
+
+  // Ao passar o mouse, focar ou escolher pelo teclado, a Visão 360 já começa a carregar.
+  const preparar = (id: string) => {
+    window.clearTimeout(espera.current);
+    espera.current = window.setTimeout(() => {
+      qc.prefetchQuery({ queryKey: ['c360', id], staleTime: FRESCO_CLIENTE, queryFn: ({ signal }) => lerDados360(id, signal) });
+      qc.prefetchQuery({ queryKey: ['c360-extra', id], staleTime: FRESCO_CLIENTE, queryFn: ({ signal }) => lerExtra360(id, signal) });
+    }, 150);
+  };
+  const abrir = (id: string) => nav(`/clientes/${id}/360`);
+  const escolher = (i: number) => {
+    setSel(i);
+    const c = clientes[i]; if (!c) return;
+    preparar(c.id);
+    document.getElementById(`c360-op-${i}`)?.scrollIntoView({ block: 'nearest' });
+  };
+  const limpar = () => { setQ(''); setSel(-1); campo.current?.focus(); };
+  const aoTeclarCampo = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') { if (q) { e.preventDefault(); limpar(); } return; }
+    if (!clientes.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); escolher(Math.min(sel + 1, clientes.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); escolher(Math.max(sel - 1, 0)); }
+    else if (e.key === 'Enter' && !atualizando) { e.preventDefault(); abrir(clientes[sel >= 0 ? sel : 0].id); }
+  };
+
+  const faltam = MIN_LETRAS - q.trim().length;
   return (
     <Tela360>
-      <div className="max-w-3xl mx-auto space-y-5 py-4 md:py-8">
-        <section className="c360-hero t-lima p-4 sm:p-5 md:p-8 space-y-5">
-          <div className="flex items-start gap-4">
-            <span className="c360-icone redondo hidden sm:inline-flex"><Search className="h-5 w-5" /></span>
-            <div className="min-w-0 space-y-1">
-              <div className="c360-eyebrow">MCF · Relacionamento</div>
-              <h1 className="text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] leading-tight font-bold break-words">Cliente 360 - Consulta</h1>
-              <p className="text-[0.9375rem] text-muted-foreground">Busque por nome, CPF, e-mail ou telefone.</p>
-            </div>
+      <div className="ds-pagina">
+        <header className="ds-cabecalho">
+          <div className="min-w-0 space-y-2">
+            <div className="ds-label">MCF · Relacionamento</div>
+            <h1 className="break-words">Cliente 360 <span className="ds-cinza">- Consulta</span></h1>
+            <p className="text-[0.9375rem] text-muted-foreground">Busque por nome, CPF, e-mail ou telefone.</p>
           </div>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
-            <Input className="h-14 w-full pl-12 pr-4 text-base md:text-base rounded-2xl bg-background/70 border-border placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-0" placeholder="Nome, CPF, e-mail ou telefone" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link to="/cliente-360/ajuda" className="ds-link"><CircleHelp className="h-4 w-4" />Como ler a Visão 360</Link>
+            <SeletorDensidade />
           </div>
-          <Link to="/cliente-360/ajuda" className="inline-flex items-center gap-2 min-h-[2.75rem] lg:min-h-0 text-sm font-medium text-primary hover:underline"><CircleHelp className="h-4 w-4" />Como ler a Visão 360</Link>
-        </section>
+        </header>
 
-        {buscando && <div className="space-y-3"><Skeleton className="h-[4.75rem] rounded-2xl" /><Skeleton className="h-[4.75rem] rounded-2xl" /></div>}
-        <div className="space-y-3">
-          {res.data?.map((c) => {
-            // Dados do cadastro principal primeiro; os demais vêm da identidade unificada.
-            const pe = (c.email ?? '').trim().toLowerCase();
-            const emails = [...(pe ? [pe] : []), ...(c.emails ?? []).filter((e) => e !== pe)];
-            const d9 = (f: string) => f.replace(/\D/g, '').slice(-9);
-            const fones = [...(c.phone ? [c.phone] : []), ...(c.phones ?? []).filter((f) => !c.phone || d9(f) !== d9(c.phone))];
-            return (
-            <button key={c.id} onClick={() => nav(`/clientes/${c.id}/360`)} className={`c360-card ${temaDe(c.name)} group w-full text-left p-4 flex items-center gap-3 sm:gap-4 min-h-[2.75rem] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
-              <span className="c360-avatar h-11 w-11 sm:h-12 sm:w-12 text-base">{iniciaisDe(c.name)}</span>
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold break-words min-w-0">{c.name}</span>{c.cadastros > 1 && <Pill title="Cadastros deste cliente com o mesmo e-mail ou telefone, reunidos na Visão 360">{c.cadastros} cadastros</Pill>}</span>
-                <span className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-2 text-sm text-muted-foreground">
-                  {emails.slice(0, 2).map((e) => <span key={e} className="break-all min-w-0">{e}</span>)}
-                  {fones.slice(0, 2).map((f) => <span key={f} className="whitespace-nowrap"><span className="hidden sm:inline">· </span>{f}</span>)}
-                  {emails.length + fones.length > Math.min(emails.length, 2) + Math.min(fones.length, 2) && <span className="whitespace-nowrap">+{emails.length + fones.length - Math.min(emails.length, 2) - Math.min(fones.length, 2)} na Visão 360</span>}
-                </span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-sm font-semibold c360-cor shrink-0"><span className="hidden min-[400px]:inline">Abrir</span><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
-            </button>
-            );
-          })}
-          {semContato.data?.map((c) => (
-            <div key={c.email} className="c360-card c360-tracejado t-ambar w-full p-4 flex items-start gap-3 sm:gap-4">
-              <span className="c360-icone redondo"><UserX className="h-5 w-5" /></span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold break-words min-w-0">{c.nome}</span><Pill className="quebra">Comprador sem contato no CRM</Pill></div>
-                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-2 text-sm text-muted-foreground"><span className="break-all min-w-0">{c.email}</span>{c.telefone && <span className="whitespace-nowrap"><span className="hidden sm:inline">· </span>{c.telefone}</span>}</div>
-                <div className="text-xs text-muted-foreground">{c.produto} · {dt(c.data)}. Não há Visão 360 sem contato no CRM.</div>
-              </div>
-            </div>
-          ))}
-          {res.isSuccess && semContato.isSuccess && !res.data?.length && !semContato.data?.length && <p className="text-sm text-muted-foreground text-center py-6">Nenhum cliente encontrado.</p>}
+        <div className="space-y-2">
+          <div className="ds-busca">
+            <Search />
+            <input ref={campo} type="search" inputMode="search" autoComplete="off" spellCheck={false} enterKeyHint="search"
+              role="combobox" aria-label="Buscar cliente por nome, CPF, e-mail ou telefone" aria-autocomplete="list" aria-controls="c360-resultados" aria-expanded={clientes.length > 0}
+              aria-activedescendant={sel >= 0 && clientes[sel] ? `c360-op-${sel}` : undefined}
+              placeholder="Nome, CPF, e-mail ou telefone" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={aoTeclarCampo} />
+            <span className="ds-busca-fim">
+              {q ? <button type="button" onClick={limpar} aria-label="Limpar busca"><X className="h-4 w-4" /><span className="ds-teclado"><Kbd>Esc</Kbd></span></button>
+                : <span className="ds-teclado" aria-hidden><Kbd>{ehMac ? '⌘K' : 'Ctrl K'}</Kbd></span>}
+            </span>
+          </div>
+          <div className="ds-progresso" data-ativo={ativo && atualizando ? 'true' : 'false'} />
+          <div className="ds-dicas">
+            <span className="ds-label" role="status" aria-live="polite">
+              {!ativo ? (q.trim() ? `Faltam ${faltam} caractere${faltam > 1 ? 's' : ''}` : `Mínimo de ${MIN_LETRAS} caracteres`)
+                : erro ? 'Busca não concluída'
+                : primeiraCarga || atualizando ? 'Buscando…'
+                : `${clientes.length} cliente${clientes.length === 1 ? '' : 's'}${compradores.length ? ` · ${compradores.length} comprador${compradores.length === 1 ? '' : 'es'} sem contato` : ''}`}
+            </span>
+            <span className="ds-label ds-teclado" aria-hidden><Kbd>↑</Kbd><Kbd>↓</Kbd>navegar<Kbd>↵</Kbd>abrir<Kbd>Esc</Kbd>limpar</span>
+          </div>
         </div>
+
+        {!ativo && (
+          <EstadoTela icone={Search} titulo="Busque um cliente para abrir a Visão 360">
+            {q.trim() ? `Digite mais ${faltam} caractere${faltam > 1 ? 's' : ''} para começar a busca.` : `Digite pelo menos ${MIN_LETRAS} letras ou números: nome, CPF, e-mail ou telefone. Clientes com mais de um cadastro aparecem uma vez só.`}
+          </EstadoTela>)}
+
+        {erro && (ehSemPermissao(erro)
+          ? <EstadoTela erro icone={Lock} titulo="Você não tem acesso a esta consulta" acao={<Link to="/home" className="ds-btn-sec"><ArrowLeft className="h-4 w-4" />Voltar ao início</Link>}>Peça a liberação a um administrador. Nenhuma informação foi alterada.</EstadoTela>
+          : <EstadoTela erro icone={AlertTriangle} titulo="Nada foi perdido. Tente de novo." acao={<button type="button" className="ds-btn" onClick={() => { res.refetch(); semContato.refetch(); }}><RefreshCw className="h-4 w-4" />Tentar de novo</button>}>A busca por “{termo}” não foi concluída{mensagemErro(erro) ? `: ${mensagemErro(erro)}` : '.'}</EstadoTela>)}
+
+        {primeiraCarga && (
+          <div className="ds-lista" aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="ds-item fixo">
+                <Skel className="redondo h-11 w-11 shrink-0" />
+                <span className="min-w-0 flex-1 space-y-2"><Skel className="h-4" style={{ width: `${46 - i * 6}%` }} /><Skel className="h-3.5" style={{ width: `${68 - i * 5}%` }} /></span>
+                <Skel className="h-4 w-14 shrink-0" />
+              </div>))}
+          </div>)}
+
+        {nada && (
+          <EstadoTela icone={UserX} titulo={<>Nenhum cliente encontrado para “{termo}”</>} acao={<button type="button" className="ds-btn-sec" onClick={limpar}>Limpar busca<Kbd>Esc</Kbd></button>}>
+            Confira a grafia ou tente o e-mail, o telefone ou o CPF do cliente.
+          </EstadoTela>)}
+
+        {pronto && clientes.length > 0 && (
+          <div id="c360-resultados" role="listbox" aria-label="Clientes encontrados" aria-busy={atualizando} className="ds-lista ds-entrar">
+            {clientes.map((c, i) => {
+              // Dados do cadastro principal primeiro; os demais vêm da identidade unificada.
+              const pe = (c.email ?? '').trim().toLowerCase();
+              const emails = [...(pe ? [pe] : []), ...(c.emails ?? []).filter((e) => e !== pe)];
+              const d9 = (f: string) => f.replace(/\D/g, '').slice(-9);
+              const fones = [...(c.phone ? [c.phone] : []), ...(c.phones ?? []).filter((f) => !c.phone || d9(f) !== d9(c.phone))];
+              const visiveis = Math.min(emails.length, 2) + Math.min(fones.length, 2);
+              return (
+                <button key={c.id} id={`c360-op-${i}`} type="button" role="option" aria-selected={sel === i} className="ds-item"
+                  onClick={() => abrir(c.id)} onMouseEnter={() => preparar(c.id)} onFocus={() => { setSel(i); preparar(c.id); }}>
+                  <span className="c360-avatar" aria-hidden>{iniciaisDe(c.name)}</span>
+                  <span className="min-w-0 flex-1 space-y-1">
+                    <span className="flex flex-wrap items-center gap-2"><span className="ds-item-nome">{c.name}</span>{c.cadastros > 1 && <Pill title="Cadastros deste cliente com o mesmo e-mail ou telefone, reunidos na Visão 360"><span className="ds-mono">{c.cadastros}</span> cadastros</Pill>}</span>
+                    <span className="ds-item-contatos">
+                      {emails.slice(0, 2).map((e) => <span key={e} className="break-all min-w-0">{e}</span>)}
+                      {fones.slice(0, 2).map((f) => <span key={f} className="ds-mono whitespace-nowrap">{f}</span>)}
+                      {emails.length + fones.length > visiveis && <span className="whitespace-nowrap">+{emails.length + fones.length - visiveis} na Visão 360</span>}
+                    </span>
+                  </span>
+                  <span className="ds-item-abrir"><span>Abrir</span><Kbd>↵</Kbd><ArrowRight className="h-4 w-4" /></span>
+                </button>
+              );
+            })}
+          </div>)}
+        {pronto && !atualizando && clientes.length >= 30 && <p className="ds-label">Limite de 30 clientes por busca, em ordem de nome. Refine para ver outros.</p>}
+
+        {pronto && compradores.length > 0 && (
+          <section className="space-y-2" aria-busy={atualizando}>
+            <div className="ds-label">Compradores sem contato no CRM</div>
+            <div className="ds-lista">
+              {compradores.map((c) => (
+                <div key={c.email} className="ds-item fixo t-ambar">
+                  <span className="c360-icone redondo" aria-hidden><UserX className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2"><span className="ds-item-nome">{c.nome}</span><Pill className="quebra"><span className="c360-ponto" />Comprador sem contato no CRM</Pill></div>
+                    <div className="ds-item-contatos"><span className="break-all min-w-0">{c.email}</span>{c.telefone && <span className="ds-mono whitespace-nowrap">{c.telefone}</span>}</div>
+                    <div className="text-xs text-muted-foreground">{c.produto} · {dt(c.data)}. Não há Visão 360 sem contato no CRM.</div>
+                  </div>
+                </div>))}
+            </div>
+          </section>)}
       </div>
     </Tela360>
   );
 }
 
-const TEMAS_AVATAR: Tema[] = ['lima', 'esmeralda', 'azul', 'roxo', 'ambar'];
-const temaDe = (nome: string) => `t-${TEMAS_AVATAR[[...(nome ?? '')].reduce((s, ch) => s + ch.charCodeAt(0), 0) % TEMAS_AVATAR.length]}`;
+/** Carregando a Visão 360: mesmas áreas e alturas do layout final, para nada pular quando os dados chegam. */
+function EsqueletoVisao() {
+  return (
+    <div className="space-y-5" aria-busy="true" aria-label="Carregando a Visão 360 do cliente">
+      <div className="flex items-center justify-between gap-3 min-h-[2.75rem] lg:min-h-[2rem]"><Skel className="h-4 w-44" /><Skel className="redondo h-9 w-48" /></div>
+      <section className="c360-hero p-4 sm:p-5 md:p-7">
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-7">
+          <div className="flex gap-4 sm:gap-5 flex-1 min-w-0">
+            <Skel className="redondo h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem] shrink-0" />
+            <div className="space-y-3 flex-1 min-w-0">
+              <Skel className="h-3 w-24" /><Skel className="h-8 w-3/5" /><Skel className="h-4 w-4/5" /><Skel className="h-4 w-2/3" />
+              <div className="flex flex-wrap gap-2">{[5, 7, 6, 6, 9, 9].map((w, i) => <Skel key={i} className="redondo h-7" style={{ width: `${w}rem` }} />)}</div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-2 w-full lg:w-60 shrink-0">{[0, 1, 2, 3].map((i) => <Skel key={i} className="redondo h-11" />)}</div>
+        </div>
+      </section>
+      <div className="c360-kpis grid grid-cols-1 min-[401px]:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
+        {[0, 1, 2, 3, 4].map((i) => <div key={i} className="c360-card c360-kpi space-y-3"><div className="flex items-center gap-3"><Skel className="redondo h-7 w-7" /><Skel className="h-3 w-28" /></div><Skel className="h-9 w-3/4" /><Skel className="h-3 w-4/5" /></div>)}
+      </div>
+      <Skel className="redondo h-[3.25rem]" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-4">
+        <div className="space-y-4"><Skel className="h-80" style={{ borderRadius: 'var(--radius-card)' }} /><Skel className="h-48" style={{ borderRadius: 'var(--radius-card)' }} /></div>
+        <div className="space-y-4 lg:col-span-2 lg:order-first 2xl:order-none"><Skel className="h-72" style={{ borderRadius: 'var(--radius-card)' }} /><Skel className="h-96" style={{ borderRadius: 'var(--radius-card)' }} /></div>
+        <div className="space-y-4"><Skel className="h-56" style={{ borderRadius: 'var(--radius-card)' }} /><Skel className="h-56" style={{ borderRadius: 'var(--radius-card)' }} /></div>
+      </div>
+    </div>
+  );
+}
+
+const VoltarBusca = () => <Link to="/clientes/360" className="ds-btn-sec"><ArrowLeft className="h-4 w-4" />Buscar outro cliente</Link>;
+
 const iniciaisDe = (nome: string) => (nome ?? '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 
 
@@ -149,27 +309,30 @@ export default function Cliente360() {
   const contactId = param ?? resolvido.data ?? undefined;
 
   const dados = useQuery({
-    queryKey: ['c360', contactId], enabled: !!contactId,
-    queryFn: async () => { const { data, error } = await db.rpc('cliente_360', { _contact_id: contactId }); if (error) throw error; return data as Dados360; },
+    queryKey: ['c360', contactId], enabled: !!contactId, staleTime: FRESCO_CLIENTE,
+    queryFn: ({ signal }) => lerDados360(contactId!, signal),
   });
   const extra = useQuery({
-    queryKey: ['c360-extra', contactId], enabled: !!contactId,
-    queryFn: async () => { const { data, error } = await db.rpc('cliente_360_extra', { _contact_id: contactId }); if (error) throw error; return data as Extra360; },
+    queryKey: ['c360-extra', contactId], enabled: !!contactId, staleTime: FRESCO_CLIENTE,
+    queryFn: ({ signal }) => lerExtra360(contactId!, signal),
   });
   const linha = useQuery({
-    queryKey: ['c360-tl', contactId], enabled: !!contactId,
-    queryFn: async () => { const { data, error } = await db.rpc('cliente_timeline', { _contact_id: contactId }); if (error) throw error; return (data as Evento[]).filter((e) => e.ts).sort((a, b) => b.ts.localeCompare(a.ts)); },
+    queryKey: ['c360-tl', contactId], enabled: !!contactId, staleTime: FRESCO_CLIENTE,
+    queryFn: async ({ signal }) => { const { data, error } = await comSinal(db.rpc('cliente_timeline', { _contact_id: contactId }), signal); if (error) throw error; return (data as Evento[]).filter((e) => e.ts).sort((a, b) => b.ts.localeCompare(a.ts)); },
   });
 
   const sc = useSalaCriseCliente(contactId ?? '');
   useRegistrarConsulta(contactId);
   if (!param && !email) return <Busca />;
-  if (email && !param && resolvido.isSuccess && !resolvido.data) return <Tela360><div className="p-4 text-muted-foreground">Nenhum contato do CRM encontrado com o e-mail {email}.</div></Tela360>;
-  if (dados.error) return <Tela360><div className="p-4 text-destructive">{String((dados.error as { message?: string }).message ?? '').replace(/^sem_permissao:\s*/, '')}</div></Tela360>;
-  if (extra.error) return <Tela360><Alert variant="destructive"><AlertTriangle /><AlertTitle>Não foi possível carregar o selo e o cadastro HARVEY</AlertTitle><AlertDescription>{String((extra.error as { message?: string }).message ?? 'Erro desconhecido').replace(/^sem_permissao:\s*/, '')}. A Visão 360 não usará o cálculo antigo como substituto.</AlertDescription></Alert></Tela360>;
-  if (!dados.data || !extra.data) return <Tela360><div className="space-y-4"><Skeleton className="h-52 rounded-[1.25rem]" /><Skeleton className="h-36 rounded-2xl" /><Skeleton className="h-96 rounded-2xl" /></div></Tela360>;
+  const tentar = <button type="button" className="ds-btn" onClick={() => { resolvido.refetch(); dados.refetch(); extra.refetch(); }}><RefreshCw className="h-4 w-4" />Tentar de novo</button>;
+  if (email && !param && resolvido.isSuccess && !resolvido.data) return <Tela360><div className="ds-pagina"><EstadoTela icone={UserX} titulo="Nenhum contato com este e-mail" acao={<VoltarBusca />}>Nenhum contato do CRM encontrado com o e-mail {email}. Busque pelo nome, telefone ou CPF.</EstadoTela></div></Tela360>;
+  if (dados.error) return <Tela360><div className="ds-pagina">{ehSemPermissao(dados.error)
+    ? <EstadoTela erro icone={Lock} titulo="Você não tem acesso a este cliente" acao={<VoltarBusca />}>{mensagemErro(dados.error)}</EstadoTela>
+    : <EstadoTela erro icone={AlertTriangle} titulo="Nada foi perdido. Tente de novo." acao={<div className="flex flex-wrap gap-2">{tentar}<VoltarBusca /></div>}>A Visão 360 não carregou{mensagemErro(dados.error) ? `: ${mensagemErro(dados.error)}` : '.'}</EstadoTela>}</div></Tela360>;
+  if (extra.error) return <Tela360><div className="ds-pagina"><EstadoTela erro icone={AlertTriangle} titulo="Não foi possível carregar o selo e o cadastro HARVEY" acao={<div className="flex flex-wrap gap-2">{tentar}<VoltarBusca /></div>}>{mensagemErro(extra.error) || 'Erro desconhecido'}. A Visão 360 não usará o cálculo antigo como substituto. Nada foi perdido. Tente de novo.</EstadoTela></div></Tela360>;
+  if (!dados.data || !extra.data) return <Tela360><EsqueletoVisao /></Tela360>;
 
-  return <Tela360><Visao d={dados.data} x={extra.data} eventos={[...(linha.data ?? []), ...eventosSalaCrise(contactId ? sc.data : undefined)].sort((a, b) => b.ts.localeCompare(a.ts))} carregandoTl={linha.isLoading} /></Tela360>;
+  return <Tela360><Visao d={dados.data} x={extra.data} eventos={[...(linha.data ?? []), ...eventosSalaCrise(contactId ? sc.data : undefined)].sort((a, b) => b.ts.localeCompare(a.ts))} carregandoTl={linha.isLoading} erroTl={!!linha.error} refazerTl={() => linha.refetch()} /></Tela360>;
 }
 
 const SELO: Record<string, string> = {
@@ -207,7 +370,7 @@ function Medidor({ valor, rotulo, sub }: { valor: number | null; rotulo: string;
   );
 }
 
-function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; eventos: Evento[]; carregandoTl: boolean }) {
+function Visao({ d, x, eventos, carregandoTl, erroTl, refazerTl }: { d: Dados360; x: Extra360; eventos: Evento[]; carregandoTl: boolean; erroTl: boolean; refazerTl: () => void }) {
   const [sp, setSp] = useSearchParams();
   const aba = (ABAS as readonly string[]).includes(sp.get('aba') ?? '') ? sp.get('aba')! : 'visao';
   const setAba = (v: string) => setSp((p) => { const n = new URLSearchParams(p); n.set('aba', v); return n; }, { replace: true });
@@ -321,9 +484,18 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
     </div>
   );
 
+  // A leitura das interações e do histórico falhou: avisa em vez de mostrar "sem dado".
+  const avisoTl = erroTl && (
+    <EstadoTela erro compacto icone={AlertTriangle} titulo="Interações e histórico não carregaram" acao={<button type="button" className="ds-btn-sec" onClick={refazerTl}><RefreshCw className="h-4 w-4" />Tentar de novo</button>}>
+      Nada foi perdido. Tente de novo.
+    </EstadoTela>);
+
   return (
-    <div className="space-y-5">
-      <Link to="/clientes/360" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2 min-h-[2.75rem] lg:min-h-[2rem]"><ArrowLeft className="h-4 w-4" />Buscar outro cliente</Link>
+    <div className="space-y-5 ds-entrar">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Link to="/clientes/360" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-2 min-h-[2.75rem] lg:min-h-[2rem]"><ArrowLeft className="h-4 w-4" />Buscar outro cliente</Link>
+        <SeletorDensidade />
+      </div>
       {erroIndice && <Alert variant="destructive"><AlertTriangle /><AlertTitle>Selo ou índice indisponível</AlertTitle><AlertDescription>{erroIndice}</AlertDescription></Alert>}
 
       <section className="c360-hero t-lima p-4 sm:p-5 md:p-7">
@@ -338,7 +510,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                     <div className="c360-eyebrow">Cliente 360</div>
                     <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 sm:flex-wrap">
                       <h1 className="text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] leading-tight font-bold break-words min-w-0 max-w-full">{d.contato.name}</h1>
-                      {perfil && <Pill icone={Award} title={x.selo?.dica ?? x.selo?.motivo} className="quebra text-[0.8125rem] px-3 py-1">{perfil}</Pill>}
+                      {perfil && <Pill icone={Award} title={x.selo?.dica ?? x.selo?.motivo} className="ds-lima quebra text-[0.8125rem] px-3 py-1">{perfil}</Pill>}
                     </div>
                   </div>
                 </div>
@@ -409,7 +581,8 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
                   <div className="text-sm font-semibold break-words">{e.titulo}</div>
                   {e.ator && <div className="text-xs c360-cor">{e.ator}</div>}
                 </div>))}
-              {!interacoes.length && <Vazio>sem dado</Vazio>}
+              {avisoTl}
+              {!interacoes.length && !erroTl && <Vazio>sem dado</Vazio>}
             </Bloco>
             <EcossistemaCard className="order-5 lg:order-none" d={d} x={x} />
           </div>
@@ -444,7 +617,7 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-5 lg:flex lg:gap-2 lg:overflow-x-auto lg:pb-2">
                 {marcos.map((m) => (
                   <div key={m.t} className="min-w-0 lg:min-w-[7.75rem] flex-1 text-center space-y-1.5">
-                    <div className={`mx-auto h-9 w-9 rounded-full flex items-center justify-center ${m.d ? 'bg-primary text-primary-foreground' : 'border border-dashed border-muted-foreground/50'}`}>{m.d && <Check className="h-4 w-4" />}</div>
+                    <div className={`ds-etapa mx-auto h-9 w-9 rounded-full flex items-center justify-center ${m.d ? 'ok' : ''}`}>{m.d && <Check className="h-4 w-4" aria-label="Concluído" />}</div>
                     <div className="text-[0.8125rem] font-semibold leading-tight">{m.t}</div>
                     <div className={`text-xs tabular-nums ${m.d ? 'text-primary' : 'text-muted-foreground'}`}>{m.d ? dt(m.d) : 'sem dado'}</div>
                     {m.d && m.p && <div className="text-[0.6875rem] text-muted-foreground break-words lg:truncate">{m.p}</div>}
@@ -529,8 +702,9 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
 
         <TabsContent value="interacoes" className="mt-4">
           <Bloco tema="roxo" eyebrow="Interações" titulo="Atividades, ligações e reuniões" icone={MessageSquare} corpo="pt-2">
+            {avisoTl}
             {interacoes.map((e, i) => linhaEvento(e, i))}
-            {!interacoes.length && <Vazio>sem dado</Vazio>}
+            {!interacoes.length && !erroTl && <Vazio>sem dado</Vazio>}
           </Bloco>
         </TabsContent>
 
@@ -549,10 +723,11 @@ function Visao({ d, x, eventos, carregandoTl }: { d: Dados360; x: Extra360; even
               <SelectContent><SelectItem className={itemPop} value="todos">Todos os eventos</SelectItem>{Object.entries(TIPOS).map(([k, v]) => <SelectItem className={itemPop} key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select>
             <Pill tema="neutro" className="self-start sm:self-auto">{filtrados.length} evento(s)</Pill>
           </div>
+          {avisoTl}
           {carregandoTl ? <Skeleton className="h-64 rounded-2xl" /> : (
             <Bloco tema="roxo" eyebrow="Histórico" titulo="Todos os eventos do cliente" icone={History} corpo="pt-2">
               {filtrados.map((e, i) => linhaEvento(e, i, true))}
-              {!filtrados.length && <Vazio>Nenhum evento.</Vazio>}
+              {!filtrados.length && !erroTl && <Vazio>Nenhum evento.</Vazio>}
             </Bloco>)}
         </TabsContent>
 

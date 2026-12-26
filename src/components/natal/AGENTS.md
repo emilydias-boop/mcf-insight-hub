@@ -1,1 +1,0 @@
-- Natal decor is self-gated inside this folder; the layout only mounts it, so no other screen carries seasonal conditions.
