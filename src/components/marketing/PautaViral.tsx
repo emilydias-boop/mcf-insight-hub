@@ -254,12 +254,15 @@ function RoteiroDoLink({ travado, ocupado, setOcupado, refazer }: { travado: boo
   </Card>;
 }
 
+function textoFala(r: Roteiro) {
+  return [r.gancho_a, ...lista(r.pontos), r.fechamento, r.cta].filter(Boolean).join("\n\n");
+}
+
 function textoRoteiro(r: Roteiro) {
-  const pts = lista(r.pontos).map((p, i) => `${i + 1}. ${p}`).join("\n");
   const conf = lista(r.conferir);
   return [
-    `TEMA: ${r.tema}`, `GANCHO A: ${r.gancho_a}`, `GANCHO B: ${r.gancho_b}`, `PONTOS:\n${pts}`,
-    `FECHAMENTO: ${r.fechamento}`, `CTA: ${r.cta}`, `TEXTO NA TELA: ${r.texto_tela}`, `LEGENDA: ${r.legenda}`,
+    `TEMA: ${r.tema}`, `FALA:\n${textoFala(r)}`, `OUTRA ABERTURA: ${r.gancho_b}`,
+    `TEXTO NA TELA: ${r.texto_tela}`, `LEGENDA: ${r.legenda}`,
     conf.length ? `CONFERIR:\n${conf.map(c => `- ${c}`).join("\n")}` : "",
   ].filter(Boolean).join("\n\n");
 }
@@ -519,11 +522,14 @@ function RoteiroCard({ r, onMudou }: { r: Roteiro; onMudou: () => void }) {
       {fala && <TranscricaoVideo fala={fala} />}
 
       <Bloco titulo="Ele fala">
-        <p><span className="text-muted-foreground">Gancho A: </span><strong>{r.gancho_a}</strong></p>
-        <p><span className="text-muted-foreground">Gancho B: </span><strong>{r.gancho_b}</strong></p>
-        {pontos.length > 0 && <ol className="list-decimal space-y-[2px] pl-[20px]">{pontos.map((p, i) => <li key={i}>{p}</li>)}</ol>}
-        <p><span className="text-muted-foreground">Fechamento: </span>{r.fechamento}</p>
-        <p><span className="text-muted-foreground">CTA: </span><strong>{r.cta}</strong></p>
+        <p><strong>{r.gancho_a}</strong></p>
+        {pontos.map((p, i) => <p key={i}>{p}</p>)}
+        <p>{r.fechamento}</p>
+        <p><strong>{r.cta}</strong></p>
+        <div className="flex justify-end">
+          <Button size="sm" variant="ghost" aria-label="Copiar fala" onClick={() => copiar(textoFala(r), "Fala copiada")} className="h-[28px] px-[8px] text-[12px]"><Copy className="mr-[6px] h-[13px] w-[13px]" />Copiar fala</Button>
+        </div>
+        <p className="border-t border-border pt-[8px]"><span className="text-muted-foreground">Outra abertura (Gancho B): </span>{r.gancho_b}</p>
       </Bloco>
 
       <Bloco titulo="Operador depois">
@@ -573,11 +579,11 @@ function VisaoImpressao({ roteiros, onFechar }: { roteiros: Roteiro[]; onFechar:
       const conferir = lista(r.conferir);
       return <article key={r.id} className="space-y-[12px] text-[16px] leading-[1.6] [break-after:page]">
         <h2 className="text-[22px] font-semibold">{r.tema}</h2>
-        <p><strong>Gancho A:</strong> {r.gancho_a}</p>
-        <p><strong>Gancho B:</strong> {r.gancho_b}</p>
-        <ol className="list-decimal pl-[24px]">{lista(r.pontos).map((p, i) => <li key={i}>{p}</li>)}</ol>
-        <p><strong>Fechamento:</strong> {r.fechamento}</p>
-        <p><strong>CTA:</strong> {r.cta}</p>
+        <p><strong>{r.gancho_a}</strong></p>
+        {lista(r.pontos).map((p, i) => <p key={i}>{p}</p>)}
+        <p>{r.fechamento}</p>
+        <p><strong>{r.cta}</strong></p>
+        <p className="border-t border-border pt-[8px]">Outra abertura (Gancho B): {r.gancho_b}</p>
         <p><strong>Texto na tela:</strong> {r.texto_tela}</p>
         {conferir.length > 0 && <div><strong>Conferir:</strong><ul className="list-disc pl-[24px]">{conferir.map((c, i) => <li key={i}>{c}</li>)}</ul></div>}
       </article>;
