@@ -582,7 +582,8 @@ function Visao({ d, x, eventos, carregandoTl, erroTl, refazerTl }: { d: Dados360
                   {e.ator && <div className="text-xs c360-cor">{e.ator}</div>}
                 </div>))}
               {avisoTl}
-              {!interacoes.length && !erroTl && <Vazio>sem dado</Vazio>}
+              {carregandoTl && !interacoes.length && <Skeleton className="h-24 rounded-xl" />}
+              {!interacoes.length && !erroTl && !carregandoTl && <Vazio>sem dado</Vazio>}
             </Bloco>
             <EcossistemaCard className="order-5 lg:order-none" d={d} x={x} />
           </div>
@@ -704,7 +705,8 @@ function Visao({ d, x, eventos, carregandoTl, erroTl, refazerTl }: { d: Dados360
           <Bloco tema="roxo" eyebrow="Interações" titulo="Atividades, ligações e reuniões" icone={MessageSquare} corpo="pt-2">
             {avisoTl}
             {interacoes.map((e, i) => linhaEvento(e, i))}
-            {!interacoes.length && !erroTl && <Vazio>sem dado</Vazio>}
+            {carregandoTl && !interacoes.length && <Skeleton className="h-40 rounded-xl" />}
+            {!interacoes.length && !erroTl && !carregandoTl && <Vazio>sem dado</Vazio>}
           </Bloco>
         </TabsContent>
 

@@ -17,5 +17,5 @@
 - [x] DESIGN.md na raiz; Cliente 360 › Consulta no novo design, preso a data-ds="mcf"
 - [x] Busca mais rápida: nova RPC c360_buscar_agrupado_v2 (antiga mantida), debounce, cancelamento, cache, prefetch
 - [x] Painel do CEO: rótulo da aba "Lucro Operacional" → "Business Health" (valor/URL/conteúdo iguais)
-- [ ] Linha do tempo do cliente (cliente_timeline) falha no banco: aguarda decisão do Thobson sobre a correção
+- [x] Linha do tempo do cliente (cliente_timeline) corrigida na própria função (mesma assinatura); teste em src/lib/cliente360Timeline.test.ts
 - [x] NÃO publicar
