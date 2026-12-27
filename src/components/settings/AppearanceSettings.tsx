@@ -2,9 +2,16 @@ import { useAppearance } from '@/contexts/AppearanceContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { gravarDensidade, useDensidade } from '@/lib/densidade';
 
 export function AppearanceSettings() {
   const { fontSize, setFontSize, theme, setTheme } = useAppearance();
+
+  const densidade = useDensidade();
+  const densidades = [
+    { value: 'comfortable' as const, label: 'Confortável', descricao: 'Mais respiro entre linhas e campos' },
+    { value: 'compact' as const, label: 'Compacta', descricao: 'Mais informação por tela' },
+  ];
 
   const fontSizes = [
     { value: 'small' as const, label: 'Pequeno', size: 'text-sm' },
@@ -52,7 +59,7 @@ export function AppearanceSettings() {
       <Card>
         <CardHeader>
           <CardTitle>Tamanho da Fonte</CardTitle>
-          <CardDescription>Ajuste o tamanho do texto em toda a aplicação</CardDescription>
+          <CardDescription>Ajuste o tamanho do texto em toda a aplicação. O padrão é Médio (15px).</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex gap-4">
@@ -73,6 +80,37 @@ export function AppearanceSettings() {
                 <span className={cn('text-sm font-medium', fontSize === value ? 'text-primary' : 'text-muted-foreground')}>
                   {label}
                 </span>
+              </button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Densidade */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Densidade</CardTitle>
+          <CardDescription>Escolha o espaçamento de tabelas, cartões e campos. Fica guardada neste navegador.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4" role="group" aria-label="Densidade">
+            {densidades.map(({ value, label, descricao }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={densidade === value}
+                onClick={() => gravarDensidade(value)}
+                className={cn(
+                  'flex flex-col items-start gap-1 p-4 rounded-lg border-2 transition-all min-w-[160px] text-left',
+                  densidade === value
+                    ? 'border-primary bg-primary/10'
+                    : 'border-border hover:border-muted-foreground/50'
+                )}
+              >
+                <span className={cn('text-sm font-medium', densidade === value ? 'text-primary' : 'text-muted-foreground')}>
+                  {label}
+                </span>
+                <span className="text-xs text-muted-foreground">{descricao}</span>
               </button>
             ))}
           </div>

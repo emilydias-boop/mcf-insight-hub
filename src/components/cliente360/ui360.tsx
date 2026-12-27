@@ -15,7 +15,7 @@ export function useEscala() {
   const [z, setZ] = useState(ler);
   useEffect(() => {
     const o = new MutationObserver(() => setZ(ler()));
-    o.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-fonte'] });
     // A raiz também muda por largura de tela (celular), sem troca de classe.
     const aoRedimensionar = () => setZ(ler());
     window.addEventListener('resize', aoRedimensionar);

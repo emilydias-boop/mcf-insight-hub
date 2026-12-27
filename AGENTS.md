@@ -59,5 +59,5 @@
 - Sala de crise: writes via sc_private RPCs, immutable history, public form only via sala-crise-publico. War Room: display-only, never selo/index.
 - Presence banner exemptions: presenca_aviso_isentos, visual only; failed lookup never hides it.
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
-- Font scale: tema-mcf.css only, not index.css.
+- Logged-in look and font scale: tema-mcf.css only (see src/styles/AGENTS.md).
 - Loteria: per-group math in src/lib/consultaLoteriaCalculo.ts; immutable per-quota snapshot; month's latest consultation is `posicionamento`.

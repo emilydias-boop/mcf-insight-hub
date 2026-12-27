@@ -1,2 +1,2 @@
-- DESIGN.md (Frost/Graphite + lima) applies only under `data-ds="mcf"`, set by Tela360 and styled in ds-mcf.css with rem tokens, so Crédito 360 and every other `.c360` screen keep the current look.
+- Cliente 360 › Consulta keeps its own token block under `data-ds="mcf"` (ds-mcf.css, rem tokens) because Tela360 zooms the screen to a 16px base; the app-wide tokens in tema-mcf.css mirror it, so a token change must be made in both. Crédito 360 and other `.c360` screens read the global tokens.
 - Search uses c360_buscar_agrupado_v2 (index-driven); it must return exactly what c360_buscar_agrupado returns (src/lib/cliente360Busca.test.ts compares both), because the old RPC stays for other callers.

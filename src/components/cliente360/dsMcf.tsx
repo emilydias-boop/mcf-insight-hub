@@ -1,30 +1,12 @@
 // Peças do Design System MCF (DESIGN.md) usadas só na tela Cliente 360 › Consulta. Só aparência e interação:
 // nenhuma regra de negócio ou leitura de dados aqui. O estilo fica em ds-mcf.css, preso a data-ds="mcf".
-import { useEffect, useState, useSyncExternalStore, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { gravarDensidade, useDensidade, type Densidade } from '@/lib/densidade';
 
-export type Densidade = 'comfortable' | 'compact';
-const CHAVE_DENSIDADE = 'mcf_ds_density';
-const ouvintes = new Set<() => void>();
-function lerDensidade(): Densidade {
-  try { return window.localStorage.getItem(CHAVE_DENSIDADE) === 'compact' ? 'compact' : 'comfortable'; } catch { return 'comfortable'; }
-}
-// Sem armazenamento (modo privado), a escolha vale até recarregar a página.
-let memoria: Densidade | null = null;
-function gravarDensidade(d: Densidade) {
-  memoria = d;
-  try { window.localStorage.setItem(CHAVE_DENSIDADE, d); } catch { /* segue só em memória */ }
-  ouvintes.forEach((f) => f());
-}
-function assinar(f: () => void) {
-  ouvintes.add(f); window.addEventListener('storage', f);
-  return () => { ouvintes.delete(f); window.removeEventListener('storage', f); };
-}
-export function useDensidade(): Densidade {
-  return useSyncExternalStore(assinar, () => memoria ?? lerDensidade(), () => 'comfortable');
-}
+export { useDensidade, type Densidade };
 
-/** Confortável / Compacta — vale só para esta tela e fica guardada neste navegador. */
+/** Confortável / Compacta — a mesma preferência da área logada inteira, guardada neste navegador. */
 export function SeletorDensidade() {
   const d = useDensidade();
   return (

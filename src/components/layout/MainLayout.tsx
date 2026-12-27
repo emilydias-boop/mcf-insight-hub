@@ -25,6 +25,7 @@ import { RadarAlertaNovoCliente } from "@/components/crm/radar-leiloes/RadarAler
 import { useAuth } from "@/contexts/AuthContext";
 
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
+import { useDensidade } from "@/lib/densidade";
 
 function GlobalQualificationModal() {
   const { 
@@ -55,6 +56,12 @@ export function MainLayout() {
     document.documentElement.classList.add("tema-mcf");
     return () => document.documentElement.classList.remove("tema-mcf");
   }, []);
+  // Densidade (Confortável / Compacta) vale para a área logada inteira e sai junto com o tema.
+  const densidade = useDensidade();
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-density", densidade);
+    return () => document.documentElement.removeAttribute("data-density");
+  }, [densidade]);
   // Quem tem papel operacional de telefone (SDR, closer, closer sombra e cobrança do consórcio) recebe softphone e discador. Admin e manager não ligam pelo sistema.
   const roles = (allRoles as string[] | undefined) ?? [];
   const podeDiscar =

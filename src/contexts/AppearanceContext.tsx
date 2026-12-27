@@ -18,6 +18,10 @@ const AppearanceContext = createContext<AppearanceContextType | undefined>(undef
 
 const FONT_SIZE_KEY = 'font-size-preference';
 const THEME_KEY = 'theme-preference';
+// Design System MCF: na área logada todos começam em 15px (Média). A escolha anterior só volta a valer depois que a
+// pessoa escolher um tamanho nesta versão; a marca fica neste navegador, sem banco. As telas públicas seguem a classe font-*.
+const FONT_CHOSEN_KEY = 'mcf_fonte_v2';
+const lerFonteEscolhida = () => { try { return localStorage.getItem(FONT_CHOSEN_KEY) === '1'; } catch { return false; } };
 
 export function AppearanceProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
@@ -28,6 +32,9 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     const saved = localStorage.getItem(FONT_SIZE_KEY);
     return (saved as FontSize) || 'small';
   });
+
+  const [fonteEscolhida, setFonteEscolhida] = useState(lerFonteEscolhida);
+  const fonteEfetiva: FontSize = fonteEscolhida ? fontSize : 'medium';
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem(THEME_KEY);
@@ -113,6 +120,11 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     localStorage.setItem(FONT_SIZE_KEY, fontSize);
   }, [fontSize]);
 
+  // Tamanho usado pela área logada (tema-mcf.css lê data-fonte); a classe font-* acima continua valendo fora dela.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-fonte', fonteEfetiva);
+  }, [fonteEfetiva]);
+
   // Apply theme class to html element
   useEffect(() => {
     const html = document.documentElement;
@@ -124,6 +136,8 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   const setFontSize = (size: FontSize) => {
     setFontSizeState(size);
     localStorage.setItem(FONT_SIZE_KEY, size);
+    setFonteEscolhida(true);
+    try { localStorage.setItem(FONT_CHOSEN_KEY, '1'); } catch { /* vale até recarregar */ }
     if (userId) {
       savePreferences.mutate({ font_size: size });
     }
@@ -143,7 +157,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <AppearanceContext.Provider value={{ fontSize, setFontSize, theme, setTheme, toggleTheme, isLoading }}>
+    <AppearanceContext.Provider value={{ fontSize: fonteEfetiva, setFontSize, theme, setTheme, toggleTheme, isLoading }}>
       {children}
     </AppearanceContext.Provider>
   );

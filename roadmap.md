@@ -19,3 +19,12 @@
 - [x] Painel do CEO: rótulo da aba "Lucro Operacional" → "Business Health" (valor/URL/conteúdo iguais)
 - [x] Linha do tempo do cliente (cliente_timeline) corrigida na própria função (mesma assinatura); teste em src/lib/cliente360Timeline.test.ts
 - [x] NÃO publicar
+
+# Roadmap — 27/12/2026 (Thobson) — Design System MCF em todo o app
+
+- [x] Etapa 1 (base): tokens globais, menu Frost/Graphite, componentes base, cartões neutros, letra padrão 15px, densidade global
+- [ ] Etapa 2 (padrões comuns + áreas de formulário): aguarda o "pode seguir" do Thobson
+- [ ] Etapa 3 (CRM e relacionamento): aguarda a etapa 2
+- [ ] Etapa 4 (Consórcio e Financeiro): aguarda a etapa 3
+- [ ] Etapa 5 (Academia, painéis e acabamento): aguarda a etapa 4
+- [x] NÃO publicar
