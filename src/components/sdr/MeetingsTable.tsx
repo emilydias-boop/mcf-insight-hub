@@ -88,7 +88,7 @@ export function MeetingsTable({ meetings, isLoading, onSelectMeeting }: Meetings
   return (
     <div className="h-full flex flex-col rounded-md border border-border overflow-hidden">
       <div className="flex-1 overflow-y-auto">
-        <Table>
+        <Table cartoes>
           <TableHeader className="sticky top-0 bg-muted/80 backdrop-blur-sm z-10">
             <TableRow className="hover:bg-muted/80">
               <TableHead className="text-muted-foreground">Data/Horário</TableHead>

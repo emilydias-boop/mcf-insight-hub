@@ -42,7 +42,7 @@ export default function Biblioteca() {
         {cat.produtos.map((p) => { const f = cat.frentes.find((x) => x.id === p.frente_id);
           return (
             <Link key={p.id} to={`/academia/biblioteca/${p.slug}`} className="ac-card p-5 hover:border-primary block">
-              <span className="h-2 w-10 rounded-full block mb-3" style={{ background: f?.cor ?? undefined }} />
+              <span className="h-2 w-10 rounded-full block mb-3" style={{ background: f?.cor ? `var(--g-neutro, ${f.cor})` : undefined }} />
               <h2 className="text-xl">{p.nome}</h2>
               <p className="text-sm text-muted-foreground mt-1">{p.resumo}</p>
             </Link>); })}

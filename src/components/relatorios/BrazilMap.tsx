@@ -39,11 +39,12 @@ const BRAZIL_STATES: Record<string, { path: string; labelX: number; labelY: numb
   RS: { path: 'M275,450 L300,465 L310,490 L345,480 L340,510 L310,530 L280,520 L260,490Z', labelX: 300, labelY: 498 },
 };
 
+// Monochrome scale in the logged-in theme: neutral (no loss) to red (problem); legacy green→red elsewhere.
+const COR_SEM_PERDA = "var(--g-roxo, hsl(120, 60%, 45%))";
+const COR_PERDA = "var(--g-vermelho, hsl(0, 70%, 45%))";
 function getLossColor(taxaPerda: number): string {
-  if (taxaPerda <= 0) return 'hsl(120, 60%, 45%)';
-  if (taxaPerda >= 100) return 'hsl(0, 70%, 45%)';
-  const hue = 120 - (taxaPerda / 100) * 120;
-  return `hsl(${hue}, 65%, 48%)`;
+  const p = Math.max(0, Math.min(100, taxaPerda));
+  return `color-mix(in oklab, ${COR_PERDA} ${p}%, ${COR_SEM_PERDA})`;
 }
 
 interface BrazilMapProps {
@@ -135,12 +136,12 @@ export function BrazilMap({ stateData, onStateClick, selectedState }: BrazilMapP
       {/* Legend */}
       <div className="flex items-center justify-center gap-2 mt-3 text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded" style={{ background: 'hsl(120, 60%, 45%)' }} />
+          <div className="w-3 h-3 rounded" style={{ background: COR_SEM_PERDA }} />
           <span>Baixa perda</span>
         </div>
-        <div className="w-16 h-3 rounded" style={{ background: 'linear-gradient(to right, hsl(120, 60%, 45%), hsl(60, 65%, 48%), hsl(0, 70%, 45%))' }} />
+        <div className="w-16 h-3 rounded" style={{ background: `linear-gradient(to right, ${COR_SEM_PERDA}, ${COR_PERDA})` }} />
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded" style={{ background: 'hsl(0, 70%, 45%)' }} />
+          <div className="w-3 h-3 rounded" style={{ background: COR_PERDA }} />
           <span>Alta perda</span>
         </div>
       </div>

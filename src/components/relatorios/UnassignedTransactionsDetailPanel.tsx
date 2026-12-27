@@ -209,7 +209,7 @@ export function UnassignedTransactionsDetailPanel({
 
       {/* Transactions Table */}
       <div className="max-h-[40vh] overflow-y-auto">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead className="text-xs">Motivo</TableHead>

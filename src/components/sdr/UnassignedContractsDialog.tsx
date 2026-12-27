@@ -210,7 +210,7 @@ export function UnassignedContractsDialog({
           </div>
 
           <div className="max-h-[60vh] overflow-auto rounded-md border border-border">
-            <Table>
+            <Table cartoes>
               <TableHeader className="bg-muted/50">
                 <TableRow>
                   <TableHead>Lead / Negócio</TableHead>

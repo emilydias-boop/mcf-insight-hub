@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyBU } from '@/hooks/useMyBU';
 import { useUltrametaByBU } from '@/hooks/useUltrametaByBU';
@@ -11,13 +12,13 @@ const BU_CONFIG = {
   incorporador: {
     name: 'Incorporador',
     icon: Building2,
-    color: 'hsl(220, 90%, 56%)', // Blue
+    color: corGrafico('tinta', 'hsl(220, 90%, 56%)'), // neutral in the logged-in theme; the BU is named in text
     href: '/bu-incorporador/transacoes',
   },
   consorcio: {
     name: 'Consórcio',
     icon: TrendingUp,
-    color: 'hsl(142, 76%, 36%)', // Green
+    color: corGrafico('tinta', 'hsl(142, 76%, 36%)'),
     href: '/consorcio/crm/venda-consorcio',
   },
 } as const;

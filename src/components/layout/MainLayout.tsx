@@ -1,5 +1,5 @@
 import { Suspense, useLayoutEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { PageFallback } from "./PageFallback";
 import { AppSidebar } from "./AppSidebar";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
@@ -26,6 +26,18 @@ import { useAuth } from "@/contexts/AuthContext";
 
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
 import { useDensidade } from "@/lib/densidade";
+import { ehAreaPaineis } from "@/lib/areaMcf";
+
+// Componente à parte para que a troca de rota não re-renderize o layout inteiro.
+function MarcaArea() {
+  const painel = ehAreaPaineis(useLocation().pathname);
+  useLayoutEffect(() => {
+    if (!painel) return;
+    document.documentElement.setAttribute("data-mcf-area", "paineis");
+    return () => document.documentElement.removeAttribute("data-mcf-area");
+  }, [painel]);
+  return null;
+}
 
 function GlobalQualificationModal() {
   const { 
@@ -74,6 +86,7 @@ export function MainLayout() {
         <AutoDialerProvider>
         <DialerLauncherProvider>
         <div className="min-h-screen flex w-full bg-background">
+          <MarcaArea />
           <AppSidebar />
           <SidebarInset className="mcf-inset flex-1 overflow-hidden">
             <header className="mcf-cabecalho flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4 md:px-6">

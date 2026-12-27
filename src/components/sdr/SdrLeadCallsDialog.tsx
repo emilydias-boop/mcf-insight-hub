@@ -83,7 +83,7 @@ export function SdrLeadCallsDialog({ open, onOpenChange, sdrUserId, sdrEmail = n
           ) : !rows || rows.length === 0 ? (
             <p className="text-sm text-muted-foreground py-6 text-center">Nenhuma ligação no período.</p>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>

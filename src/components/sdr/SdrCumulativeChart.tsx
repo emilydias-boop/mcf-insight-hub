@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useMemo } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -74,7 +75,7 @@ export function SdrCumulativeChart({ dailyRows, isLoading }: SdrCumulativeChartP
                 type="monotone"
                 dataKey="metaAcumulada"
                 name="Meta Acumulada"
-                stroke="hsl(var(--destructive))"
+                stroke={corGrafico('neutro', 'hsl(var(--destructive))')}
                 strokeWidth={2}
                 strokeDasharray="6 3"
                 dot={false}

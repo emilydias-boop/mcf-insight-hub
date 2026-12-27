@@ -107,7 +107,7 @@ export function SdrDailyDrilldownDialog({ sdr, date, open, onClose }: Props) {
           {callsQ.isLoading ? (
             <Skeleton className="h-32 w-full" />
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Dia</TableHead>
@@ -158,7 +158,7 @@ export function SdrDailyDrilldownDialog({ sdr, date, open, onClose }: Props) {
           ) : (bookingsQ.data || []).length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">Nenhum agendamento.</p>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>

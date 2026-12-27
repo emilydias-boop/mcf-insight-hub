@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ResourceGuard } from "@/components/auth/ResourceGuard";
@@ -100,7 +101,7 @@ export default function Relatorios() {
                     />
                     <Legend />
                     <Bar dataKey="receita" fill="hsl(var(--success))" name="Receita" />
-                    <Bar dataKey="custo" fill="hsl(var(--destructive))" name="Custo" />
+                    <Bar dataKey="custo" fill={corGrafico('ambar', 'hsl(var(--destructive))')} name="Custo" />
                     <Bar dataKey="lucro" fill="hsl(var(--primary))" name="Lucro" />
               </BarChart>
                 </ResponsiveContainer>

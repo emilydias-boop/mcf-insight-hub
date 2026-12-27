@@ -230,7 +230,7 @@ export function ResiduoDetalheModal(props: Props) {
               Nenhum registro por trás deste número.
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader className="sticky top-0 bg-background z-10">
                 <TableRow>
                   {kind === "cota" ? (

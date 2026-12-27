@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 interface GaugeSemicircleProps {
@@ -11,9 +12,9 @@ export function GaugeSemicircle({ titulo, valor, meta, leadType }: GaugeSemicirc
   const percentual = meta > 0 ? Math.min((valor / meta) * 100, 100) : 0;
   
   const getColor = (percent: number) => {
-    if (percent <= 35) return "#ef4444"; // red-500
-    if (percent <= 75) return "#eab308"; // yellow-500
-    return "#22c55e"; // green-500
+    if (percent <= 35) return corGrafico('vermelho', "#ef4444"); // red-500
+    if (percent <= 75) return corGrafico('ambar', "#eab308"); // yellow-500
+    return corGrafico('tinta', "#22c55e"); // green-500
   };
 
   const color = getColor(percentual);

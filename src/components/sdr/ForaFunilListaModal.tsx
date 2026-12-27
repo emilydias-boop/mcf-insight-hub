@@ -57,7 +57,7 @@ export function ForaFunilListaModal({ open, onOpenChange, items }: Props) {
               Nenhuma venda reconhecida como fora do funil neste período.
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader className="sticky top-0 bg-background z-10">
                 <TableRow>
                   <TableHead>Cliente</TableHead>

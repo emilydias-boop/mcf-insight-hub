@@ -32784,10 +32784,39 @@ export type Database = {
         }
         Returns: boolean
       }
+      ig_auto_apagar_pessoa: {
+        Args: {
+          p_chave: string
+          p_confirmar?: boolean
+          p_ig_user_id: string
+          p_manter_bloqueio?: boolean
+          p_pessoas_esperadas?: number
+        }
+        Returns: {
+          out_acao: string
+          out_bloqueio: string
+          out_contatos: number
+          out_disparos: number
+          out_pessoas: number
+        }[]
+      }
+      ig_auto_casar_chave: {
+        Args: { p_chave: string; p_ig_user_id: string }
+        Returns: Record<string, unknown>
+      }
       ig_auto_cron_auth: { Args: { p_secret: string }; Returns: boolean }
       ig_auto_desligar: { Args: Record<PropertyKey, never>; Returns: undefined }
       ig_auto_frear: { Args: { p_motivo: string }; Returns: undefined }
       ig_auto_ligar: { Args: Record<PropertyKey, never>; Returns: undefined }
+      ig_auto_limpar: {
+        Args: { p_meses?: number }
+        Returns: {
+          out_bloqueios_reduzidos: number
+          out_contatos: number
+          out_disparos: number
+          out_eventos: number
+        }[]
+      }
       ig_auto_optin: {
         Args: { p_disparo_id: string; p_ig_user_id: string; p_igsid: string }
         Returns: {
@@ -32806,6 +32835,17 @@ export type Database = {
         Returns: undefined
       }
       ig_auto_pode: { Args: { p_user: string }; Returns: boolean }
+      ig_auto_quem_casa: {
+        Args: { p_chave: string; p_ig_user_id: string }
+        Returns: {
+          out_autor_id: string
+          out_disparos: number
+          out_igsid: string
+          out_pediu_saida: boolean
+          out_ultimo_registro: string
+          out_username: string
+        }[]
+      }
       ig_auto_registrar_chamada: {
         Args: { p_ig_user_id: string }
         Returns: undefined
@@ -32838,6 +32878,23 @@ export type Database = {
         Returns: {
           out_id: string
         }[]
+      }
+      ig_auto_saidas_sem_usuario: {
+        Args: { p_ate: string; p_de: string; p_ig_user_id: string }
+        Returns: {
+          out_atualizado_em: string
+          out_id: string
+          out_saida_em: string
+        }[]
+      }
+      ig_auto_vincular: {
+        Args: {
+          p_autor_id: string
+          p_ig_user_id: string
+          p_igsid: string
+          p_username: string
+        }
+        Returns: boolean
       }
       ig_fila_antigas: {
         Args: {

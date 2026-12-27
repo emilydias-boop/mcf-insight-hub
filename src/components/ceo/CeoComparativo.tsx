@@ -61,7 +61,8 @@ const INDICADORES: Record<BuId, Ind[]> = {
 
 const rotuloFaixa = (f: Faixa) => (f.ini === f.fim ? dataCurta(f.ini) : `${dataCurta(f.ini)} a ${dataCurta(f.fim)}`) + ` (${f.dias} ${f.dias === 1 ? "dia" : "dias"})`;
 const sinal = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "");
-const COR_ATUAL = "hsl(var(--chart-1))";
+// Período atual = o único destaque (lima); o anterior fica neutro.
+const COR_ATUAL = corGrafico("lima", "hsl(var(--chart-1))");
 
 export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, params, set, inicioSemana = 4 }: {
   inicioSemana?: number; bu: BuId; periodo: Periodo; hoje: string; turno: string | null; pessoa: string | null; pessoaNome: string | null;
@@ -212,3 +213,4 @@ function Barra({ rotulo, texto, altura, cor, vazio }: { rotulo: string; texto: s
     </span>
   );
 }
+import { corGrafico } from '@/lib/graficosMcf';

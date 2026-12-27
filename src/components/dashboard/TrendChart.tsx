@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -120,10 +121,10 @@ export function TrendChart({ data, title = "Evolução Temporal" }: TrendChartPr
                 <Line 
                   type="monotone" 
                   dataKey="custos" 
-                  stroke="hsl(var(--destructive))" 
+                  stroke={corGrafico('ambar', 'hsl(var(--destructive))')} 
                   strokeWidth={2}
                   name="Custos"
-                  dot={{ fill: 'hsl(var(--destructive))' }}
+                  dot={{ fill: corGrafico('ambar', 'hsl(var(--destructive))') }}
                 />
               </LineChart>
             </ResponsiveContainer>

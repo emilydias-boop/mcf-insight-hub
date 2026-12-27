@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { PageFallback } from "@/components/layout/PageFallback";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import { adb } from "@/lib/academia";
 import { useAcademiaIsAdmin } from "@/hooks/useAcademia";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useAppearance } from "@/contexts/AppearanceContext";
 
 export function useMeusVinculados() {
   const { user } = useAuth();
@@ -27,7 +28,9 @@ export default function AcademiaLayout() {
   const { user } = useAuth();
   const isAdmin = useAcademiaIsAdmin();
   const { data: vinculados = [] } = useMeusVinculados();
-  const [claro, setClaro] = useState(() => localStorage.getItem("academia-tema") === "claro");
+  // A Academia segue o tema do app (Design System MCF); o botão do cabeçalho troca o tema do app inteiro.
+  const { theme, toggleTheme } = useAppearance();
+  const claro = theme === "light";
   const { data: notifs = [], refetch } = useQuery({
     queryKey: ["academia", "notifs", user?.id],
     enabled: !!user?.id,
@@ -54,7 +57,7 @@ export default function AcademiaLayout() {
   };
 
   return (
-    <div className={cn("academia min-h-full -m-2 sm:-m-4 md:-m-5 p-4 md:p-8 text-[15px]", claro && "academia-light")} style={{ fontSize: "15px" }}>
+    <div className="academia min-h-full -m-2 sm:-m-4 md:-m-5 p-4 md:p-8">
       <header className="flex flex-wrap items-center gap-4 mb-8">
         <div className="flex items-center gap-3 mr-4">
           <div className="h-10 w-10 rounded-2xl bg-primary text-primary-foreground grid place-items-center"><GraduationCap className="h-5 w-5" /></div>
@@ -88,7 +91,7 @@ export default function AcademiaLayout() {
             </PopoverContent>
           </Popover>
           <button className="h-10 w-10 grid place-items-center rounded-xl hover:bg-accent" aria-label="Alternar tema"
-            onClick={() => { const v = !claro; setClaro(v); localStorage.setItem("academia-tema", v ? "claro" : "escuro"); }}>
+            onClick={toggleTheme}>
             {claro ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
           </button>
         </div>

@@ -191,7 +191,7 @@ function DisparosConteudo() {
       </CardHeader>
       <CardContent className="p-[20px] pt-0">
         {lista.isLoading ? <Skeleton className="h-[80px] w-full" /> : lista.error ? <Alert variant="destructive"><AlertDescription>{mensagemErro(lista.error)}</AlertDescription><Button variant="outline" disabled={bloqueado} onClick={() => void lista.refetch()}>Tentar novamente</Button></Alert> : !lista.data?.length ? <p className="py-[24px] text-center text-[13px] text-muted-foreground">Nenhum disparo cadastrado.</p> :
-          <Table className="text-[12px]"><TableHeader><TableRow>{["Título", "Status", "Público previsto", "Agendado para", "Criado em"].map(t => <TableHead key={t} className={cell}>{t}</TableHead>)}</TableRow></TableHeader>
+          <Table cartoes className="text-[12px]"><TableHeader><TableRow>{["Título", "Status", "Público previsto", "Agendado para", "Criado em"].map(t => <TableHead key={t} className={cell}>{t}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{lista.data.map(r => <TableRow key={r.id} role="button" aria-disabled={bloqueado} tabIndex={bloqueado ? -1 : 0} className="cursor-pointer" onClick={() => { if (!bloqueado) abrir(r); }} onKeyDown={e => { if (!bloqueado && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrir(r); } }}>
               <TableCell className="min-w-[180px] px-[12px] py-[12px]">{r.titulo || "Sem título"}</TableCell><TableCell className={cell}><StatusBadge r={r} /></TableCell><TableCell className={cell}>{numero(r.enviados_previstos)}</TableCell><TableCell className={cell}>{dataSP(r.agendado_para)}</TableCell><TableCell className={cell}>{dataSP(r.criado_em)}</TableCell>
             </TableRow>)}</TableBody></Table>}

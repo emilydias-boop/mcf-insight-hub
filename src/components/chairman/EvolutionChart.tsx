@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, CartesianGrid, Area, AreaChart } from "recharts";
@@ -99,27 +100,27 @@ export const EvolutionChart = ({ data, isLoading }: EvolutionChartProps) => {
                     type="monotone" 
                     dataKey="faturamento" 
                     name="Faturamento"
-                    stroke="hsl(142, 76%, 36%)" 
+                    stroke={corGrafico('tinta', 'hsl(142, 76%, 36%)')} 
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: 'hsl(142, 76%, 36%)' }}
+                    dot={{ r: 3, fill: corGrafico('tinta', 'hsl(142, 76%, 36%)') }}
                     activeDot={{ r: 5, strokeWidth: 2 }}
                   />
                   <Line 
                     type="monotone" 
                     dataKey="custos" 
                     name="Custos"
-                    stroke="hsl(346, 77%, 49%)" 
+                    stroke={corGrafico('ambar', 'hsl(346, 77%, 49%)')} 
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: 'hsl(346, 77%, 49%)' }}
+                    dot={{ r: 3, fill: corGrafico('ambar', 'hsl(346, 77%, 49%)') }}
                     activeDot={{ r: 5, strokeWidth: 2 }}
                   />
                   <Line 
                     type="monotone" 
                     dataKey="lucro" 
                     name="Lucro"
-                    stroke="hsl(217, 91%, 60%)" 
+                    stroke={corGrafico('azul', 'hsl(217, 91%, 60%)')} 
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: 'hsl(217, 91%, 60%)' }}
+                    dot={{ r: 3, fill: corGrafico('azul', 'hsl(217, 91%, 60%)') }}
                     activeDot={{ r: 5, strokeWidth: 2 }}
                   />
                 </LineChart>
@@ -133,8 +134,8 @@ export const EvolutionChart = ({ data, isLoading }: EvolutionChartProps) => {
                 <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(142, 76%, 36%)" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(142, 76%, 36%)" stopOpacity={0}/>
+                      <stop offset="5%" stopColor={corGrafico('tinta', 'hsl(142, 76%, 36%)')} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={corGrafico('tinta', 'hsl(142, 76%, 36%)')} stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
@@ -154,7 +155,7 @@ export const EvolutionChart = ({ data, isLoading }: EvolutionChartProps) => {
                     type="monotone" 
                     dataKey="faturamento" 
                     name="Faturamento"
-                    stroke="hsl(142, 76%, 36%)" 
+                    stroke={corGrafico('tinta', 'hsl(142, 76%, 36%)')} 
                     strokeWidth={2.5}
                     fill="url(#colorRevenue)"
                   />
@@ -169,8 +170,8 @@ export const EvolutionChart = ({ data, isLoading }: EvolutionChartProps) => {
                 <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(217, 91%, 60%)" stopOpacity={0}/>
+                      <stop offset="5%" stopColor={corGrafico('azul', 'hsl(217, 91%, 60%)')} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={corGrafico('azul', 'hsl(217, 91%, 60%)')} stopOpacity={0}/>
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
@@ -190,7 +191,7 @@ export const EvolutionChart = ({ data, isLoading }: EvolutionChartProps) => {
                     type="monotone" 
                     dataKey="lucro" 
                     name="Lucro"
-                    stroke="hsl(217, 91%, 60%)" 
+                    stroke={corGrafico('azul', 'hsl(217, 91%, 60%)')} 
                     strokeWidth={2.5}
                     fill="url(#colorProfit)"
                   />

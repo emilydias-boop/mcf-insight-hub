@@ -100,7 +100,7 @@ export function FunnelCellDrillModal({ open, onOpenChange, metric, channel, chan
               {search ? 'Nenhum item corresponde à busca.' : 'Nenhum item compõe esta contagem.'}
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader className="sticky top-0 bg-background z-10">
                 <TableRow>
                   {isVenda ? (

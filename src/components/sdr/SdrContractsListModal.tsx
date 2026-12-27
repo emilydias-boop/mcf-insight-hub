@@ -50,7 +50,7 @@ export function SdrContractsListModal({ open, onClose, sdrId, sdrName, anoMes }:
               Nenhum contrato pago atribuído a este SDR no período.
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>

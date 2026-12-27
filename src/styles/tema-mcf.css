@@ -64,7 +64,7 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
   color-scheme: dark;
 }
 /* Themes are additive, independent of financial status colors. */
-.tema-mcf:is(.dark, .light) :is(.t-lima, .t-azul, .t-roxo, .t-neutro) { --t: var(--mcf-neutro); }
+.tema-mcf:is(.dark, .light) :is(.t-lima, .t-azul, .t-neutro) { --t: var(--mcf-neutro); }
 .tema-mcf:is(.dark, .light) .t-esmeralda { --t: var(--mcf-esmeralda); }
 .tema-mcf:is(.dark, .light) .t-ambar { --t: var(--mcf-ambar); }
 .tema-mcf:is(.dark, .light) .t-vermelho { --t: var(--mcf-vermelho); }
@@ -76,11 +76,6 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   height: 2.75rem; width: 2.75rem; border-radius: 9999px;
   background: hsl(var(--t) / 0.16); color: hsl(var(--t));
-}
-.tema-mcf:is(.dark, .light) .mcf-pill {
-  display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 9999px;
-  border: 1px solid hsl(var(--t) / 0.45); background: hsl(var(--t) / 0.14);
-  color: hsl(var(--t)); padding: 0.1875rem 0.625rem; font-weight: 500;
 }
 .tema-mcf .mcf-cabecalho { height: 56px; min-height: 56px; position: relative; z-index: var(--z-cabecalho); }
 .tema-mcf:is(.dark, .light) .mcf-cabecalho { background: hsl(var(--background) / 0.82); backdrop-filter: blur(10px); }
@@ -109,13 +104,11 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
   background-image: none; box-shadow: var(--elev-1);
 }
 :where(.tema-mcf) :where(.t-esmeralda, .t-ambar, .t-vermelho) > .ui-card, :where(.tema-mcf) .ui-card:where(.t-esmeralda, .t-ambar, .t-vermelho) { border-color: hsl(var(--t) / 0.45); }
-/* Academia keeps its own identity until its stage. */
-:where(.tema-mcf) :where(.academia) .ui-card { border-radius: 16px; box-shadow: 0 10px 30px -18px hsl(0 0% 0% / 0.9); }
 :where(.tema-mcf) .ui-input { border-radius: var(--radius-control); }
 :where(.tema-mcf) .ui-btn { transition-duration: var(--motion-instant); transition-timing-function: var(--ease-out); }
 :where(.tema-mcf) .ui-btn:active:not(:disabled) { transform: translateY(1px); }
 /* The primary button is ink on Frost / white on Graphite: the old lime glow on hover does not apply. */
-.tema-mcf:is(.dark, .light) .ui-btn[class*="hover:shadow-[0_0_20px"]:hover:not(:where(.academia) *) { box-shadow: none; }
+.tema-mcf:is(.dark, .light) .ui-btn[class*="hover:shadow-[0_0_20px"]:hover { box-shadow: none; }
 :where(.tema-mcf) .ui-badge { letter-spacing: 0.01em; }
 :where(.tema-mcf) .ui-tabs {
   max-width: 100%; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
@@ -327,15 +320,17 @@ html.tema-mcf:is(.dark, .light)[data-fonte="large"] { font-size: 106.25%; }  /* 
    and TV screens keep every legacy colour; stage 5 gives the light theme its own tokens below. Additive: no rule here
    changes markup, handlers or data.
    ========================================================================== */
-/* 4.1 One chart palette derived from the theme colours; status tokens follow it. */
+/* 4.1 One chart palette (DESIGN.md): monochrome. --g-tinta is the main series and the hue names are steps of the neutral
+   ramp (every step keeps 3:1 against the card); --g-lima is only the current/selected mark and --g-vermelho only a problem.
+   src/lib/graficosMcf.ts falls back to the legacy colour outside this theme, so public and TV screens keep theirs. */
 html.tema-mcf.dark, .tema-mcf.dark .react-flow {
-  --chart-1: 74 90% 58%; --chart-2: 158 64% 52%; --chart-3: 213 94% 68%;
-  --chart-4: 36 96% 58%; --chart-5: 255 92% 76%; --chart-6: 0 91% 69%;
-  /* Full colours for chart series: src/lib/graficosMcf.ts falls back to the legacy colour outside this theme.
-     Kept as they were: the chart palette has its own stage. */
-  --g-lima: hsl(74 90% 58%); --g-esmeralda: hsl(158 64% 52%); --g-azul: hsl(213 94% 68%);
-  --g-ambar: hsl(36 96% 58%); --g-roxo: hsl(255 92% 76%); --g-vermelho: hsl(0 91% 69%);
-  --g-neutro: hsl(215 20% 67%); --g-ciano: hsl(187 80% 58%); --g-rosa: hsl(330 86% 72%); --g-laranja: hsl(22 94% 62%);
+  --chart-1: 217 13% 95%; --chart-2: 216 6% 78%; --chart-3: 216 6% 62%;
+  --chart-4: 216 6% 50%; --chart-5: 216 6% 41%; --chart-6: 216 6% 70%;
+  --chart-highlight: var(--accent-lime); --chart-alert: var(--status-error);
+  --g-tinta: hsl(217 13% 95%); --g-lima: var(--accent-lime); --g-vermelho: var(--status-error);
+  --g-esmeralda: hsl(216 6% 84%); --g-ciano: hsl(216 6% 75%); --g-azul: hsl(216 6% 67%); --g-laranja: hsl(216 6% 60%);
+  --g-neutro: hsl(216 6% 54%); --g-ambar: hsl(216 6% 49%); --g-rosa: hsl(216 6% 45%); --g-roxo: hsl(216 6% 41%);
+  --mcf-bi: var(--accent-lime); --mcf-bi-tinta: hsl(var(--muted-foreground)); --mcf-bi-brilho: none; --mcf-bi-fundo: transparent;
 }
 .tema-mcf:is(.dark, .light) .recharts-cartesian-axis-tick-value,
 .tema-mcf:is(.dark, .light) .recharts-polar-angle-axis-tick-value,
@@ -374,30 +369,30 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
 .tema-mcf:is(.dark, .light) :is(.text-neutral-100, .text-neutral-300, .text-slate-300, .text-zinc-300) { color: hsl(var(--foreground)); }
 
 /* 4.3 Identity where screens still had the old look. Zero-specificity defaults: a screen's own classes win.
-   Cliente 360 and Academia keep their own approved identity. */
+   Cliente 360 keeps its own approved identity. */
 /* A card that states a colour of its own (status, alert, selection) keeps it. */
 .tema-mcf:is(.dark, .light) .ui-card:is([class*="border-red"], [class*="border-rose"], [class*="border-orange"], [class*="border-amber"], [class*="border-yellow"], [class*="border-green"], [class*="border-emerald"], [class*="border-blue"], [class*="border-sky"], [class*="border-purple"], [class*="border-violet"], [class*="border-destructive"], [class*="border-success"], [class*="border-warning"], [class*="border-primary"]):not([class*="hover:border-"]) { background-image: none; }
 /* Small card titles and uppercase labels read as the Cliente 360 eyebrow. */
-:where(.tema-mcf) :where(.ui-card-tit):where(.text-sm, .text-xs):not(:where(.c360, .academia) *),
-:where(.tema-mcf) :where(.ui-card) :where(p, span, div).uppercase:where(.text-xs, .text-\[10px\], .text-\[11px\]):not(:where(.c360, .academia) *) {
+:where(.tema-mcf) :where(.ui-card-tit):where(.text-sm, .text-xs):not(:where(.c360) *),
+:where(.tema-mcf) :where(.ui-card) :where(p, span, div).uppercase:where(.text-xs, .text-\[10px\], .text-\[11px\]):not(:where(.c360) *) {
   font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
 }
-:where(.tema-mcf) :where(.ui-card-tit):where(.text-sm, .text-xs):not(:where(.c360, .academia) *) { color: hsl(var(--muted-foreground)); }
+:where(.tema-mcf) :where(.ui-card-tit):where(.text-sm, .text-xs):not(:where(.c360) *) { color: hsl(var(--muted-foreground)); }
 /* Icon in a rounded square becomes the icon-in-a-circle; its own colour (meaning) is kept, neutral ones take --t. */
-:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl):where(.p-1\.5, .p-2, .p-2\.5, .p-3, .h-8.w-8, .h-9.w-9, .h-10.w-10, .h-12.w-12):has(> svg:only-child):not(:where(.c360, .academia) *, button, a, [role="button"]),
+:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl):where(.p-1\.5, .p-2, .p-2\.5, .p-3, .h-8.w-8, .h-9.w-9, .h-10.w-10, .h-12.w-12):has(> svg:only-child):not(:where(.c360) *, button, a, [role="button"]),
 :where(.tema-mcf) .mcf-bolha {
   border-radius: var(--radius-control);
 }
-:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl).bg-muted:where(.p-1\.5, .p-2, .p-2\.5, .p-3, .h-8.w-8, .h-9.w-9, .h-10.w-10, .h-12.w-12):has(> svg:only-child):not(:where(.c360, .academia) *, button, a, [role="button"]) {
+:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl).bg-muted:where(.p-1\.5, .p-2, .p-2\.5, .p-3, .h-8.w-8, .h-9.w-9, .h-10.w-10, .h-12.w-12):has(> svg:only-child):not(:where(.c360) *, button, a, [role="button"]) {
   background-color: hsl(var(--t) / 0.18);
 }
-:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl).bg-muted:where(.p-1\.5, .p-2, .p-2\.5, .p-3, .h-8.w-8, .h-9.w-9, .h-10.w-10, .h-12.w-12):not(:where(.c360, .academia) *, button, a, [role="button"]) > svg:only-child:where(.text-muted-foreground) { color: hsl(var(--t)); }
+:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.rounded, .rounded-md, .rounded-lg, .rounded-xl).bg-muted:where(.p-1\.5, .p-2, .p-2\.5, .p-3, .h-8.w-8, .h-9.w-9, .h-10.w-10, .h-12.w-12):not(:where(.c360) *, button, a, [role="button"]) > svg:only-child:where(.text-muted-foreground) { color: hsl(var(--t)); }
 /* Classic stat card: small title on the left, bare icon on the right of the header. */
-:where(.tema-mcf) :where(.ui-card-cab.flex-row):has(> .ui-card-tit:where(.text-sm, .text-xs)):not(:where(.c360, .academia) *) > svg:where(.h-4, .h-5) {
+:where(.tema-mcf) :where(.ui-card-cab.flex-row):has(> .ui-card-tit:where(.text-sm, .text-xs)):not(:where(.c360) *) > svg:where(.h-4, .h-5) {
   box-sizing: content-box; padding: 0.45rem; border-radius: var(--radius-control); flex-shrink: 0;
   background: hsl(var(--muted));
 }
-:where(.tema-mcf) :where(.ui-card-cab.flex-row):has(> .ui-card-tit:where(.text-sm, .text-xs)):not(:where(.c360, .academia) *) > svg:where(.h-4, .h-5):where(.text-muted-foreground) { color: hsl(var(--t)); }
+:where(.tema-mcf) :where(.ui-card-cab.flex-row):has(> .ui-card-tit:where(.text-sm, .text-xs)):not(:where(.c360) *) > svg:where(.h-4, .h-5):where(.text-muted-foreground) { color: hsl(var(--t)); }
 /* KPI figures: tabular, tight. */
 :where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.text-xl, .text-2xl, .text-3xl, .text-4xl):where(.font-bold, .font-semibold) { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 /* Opt-in KPI tile for hand-made boxes that are not a Card. */
@@ -405,7 +400,6 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
   min-width: 0; border-radius: var(--radius-card); border: 1px solid hsl(var(--border)); background-color: hsl(var(--card));
   box-shadow: var(--elev-1);
 }
-.tema-mcf:is(.dark, .light) .mcf-kpi-rotulo { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
 /* Frame around an embedded document; the document inside is never touched. */
 .tema-mcf:is(.dark, .light) .mcf-moldura {
   border-radius: var(--radius-card); border: 1px solid hsl(var(--border)); overflow: hidden;
@@ -413,10 +407,8 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
 }
 .tema-mcf:is(.dark, .light) .mcf-moldura > iframe { display: block; }
 
-/* 4.4 Boards and schedules scroll inside themselves; the page never scrolls sideways. */
-.tema-mcf .mcf-rolagem-x { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 /* A small muted label sitting right above (or beside) a large figure is a KPI label: eyebrow treatment. */
-:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[12px\]):where(.text-muted-foreground):has(+ :where(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-\[20px\]):where(.font-bold, .font-semibold, .font-black)):not(:where(.c360, .academia) *) {
+:where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[12px\]):where(.text-muted-foreground):has(+ :where(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-\[20px\]):where(.font-bold, .font-semibold, .font-black)):not(:where(.c360) *) {
   font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: hsl(var(--muted-foreground));
 }
 /* Diagram canvas (Estrutura do RH): cards, minimap and controls follow the dark theme. */
@@ -436,9 +428,9 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
 }
 @media (max-width: 767.98px) {
   /* Phone: KPI labels keep whole words; tracking is relaxed so narrow tiles do not split a word. */
-  :where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[12px\]):where(.text-muted-foreground):has(+ :where(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-\[20px\]):where(.font-bold, .font-semibold, .font-black)):not(:where(.c360, .academia) *),
+  :where(.tema-mcf) :where(.ui-card, .mcf-kpi) :where(.text-xs, .text-sm, .text-\[10px\], .text-\[11px\], .text-\[12px\]):where(.text-muted-foreground):has(+ :where(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-\[20px\]):where(.font-bold, .font-semibold, .font-black)):not(:where(.c360) *),
   .tema-mcf:is(.dark, .light) :where(.ui-card, .mcf-kpi) .truncate.uppercase,
-  :where(.tema-mcf) :where(.ui-card-tit):where(.text-sm, .text-xs):not(:where(.c360, .academia) *) { letter-spacing: 0; overflow-wrap: break-word; word-break: normal; text-transform: none; font-weight: 600; }
+  :where(.tema-mcf) :where(.ui-card-tit):where(.text-sm, .text-xs):not(:where(.c360) *) { letter-spacing: 0; overflow-wrap: break-word; word-break: normal; text-transform: none; font-weight: 600; }
 }
 
 /* ==========================================================================
@@ -481,71 +473,68 @@ html.tema-mcf.light, .tema-mcf.light .react-flow {
   --t: var(--mcf-neutro);
   --success: var(--mcf-esmeralda); --success-foreground: 0 0% 99%;
   --warning: var(--mcf-ambar); --warning-foreground: 0 0% 99%;
-  --chart-1: 74 85% 26%; --chart-2: 158 64% 31%; --chart-3: 213 90% 48%;
-  --chart-4: 36 96% 33%; --chart-5: 255 75% 63%; --chart-6: 0 80% 50%;
-  --g-lima: hsl(74 85% 26%); --g-esmeralda: hsl(158 64% 31%); --g-azul: hsl(213 90% 48%);
-  --g-ambar: hsl(36 96% 33%); --g-roxo: hsl(255 75% 63%); --g-vermelho: hsl(0 80% 50%);
-  --g-neutro: hsl(215 20% 48%); --g-ciano: hsl(187 85% 30%); --g-rosa: hsl(330 75% 49%); --g-laranja: hsl(22 90% 41%);
+  --chart-1: 217 13% 6.3%; --chart-2: 216 8% 26%; --chart-3: 216 7% 38%;
+  --chart-4: 216 6% 47%; --chart-5: 216 6% 55%; --chart-6: 216 7% 32%;
+  --chart-highlight: oklch(0.6 0.19 132); --chart-alert: var(--status-error);
+  --g-tinta: hsl(217 13% 6.3%); --g-lima: var(--chart-highlight); --g-vermelho: var(--status-error);
+  --g-esmeralda: hsl(216 8% 22%); --g-ciano: hsl(216 8% 29%); --g-azul: hsl(216 7% 35%); --g-laranja: hsl(216 7% 41%);
+  --g-neutro: hsl(216 6% 46%); --g-ambar: hsl(216 6% 50%); --g-rosa: hsl(216 6% 53%); --g-roxo: hsl(216 6% 56%);
+  --mcf-bi: var(--chart-highlight); --mcf-bi-tinta: hsl(var(--muted-foreground)); --mcf-bi-brilho: none; --mcf-bi-fundo: transparent;
   --org-1: 75 85% 24%; --org-2: 199 80% 30%; --org-3: 262 60% 45%; --org-4: 24 90% 34%;
   --org-5: 142 60% 26%; --org-6: 330 70% 40%; --org-7: 45 90% 27%; --org-8: 180 60% 24%;
   color-scheme: light;
 }
 /* The solid lime stays for fills; as text or icon colour on a light surface it takes the deep lime. */
-.tema-mcf.light :is([class~="text-primary"], [class*="text-primary/"], .hover\:text-primary:hover, .group:hover .group-hover\:text-primary, [data-state="active"].data-\[state\=active\]\:text-primary):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(var(--mcf-lima)); }
-.tema-mcf.light :is(.text-highlight, .text-accent):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(var(--mcf-lima)); }
+.tema-mcf.light :is([class~="text-primary"], [class*="text-primary/"], .hover\:text-primary:hover, .group:hover .group-hover\:text-primary, [data-state="active"].data-\[state\=active\]\:text-primary):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(var(--mcf-lima)); }
+.tema-mcf.light :is(.text-highlight, .text-accent):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(var(--mcf-lima)); }
 /* Status and product colours keep their hue; shades written for a dark ground are deepened until they pass AA,
-   also on their own tinted chips. Dark islands (menu, Academia, TV-style panels on a fixed black ground) are left alone. */
-.tema-mcf.light :is(.text-red-200, .text-red-300, .text-red-400, .text-red-500, .text-red-600, .text-red-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #991b1b; }
-.tema-mcf.light :is(.text-rose-200, .text-rose-300, .text-rose-400, .text-rose-500, .text-rose-600, .text-rose-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #9f1239; }
-.tema-mcf.light :is(.text-orange-200, .text-orange-300, .text-orange-400, .text-orange-500, .text-orange-600, .text-orange-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #9a3412; }
-.tema-mcf.light :is(.text-amber-200, .text-amber-300, .text-amber-400, .text-amber-500, .text-amber-600, .text-amber-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #92400e; }
-.tema-mcf.light :is(.text-yellow-200, .text-yellow-300, .text-yellow-400, .text-yellow-500, .text-yellow-600, .text-yellow-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #854d0e; }
-.tema-mcf.light :is(.text-lime-200, .text-lime-300, .text-lime-400, .text-lime-500, .text-lime-600, .text-lime-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #3f6212; }
-.tema-mcf.light :is(.text-green-200, .text-green-300, .text-green-400, .text-green-500, .text-green-600, .text-green-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #166534; }
-.tema-mcf.light :is(.text-emerald-200, .text-emerald-300, .text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #065f46; }
-.tema-mcf.light :is(.text-teal-200, .text-teal-300, .text-teal-400, .text-teal-500, .text-teal-600, .text-teal-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #115e59; }
-.tema-mcf.light :is(.text-cyan-200, .text-cyan-300, .text-cyan-400, .text-cyan-500, .text-cyan-600, .text-cyan-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #155e75; }
-.tema-mcf.light :is(.text-sky-200, .text-sky-300, .text-sky-400, .text-sky-500, .text-sky-600, .text-sky-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #075985; }
-.tema-mcf.light :is(.text-blue-200, .text-blue-300, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #1e40af; }
-.tema-mcf.light :is(.text-indigo-200, .text-indigo-300, .text-indigo-400, .text-indigo-500, .text-indigo-600, .text-indigo-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #3730a3; }
-.tema-mcf.light :is(.text-violet-200, .text-violet-300, .text-violet-400, .text-violet-500, .text-violet-600, .text-violet-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #5b21b6; }
-.tema-mcf.light :is(.text-purple-200, .text-purple-300, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #6b21a8; }
-.tema-mcf.light :is(.text-fuchsia-200, .text-fuchsia-300, .text-fuchsia-400, .text-fuchsia-500, .text-fuchsia-600, .text-fuchsia-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #86198f; }
-.tema-mcf.light :is(.text-pink-200, .text-pink-300, .text-pink-400, .text-pink-500, .text-pink-600, .text-pink-700):not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #9d174d; }
+   also on their own tinted chips. Dark islands (TV-style panels on a fixed black ground) are left alone. */
+.tema-mcf.light :is(.text-red-200, .text-red-300, .text-red-400, .text-red-500, .text-red-600, .text-red-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #991b1b; }
+.tema-mcf.light :is(.text-rose-200, .text-rose-300, .text-rose-400, .text-rose-500, .text-rose-600, .text-rose-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #9f1239; }
+.tema-mcf.light :is(.text-orange-200, .text-orange-300, .text-orange-400, .text-orange-500, .text-orange-600, .text-orange-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #9a3412; }
+.tema-mcf.light :is(.text-amber-200, .text-amber-300, .text-amber-400, .text-amber-500, .text-amber-600, .text-amber-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #92400e; }
+.tema-mcf.light :is(.text-yellow-200, .text-yellow-300, .text-yellow-400, .text-yellow-500, .text-yellow-600, .text-yellow-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #854d0e; }
+.tema-mcf.light :is(.text-lime-200, .text-lime-300, .text-lime-400, .text-lime-500, .text-lime-600, .text-lime-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #3f6212; }
+.tema-mcf.light :is(.text-green-200, .text-green-300, .text-green-400, .text-green-500, .text-green-600, .text-green-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #166534; }
+.tema-mcf.light :is(.text-emerald-200, .text-emerald-300, .text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #065f46; }
+.tema-mcf.light :is(.text-teal-200, .text-teal-300, .text-teal-400, .text-teal-500, .text-teal-600, .text-teal-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #115e59; }
+.tema-mcf.light :is(.text-cyan-200, .text-cyan-300, .text-cyan-400, .text-cyan-500, .text-cyan-600, .text-cyan-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #155e75; }
+.tema-mcf.light :is(.text-sky-200, .text-sky-300, .text-sky-400, .text-sky-500, .text-sky-600, .text-sky-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #075985; }
+.tema-mcf.light :is(.text-blue-200, .text-blue-300, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #1e40af; }
+.tema-mcf.light :is(.text-indigo-200, .text-indigo-300, .text-indigo-400, .text-indigo-500, .text-indigo-600, .text-indigo-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #3730a3; }
+.tema-mcf.light :is(.text-violet-200, .text-violet-300, .text-violet-400, .text-violet-500, .text-violet-600, .text-violet-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #5b21b6; }
+.tema-mcf.light :is(.text-purple-200, .text-purple-300, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #6b21a8; }
+.tema-mcf.light :is(.text-fuchsia-200, .text-fuchsia-300, .text-fuchsia-400, .text-fuchsia-500, .text-fuchsia-600, .text-fuchsia-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #86198f; }
+.tema-mcf.light :is(.text-pink-200, .text-pink-300, .text-pink-400, .text-pink-500, .text-pink-600, .text-pink-700):not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: #9d174d; }
 /* Solid status fills that carry white text are deepened the same way. */
-.tema-mcf.light :is(.bg-red-400, .bg-red-500, .bg-red-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #b91c1c; }
-.tema-mcf.light :is(.bg-rose-400, .bg-rose-500, .bg-rose-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #be123c; }
-.tema-mcf.light :is(.bg-orange-400, .bg-orange-500, .bg-orange-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #c2410c; }
-.tema-mcf.light :is(.bg-amber-400, .bg-amber-500, .bg-amber-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #b45309; }
-.tema-mcf.light :is(.bg-yellow-400, .bg-yellow-500, .bg-yellow-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #a16207; }
-.tema-mcf.light :is(.bg-lime-400, .bg-lime-500, .bg-lime-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #4d7c0f; }
-.tema-mcf.light :is(.bg-green-400, .bg-green-500, .bg-green-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #15803d; }
-.tema-mcf.light :is(.bg-emerald-400, .bg-emerald-500, .bg-emerald-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #047857; }
-.tema-mcf.light :is(.bg-teal-400, .bg-teal-500, .bg-teal-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #0f766e; }
-.tema-mcf.light :is(.bg-cyan-400, .bg-cyan-500, .bg-cyan-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #0e7490; }
-.tema-mcf.light :is(.bg-sky-400, .bg-sky-500, .bg-sky-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #0369a1; }
-.tema-mcf.light :is(.bg-blue-400, .bg-blue-500, .bg-blue-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #1d4ed8; }
-.tema-mcf.light :is(.bg-indigo-400, .bg-indigo-500, .bg-indigo-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #4338ca; }
-.tema-mcf.light :is(.bg-violet-400, .bg-violet-500, .bg-violet-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #6d28d9; }
-.tema-mcf.light :is(.bg-purple-400, .bg-purple-500, .bg-purple-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #7e22ce; }
-.tema-mcf.light :is(.bg-fuchsia-400, .bg-fuchsia-500, .bg-fuchsia-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #a21caf; }
-.tema-mcf.light :is(.bg-pink-400, .bg-pink-500, .bg-pink-600).text-white:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #be185d; }
-.tema-mcf.light [class~="text-destructive"]:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(0 74% 36%); }
-.tema-mcf.light [class*="text-muted-foreground/"]:not(:where(.academia, .mcf-escuro, .dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(217 20% 41%); }
-/* Chart marks drawn with the solid lime take the deep chart lime on a light ground. */
-.tema-mcf:is(.dark, .light) .recharts-surface [stroke="hsl(var(--primary))"] { stroke: var(--g-lima); }
-.tema-mcf:is(.dark, .light) .recharts-surface [fill="hsl(var(--primary))"] { fill: var(--g-lima); }
-.tema-mcf:is(.dark, .light) .recharts-legend-item-text[style*="var(--primary)"] { color: var(--g-lima) !important; }
+.tema-mcf.light :is(.bg-red-400, .bg-red-500, .bg-red-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #b91c1c; }
+.tema-mcf.light :is(.bg-rose-400, .bg-rose-500, .bg-rose-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #be123c; }
+.tema-mcf.light :is(.bg-orange-400, .bg-orange-500, .bg-orange-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #c2410c; }
+.tema-mcf.light :is(.bg-amber-400, .bg-amber-500, .bg-amber-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #b45309; }
+.tema-mcf.light :is(.bg-yellow-400, .bg-yellow-500, .bg-yellow-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #a16207; }
+.tema-mcf.light :is(.bg-lime-400, .bg-lime-500, .bg-lime-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #4d7c0f; }
+.tema-mcf.light :is(.bg-green-400, .bg-green-500, .bg-green-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #15803d; }
+.tema-mcf.light :is(.bg-emerald-400, .bg-emerald-500, .bg-emerald-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #047857; }
+.tema-mcf.light :is(.bg-teal-400, .bg-teal-500, .bg-teal-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #0f766e; }
+.tema-mcf.light :is(.bg-cyan-400, .bg-cyan-500, .bg-cyan-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #0e7490; }
+.tema-mcf.light :is(.bg-sky-400, .bg-sky-500, .bg-sky-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #0369a1; }
+.tema-mcf.light :is(.bg-blue-400, .bg-blue-500, .bg-blue-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #1d4ed8; }
+.tema-mcf.light :is(.bg-indigo-400, .bg-indigo-500, .bg-indigo-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #4338ca; }
+.tema-mcf.light :is(.bg-violet-400, .bg-violet-500, .bg-violet-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #6d28d9; }
+.tema-mcf.light :is(.bg-purple-400, .bg-purple-500, .bg-purple-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #7e22ce; }
+.tema-mcf.light :is(.bg-fuchsia-400, .bg-fuchsia-500, .bg-fuchsia-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #a21caf; }
+.tema-mcf.light :is(.bg-pink-400, .bg-pink-500, .bg-pink-600).text-white:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { background-color: #be185d; }
+.tema-mcf.light [class~="text-destructive"]:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(0 74% 36%); }
+.tema-mcf.light [class*="text-muted-foreground/"]:not(:where(.dark, .bg-black, [class*="bg-[#0"], [style*="#050505"]) *) { color: hsl(217 20% 41%); }
 .tema-mcf.light [class*="[&_a]:text-primary"] a { color: hsl(var(--mcf-lima)); }
 
 /* ==========================================================================
    Design System stage 1 (base): type and motion shared by every logged-in screen.
    Outfit ships 400/500/600 only, so heavier utilities resolve to 600 and headings to 500 (DESIGN.md).
-   Academia keeps its own type until its stage.
    ========================================================================== */
-.tema-mcf:is(.dark, .light) :where(.font-bold, .font-extrabold, .font-black):not(:where(.academia) *) { font-weight: 600; }
-.tema-mcf:is(.dark, .light) :where(h1, h2, h3, h4, h5, h6):not(:where(.academia) *) { font-weight: 500; }
-.tema-mcf:is(.dark, .light) :where(.font-mono, code, kbd):not(:where(.academia) *) { font-family: var(--font-mono); }
+.tema-mcf:is(.dark, .light) :where(.font-bold, .font-extrabold, .font-black) { font-weight: 600; }
+.tema-mcf:is(.dark, .light) :where(h1, h2, h3, h4, h5, h6) { font-weight: 500; }
+.tema-mcf:is(.dark, .light) :where(.font-mono, code, kbd) { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) {
   .tema-mcf :is(.ui-btn, .ui-tab):active { transform: none; }
 }
@@ -678,12 +667,71 @@ html.tema-mcf.light, .tema-mcf.light .react-flow {
    reserva, lance, origem do dado…), never ok/atenção/erro, so they are neutral here and the label keeps naming them.
    Green, amber, yellow, orange and red stay. Explicit class lists (no attribute-substring selectors) keep big tables fast.
    ========================================================================== */
-.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-sky-300, .hover\:text-blue-400, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-sky-600, .text-sky-700) { color: hsl(var(--foreground)); }
-.tema-mcf:is(.dark, .light) .mcf-area-neutra svg:is(.dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-sky-300, .hover\:text-blue-400, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-sky-600, .text-sky-700) { color: hsl(var(--muted-foreground)); }
-.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.bg-blue-100, .bg-blue-50, .bg-blue-500\/10, .bg-blue-500\/15, .bg-purple-100, .bg-purple-50, .bg-purple-500\/10, .bg-purple-500\/15, .bg-purple-500\/5, .bg-sky-500\/10, .bg-sky-500\/15, .dark\:bg-blue-900\/20, .dark\:bg-blue-900\/30, .dark\:bg-purple-900\/10, .dark\:bg-purple-900\/30, .hover\:bg-sky-500\/15) { background-color: hsl(var(--muted)); }
-.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.bg-blue-500, .bg-blue-600, .bg-indigo-600, .bg-purple-500, .bg-purple-600, .hover\:bg-purple-700):not(:empty) { background-color: hsl(var(--muted)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
-.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.bg-blue-500, .bg-blue-600, .bg-indigo-600, .bg-purple-500, .bg-purple-600, .hover\:bg-purple-700):empty { background-color: hsl(var(--muted-foreground)); }
-.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.border-blue-500, .border-blue-500\/30, .border-purple-200, .border-purple-500, .border-purple-500\/30, .border-sky-500\/30, .border-sky-500\/40, .border-sky-500\/60, .dark\:border-purple-900\/40) { border-color: hsl(var(--input)); }
-.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.border-t-blue-500) { border-top-color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-indigo-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-sky-300, .dark\:text-sky-400, .hover\:text-blue-400, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-cyan-400, .text-cyan-500, .text-cyan-700, .text-indigo-700, .text-pink-600, .text-pink-700, .text-purple-300, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-sky-400\/80, .text-sky-500, .text-sky-600, .text-sky-700, .text-teal-400, .text-teal-600, .text-violet-400, .text-violet-500, .text-violet-700) { color: hsl(var(--foreground)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) svg:is(.dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-indigo-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-sky-300, .dark\:text-sky-400, .hover\:text-blue-400, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-cyan-400, .text-cyan-500, .text-cyan-700, .text-indigo-700, .text-pink-600, .text-pink-700, .text-purple-300, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-sky-400\/80, .text-sky-500, .text-sky-600, .text-sky-700, .text-teal-400, .text-teal-600, .text-violet-400, .text-violet-500, .text-violet-700) { color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.bg-blue-100, .bg-blue-50, .bg-blue-500\/10, .bg-blue-500\/15, .bg-blue-500\/20, .bg-cyan-500\/10, .bg-indigo-100, .bg-purple-100, .bg-purple-50, .bg-purple-500\/10, .bg-purple-500\/15, .bg-purple-500\/20, .bg-purple-500\/5, .bg-sky-500\/10, .bg-sky-500\/15, .bg-teal-500\/10, .bg-violet-500\/10, .dark\:bg-blue-900\/20, .dark\:bg-blue-900\/30, .dark\:bg-indigo-900\/30, .dark\:bg-purple-900\/10, .dark\:bg-purple-900\/30, .hover\:bg-blue-500\/10, .hover\:bg-blue-500\/20, .hover\:bg-sky-500\/15) { background-color: hsl(var(--muted)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-cyan-500, .bg-indigo-500, .bg-indigo-600, .bg-purple-500, .bg-purple-600, .hover\:bg-purple-700):not(:empty) { background-color: hsl(var(--muted)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.bg-blue-500, .bg-blue-600, .bg-blue-700, .bg-cyan-500, .bg-indigo-500, .bg-indigo-600, .bg-purple-500, .bg-purple-600, .hover\:bg-purple-700):empty { background-color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.border-blue-500, .border-blue-500\/30, .border-blue-500\/50, .border-cyan-500\/30, .border-pink-400, .border-pink-500, .border-purple-200, .border-purple-500, .border-purple-500\/30, .border-purple-500\/50, .border-sky-500\/30, .border-sky-500\/40, .border-sky-500\/60, .border-teal-500\/30, .border-violet-500, .dark\:border-purple-900\/40) { border-color: hsl(var(--input)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.border-t-blue-500) { border-top-color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) :is(.mcf-area-neutra, [data-mcf-area="paineis"] :is(.mcf-inset, .ui-dialog, .ui-sheet, .ui-popover, .ui-menu)) :is(.ring-blue-500\/40, .ring-purple-500\/40) { --tw-ring-color: hsl(var(--input)); }
 /* Money and counts line up in every table and indicator of these screens. */
-:where(.tema-mcf) .mcf-area-neutra :where(.ui-td, .ui-card .text-2xl, .ui-card .text-xl, .ui-card .text-lg) { font-variant-numeric: tabular-nums; }
+:where(.tema-mcf) :where(.mcf-area-neutra, [data-mcf-area="paineis"] .mcf-inset) :where(.ui-td, .ui-card .text-2xl, .ui-card .text-xl, .ui-card .text-lg) { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   Design System stage 5: Academia, panels (CEO, Diretoria, SDR/Closer, Marketing, Home), chart palette and clean-up.
+   Panels are marked by <html data-mcf-area="paineis"> (MainLayout, by route), which also reaches the windows they open;
+   the hue lists of stage 4 apply to them. Same rules as before: tokens only, inert classes.
+   ========================================================================== */
+/* Academia follows the app theme: its own dark palette and font are gone, the ac-* classes read the shared tokens. */
+:where(.tema-mcf) .academia { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
+:where(.tema-mcf) .academia .font-display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
+:where(.tema-mcf) .ac-card {
+  min-width: 0; border-radius: var(--radius-card); border: 1px solid hsl(var(--border)); background-color: hsl(var(--card)); box-shadow: var(--elev-1);
+}
+:where(.tema-mcf) .ac-eyebrow {
+  font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+/* Attention keeps the status amber, always beside its text or icon. */
+:where(.tema-mcf) .ac-warn { color: hsl(var(--warning)); }
+:where(.tema-mcf) .ac-warn-bg { background-color: hsl(var(--warning) / 0.1); border-color: hsl(var(--warning) / 0.45); }
+/* An earned badge is the one place the Academia uses the accent: a lime ring instead of the old glow. */
+@keyframes ac-conquista { 0% { transform: scale(0.6) rotate(-8deg); opacity: 0; } 60% { transform: scale(1.08) rotate(2deg); opacity: 1; } 100% { transform: scale(1); } }
+:where(.tema-mcf) .ac-conquista { animation: ac-conquista var(--motion-expressive) var(--ease-spring) both; }
+:where(.tema-mcf) .ac-brilho { box-shadow: 0 0 0 0.1875rem var(--accent-lime-soft), var(--elev-2); }
+.tema-mcf:is(.dark, .light) .ac-brilho.border-primary { border-color: var(--accent-lime-strong); }
+@media (min-width: 768px) {
+  html.tema-mcf[data-density="compact"] .ac-card:is(.p-5, .p-6) { padding: var(--ds-card-pad); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tema-mcf .ac-conquista { animation: none; }
+}
+/* Charts. Series written with the status tokens of the app (not a status in a chart) join the neutral ramp; red is
+   left alone and stays for problems. Legend and tooltip text is ink: a series grey passes 3:1 as a mark, not 4.5:1 as text
+   (text-fill follows the theme even when the chart library writes an inline series colour). */
+.tema-mcf:is(.dark, .light) .recharts-wrapper :is([fill="hsl(var(--success))"], [fill="hsl(var(--chart-2))"]) { fill: var(--g-esmeralda); }
+.tema-mcf:is(.dark, .light) .recharts-wrapper :is([stroke="hsl(var(--success))"], [stroke="hsl(var(--chart-2))"]) { stroke: var(--g-esmeralda); }
+.tema-mcf:is(.dark, .light) .recharts-wrapper :is([fill="hsl(var(--warning))"], [fill="hsl(var(--accent))"]) { fill: var(--g-ambar); }
+.tema-mcf:is(.dark, .light) .recharts-wrapper :is([stroke="hsl(var(--warning))"], [stroke="hsl(var(--accent))"]) { stroke: var(--g-ambar); }
+.tema-mcf:is(.dark, .light) .recharts-legend-item-text { color: hsl(var(--foreground)); -webkit-text-fill-color: hsl(var(--foreground)); }
+.tema-mcf:is(.dark, .light) .recharts-tooltip-item { color: hsl(var(--popover-foreground)); -webkit-text-fill-color: hsl(var(--popover-foreground)); }
+@media (forced-colors: active) {
+  .tema-mcf:is(.dark, .light) :is(.recharts-legend-item-text, .recharts-tooltip-item) { -webkit-text-fill-color: currentColor; }
+}
+/* A second and third line are also told apart by their stroke pattern, not by tone alone. */
+.tema-mcf:is(.dark, .light) .recharts-line:nth-child(2 of .recharts-line) > .recharts-line-curve:not([stroke-dasharray]) { stroke-dasharray: 6 3; }
+.tema-mcf:is(.dark, .light) .recharts-line:nth-child(3 of .recharts-line) > .recharts-line-curve:not([stroke-dasharray]) { stroke-dasharray: 2 3; }
+
+/* Cliente 360 already had its approved chart line colour; the single palette must not change that screen. */
+html.tema-mcf.dark .c360 { --g-lima: hsl(74 90% 58%); }
+html.tema-mcf.light .c360 { --g-lima: hsl(74 85% 26%); }
+.tema-mcf:is(.dark, .light) .c360 .recharts-surface [stroke="hsl(var(--primary))"] { stroke: var(--g-lima); }
+.tema-mcf:is(.dark, .light) .c360 .recharts-surface [fill="hsl(var(--primary))"] { fill: var(--g-lima); }
+
+/* Final contrast pass: a counter inside the selected tab inherits its ink, not the surface's muted ink. */
+.tema-mcf:is(.dark, .light) .ui-tab[data-state="active"] .text-muted-foreground:not(.c360 *) { color: inherit; }
+@media (max-width: 767.98px) {
+  .tema-mcf:is(.dark, .light) .ui-th:not(.c360 *) { font-size: 12px; }
+  .tema-mcf:is(.dark, .light)[data-mcf-area="paineis"] .text-xs:not(.c360 *) { font-size: max(0.75rem, 12px); }
+}

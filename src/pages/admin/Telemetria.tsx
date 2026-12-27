@@ -90,7 +90,7 @@ export default function Telemetria() {
       <Card>
         <CardHeader><CardTitle>Telas mais usadas</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader><TableRow><TableHead>Tela</TableHead><TableHead className="text-right">Aberturas</TableHead><TableHead className="text-right">Pessoas</TableHead></TableRow></TableHeader>
             <TableBody>
               {uso.length === 0 && <TableRow><TableCell colSpan={3} className="text-muted-foreground">Sem registros no período.</TableCell></TableRow>}
@@ -103,7 +103,7 @@ export default function Telemetria() {
       <Card>
         <CardHeader><CardTitle>Tempo de abertura (mais lentas primeiro)</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader><TableRow><TableHead>Tela</TableHead><TableHead className="text-right">Registros</TableHead><TableHead className="text-right">Típico</TableHead><TableHead className="text-right">95% abaixo de</TableHead><TableHead className="text-right">Máximo</TableHead></TableRow></TableHeader>
             <TableBody>
               {lentas.length === 0 && <TableRow><TableCell colSpan={5} className="text-muted-foreground">Sem registros no período.</TableCell></TableRow>}
@@ -116,7 +116,7 @@ export default function Telemetria() {
       <Card>
         <CardHeader><CardTitle>Erros</CardTitle></CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader><TableRow><TableHead>Tela</TableHead><TableHead>Mensagem</TableHead><TableHead className="text-right">Vezes</TableHead><TableHead className="text-right">Último</TableHead></TableRow></TableHeader>
             <TableBody>
               {erros.length === 0 && <TableRow><TableCell colSpan={4} className="text-muted-foreground">Nenhum erro no período.</TableCell></TableRow>}

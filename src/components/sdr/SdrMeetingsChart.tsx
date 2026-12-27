@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useMemo } from "react";
 import { format, eachDayOfInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -102,7 +103,7 @@ export function SdrMeetingsChart({ meetings, startDate, endDate, isLoading, meta
             {metaDiaria && (
               <ReferenceLine
                 y={metaDiaria}
-                stroke="hsl(var(--destructive))"
+                stroke={corGrafico('neutro', 'hsl(var(--destructive))')}
                 strokeDasharray="6 3"
                 label={{ value: `Meta: ${metaDiaria}`, position: 'right', fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
               />

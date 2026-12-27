@@ -183,7 +183,7 @@ export default function BIComercial() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Sparkles className="h-7 w-7" style={{ color: "#ff7a00" }} />
+            <Sparkles className="h-7 w-7" style={{ color: "var(--mcf-bi-tinta, #ff7a00)" }} />
             BI Comercial — Incorporador
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -198,14 +198,14 @@ export default function BIComercial() {
         <Button
           onClick={() => setTvMode(true)}
           className="gap-2 font-bold text-black hover:opacity-90"
-          style={{ backgroundColor: "#ff7a00", boxShadow: "0 0 20px -4px rgba(255,122,0,0.6)" }}
+          style={{ backgroundColor: "var(--mcf-bi, #ff7a00)", boxShadow: "var(--mcf-bi-brilho, 0 0 20px -4px rgba(255,122,0,0.6))" }}
         >
           <Tv className="h-4 w-4" /> Modo TV
         </Button>
       </div>
 
       {editing && canEdit && (
-        <Card className="border-2" style={{ borderColor: "#ff7a00", background: "rgba(255,122,0,0.05)" }}>
+        <Card className="border-2" style={{ borderColor: "var(--mcf-bi, #ff7a00)", background: "var(--mcf-bi-fundo, rgba(255,122,0,0.05))" }}>
           <CardHeader>
             <CardTitle className="text-base">Definir meta integral do mês</CardTitle>
           </CardHeader>
@@ -226,7 +226,7 @@ export default function BIComercial() {
             <Button
               onClick={() => saveMeta.mutate(Number(editValue) || 0)}
               disabled={saveMeta.isPending}
-              style={{ backgroundColor: "#ff7a00", color: "#000" }}
+              style={{ backgroundColor: "var(--mcf-bi, #ff7a00)", color: "#000" }}
             >
               Salvar
             </Button>
@@ -274,7 +274,7 @@ export default function BIComercial() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <CalendarDays className="h-5 w-5" style={{ color: "#ff7a00" }} />
+            <CalendarDays className="h-5 w-5" style={{ color: "var(--mcf-bi-tinta, #ff7a00)" }} />
             Progresso mensal
           </CardTitle>
         </CardHeader>
@@ -290,7 +290,7 @@ export default function BIComercial() {
 
       <div>
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <CalendarDays className="h-5 w-5" style={{ color: "#ff7a00" }} />
+          <CalendarDays className="h-5 w-5" style={{ color: "var(--mcf-bi-tinta, #ff7a00)" }} />
           Semanas do mês (Sáb → Sex)
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -300,7 +300,7 @@ export default function BIComercial() {
             const wkKey = format(s.start, "yyyy-MM-dd");
             const rk = rankingsByWeekStart.get(wkKey);
             return (
-              <Card key={s.index} className={s.isCurrent ? "border-2" : ""} style={s.isCurrent ? { borderColor: "#ff7a00" } : undefined}>
+              <Card key={s.index} className={s.isCurrent ? "border-2" : ""} style={s.isCurrent ? { borderColor: "var(--mcf-bi, #ff7a00)" } : undefined}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-semibold">Semana {s.index}</CardTitle>

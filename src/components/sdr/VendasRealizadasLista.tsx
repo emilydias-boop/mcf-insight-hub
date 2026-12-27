@@ -26,7 +26,7 @@ export function VendasRealizadasLista({
   if (isLoading) return <Skeleton className="h-40 w-full" />;
   return (
     <div className="rounded-md border border-border overflow-x-auto">
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow>
             <TableHead>Cliente</TableHead>

@@ -14,7 +14,7 @@ import { analisar, NOME_MES, rotuloMes, type AnaliseLucro, type Comparacao, type
 import { brlCurto, dataHora, hojeSaoPaulo, num } from "@/lib/ceoPainel";
 
 const COR_LUCRO = "hsl(var(--primary))";
-const COR_ADS = "hsl(var(--mcf-ambar, 36 96% 58%))";
+const COR_ADS = corGrafico("ambar", "hsl(var(--mcf-ambar, 36 96% 58%))");
 const COR_QUEDA = "hsl(var(--destructive))";
 const VERDE = "text-emerald-600 dark:text-emerald-400";
 const VERMELHO = "text-red-600 dark:text-red-400";
@@ -422,3 +422,4 @@ function Definicoes() {
     </Collapsible>
   );
 }
+import { corGrafico } from '@/lib/graficosMcf';

@@ -57,9 +57,9 @@ export function MeetingDetailsDrawer({ meeting, onClose }: MeetingDetailsDrawerP
       />
       
       {/* Drawer */}
-      <div className="fixed inset-y-0 right-0 h-full w-[420px] max-w-full bg-[#050608] border-l border-neutral-800 shadow-[0_0_40px_rgba(0,0,0,0.6)] z-50 flex flex-col">
+      <div className="ui-sheet fixed inset-y-0 right-0 h-full w-[420px] max-w-full bg-card border-l border-neutral-800 shadow-xl z-50 flex flex-col">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-[#050608] p-4 pb-4 border-b border-neutral-800">
+        <div className="sticky top-0 z-10 bg-card p-4 pb-4 border-b border-neutral-800">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <h2 className="text-lg font-semibold text-neutral-100 truncate">
@@ -196,7 +196,7 @@ export function MeetingDetailsDrawer({ meeting, onClose }: MeetingDetailsDrawerP
         </div>
         
         {/* Fixed Footer */}
-        <div className="p-4 border-t border-neutral-800 bg-[#050608]">
+        <div className="p-4 border-t border-neutral-800 bg-card">
           <Button 
             className="w-full"
             variant="outline"

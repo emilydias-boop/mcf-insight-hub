@@ -202,7 +202,7 @@ export default function McfAtendimentoAccess() {
           <div className="font-medium">Operadores autorizados ({access.length})</div>
           <Popover open={popOpen} onOpenChange={setPopOpen}>
             <PopoverTrigger asChild>
-              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+              <Button size="sm" >
                 <UserPlus className="h-4 w-4 mr-1.5" /> Adicionar usuário
               </Button>
             </PopoverTrigger>

@@ -70,7 +70,7 @@ export function CloserDailyDrilldownDialog({ closer, date, open, onClose }: Prop
           ) : (meetingsQ.data || []).length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">Sem reuniões realizadas.</p>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>
@@ -108,7 +108,7 @@ export function CloserDailyDrilldownDialog({ closer, date, open, onClose }: Prop
           ) : (contractsQ.data || []).length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">Sem contratos pagos.</p>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>

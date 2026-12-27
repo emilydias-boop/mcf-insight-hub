@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -54,6 +55,7 @@ export function PostSaleFunnelPanel({ leads, periodLabel }: PostSaleFunnelPanelP
     }
   };
 
+  const RAMPA = ['tinta', 'azul', 'esmeralda', 'ambar', 'ciano', 'roxo', 'laranja', 'rosa', 'neutro'] as const;
   const pieData = slices.map(s => ({
     name: s.label,
     value: s.count,
@@ -64,7 +66,7 @@ export function PostSaleFunnelPanel({ leads, periodLabel }: PostSaleFunnelPanelP
   const subPieData = subSlices.map((s, i) => ({
     name: s.subStatus,
     value: s.count,
-    color: `hsl(${(i * 40 + 180) % 360}, 60%, 50%)`,
+    color: corGrafico(RAMPA[i % RAMPA.length], `hsl(${(i * 40 + 180) % 360}, 60%, 50%)`),
   }));
 
   const renderCustomLabel = ({ name, value, percent }: any) => {

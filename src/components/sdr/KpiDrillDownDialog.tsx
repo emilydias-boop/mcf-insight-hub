@@ -379,7 +379,7 @@ export function KpiDrillDownDialog({
         )}
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          <Table>
+          <Table cartoes>
             <TableHeader className="sticky top-0 bg-card z-10">
               <TableRow>
                 <TableHead>Lead</TableHead>

@@ -58,7 +58,7 @@ export default function Estante() {
         return (
           <section key={f.id} className={cn("ac-card p-5", principal && "border-2 border-primary")}>
             <div className="flex items-center gap-2 mb-4">
-              <span className="h-3 w-3 rounded-full" style={{ background: f.cor ?? undefined }} />
+              <span className="h-3 w-3 rounded-full" style={{ background: f.cor ? `var(--g-neutro, ${f.cor})` : undefined }} />
               <h2 className="text-lg">{f.nome}</h2>
               {principal ? <span className="ac-eyebrow ml-2">Especialidade da casa</span> : <span className="text-xs text-muted-foreground ml-2">Extensão</span>}
             </div>

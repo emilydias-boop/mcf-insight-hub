@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { useMemo } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -63,8 +64,8 @@ export function CloserDailyChart({ dailyRows, isLoading }: CloserDailyChartProps
             />
             <ReferenceLine
               y={4}
-              label={{ value: "Meta (4)", position: "right", fill: "hsl(var(--destructive))", fontSize: 11 }}
-              stroke="hsl(var(--destructive))"
+              label={{ value: "Meta (4)", position: "right", fill: corGrafico('neutro', "hsl(var(--destructive))"), fontSize: 11 }}
+              stroke={corGrafico('neutro', "hsl(var(--destructive))")}
               strokeDasharray="6 3"
               strokeWidth={2}
             />

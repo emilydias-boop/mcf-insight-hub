@@ -165,7 +165,7 @@ export function WhatsAppTemplates() {
     </CardHeader>
     <CardContent className="p-[20px] pt-0">
       {estado.isLoading ? <Skeleton className="h-[80px] w-full" /> : estado.error ? <Alert variant="destructive"><AlertDescription>{mensagemErro(estado.error)}</AlertDescription></Alert> : templates.length === 0 ? <p className="text-[13px] text-muted-foreground">Nenhum template encontrado.</p> :
-        <Table className="text-[12px]"><TableHeader><TableRow>{["Nome", "Idioma", "Categoria", "Status", "Qualidade", "Motivo da recusa", "Corpo", ...(pode ? [""] : [])].map((t, i) => <TableHead key={i} className={cellWA}>{t}</TableHead>)}</TableRow></TableHeader>
+        <Table cartoes className="text-[12px]"><TableHeader><TableRow>{["Nome", "Idioma", "Categoria", "Status", "Qualidade", "Motivo da recusa", "Corpo", ...(pode ? [""] : [])].map((t, i) => <TableHead key={i} className={cellWA}>{t}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{templates.map(t => { const s = STATUS[t.status]; return <TableRow key={`${t.nome}-${t.idioma}`}>
             <TableCell className={`${cellWA} font-medium`}>{t.nome}</TableCell>
             <TableCell className={cellWA}>{t.idioma}</TableCell>

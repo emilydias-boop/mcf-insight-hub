@@ -61,13 +61,13 @@ const CORES = [
   corGrafico('azul', 'hsl(217 91% 60%)'),
   corGrafico('esmeralda', 'hsl(142 71% 45%)'),
   corGrafico('ambar', 'hsl(38 92% 50%)'),
-  corGrafico('vermelho', 'hsl(0 84% 60%)'),
+  corGrafico('neutro', 'hsl(0 84% 60%)'),
   corGrafico('roxo', 'hsl(280 65% 60%)'),
   corGrafico('ciano', 'hsl(190 80% 42%)'),
   corGrafico('laranja', 'hsl(24 90% 55%)'),
   corGrafico('rosa', 'hsl(340 75% 55%)'),
-  'hsl(160 60% 40%)',
-  'hsl(255 60% 65%)',
+  corGrafico('tinta', 'hsl(160 60% 40%)'),
+  corGrafico('azul', 'hsl(255 60% 65%)'),
 ];
 
 const n0 = (v: number) => Math.round(v || 0).toLocaleString('pt-BR');

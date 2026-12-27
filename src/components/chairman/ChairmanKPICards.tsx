@@ -1,3 +1,4 @@
+import { corGrafico } from '@/lib/graficosMcf';
 import { Card } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, Minus, DollarSign, Receipt, PiggyBank, Percent } from "lucide-react";
 import { KPIData } from "@/hooks/useChairmanMetrics";
@@ -151,7 +152,7 @@ export const ChairmanKPICards = ({ faturamento, despesas, lucro, margem, isLoadi
         icon={<DollarSign className="h-5 w-5 text-emerald-500" />}
         data={faturamento}
         format="currency"
-        accentColor="hsl(142, 76%, 36%)"
+        accentColor={corGrafico('tinta', 'hsl(142, 76%, 36%)')}
       />
       <KPICard
         title="Despesas Gerais"
@@ -159,21 +160,21 @@ export const ChairmanKPICards = ({ faturamento, despesas, lucro, margem, isLoadi
         data={despesas}
         format="currency"
         invertColors
-        accentColor="hsl(346, 77%, 49%)"
+        accentColor={corGrafico('neutro', 'hsl(346, 77%, 49%)')}
       />
       <KPICard
         title="Lucro Geral"
         icon={<PiggyBank className="h-5 w-5 text-blue-500" />}
         data={lucro}
         format="currency"
-        accentColor="hsl(217, 91%, 60%)"
+        accentColor={corGrafico('neutro', 'hsl(217, 91%, 60%)')}
       />
       <KPICard
         title="Margem de Lucro"
         icon={<Percent className="h-5 w-5 text-amber-500" />}
         data={margem}
         format="percent"
-        accentColor="hsl(45, 93%, 47%)"
+        accentColor={corGrafico('neutro', 'hsl(45, 93%, 47%)')}
       />
     </div>
   );

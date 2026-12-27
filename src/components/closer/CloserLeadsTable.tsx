@@ -256,7 +256,7 @@ export function CloserLeadsTable({ leads, isLoading, showR1Sdr = false }: Closer
       ) : (
         <div className="rounded-md border border-border overflow-hidden">
           <div className="overflow-x-auto">
-            <Table>
+            <Table cartoes>
               <TableHeader className="bg-muted/50">
                 <TableRow>
                   <TableHead className="text-muted-foreground">Data</TableHead>
