@@ -26,6 +26,7 @@
 - [x] Etapa 2 (padrões comuns + áreas de formulário)
 - [x] Etapa 3 (CRM e relacionamento): Kanban, gaveta, agendas R1/R2, Pós-Venda, Crédito 360, Sala de crise, Agenda MCF
 - [x] Etapa 4 (Consórcio e Financeiro): cotas, Adicionar Carta, consultas, pagamentos, cobrança, A Receber, Esteira, Fechamentos
-- [ ] Etapa 5 (Academia, painéis e acabamento): aguarda o "pode seguir" do Thobson
+- [x] Etapa 5 (Academia, painéis e acabamento): Academia, painéis, paleta única dos gráficos, limpeza e auditoria
+- [ ] Publicar: aguarda a confirmação do Thobson depois do teste logado
 - [x] NÃO publicar
 - [x] Design System etapa 2 (padrões comuns + áreas de formulário): tabelas em cartões no celular (30 tabelas), janelas, painéis laterais, formulários, estados vazio/erro; linha de 1px do Cliente 360 corrigida
