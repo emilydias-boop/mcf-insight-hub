@@ -159,7 +159,7 @@ export default function CallThresholdsConfig() {
               {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Squad / BU</TableHead>

@@ -36,7 +36,7 @@ export function PlaybookDocTable({ docs, onEdit }: PlaybookDocTableProps) {
   }
 
   return (
-    <Table>
+    <Table cartoes>
       <TableHeader>
         <TableRow>
           <TableHead>Título</TableHead>

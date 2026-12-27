@@ -108,7 +108,7 @@ const PatrimonioIndex = () => {
 
             {/* Table */}
             <div className="rounded-md border">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Patrimônio</TableHead>

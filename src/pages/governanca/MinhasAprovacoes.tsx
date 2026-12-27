@@ -1,3 +1,4 @@
+import { EstadoMcf } from '@/components/shared/EstadoMcf';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMinhasAprovacoes, type Pendencia } from '@/hooks/useMinhasAprovacoes';
@@ -15,8 +16,8 @@ export default function MinhasAprovacoes() {
   const agora = Date.now();
   return <div className="space-y-6 p-6">
     <div><h1 className="text-2xl font-bold">Minhas aprovações</h1><p className="text-muted-foreground">Pedidos que aguardam a sua assinatura, na ordem do fluxo.</p></div>
-    {q.isLoading ? <Skeleton className="h-40 w-full" /> : q.error ? <p className="text-destructive">Não foi possível carregar as aprovações.</p> :
-      <Table><TableHeader><TableRow><TableHead>Pedido</TableHead><TableHead>Tipo</TableHead><TableHead>Seu papel</TableHead><TableHead>Enviado em</TableHead><TableHead>Prazo</TableHead><TableHead /></TableRow></TableHeader>
+    {q.isLoading ? <Skeleton className="h-40 w-full" /> : q.error ? <EstadoMcf erro titulo="Não foi possível carregar as aprovações" acao={<Button variant="outline" onClick={() => void q.refetch()}>Tentar de novo</Button>}>Nada foi perdido. Tente de novo.</EstadoMcf> :
+      <Table cartoes><TableHeader><TableRow><TableHead>Pedido</TableHead><TableHead>Tipo</TableHead><TableHead>Seu papel</TableHead><TableHead>Enviado em</TableHead><TableHead>Prazo</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>{(q.data ?? []).map(p => <TableRow key={p.etapa_id}>
           <TableCell className="font-medium">{p.titulo || 'Sem título'}</TableCell>
           <TableCell>{p.doc_tipo === 'requisicao' ? 'Contratação' : 'Desligamento'}</TableCell>

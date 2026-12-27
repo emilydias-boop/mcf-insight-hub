@@ -175,7 +175,7 @@ export function PlaybookReadStats({ open, onOpenChange, doc, embedded = false }:
           </div>
 
           {/* Tabela detalhada */}
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Usuário</TableHead>

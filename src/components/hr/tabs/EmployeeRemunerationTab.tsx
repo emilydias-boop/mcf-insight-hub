@@ -484,7 +484,7 @@ export default function EmployeeRemunerationTab({ employee }: EmployeeRemunerati
                 <p>Nenhuma NFSe registrada em {selectedYear}</p>
               </div>
             ) : (
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Mês/Ano</TableHead>

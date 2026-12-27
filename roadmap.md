@@ -28,3 +28,4 @@
 - [ ] Etapa 4 (Consórcio e Financeiro): aguarda a etapa 3
 - [ ] Etapa 5 (Academia, painéis e acabamento): aguarda a etapa 4
 - [x] NÃO publicar
+- [x] Design System etapa 2 (padrões comuns + áreas de formulário): tabelas em cartões no celular (30 tabelas), janelas, painéis laterais, formulários, estados vazio/erro; linha de 1px do Cliente 360 corrigida

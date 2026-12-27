@@ -105,7 +105,7 @@ export default function IntegracaoHarveyCredito() {
         </CardHeader>
         <CardContent>
           {pendencias.data?.length ? (
-            <Table>
+            <Table cartoes>
               <TableHeader><TableRow>
                 <TableHead>Cliente</TableHead><TableHead>CPF / e-mail</TableHead><TableHead>Registro</TableHead>
                 <TableHead>Motivo</TableHead><TableHead>Tentativas</TableHead><TableHead>Criada</TableHead><TableHead />
@@ -134,7 +134,7 @@ export default function IntegracaoHarveyCredito() {
         <CardHeader><CardTitle>Últimos avisos recebidos</CardTitle></CardHeader>
         <CardContent>
           {recebidos.data?.length ? (
-            <Table>
+            <Table cartoes>
               <TableHeader><TableRow>
                 <TableHead>Recebido</TableHead><TableHead>Tipo</TableHead><TableHead>Status</TableHead><TableHead>Erro</TableHead>
               </TableRow></TableHeader>

@@ -55,7 +55,7 @@ export default function OneOnOneAderencia() {
         <Grupos titulo="Por BU" grupos={aderenciaPor(linhas, 'bu')} />
         <section className="space-y-2">
           <h2 className="font-semibold">Colaboradores</h2>
-          <div className="overflow-x-auto rounded-lg border"><Table>
+          <div className="overflow-x-auto rounded-lg border"><Table cartoes>
             <TableHeader><TableRow><TableHead>Colaborador</TableHead><TableHead>Gestor direto</TableHead><TableHead>BU</TableHead><TableHead>Situação</TableHead><TableHead>Cobrou o gestor</TableHead></TableRow></TableHeader>
             <TableBody>{linhas.map(l => (
               <TableRow key={l.nome + (l.gestor_nome ?? '')}><TableCell className="font-medium">{l.nome}</TableCell><TableCell>{l.gestor_nome ?? <span className="text-destructive">Sem gestor definido</span>}</TableCell><TableCell>{l.bu ?? '—'}</TableCell>

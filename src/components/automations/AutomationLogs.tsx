@@ -197,7 +197,7 @@ export function AutomationLogs() {
       {/* Logs Table */}
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Data/Hora</TableHead>

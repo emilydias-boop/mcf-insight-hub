@@ -106,7 +106,7 @@ export default function Disparos() {
       )}
 
       <div className="rounded-lg border">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Disparo</TableHead>

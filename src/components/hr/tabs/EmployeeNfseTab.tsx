@@ -425,7 +425,7 @@ export default function EmployeeNfseTab({ employee }: EmployeeNfseTabProps) {
               <p>Nenhuma NFSe registrada em {selectedYear}</p>
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Mês/Ano</TableHead>

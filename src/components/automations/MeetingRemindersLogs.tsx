@@ -58,7 +58,7 @@ export function MeetingRemindersLogs() {
         </div>
 
         <div className="border rounded-md overflow-x-auto">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Data</TableHead>

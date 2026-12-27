@@ -65,7 +65,7 @@ export function TargetsTable({
       </div>
 
       <div className="rounded-lg border">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Nome</TableHead>

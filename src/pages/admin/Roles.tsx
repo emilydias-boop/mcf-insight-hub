@@ -210,7 +210,7 @@ export default function AdminRoles() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Cargo</TableHead>

@@ -1,3 +1,5 @@
+import { EstadoMcf } from "@/components/shared/EstadoMcf";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { AlertCircle, BookOpen, MessageSquare, Target, Megaphone, History, Star, User, FolderOpen } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,7 +39,7 @@ function PlaceholderTab({ title, description }: { title: string; description: st
 
 export default function MeuRH() {
   const [activeTab, setActiveTab] = useState("perfil");
-  const { data: employee, isLoading, error } = useMyEmployee();
+  const { data: employee, isLoading, error, refetch } = useMyEmployee();
   const { data: gestorName } = useMyEmployeeGestor(employee?.gestor_id);
 
   if (isLoading) {
@@ -63,12 +65,9 @@ export default function MeuRH() {
   if (error) {
     return (
       <div className="max-w-[1200px] mx-auto p-5">
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Erro ao carregar seus dados. Tente novamente mais tarde.
-          </AlertDescription>
-        </Alert>
+        <EstadoMcf erro icone={AlertCircle} titulo="Não foi possível carregar seus dados" acao={<Button variant="outline" onClick={() => void refetch()}>Tentar de novo</Button>}>
+          Nada foi perdido. Tente de novo.
+        </EstadoMcf>
       </div>
     );
   }

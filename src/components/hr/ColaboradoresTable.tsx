@@ -112,7 +112,7 @@ export default function ColaboradoresTable({ employees, isLoading, nfseStatusMap
   return (
     <Card>
       <CardContent className="p-0">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead><HeaderBtn field="nome_completo">Nome</HeaderBtn></TableHead>

@@ -267,7 +267,7 @@ html.tema-mcf:is(.dark, .light)[data-fonte="large"] { font-size: 106.25%; }  /* 
   .tema-mcf:is(.dark, .light) .ui-cartoes > :is(tbody, tfoot) > tr {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 0.5rem;
     height: auto; min-height: 44px; margin-bottom: 0.625rem; padding: 0.5rem 0.875rem;
-    border: 1px solid hsl(var(--border)); border-radius: 14px;
+    border: 1px solid hsl(var(--border)); border-radius: var(--radius); box-shadow: var(--elev-1);
   }
   :where(.tema-mcf .ui-cartoes > :is(tbody, tfoot)) > tr { background-color: hsl(var(--card)); }
   .tema-mcf:is(.dark, .light) .ui-cartoes > :is(tbody, tfoot) > tr > :is(td, th) {
@@ -277,7 +277,7 @@ html.tema-mcf:is(.dark, .light)[data-fonte="large"] { font-size: 106.25%; }  /* 
   }
   .tema-mcf:is(.dark, .light) .ui-cartoes > :is(tbody, tfoot) > tr > :is(td, th)::before {
     content: attr(data-rotulo); float: left; max-width: 55%; margin-right: 0.75rem; text-align: left;
-    font-family: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
     color: hsl(var(--muted-foreground));
   }
   .tema-mcf:is(.dark, .light) .ui-cartoes > :is(tbody, tfoot) > tr > td:empty::after { content: "—"; color: hsl(var(--muted-foreground)); }
@@ -544,4 +544,73 @@ html.tema-mcf.light, .tema-mcf.light .react-flow {
 .tema-mcf:is(.dark, .light) :where(.font-mono, code, kbd):not(:where(.academia) *) { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) {
   .tema-mcf :is(.ui-btn, .ui-tab):active { transform: none; }
+}
+
+/* ==========================================================================
+   Design System stage 2: common patterns (tables, phone cards, windows, side panels, forms, states).
+   Same rules as the base stage: inert ui-* classes, tokens only, no new !important. Where a rule would beat a
+   screen's own utility it is gated on the base component's default class, so screen overrides keep winning.
+   ========================================================================== */
+/* Menu widths end on whole pixels: a rem width on a 13/15/17px root ended on half a pixel and the menu's edge
+   line bled one column into the screen beside it (seen on Cliente 360, which starts flush with the menu). */
+@supports (width: round(up, 1rem, 1px)) {
+  html.tema-mcf .group.peer[data-collapsible="icon"] > div { width: round(up, var(--sidebar-width-icon), 1px); }
+  html.tema-mcf .group.peer:not([data-collapsible="icon"], [data-collapsible="offcanvas"]) > div { width: round(up, var(--sidebar-width), 1px); }
+}
+/* Tables: an empty or loading table (one row, one full-width cell) reads as a message, not as a row. */
+:where(.tema-mcf) .ui-tr { transition-duration: var(--motion-instant); transition-timing-function: var(--ease-out); }
+:where(.tema-mcf) .ui-tbody > .ui-tr:only-child > .ui-td.p-4[colspan]:only-child:not([class*="py-"]) { padding-top: var(--space-8); padding-bottom: var(--space-8); }
+:where(.tema-mcf) .ui-tbody > .ui-tr:only-child > .ui-td[colspan]:only-child:where(.text-center) { color: hsl(var(--muted-foreground)); text-wrap: balance; }
+.tema-mcf:is(.dark, .light) .ui-tbody > .ui-tr:only-child:has(> .ui-td[colspan].text-center:only-child):hover { background-color: transparent; }
+/* A selected row is marked by shape as well as colour. */
+:where(.tema-mcf) .ui-tbody > .ui-tr[data-state="selected"] > .ui-td:first-child { box-shadow: inset 0.1875rem 0 0 var(--accent-lime-strong); }
+/* Windows and side panels. */
+:where(.tema-mcf) .ui-dialog-tit { font-family: var(--font-display); letter-spacing: -0.01em; }
+:where(.tema-mcf) .ui-dialog-tit.leading-none { line-height: 1.25; }
+:where(.tema-mcf) .ui-dialog-desc { text-wrap: pretty; }
+:where(.tema-mcf) .ui-dialog-rod { row-gap: var(--space-2); }
+:where(.tema-mcf) .ui-sheet:not([data-sidebar]) { box-shadow: var(--elev-3); border-color: hsl(var(--border)); }
+@media (min-width: 768px) {
+  /* The title never runs under the close button. */
+  :where(.tema-mcf) :is(.ui-dialog, .ui-sheet) > .ui-dialog-cab { padding-right: var(--space-6); }
+  :where(.tema-mcf) .ui-fechar {
+    border-radius: var(--radius-chip); padding: var(--space-1); margin: calc(var(--space-1) * -1);
+    transition: background-color var(--motion-instant) var(--ease-out), opacity var(--motion-instant) var(--ease-out);
+  }
+  :where(.tema-mcf) .ui-fechar:hover { background-color: hsl(var(--accent)); }
+  :where(.tema-mcf) .ui-sheet.inset-y-0.right-0:not([data-sidebar]) { border-top-left-radius: var(--radius-card); border-bottom-left-radius: var(--radius-card); }
+  :where(.tema-mcf) .ui-sheet.inset-y-0.left-0:not([data-sidebar]) { border-top-right-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
+  html.tema-mcf[data-density="compact"] :is(.ui-dialog, .ui-sheet).p-6 { padding: var(--ds-card-pad); }
+}
+@media (max-width: 767.98px) {
+  /* Stacked buttons keep one even gap (the cancel button's own top margin would double it). */
+  .tema-mcf:is(.dark, .light) .ui-dialog-rod > .mt-2.sm\:mt-0 { margin-top: 0; }
+  /* A side panel left at its default three-quarter width takes the whole phone screen, so forms are not squeezed. */
+  .tema-mcf:is(.dark, .light) .ui-sheet.inset-y-0.w-3\/4:not([data-sidebar]) { width: 100%; }
+  /* A lone message row (empty or loading) is not a card. */
+  .tema-mcf:is(.dark, .light) .ui-cartoes > tbody > tr:only-child:has(> td[data-papel="cheio"]:only-child) { border-style: dashed; box-shadow: none; background-color: transparent; }
+  .tema-mcf:is(.dark, .light) .ui-cartoes > tbody > tr:only-child > td[data-papel="cheio"]:only-child { text-align: center; }
+}
+/* Forms. The checkbox stays a square: the base radius would turn a 16px box into a circle, like a radio. */
+:where(.tema-mcf) .ui-check.rounded-sm { border-radius: calc(var(--radius-chip) * 0.6); }
+:where(.tema-mcf) .ui-textarea { border-radius: var(--radius-control); line-height: 1.5; }
+:where(.tema-mcf) :is(.ui-input, .ui-textarea) {
+  transition: border-color var(--motion-instant) var(--ease-out), box-shadow var(--motion-instant) var(--ease-out);
+}
+:where(.tema-mcf) :is(.ui-input, .ui-textarea):hover:where(:not(:disabled, [data-disabled], :focus, :focus-visible)) { border-color: hsl(var(--foreground) / 0.32); }
+:where(.tema-mcf) :is(.ui-input, .ui-textarea):where([aria-invalid="true"]) { border-color: hsl(var(--destructive)); }
+:where(.tema-mcf) :is(.ui-input, .ui-textarea)::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+:where(.tema-mcf) .ui-label { letter-spacing: 0.005em; }
+/* States. Notices sit on the card surface; an error notice is tinted and keeps its icon and text. */
+:where(.tema-mcf) .ui-alert { border-radius: var(--radius); }
+:where(.tema-mcf) .ui-alert.bg-background { background-color: hsl(var(--card)); }
+:where(.tema-mcf) .ui-alert-erro:not([class*=" bg-"]) { background-color: hsl(var(--destructive) / 0.06); }
+/* Shared empty / error block (src/components/shared/EstadoMcf.tsx). */
+:where(.tema-mcf) .mcf-estado { border-radius: var(--radius-card); border-color: hsl(var(--border)); text-wrap: balance; }
+:where(.tema-mcf) .mcf-estado-erro { background-color: hsl(var(--card)); box-shadow: var(--elev-1); }
+/* Hand-written "nothing here" lines keep whole phrases together when they wrap. */
+:where(.tema-mcf) :where(.mcf-inset, .ui-dialog, .ui-sheet) :where(div, p).text-center.text-muted-foreground:where([class*="py-"]) { text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  .tema-mcf .ui-skel { animation: none; }
+  .tema-mcf :is(.ui-input, .ui-textarea, .ui-fechar, .ui-tr) { transition: none; }
 }

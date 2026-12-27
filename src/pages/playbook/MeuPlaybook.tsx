@@ -1,3 +1,4 @@
+import { EstadoMcf } from "@/components/shared/EstadoMcf";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -138,14 +139,11 @@ export default function MeuPlaybook() {
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           ) : filteredDocs.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {docs?.length === 0 
-                ? "Nenhum documento disponível para o seu cargo."
-                : "Nenhum documento encontrado com este filtro."
-              }
-            </div>
+            <EstadoMcf icone={BookOpen} titulo={docs?.length === 0 ? "Nenhum documento disponível para o seu cargo." : "Nenhum documento encontrado com este filtro."}>
+              {docs?.length === 0 ? "Quando um documento for liberado para o seu cargo, ele aparece aqui." : "Escolha outro filtro para ver os demais documentos."}
+            </EstadoMcf>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Título</TableHead>

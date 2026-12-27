@@ -183,7 +183,7 @@ export default function IntegracaoMcfPay() {
           </Button>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Quando</TableHead>
@@ -242,7 +242,7 @@ export default function IntegracaoMcfPay() {
               </Button>
             </CardHeader>
             <CardContent>
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Quando</TableHead>

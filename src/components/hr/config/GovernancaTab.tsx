@@ -74,7 +74,7 @@ function SetoresSecao() {
   const { deps, pessoas } = useBase();
   const lista = (deps.data ?? []).filter((d) => d.ativo);
   return (
-    <Table>
+    <Table cartoes>
       <TableHeader><TableRow><TableHead>Setor</TableHead><TableHead>Responsável</TableHead><TableHead>Setor pai</TableHead></TableRow></TableHeader>
       <TableBody>
         {lista.map((d) => (
@@ -104,7 +104,7 @@ function CargosSecao() {
   const lista = cargos.data ?? [];
   const opts = lista.map((c) => ({ id: c.id, nome: c.nome_exibicao }));
   return (
-    <Table>
+    <Table cartoes>
       <TableHeader><TableRow><TableHead>Cargo</TableHead><TableHead>Setor</TableHead><TableHead>Reporta a</TableHead><TableHead>Faixa mín.</TableHead><TableHead>Faixa máx.</TableHead><TableHead>Fixo atual</TableHead></TableRow></TableHeader>
       <TableBody>
         {lista.map((c) => (
@@ -180,7 +180,7 @@ function AlcadasSecao() {
   return (
     <div className="space-y-3">
       <div className="flex justify-end"><Button size="sm" onClick={() => setEdit({ ...VAZIA })}><Plus className="h-4 w-4 mr-1" />Nova regra</Button></div>
-      <Table>
+      <Table cartoes>
         <TableHeader><TableRow><TableHead>Regra</TableHead><TableHead>Aplica em</TableHead><TableHead>Quando</TableHead><TableHead>Quem aprova</TableHead><TableHead>Ordem</TableHead><TableHead>Prazo</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {(q.data ?? []).length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Nenhuma regra cadastrada.</TableCell></TableRow>}

@@ -58,7 +58,7 @@ export default function AreasTab() {
         </Button>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Nome</TableHead>

@@ -1,3 +1,4 @@
+import { EstadoMcf } from "@/components/shared/EstadoMcf";
 import { useState } from "react";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useUsers, useLastSignIns } from "@/hooks/useUsers";
@@ -174,9 +175,9 @@ export default function GerenciamentoUsuarios() {
               </div>
 
               {filteredUsers.length === 0 && (
-                <div className="text-center py-12">
-                  <p className="text-muted-foreground">Nenhum usuário encontrado</p>
-                </div>
+                <EstadoMcf titulo="Nenhum usuário encontrado" className="mt-4">
+                  Mude a busca ou os filtros para ver outros usuários.
+                </EstadoMcf>
               )}
             </div>
           </>

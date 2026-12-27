@@ -103,7 +103,7 @@ export default function TelemetriaPresenca() {
                 <div key={t as string} className="rounded-lg border p-4"><div className="text-xs text-muted-foreground">{t}</div><div className="text-2xl font-semibold">{v}</div></div>
               ))}
             </div>
-            <Table>
+            <Table cartoes>
               <TableHeader><TableRow><TableHead>Pessoa</TableHead><TableHead>Tela atual</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Tempo ocioso</TableHead><TableHead className="text-right">Última atividade</TableHead></TableRow></TableHeader>
               <TableBody>
                 {online.length === 0 && <TableRow><TableCell colSpan={5} className="text-muted-foreground">Ninguém online agora.</TableCell></TableRow>}
@@ -123,7 +123,7 @@ export default function TelemetriaPresenca() {
           <TabsContent value="pessoa" className="space-y-4">
             <div className="flex items-center gap-2"><Label className="text-xs">Dia</Label><Input type="date" className="w-44 h-8" value={dia} onChange={(e) => e.target.value && setDia(e.target.value)} /></div>
             {ativ.error && <p className="text-destructive text-sm">Não foi possível carregar a atividade.</p>}
-            <Table>
+            <Table cartoes>
               <TableHeader><TableRow><TableHead>Pessoa</TableHead><TableHead className="text-right">Ativo</TableHead><TableHead className="text-right">Ocioso</TableHead><TableHead className="text-right">Segundo plano</TableHead><TableHead>Telas mais usadas</TableHead></TableRow></TableHeader>
               <TableBody>
                 {(ativ.data ?? []).length === 0 && <TableRow><TableCell colSpan={5} className="text-muted-foreground">Sem registros nesse dia.</TableCell></TableRow>}

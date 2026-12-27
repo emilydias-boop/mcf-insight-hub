@@ -1,3 +1,4 @@
+import { EstadoMcf } from '@/components/shared/EstadoMcf';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -341,7 +342,9 @@ function Tela() {
       </Card>
 
       {q.isError ? (
-        <Card><CardContent className="p-6 text-sm text-destructive">Não foi possível carregar a estrutura. {(q.error as any)?.message}</CardContent></Card>
+        <EstadoMcf erro titulo="Não foi possível carregar a estrutura" acao={<Button variant="outline" onClick={() => void q.refetch()}>Tentar de novo</Button>}>
+          Nada foi perdido. Tente de novo. {(q.error as any)?.message}
+        </EstadoMcf>
       ) : q.isLoading || !m ? (
         <Skeleton className="h-[640px] w-full rounded-lg" />
       ) : vazio ? (

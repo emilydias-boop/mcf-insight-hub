@@ -284,7 +284,7 @@ function RulesMatrixTab() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Regra</TableHead>
@@ -848,7 +848,7 @@ function HistoryTabImpl() {
         ) : history.length === 0 ? (
           <div className="text-sm text-muted-foreground text-center py-8">Sem histórico.</div>
         ) : (
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Quando</TableHead>
