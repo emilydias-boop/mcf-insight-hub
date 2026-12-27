@@ -1,6 +1,6 @@
 import { useAcessoRevisita } from '@/hooks/useCreditoRevisita';
 import { usePresencaConfig } from '@/hooks/usePresencaDia';
-import mcfLogo from "@/assets/Group_1321316528.png.asset.json";
+import mcfLogo from "@/assets/mcf-capital-logo-branco.png.asset.json";
 import { useState } from "react";
 import { CalendarDays, FileSignature, Siren } from "lucide-react";
 import { useMinhasAprovacoes } from "@/hooks/useMinhasAprovacoes";
@@ -807,44 +807,35 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarContent>
-        {/* Toggle button always visible */}
+        {/* Logo e toggle sempre visíveis; no celular o menu aberto usa a mesma marca. */}
         <div className="flex items-center justify-center px-2 py-3 border-b border-sidebar-border">
-          {isCollapsed ? (
+          <div className={`flex w-full ${isCollapsed && !isMobile ? "flex-col items-center gap-2" : "items-center justify-between gap-2"}`}>
+            <button
+              type="button"
+              onClick={() => navigate('/home')}
+              className={`mcf-logo-link flex items-center rounded-md transition-opacity hover:opacity-80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring ${
+                isCollapsed && !isMobile ? "w-10 justify-center" : "min-w-0 flex-1 justify-start"
+              }`}
+              title="MCF Gestão"
+              aria-label="MCF Gestão"
+            >
+              <img
+                src={mcfLogo.url}
+                alt="MCF Capital"
+                className={`mcf-logo block h-auto max-w-full shrink-0 object-contain ${isCollapsed && !isMobile ? "w-10" : "w-36"}`}
+              />
+            </button>
             <Button
               variant="ghost"
               size="icon"
               onClick={toggleSidebar}
-              className="h-9 w-9 hover:bg-sidebar-accent"
-              title="Expandir sidebar"
+              className={`${isCollapsed && !isMobile ? "h-9 w-9" : "h-7 w-7"} ${isMobile ? "mr-10" : ""} flex-shrink-0 hover:bg-sidebar-accent`}
+              title={isCollapsed && !isMobile ? "Expandir sidebar" : "Colapsar sidebar"}
+              aria-label={isCollapsed && !isMobile ? "Expandir sidebar" : "Colapsar sidebar"}
             >
-              <ChevronRight className="h-5 w-5" />
+              {isCollapsed && !isMobile ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
-          ) : (
-            <div className="flex items-center justify-between w-full">
-              <div className="relative">
-              <button 
-                onClick={() => navigate('/home')} 
-                className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#bfff00] hover:opacity-80 transition-opacity cursor-pointer overflow-hidden"
-                title="MCF Gestão"
-              >
-                <img 
-                  src={mcfLogo.url} 
-                  alt="MCF" 
-                  className="w-10 h-10 object-contain"
-                />
-              </button>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleSidebar}
-                className="h-7 w-7 flex-shrink-0 hover:bg-sidebar-accent"
-                title="Colapsar sidebar"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
+          </div>
         </div>
 
         <SidebarGroup>

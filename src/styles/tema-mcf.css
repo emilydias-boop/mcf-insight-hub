@@ -89,6 +89,10 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
   font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
+/* Official sidebar mark: transparent, full-ratio artwork; the same white PNG becomes ink on Frost. */
+.tema-mcf .mcf-logo-link { border: 0; background: transparent; padding: 0; }
+.tema-mcf.light .mcf-logo { filter: brightness(0); }
+
 /* Menu follows the theme (Frost / Graphite). Current item: raised ground + medium weight + a lime marker (shape, not colour alone). */
 .tema-mcf:is(.dark, .light) :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]) { border-radius: var(--radius-control); position: relative; }
 .tema-mcf:is(.dark, .light) :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):is(.bg-sidebar-accent, [data-active="true"]) {
