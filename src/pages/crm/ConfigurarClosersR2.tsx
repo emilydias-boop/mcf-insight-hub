@@ -185,7 +185,7 @@ export default function ConfigurarClosersR2() {
               <p className="text-sm">Clique em "Adicionar Closer R2" para começar.</p>
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[60px] text-center">Prioridade</TableHead>

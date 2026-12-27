@@ -333,7 +333,7 @@ export function R2AprovadosList({ attendees, isLoading, weekStart, weekEnd, empt
 
       {/* Table */}
       <div className="border rounded-lg">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead className="w-12">#</TableHead>

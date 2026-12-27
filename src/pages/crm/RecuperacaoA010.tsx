@@ -78,7 +78,7 @@ function ItemsTable({ items }: { items: InspectItem[] }) {
       </div>
 
       <div className="rounded-md border overflow-x-auto">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Origem</TableHead>

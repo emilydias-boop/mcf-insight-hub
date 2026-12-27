@@ -1,3 +1,4 @@
+import { EstadoMcf } from '@/components/shared/EstadoMcf';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -61,8 +62,8 @@ function TabelaCasos({ casos, filtros = false }: { casos: CasoResumo[]; filtros?
         <Select value={fsla} onValueChange={(v) => setP('sla', v)}><SelectTrigger className="w-40"><SelectValue /></SelectTrigger><SelectContent>
           <SelectItem value="todos">Todo SLA</SelectItem><SelectItem value="vencido">SLA vencido</SelectItem></SelectContent></Select>
       </div>}
-      {lista.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum caso.</p> : lista.map((c) => { const est = filtros ? estagioCaso(c) : null; return (
-        <button key={c.id} onClick={() => nav(`/sala-crise/caso/${c.id}`)} className="w-full text-left rounded-lg border p-3 hover:bg-muted space-y-1">
+      {lista.length === 0 ? <EstadoMcf titulo="Nenhum caso por aqui">{filtros ? 'Mude os filtros para ver outros casos.' : 'Quando você abrir um caso ou receber uma delegação, ele aparece aqui.'}</EstadoMcf> : lista.map((c) => { const est = filtros ? estagioCaso(c) : null; return (
+        <button key={c.id} onClick={() => nav(`/sala-crise/caso/${c.id}`)} className="mcf-item-lista w-full text-left rounded-lg border p-3 hover:bg-muted space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm">{c.protocolo}</span><Badge variant="outline">{STATUS_SC[c.status]}</Badge>
             <Badge variant="outline" className={c.gravidade === 'critica' || c.gravidade === 'alta' ? 'border-destructive/40 text-destructive' : ''}>{GRAVIDADE[c.gravidade]}</Badge>
@@ -143,7 +144,7 @@ export default function SalaCrise() {
   const vencidos = (fila.data ?? []).filter((c) => c.status === 'novo' && situacaoSla(c.created_at, c.prazo_delegacao, null).cor === 'vermelho').length;
   const link = `${window.location.origin}/reclamacao`;
   return (
-    <div className="space-y-4">
+    <div className="mcf-area-crm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-2xl font-semibold flex items-center gap-2"><Siren className="h-6 w-6 text-primary" />Sala de crise</h1>
           <p className="text-sm text-muted-foreground">Reclamações de clientes de todas as BUs, com prazo para delegar e para resolver.</p></div>
@@ -160,10 +161,10 @@ export default function SalaCrise() {
           {pode && <TabsTrigger value="indicadores">Indicadores</TabsTrigger>}
           {papel.data?.admin && <TabsTrigger value="config">Configuração</TabsTrigger>}
         </TabsList>
-        {pode && <TabsContent value="fila">{fila.isLoading ? <Skeleton className="h-40" /> : fila.error ? <p className="text-destructive text-sm">{(fila.error as Error).message}</p> : <TabelaCasos casos={fila.data ?? []} filtros />}</TabsContent>}
+        {pode && <TabsContent value="fila">{fila.isLoading ? <Skeleton className="h-40" /> : fila.error ? <EstadoMcf erro titulo="Não foi possível carregar a fila" acao={<Button size="sm" variant="outline" onClick={() => fila.refetch()}>Tentar de novo</Button>}>Nada foi perdido. Tente de novo.<span className="block text-xs break-words">{(fila.error as Error).message}</span></EstadoMcf> : <TabelaCasos casos={fila.data ?? []} filtros />}</TabsContent>}
         <TabsContent value="minhas">
           <p className="text-xs text-muted-foreground mb-2">Casos que você abriu, que foram delegados a você ou à sua BU. <Link to="/cliente-360/ajuda" className="underline">Ajuda</Link></p>
-          {minhas.isLoading ? <Skeleton className="h-40" /> : minhas.error ? <p className="text-destructive text-sm">{(minhas.error as Error).message}</p> : <TabelaCasos casos={minhas.data ?? []} />}
+          {minhas.isLoading ? <Skeleton className="h-40" /> : minhas.error ? <EstadoMcf erro titulo="Não foi possível carregar os seus casos" acao={<Button size="sm" variant="outline" onClick={() => minhas.refetch()}>Tentar de novo</Button>}>Nada foi perdido. Tente de novo.<span className="block text-xs break-words">{(minhas.error as Error).message}</span></EstadoMcf> : <TabelaCasos casos={minhas.data ?? []} />}
         </TabsContent>
         {pode && <TabsContent value="indicadores"><IndicadoresSC /></TabsContent>}
         {papel.data?.admin && <TabsContent value="config"><Configuracao /></TabsContent>}

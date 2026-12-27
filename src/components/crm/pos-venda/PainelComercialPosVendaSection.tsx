@@ -229,7 +229,7 @@ export function PainelComercialPosVendaSection({ from, to }: { from: string; to:
         <DialogContent className="max-w-3xl">
           <DialogHeader><DialogTitle>{detalhe?.titulo} ({detalhe?.linhas.length ?? 0})</DialogTitle></DialogHeader>
           <div className="max-h-[60vh] overflow-auto">
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow><TableHead>Cliente</TableHead><TableHead>Data</TableHead><TableHead>{detalhe?.colunaGerente ?? 'Gerente'}</TableHead><TableHead>Status</TableHead></TableRow>
               </TableHeader>

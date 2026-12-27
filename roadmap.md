@@ -23,9 +23,9 @@
 # Roadmap — 27/12/2026 (Thobson) — Design System MCF em todo o app
 
 - [x] Etapa 1 (base): tokens globais, menu Frost/Graphite, componentes base, cartões neutros, letra padrão 15px, densidade global
-- [ ] Etapa 2 (padrões comuns + áreas de formulário): aguarda o "pode seguir" do Thobson
-- [ ] Etapa 3 (CRM e relacionamento): aguarda a etapa 2
-- [ ] Etapa 4 (Consórcio e Financeiro): aguarda a etapa 3
+- [x] Etapa 2 (padrões comuns + áreas de formulário)
+- [x] Etapa 3 (CRM e relacionamento): Kanban, gaveta, agendas R1/R2, Pós-Venda, Crédito 360, Sala de crise, Agenda MCF
+- [ ] Etapa 4 (Consórcio e Financeiro): aguarda o "pode seguir" do Thobson
 - [ ] Etapa 5 (Academia, painéis e acabamento): aguarda a etapa 4
 - [x] NÃO publicar
 - [x] Design System etapa 2 (padrões comuns + áreas de formulário): tabelas em cartões no celular (30 tabelas), janelas, painéis laterais, formulários, estados vazio/erro; linha de 1px do Cliente 360 corrigida

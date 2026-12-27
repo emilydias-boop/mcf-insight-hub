@@ -808,7 +808,7 @@ export function R2ContractLifecyclePanel() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="whitespace-nowrap">Lead</TableHead>

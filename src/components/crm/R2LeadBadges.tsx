@@ -68,7 +68,7 @@ export function R2LeadBadges({
       {showChannel && channel && (
         <Badge
           variant="outline"
-          className={cn(sizeCls, 'font-medium border', CHANNEL_STYLE[channel].cls)}
+          className={cn(sizeCls, 'mcf-rotulo-neutro font-medium border', CHANNEL_STYLE[channel].cls)}
         >
           <span aria-hidden>{CHANNEL_STYLE[channel].emoji}</span>
           {CHANNEL_STYLE[channel].label}

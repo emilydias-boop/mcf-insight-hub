@@ -148,7 +148,7 @@ export function R2AccumulatedList({ leads, isLoading, onSchedule, anchorWeekStar
       </div>
 
       <div className="border rounded-lg">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Tipo</TableHead>

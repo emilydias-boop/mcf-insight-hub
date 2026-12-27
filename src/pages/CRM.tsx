@@ -88,7 +88,7 @@ const CRM = () => {
 
   return (
     <BUProvider bu="incorporador" basePath="/crm">
-      <div className="h-full flex flex-col">
+      <div className="mcf-area-crm h-full flex flex-col">
         <CrmNavMenu items={navItems} />
 
         <div className="flex-1 overflow-auto">

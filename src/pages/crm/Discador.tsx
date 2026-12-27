@@ -213,7 +213,7 @@ export default function Discador() {
               ) : contacts.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nenhum contato nesta campanha ainda.</p>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Telefone</TableHead>

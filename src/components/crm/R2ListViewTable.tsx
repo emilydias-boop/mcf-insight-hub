@@ -108,7 +108,7 @@ export function R2ListViewTable({
 
   return (
     <div className="border rounded-lg overflow-hidden">
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow className="bg-muted/50">
             <TableHead className="w-[80px]">Hora</TableHead>

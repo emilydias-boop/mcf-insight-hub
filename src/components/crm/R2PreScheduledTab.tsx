@@ -123,7 +123,7 @@ export function R2PreScheduledTab() {
         </Badge>
       </div>
 
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow>
             <TableHead>Lead</TableHead>

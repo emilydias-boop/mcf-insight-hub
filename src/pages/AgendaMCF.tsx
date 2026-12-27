@@ -4,6 +4,8 @@ import { CalendarDays, ExternalLink, Info, Settings2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEscala } from '@/components/cliente360/ui360';
 import '@/components/cliente360/c360.css';
+import '@/components/cliente360/ds-mcf.css';
+import { useDensidade } from '@/lib/densidade';
 import { AgendasExibidasDialog } from '@/components/agenda/AgendasExibidasDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAgendasGoogle } from '@/hooks/useAgendaGoogle';
@@ -17,6 +19,7 @@ export default function AgendaMCF() {
   const admin = ((allRoles as string[] | undefined) ?? []).includes('admin');
   const q = useAgendasGoogle();
   const z = useEscala();
+  const densidade = useDensidade();
   const [config, setConfig] = useState(false);
   useEffect(() => { document.title = 'Agenda MCF'; }, []);
 
@@ -28,7 +31,7 @@ export default function AgendaMCF() {
   const btn = 'c360-btn inline-flex h-10 items-center justify-center gap-2 px-4 text-sm whitespace-nowrap';
 
   return (
-    <div className="c360 c360-tela -m-2 sm:-m-4 md:-m-5 flex min-h-full flex-col gap-4 p-4 md:p-6">
+    <div data-ds="mcf" data-density={densidade} className="c360 c360-tela -m-2 sm:-m-4 md:-m-5 flex min-h-full flex-col gap-4 p-4 md:p-6">
       <div className="c360-zoom space-y-4" style={{ zoom: z }}>
         <section className="c360-hero t-lima flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-4">

@@ -101,7 +101,7 @@ export function R2ForaDoCarrinhoList({ attendees, isLoading, weekStart }: R2Fora
       </div>
 
       <div className="border rounded-lg">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Data R2</TableHead>

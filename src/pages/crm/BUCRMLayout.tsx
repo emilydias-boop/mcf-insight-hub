@@ -162,7 +162,7 @@ export function BUCRMLayout({ bu, basePath }: BUCRMLayoutProps) {
 
   return (
     <BUProvider bu={bu} basePath={basePath}>
-      <div className="h-full flex flex-col">
+      <div className="mcf-area-crm h-full flex flex-col">
         {/* Header com nome da BU */}
         <div className="border-b border-border bg-card px-6">
           <div className="flex items-center justify-between py-3">

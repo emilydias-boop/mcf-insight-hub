@@ -486,7 +486,7 @@ export function R2AgendadasList({ attendees, aprovadosAttendees, isLoading, onSe
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <Table className="table-fixed w-full">
+                  <Table cartoes className="table-fixed w-full">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-[80px]">Horário</TableHead>

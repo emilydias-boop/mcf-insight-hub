@@ -87,7 +87,7 @@ export function StageMovementsDetailTable({ rows, onOpenDeal, isLoading }: Props
       ) : (
         <>
           <div className="border rounded-md">
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>

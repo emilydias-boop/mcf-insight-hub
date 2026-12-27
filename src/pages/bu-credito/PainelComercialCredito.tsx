@@ -431,7 +431,7 @@ export default function PainelComercialCredito() {
   );
 
   return (
-    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6">
+    <div className="mcf-area-crm space-y-4 sm:space-y-6 p-3 sm:p-6">
       <h1 className="text-lg font-semibold text-foreground sm:text-xl">Painel Comercial — Crédito Imobiliário</h1>
 
       <Card className="bg-card border-border">

@@ -265,7 +265,7 @@ const Origens = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-muted/50">
                     <TableHead className="w-[250px]">Nome Original</TableHead>

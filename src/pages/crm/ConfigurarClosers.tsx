@@ -169,7 +169,7 @@ export default function ConfigurarClosers() {
               </Button>
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Closer</TableHead>

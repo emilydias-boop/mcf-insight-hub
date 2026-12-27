@@ -211,7 +211,7 @@ export const SdrCompactHeader = ({ deal, contact, onChanged }: SdrCompactHeaderP
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
         {info?.canalRotulo && (
           <span className="inline-flex items-center gap-1.5">
-            <span className={`h-[7px] w-[7px] rounded-[2px] ${corDot}`} />
+            <span className={`mcf-ponto-neutro h-[7px] w-[7px] rounded-[2px] ${corDot}`} />
             {info.canalRotulo}
             {mesEntradaPt && <span>· {mesEntradaPt}</span>}
           </span>

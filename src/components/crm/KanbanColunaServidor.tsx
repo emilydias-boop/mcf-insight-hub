@@ -184,9 +184,9 @@ export const KanbanColunaServidor = ({
   const restantes = Math.max((total ?? 0) - deals.length, 0);
 
   return (
-    <div className="flex-shrink-0 w-[280px] h-full">
-      <Card className="h-full flex flex-col">
-        <CardHeader className={`flex-shrink-0 py-3 ${stage.color || 'bg-muted'}`}>
+    <div className="mcf-kanban-col flex-shrink-0 w-[280px] h-full">
+      <Card className="mcf-kanban-quadro h-full flex flex-col">
+        <CardHeader className={`mcf-kanban-cab flex-shrink-0 py-3 ${stage.color || 'bg-muted'}`}>
           <CardTitle className="text-sm font-medium">
             <div className="flex items-center justify-between">
               <span>{stage.stage_name}</span>
@@ -334,7 +334,7 @@ export const KanbanColunaServidor = ({
 
         <Droppable droppableId={stage.id}>
           {(provided) => (
-            <div ref={provided.innerRef} {...provided.droppableProps} className="flex-1 overflow-y-auto p-3 space-y-2">
+            <div ref={provided.innerRef} {...provided.droppableProps} className="mcf-kanban-lista flex-1 overflow-y-auto p-3 space-y-2">
               {coluna.isLoading ? (
                 <div className="flex items-center justify-center py-8">
                   <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

@@ -618,3 +618,55 @@ html.tema-mcf.light, .tema-mcf.light .react-flow {
   .tema-mcf .ui-skel { animation: none; }
   .tema-mcf :is(.ui-input, .ui-textarea, .ui-fechar, .ui-tr) { transition: none; }
 }
+
+/* ==========================================================================
+   Design System stage 3: CRM and relationship screens (CRM of every BU, Kanban, deal drawer, R1/R2 schedules,
+   Pós-Venda, Crédito 360, Sala de crise). Same rules as the earlier stages: inert mcf-* classes, tokens only, no new
+   !important. Nothing here sets transform, filter or contain on a board or column: a dragged card is position:fixed
+   and any of those on an ancestor would move it away from the pointer.
+   ========================================================================== */
+/* Kanban. The column is a quiet tray, the cards are the raised surface. */
+:where(.tema-mcf) .mcf-kanban { gap: var(--ds-gap); scrollbar-width: thin; overscroll-behavior-x: contain; }
+.tema-mcf:is(.dark, .light) .mcf-kanban-quadro { background-color: hsl(var(--muted) / 0.55); box-shadow: none; }
+/* The stage colour stays as a thin marker on top of a neutral header (the stage is always named in text). */
+.tema-mcf:is(.dark, .light) .mcf-kanban-cab {
+  background-image: linear-gradient(hsl(var(--card)), hsl(var(--card)));
+  background-repeat: no-repeat; background-position: 0 100%; background-size: 100% calc(100% - 0.1875rem);
+  border-bottom: 1px solid hsl(var(--border));
+  border-top-left-radius: calc(var(--radius-card) - 1px); border-top-right-radius: calc(var(--radius-card) - 1px);
+  color: hsl(var(--foreground));
+}
+:where(.tema-mcf) .mcf-kanban-cab .ui-badge { font-variant-numeric: tabular-nums; }
+:where(.tema-mcf) .mcf-kanban-card.ui-card { border-radius: var(--radius); }
+.tema-mcf:is(.dark, .light) .mcf-kanban-card:not([class*="border-emerald"], [class*="border-amber"], [class*="border-red"]):hover { border-color: hsl(var(--foreground) / 0.28); }
+.tema-mcf:is(.dark, .light) .mcf-kanban-card:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+/* Call attempts: filled and empty marks differ in both themes. */
+.tema-mcf:is(.dark, .light) .mcf-tent-on { background-color: hsl(var(--foreground) / 0.72); }
+.tema-mcf:is(.dark, .light) .mcf-tent-off { background-color: hsl(var(--foreground) / 0.16); }
+@media (min-width: 768px) {
+  html.tema-mcf[data-density="compact"] .mcf-kanban-lista.p-3 { padding: var(--space-2); }
+  html.tema-mcf[data-density="compact"] .mcf-kanban-card > .ui-card-cont.p-3 { padding: var(--space-2); }
+  html.tema-mcf[data-density="compact"] .mcf-kanban-cab.py-3 { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+}
+/* Product, channel and BU are named in text; their chips and dots are neutral. Only status keeps colour. */
+.tema-mcf:is(.dark, .light) .mcf-rotulo-neutro { background-color: hsl(var(--muted)); border-color: hsl(var(--border)); color: hsl(var(--foreground)); }
+.tema-mcf:is(.dark, .light) .mcf-ponto-neutro { background-color: hsl(var(--muted-foreground)); }
+/* Decorative hues on card icons (blue, purple, cyan…) are neutral inside the CRM area; green, amber and red stay. */
+.tema-mcf:is(.dark, .light) .mcf-area-crm :is(.ui-card, .mcf-kpi) svg:is(.text-blue-300, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-sky-300, .text-sky-400, .text-sky-500, .text-sky-600, .text-sky-700, .text-indigo-300, .text-indigo-400, .text-indigo-500, .text-indigo-600, .text-indigo-700, .text-violet-300, .text-violet-400, .text-violet-500, .text-violet-600, .text-violet-700, .text-purple-300, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-fuchsia-300, .text-fuchsia-400, .text-fuchsia-500, .text-fuchsia-600, .text-fuchsia-700, .text-pink-300, .text-pink-400, .text-pink-500, .text-pink-600, .text-pink-700, .text-cyan-300, .text-cyan-400, .text-cyan-500, .text-cyan-600, .text-cyan-700, .text-teal-300, .text-teal-400, .text-teal-500, .text-teal-600, .text-teal-700, .dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-sky-300, .dark\:text-sky-400, .dark\:text-indigo-300, .dark\:text-indigo-400, .dark\:text-violet-300, .dark\:text-violet-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-fuchsia-300, .dark\:text-fuchsia-400, .dark\:text-pink-300, .dark\:text-pink-400, .dark\:text-cyan-300, .dark\:text-cyan-400, .dark\:text-teal-300, .dark\:text-teal-400) { color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) .mcf-area-crm :is(.ui-card, .mcf-kpi) :is(.bg-blue-50, .bg-blue-100, .bg-blue-500\/5, .bg-blue-500\/10, .bg-blue-500\/15, .bg-blue-500\/20, .bg-sky-50, .bg-sky-100, .bg-sky-500\/5, .bg-sky-500\/10, .bg-sky-500\/15, .bg-sky-500\/20, .bg-indigo-50, .bg-indigo-100, .bg-indigo-500\/5, .bg-indigo-500\/10, .bg-indigo-500\/15, .bg-indigo-500\/20, .bg-violet-50, .bg-violet-100, .bg-violet-500\/5, .bg-violet-500\/10, .bg-violet-500\/15, .bg-violet-500\/20, .bg-purple-50, .bg-purple-100, .bg-purple-500\/5, .bg-purple-500\/10, .bg-purple-500\/15, .bg-purple-500\/20, .bg-fuchsia-50, .bg-fuchsia-100, .bg-fuchsia-500\/5, .bg-fuchsia-500\/10, .bg-fuchsia-500\/15, .bg-fuchsia-500\/20, .bg-pink-50, .bg-pink-100, .bg-pink-500\/5, .bg-pink-500\/10, .bg-pink-500\/15, .bg-pink-500\/20, .bg-cyan-50, .bg-cyan-100, .bg-cyan-500\/5, .bg-cyan-500\/10, .bg-cyan-500\/15, .bg-cyan-500\/20, .bg-teal-50, .bg-teal-100, .bg-teal-500\/5, .bg-teal-500\/10, .bg-teal-500\/15, .bg-teal-500\/20, .dark\:bg-blue-950, .dark\:bg-blue-950\/30, .dark\:bg-blue-500\/20, .dark\:bg-sky-950, .dark\:bg-sky-950\/30, .dark\:bg-sky-500\/20, .dark\:bg-indigo-950, .dark\:bg-indigo-950\/30, .dark\:bg-indigo-500\/20, .dark\:bg-violet-950, .dark\:bg-violet-950\/30, .dark\:bg-violet-500\/20, .dark\:bg-purple-950, .dark\:bg-purple-950\/30, .dark\:bg-purple-500\/20, .dark\:bg-fuchsia-950, .dark\:bg-fuchsia-950\/30, .dark\:bg-fuchsia-500\/20, .dark\:bg-pink-950, .dark\:bg-pink-950\/30, .dark\:bg-pink-500\/20, .dark\:bg-cyan-950, .dark\:bg-cyan-950\/30, .dark\:bg-cyan-500\/20, .dark\:bg-teal-950, .dark\:bg-teal-950\/30, .dark\:bg-teal-500\/20):has(> svg:only-child) { background-color: hsl(var(--muted)); }
+/* Underline tabs (a tab list that opts out of the pill ground, e.g. the deal drawer) keep their own look. */
+.tema-mcf:is(.dark, .light) .ui-tabs.bg-transparent { background-color: transparent; box-shadow: none; border-radius: 0; }
+.tema-mcf:is(.dark, .light) .ui-tabs.bg-transparent > .ui-tab { border-radius: 0; }
+.tema-mcf:is(.dark, .light) .ui-tab.data-\[state\=active\]\:bg-transparent[data-state="active"] { background-color: transparent; color: hsl(var(--foreground)); }
+/* Secondary actions that were told apart by hue (schedule, qualify) are neutral outline buttons; their label names them. */
+.tema-mcf:is(.dark, .light) .mcf-acao-neutra { border-color: hsl(var(--input)); color: hsl(var(--foreground)); }
+.tema-mcf:is(.dark, .light) .mcf-acao-neutra:hover:not(:disabled) { background-color: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+/* List rows that open a record (Sala de crise). */
+:where(.tema-mcf) .mcf-item-lista {
+  border-radius: var(--radius); border-color: hsl(var(--border)); background-color: hsl(var(--card)); box-shadow: var(--elev-1);
+  transition: background-color var(--motion-instant) var(--ease-out), border-color var(--motion-instant) var(--ease-out);
+}
+.tema-mcf:is(.dark, .light) .mcf-item-lista:hover { background-color: hsl(var(--accent)); border-color: hsl(var(--foreground) / 0.28); }
+@media (prefers-reduced-motion: reduce) {
+  .tema-mcf :is(.mcf-item-lista, .mcf-kanban-card) { transition: none; }
+}

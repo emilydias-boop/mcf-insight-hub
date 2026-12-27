@@ -315,15 +315,15 @@ export function MeetingsList({ meetings, isLoading, onViewDeal, statusFilter, se
           {!channelFilter && (
             isCredito ? (
               <>
-                <Badge variant="outline" className="border-amber-400 text-amber-600">Parceiros 50k: {channelCounts.PARCEIRO_50K}</Badge>
+                <Badge variant="outline" className="mcf-rotulo-neutro border-amber-400 text-amber-600">Parceiros 50k: {channelCounts.PARCEIRO_50K}</Badge>
                 <Badge variant="outline" className="border-sky-400 text-sky-600">OS: {channelCounts.OS}</Badge>
                 <Badge variant="outline" className="text-muted-foreground">OUTROS: {channelCounts.OUTROS}</Badge>
               </>
             ) : (
               <>
-                <Badge variant="outline" className="border-blue-400 text-blue-600">A010: {channelCounts.A010}</Badge>
-                <Badge variant="outline" className="border-purple-400 text-purple-600">ANAMNESE: {channelCounts.ANAMNESE}</Badge>
-                <Badge variant="outline" className="border-emerald-400 text-emerald-600">PLANILHA: {channelCounts.PLANILHA}</Badge>
+                <Badge variant="outline" className="mcf-rotulo-neutro border-blue-400 text-blue-600">A010: {channelCounts.A010}</Badge>
+                <Badge variant="outline" className="mcf-rotulo-neutro border-purple-400 text-purple-600">ANAMNESE: {channelCounts.ANAMNESE}</Badge>
+                <Badge variant="outline" className="mcf-rotulo-neutro border-emerald-400 text-emerald-600">PLANILHA: {channelCounts.PLANILHA}</Badge>
                 <Badge variant="outline" className="text-muted-foreground">OUTROS: {channelCounts.OUTROS}</Badge>
               </>
             )
@@ -331,7 +331,7 @@ export function MeetingsList({ meetings, isLoading, onViewDeal, statusFilter, se
           <Badge variant="secondary" className="font-semibold">Total: {total}</Badge>
         </div>
       </div>
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow className="bg-muted/50">
             <TableHead>Data/Hora</TableHead>
@@ -384,10 +384,10 @@ export function MeetingsList({ meetings, isLoading, onViewDeal, statusFilter, se
                     variant="outline"
                     className={cn(
                       'text-[11px]',
-                      row.channel === 'A010' && 'border-blue-400 text-blue-600',
-                      row.channel === 'ANAMNESE' && 'border-purple-400 text-purple-600',
-                      row.channel === 'PLANILHA' && 'border-emerald-400 text-emerald-600',
-                      row.channel === 'PARCEIRO_50K' && 'border-amber-400 text-amber-600',
+                      row.channel === 'A010' && 'mcf-rotulo-neutro border-blue-400 text-blue-600',
+                      row.channel === 'ANAMNESE' && 'mcf-rotulo-neutro border-purple-400 text-purple-600',
+                      row.channel === 'PLANILHA' && 'mcf-rotulo-neutro border-emerald-400 text-emerald-600',
+                      row.channel === 'PARCEIRO_50K' && 'mcf-rotulo-neutro border-amber-400 text-amber-600',
                       row.channel === 'OS' && 'border-sky-400 text-sky-600',
                       row.channel === 'OUTROS' && 'text-muted-foreground'
                     )}

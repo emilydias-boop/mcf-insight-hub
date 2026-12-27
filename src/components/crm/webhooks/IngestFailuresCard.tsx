@@ -85,7 +85,7 @@ export function IngestFailuresCard() {
             </div>
             {expanded && (
               <div className="rounded-md border overflow-x-auto">
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Quando</TableHead>

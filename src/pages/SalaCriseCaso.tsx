@@ -68,7 +68,7 @@ export default function SalaCriseCaso() {
   const c = q.data!;
   const aberto = !['resolvido', 'encerrado', 'mesclado'].includes(c.status);
   return (
-    <div className="space-y-4 max-w-5xl">
+    <div className="mcf-area-crm space-y-4 max-w-5xl">
       <Link to="/sala-crise" className="text-sm text-muted-foreground inline-flex items-center gap-1"><ArrowLeft className="h-4 w-4" />Sala de crise</Link>
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold font-mono">{c.protocolo}</h1>

@@ -352,7 +352,7 @@ export const DealKanbanBoard = ({
   return (
     <>
       <DragDropContext onDragEnd={onDragEnd}>
-        <div className="flex gap-3 h-full overflow-x-auto pb-4">
+        <div className="mcf-kanban flex gap-3 h-full overflow-x-auto pb-4">
           {visibleStages.map((stage: any) => {
             if (servidor) {
               return (
@@ -383,9 +383,9 @@ export const DealKanbanBoard = ({
             const remainingCount = stageDeals.length - visibleCount;
             
             return (
-              <div key={stage.id} className="flex-shrink-0 w-[280px] h-full">
-                <Card className="h-full flex flex-col">
-                  <CardHeader className={`flex-shrink-0 py-3 ${stage.color || 'bg-muted'}`}>
+              <div key={stage.id} className="mcf-kanban-col flex-shrink-0 w-[280px] h-full">
+                <Card className="mcf-kanban-quadro h-full flex flex-col">
+                  <CardHeader className={`mcf-kanban-cab flex-shrink-0 py-3 ${stage.color || 'bg-muted'}`}>
                     <CardTitle className="text-sm font-medium">
                       <div className="flex items-center justify-between">
                         <span>{stage.stage_name}</span>
@@ -478,7 +478,7 @@ export const DealKanbanBoard = ({
                       <div
                         ref={provided.innerRef}
                         {...provided.droppableProps}
-                        className="flex-1 overflow-y-auto p-3 space-y-2"
+                        className="mcf-kanban-lista flex-1 overflow-y-auto p-3 space-y-2"
                       >
                         {stageDeals.length === 0 ? (
                           <div className="flex flex-col items-center justify-center py-8 text-center">

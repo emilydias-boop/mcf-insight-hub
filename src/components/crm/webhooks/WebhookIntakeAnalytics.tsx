@@ -376,7 +376,7 @@ export function WebhookIntakeAnalytics() {
                 <p className="text-muted-foreground text-center py-8">Nenhum lead encontrado</p>
               ) : (
                 <div className="max-h-[500px] overflow-auto">
-                  <Table>
+                  <Table cartoes>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Nome</TableHead>

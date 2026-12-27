@@ -773,7 +773,7 @@ export function AgendaMeetingDrawer({ meeting, relatedMeetings = [], open, onOpe
                             const ch = channelMap.get(p.id);
                             if (!ch) return null;
                             return (
-                              <Badge variant="outline" className={cn('text-[11px] gap-1', CHANNEL_BADGE_CLASS[ch])}>
+                              <Badge variant="outline" className={cn('mcf-rotulo-neutro text-[11px] gap-1', CHANNEL_BADGE_CLASS[ch])}>
                                 <span>{CHANNEL_EMOJI[ch]}</span>
                                 {ch}
                               </Badge>

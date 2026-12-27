@@ -305,7 +305,7 @@ export const QuickActionsBlock = ({ deal, contact, onStageChange, onQualify, onD
                 <Button
                   size="sm"
                   variant="outline"
-                  className={`h-9 ${isNoShowStage ? 'border-amber-500/50 text-amber-600 hover:bg-amber-50' : 'border-blue-500/50 text-blue-600 hover:bg-blue-50'}`}
+                  className={`h-9 ${isNoShowStage ? 'border-amber-500/50 text-amber-600 hover:bg-amber-50' : 'mcf-acao-neutra border-blue-500/50 text-blue-600 hover:bg-blue-50'}`}
                   onClick={() => setShowScheduleDialog(true)}
                   disabled={!isPosVenda && !isQualified && !isNoShowStage}
                 >
@@ -327,7 +327,7 @@ export const QuickActionsBlock = ({ deal, contact, onStageChange, onQualify, onD
           <Button
             size="sm"
             variant="outline"
-            className={`h-9 ${isQualified ? 'border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10' : 'border-purple-500/50 text-purple-600 hover:bg-purple-50'}`}
+            className={`h-9 ${isQualified ? 'border-emerald-500/50 text-emerald-500 hover:bg-emerald-500/10' : 'mcf-acao-neutra border-purple-500/50 text-purple-600 hover:bg-purple-50'}`}
             onClick={onQualify}
           >
             {isQualified ? <Check className="h-3.5 w-3.5 mr-1.5" /> : <ClipboardList className="h-3.5 w-3.5 mr-1.5" />}

@@ -871,7 +871,7 @@ export default function LeadsLimbo() {
       <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-10">

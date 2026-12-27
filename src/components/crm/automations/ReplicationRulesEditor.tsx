@@ -492,7 +492,7 @@ export function ReplicationRulesEditor({ originId }: ReplicationRulesEditorProps
               </CardContent>
             </Card>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Data</TableHead>

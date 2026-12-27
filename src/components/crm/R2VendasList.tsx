@@ -369,7 +369,7 @@ export function R2VendasList({ weekStart, weekEnd, filteredVendas, carrinhoConfi
       {/* Tabela */}
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Data</TableHead>
@@ -626,7 +626,7 @@ export function R2VendasList({ weekStart, weekEnd, filteredVendas, carrinhoConfi
             </CardHeader>
             <CollapsibleContent>
               <CardContent className="p-0">
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Data</TableHead>

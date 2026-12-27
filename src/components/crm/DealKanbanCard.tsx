@@ -431,7 +431,7 @@ export const DealKanbanCard = ({
       <span className="flex items-center gap-1 text-muted-foreground">
         <span className="flex items-center gap-[3px]">
           {Array.from({ length: maxAttempts }).map((_, i) => (
-            <span key={i} className={cn("h-1.5 w-1.5 rounded-full", i < totalCalls ? "bg-zinc-200" : "bg-zinc-700")} />
+            <span key={i} className={cn("h-1.5 w-1.5 rounded-full", i < totalCalls ? "mcf-tent-on bg-zinc-200" : "mcf-tent-off bg-zinc-700")} />
           ))}
         </span>
         {totalCalls}/{maxAttempts}
@@ -448,7 +448,7 @@ export const DealKanbanCard = ({
       {...provided.draggableProps}
       {...provided.dragHandleProps}
       className={cn(
-        "group relative cursor-pointer rounded-lg hover:shadow-md hover:border-zinc-600 transition-[box-shadow,border-color]",
+        "mcf-kanban-card group relative cursor-pointer rounded-lg hover:shadow-md hover:border-zinc-600 transition-[box-shadow,border-color]",
         faixaWa && FUNDO_FAIXA[faixaWa],
         isDragging && "shadow-lg ring-2 ring-primary",
         isSelected && "ring-2 ring-primary bg-primary/5",
@@ -497,7 +497,7 @@ export const DealKanbanCard = ({
 
         {/* Linha 2: de onde veio */}
         <div className="flex items-center gap-1.5 text-xs min-w-0">
-          <span className={cn("h-[7px] w-[7px] shrink-0 rounded-[2px]", canalDotClass)} />
+          <span className={cn("mcf-ponto-neutro h-[7px] w-[7px] shrink-0 rounded-[2px]", canalDotClass)} />
           <span className="truncate min-w-0" title={[canalLabel, ...visiveis, entryMonth].filter(Boolean).join(' · ')}>
             <span className="text-foreground/80">{canalLabel}</span>
             <span className="text-muted-foreground">

@@ -108,7 +108,7 @@ export default function KiwifyReconcile() {
           {sample.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhuma recuperação na última execução.</p>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Order ID</TableHead>
@@ -143,7 +143,7 @@ export default function KiwifyReconcile() {
           <CardTitle className="text-base">Histórico de execuções</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Quando</TableHead>

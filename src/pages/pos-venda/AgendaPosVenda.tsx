@@ -460,7 +460,7 @@ export default function AgendaPosVenda() {
         <TabsContent value="list" className="mt-4">
           {isLoading ? <Skeleton className="h-[400px] w-full" /> : (
             <div className="rounded-lg border border-border bg-card">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead>

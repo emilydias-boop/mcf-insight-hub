@@ -1,3 +1,4 @@
+import { EstadoMcf } from '@/components/shared/EstadoMcf';
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -54,7 +55,7 @@ export default function Credito360() {
     </Select>);
 
   return (
-    <div className="-m-2 sm:-m-4 md:-m-5 min-h-screen bg-background text-foreground p-4 md:p-6 space-y-4">
+    <div className="mcf-area-crm -m-2 sm:-m-4 md:-m-5 min-h-screen bg-background text-foreground p-4 md:p-6 space-y-4">
       <div><h1 className="text-2xl font-semibold">Crédito 360</h1>
         <p className="text-sm text-muted-foreground">Clientes com OS de crédito ou pré-análise no HARVEY. Clique para abrir a Visão 360 na aba Crédito.</p></div>
       <Tabs value={aba} onValueChange={(v) => setSp((p) => { const n = new URLSearchParams(); if (v !== 'clientes') n.set('aba', v); return n; }, { replace: true })}>
@@ -70,9 +71,9 @@ export default function Credito360() {
         <Button size="sm" variant={f.so ? 'default' : 'outline'} onClick={() => set('so', f.so ? '' : '1')}>Só pré-análise</Button>
         <span className="self-center text-sm text-muted-foreground">{linhas.length} cliente(s) · {(lista.data ?? []).filter((l) => !l.numero_os && l.tem_preanalise).length} só com pré-análise</span>
       </div>
-      {lista.error ? <p className="text-destructive">{(lista.error as Error).message}</p> : lista.isLoading ? <Skeleton className="h-96" /> : (
+      {lista.error ? <EstadoMcf erro titulo="Não foi possível carregar os clientes" acao={<Button size="sm" variant="outline" onClick={() => lista.refetch()}>Tentar de novo</Button>}>Nada foi perdido. Tente de novo.<span className="block text-xs break-words">{(lista.error as Error).message}</span></EstadoMcf> : lista.isLoading ? <Skeleton className="h-96" /> : (
         <Card><CardContent className="p-0 overflow-x-auto">
-          <Table><TableHeader><TableRow>
+          <Table cartoes><TableHeader><TableRow>
             <TableHead>Cliente</TableHead><TableHead>Produto de entrada</TableHead><TableHead>Gerente</TableHead><TableHead>Analista</TableHead>
             <TableHead>OS mais recente</TableHead><TableHead>Pré-análise (faixa · validade)</TableHead><TableHead>Valor</TableHead><TableHead>Data</TableHead></TableRow></TableHeader>
             <TableBody>{linhas.map((l, i) => (

@@ -59,7 +59,7 @@ const RetornosParceiros = () => {
 
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Nome</TableHead>
