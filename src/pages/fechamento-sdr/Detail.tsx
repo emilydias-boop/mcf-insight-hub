@@ -411,7 +411,7 @@ const FechamentoSDRDetail = () => {
     : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="mcf-area-neutra space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">

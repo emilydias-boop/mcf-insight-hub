@@ -198,7 +198,7 @@ export function CotasReservadasTab({ range }: { range: { startDate?: Date; endDa
           ) : (
             <>
             <div className="overflow-x-auto">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <SortableTableHead field="nome" active={sortA.field} dir={sortA.dir} onSort={sortA.toggle}>Nome</SortableTableHead>
@@ -309,7 +309,7 @@ export function CotasReservadasTab({ range }: { range: { startDate?: Date; endDa
           ) : (
             <>
             <div className="overflow-x-auto">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <SortableTableHead field="nome" active={sortB.field} dir={sortB.dir} onSort={sortB.toggle}>Nome</SortableTableHead>

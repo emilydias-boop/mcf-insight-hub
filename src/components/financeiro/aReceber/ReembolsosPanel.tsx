@@ -393,7 +393,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="!flex max-w-[98vw] w-[98vw] h-[96dvh] max-h-[96dvh] flex-col gap-2 overflow-hidden p-3 sm:p-4">
+      <DialogContent className="mcf-area-neutra !flex max-w-[98vw] w-[98vw] h-[96dvh] max-h-[96dvh] flex-col gap-2 overflow-hidden p-3 sm:p-4">
         <DialogHeader className="shrink-0 space-y-1">
           <DialogTitle className="flex items-center gap-2">
             <Undo2 className="w-5 h-5 text-rose-600" />
@@ -837,7 +837,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
             }
           }}
         >
-          <DialogContent className="sm:max-w-lg">
+          <DialogContent className="mcf-area-neutra sm:max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Undo2 className="w-4 h-4 text-rose-600" />
@@ -933,7 +933,7 @@ export function ReembolsosPanel({ open, onOpenChange }: Props) {
 
         {/* MARCAR COMO PAGO */}
         <Dialog open={!!pagoDialog} onOpenChange={(v) => !v && setPagoDialog(null)}>
-          <DialogContent>
+          <DialogContent className="mcf-area-neutra">
             <DialogHeader>
               <DialogTitle>Marcar reembolso como pago</DialogTitle>
               <DialogDescription>

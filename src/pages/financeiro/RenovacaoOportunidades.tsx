@@ -155,7 +155,7 @@ export default function RenovacaoOportunidades() {
   const totalInconsistencias = (lista.data ?? []).filter((l) => l.inconsistencia).length;
 
   return (
-    <div className="space-y-5">
+    <div className="mcf-area-neutra space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h1 className="text-2xl font-semibold">Oportunidades de Renovação</h1>
           <p className="text-sm text-muted-foreground">Cadastros HARVEY expirados, inativos ou com acesso vencendo em até 90 dias.</p></div>

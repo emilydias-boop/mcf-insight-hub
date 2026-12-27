@@ -347,7 +347,7 @@ export function R1FunnelTab({ mode, range, quickFilter = null, onClearQuickFilte
 
   /** Uma única tabela, reaproveitada nas duas seções da fila. */
   const renderTabela = (linhas: R1FunnelParticipant[]) => (
-    <Table>
+    <Table cartoes>
       <TableHeader>
         <TableRow>
           <SortableTableHead field="lead_name" active={field} dir={dir} onSort={toggle}>Lead</SortableTableHead>

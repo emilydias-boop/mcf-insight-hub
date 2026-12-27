@@ -136,7 +136,7 @@ export default function PosReuniao() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mcf-area-neutra space-y-4">
       <FunilConsorcioTimeline
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -405,7 +405,7 @@ function PropostasTab({
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
   const renderTabela = (rows: Proposal[]) => (
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <SortableTableHead field="contato" active={field} dir={dir} onSort={toggle}>Contato</SortableTableHead>

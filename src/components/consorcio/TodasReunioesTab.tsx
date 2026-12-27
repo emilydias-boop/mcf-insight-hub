@@ -200,7 +200,7 @@ export function TodasReunioesTab() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Contato</TableHead>

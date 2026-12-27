@@ -69,7 +69,7 @@ export function PagamentoDetailDrawer({ row, open, onOpenChange }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[480px] sm:max-w-[480px] overflow-y-auto">
+      <SheetContent className="mcf-area-neutra w-[480px] sm:max-w-[480px] overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="text-lg">{row.cliente_nome}</SheetTitle>
           <p className="text-sm text-muted-foreground">Grupo {row.grupo} · Cota {row.cota}</p>
@@ -87,7 +87,7 @@ export function PagamentoDetailDrawer({ row, open, onOpenChange }: Props) {
               <Button
                 size="sm"
                 onClick={() => setConvertOpen(true)}
-                className="gap-1.5 bg-purple-600 hover:bg-purple-700 text-white"
+                className="gap-1.5"
               >
                 <Repeat className="h-4 w-4" />
                 Converter em Contratação

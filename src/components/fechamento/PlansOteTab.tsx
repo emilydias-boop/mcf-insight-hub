@@ -640,7 +640,7 @@ export const PlansOteTab = ({ defaultBU, lockBU = false, onNavigateToMetricas }:
               Nenhum colaborador encontrado para os filtros selecionados.
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Colaborador</TableHead>
@@ -827,7 +827,7 @@ export const PlansOteTab = ({ defaultBU, lockBU = false, onNavigateToMetricas }:
           })()}
           
           <div className="max-h-[400px] overflow-y-auto">
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Colaborador</TableHead>

@@ -71,7 +71,7 @@ const ConfiguracoesSdr = () => {
   }, [employees, effectiveBu]);
 
   return (
-    <div className="space-y-6">
+    <div className="mcf-area-neutra space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate('/fechamento-sdr')}>
@@ -138,7 +138,7 @@ const ConfiguracoesSdr = () => {
                   </p>
                 </div>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Nome Completo</TableHead>

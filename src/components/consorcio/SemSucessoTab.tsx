@@ -50,7 +50,7 @@ export function SemSucessoTab() {
         {deals.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">Nenhum deal sem sucesso.</p>
         ) : (
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Contato</TableHead>

@@ -139,7 +139,7 @@ export function GrupoDetailDrawer({ item, open, onOpenChange }: Props) {
               {cotas.length === 0 ? (
                 <p className="p-4 text-sm text-muted-foreground">Nenhuma cota.</p>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Cota</TableHead>
@@ -205,7 +205,7 @@ export function GrupoDetailDrawer({ item, open, onOpenChange }: Props) {
                   Nenhuma cota da empresa registrada em assembleias deste grupo.
                 </p>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Data</TableHead>

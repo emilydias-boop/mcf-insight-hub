@@ -298,7 +298,7 @@ export function PagamentosTable({ data, isLoading, page, pageSize, totalPages, t
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-52">
+                        <DropdownMenuContent align="end" className="mcf-area-neutra w-52">
                           <DropdownMenuLabel>Situação de cobrança</DropdownMenuLabel>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem onClick={() => updateCobranca.mutate({ installmentId: row.id, status: 'cobrada' })}>

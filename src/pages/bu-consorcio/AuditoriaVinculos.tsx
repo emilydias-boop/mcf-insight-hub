@@ -34,7 +34,7 @@ export default function AuditoriaVinculos() {
   }, [rows]);
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="mcf-area-neutra p-6 space-y-4">
       <div>
         <h1 className="text-2xl font-semibold flex items-center gap-2">
           <ShieldCheck className="h-5 w-5" />
@@ -76,7 +76,7 @@ export default function AuditoriaVinculos() {
             Nenhuma correção manual registrada no período.
           </div>
         ) : (
-          <Table>
+          <Table cartoes>
             <TableHeader className="sticky top-0 bg-background z-10">
               <TableRow>
                 <TableHead>Quando</TableHead>

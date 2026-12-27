@@ -397,7 +397,7 @@ export function ContemplationTab() {
       {/* Results table */}
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Nome / Razão Social</TableHead>

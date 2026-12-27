@@ -48,7 +48,7 @@ export function CalendarioAssembleiasSection({ grupo }: { grupo: string }) {
             Nenhuma assembleia futura cadastrada. Cole o calendário Embracon para importar.
           </p>
         ) : (
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Nº</TableHead>

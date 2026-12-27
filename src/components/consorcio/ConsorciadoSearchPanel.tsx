@@ -59,7 +59,7 @@ export function ConsorciadoSearchPanel({ tipoPessoa, onSelect }: Props) {
         <PopoverContent
           align="start"
           sideOffset={4}
-          className="w-[--radix-popover-trigger-width] p-0"
+          className="mcf-area-neutra w-[--radix-popover-trigger-width] p-0"
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <ScrollArea className="max-h-72">

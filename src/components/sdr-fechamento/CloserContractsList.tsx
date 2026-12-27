@@ -32,7 +32,7 @@ export const CloserContractsList = ({ sdrId, anoMes }: CloserContractsListProps)
           </div>
         ) : (
           <>
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead</TableHead>

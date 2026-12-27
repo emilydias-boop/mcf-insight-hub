@@ -552,7 +552,7 @@ export default function ConsorcioPainelEquipe() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6">
+    <div className="mcf-area-neutra space-y-4 sm:space-y-6 p-3 sm:p-6">
       {/* Faixa "BU Consórcio" e "Metas da Equipe" foram movidos para o BI Consórcio
           (rota /consorcio/bi-consorcio). Nada de cálculo mudou — só de lugar. */}
 

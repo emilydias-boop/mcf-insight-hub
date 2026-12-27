@@ -52,7 +52,7 @@ export function HistoricoAssembleiaPanel({ grupo, vagasFallback }: Props) {
         ) : historico.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma assembleia registrada para este grupo.</p>
         ) : (
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead>Data</TableHead>

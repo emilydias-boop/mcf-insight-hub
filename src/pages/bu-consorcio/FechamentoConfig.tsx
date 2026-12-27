@@ -30,7 +30,7 @@ export default function ConsorcioFechamentoConfig() {
   }, [employees]);
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="mcf-area-neutra container mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => navigate("/consorcio/fechamento")}>
@@ -90,7 +90,7 @@ export default function ConsorcioFechamentoConfig() {
                   <p className="text-sm mt-2">Acesse o módulo de RH para cadastrar colaboradores na BU Consórcio.</p>
                 </div>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Nome Completo</TableHead>

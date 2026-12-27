@@ -48,7 +48,7 @@ export function ContemplationDetailsDrawer({ open, onOpenChange, card }: Props) 
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="sm:max-w-lg overflow-y-auto">
+        <SheetContent className="mcf-area-neutra sm:max-w-lg overflow-y-auto">
           <SheetHeader>
             <SheetTitle>Detalhes da Contemplação</SheetTitle>
           </SheetHeader>
@@ -110,7 +110,7 @@ export function ContemplationDetailsDrawer({ open, onOpenChange, card }: Props) 
               {sorteios.length === 0 ? (
                 <p className="text-xs text-muted-foreground">Nenhuma verificação registrada</p>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-xs">Data</TableHead>
@@ -143,7 +143,7 @@ export function ContemplationDetailsDrawer({ open, onOpenChange, card }: Props) 
               {lances.length === 0 ? (
                 <p className="text-xs text-muted-foreground">Nenhum lance registrado</p>
               ) : (
-                <Table>
+                <Table cartoes>
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-xs">Data</TableHead>

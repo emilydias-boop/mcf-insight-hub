@@ -443,7 +443,7 @@ export function SdrConfigTab({ defaultSquad = 'incorporador', lockSquad = false 
               <p className="text-sm mt-2">Clique em "Novo SDR" para cadastrar.</p>
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Nome</TableHead>
@@ -524,7 +524,7 @@ export function SdrConfigTab({ defaultSquad = 'incorporador', lockSquad = false 
                 </p>
               </div>
             ) : (
-              <Table>
+              <Table cartoes>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Nome</TableHead>

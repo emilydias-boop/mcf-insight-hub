@@ -1348,7 +1348,7 @@ export function ConsorcioCardForm({ open, onOpenChange, card, duplicateFrom }: C
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent ref={dialogContentRef} className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent ref={dialogContentRef} className="mcf-area-neutra max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Editar Carta de Consórcio' : duplicateFrom ? 'Duplicar Carta de Consórcio' : 'Nova Carta de Consórcio'}</DialogTitle>
         </DialogHeader>

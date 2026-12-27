@@ -209,7 +209,7 @@ export function ConsorcioPagamentosTab({ selectedMonth, tipoFilter }: Props) {
                 Definir situação
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuContent align="start" className="mcf-area-neutra w-56">
               <DropdownMenuLabel>Aplicar a {selectedIds.size} parcela(s)</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => handleBulkCobranca('cobrada')}>

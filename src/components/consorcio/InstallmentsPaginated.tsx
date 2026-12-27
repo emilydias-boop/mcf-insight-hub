@@ -159,7 +159,7 @@ export function InstallmentsPaginated({
       {/* Table */}
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table cartoes>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16">#</TableHead>

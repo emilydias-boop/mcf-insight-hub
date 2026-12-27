@@ -325,7 +325,7 @@ export default function AReceberDetalhe() {
   if (!titulo) return <div className="p-6 text-muted-foreground">Carregando…</div>;
 
   return (
-    <div className="space-y-4">
+    <div className="mcf-area-neutra space-y-4">
       <Button variant="ghost" size="sm" onClick={() => navigate('/financeiro/a-receber')}>
         <ArrowLeft className="w-4 h-4 mr-1" /> Voltar
       </Button>

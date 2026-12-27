@@ -316,7 +316,7 @@ export function MatchSocioParceiroTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Nome (planilha)</TableHead>

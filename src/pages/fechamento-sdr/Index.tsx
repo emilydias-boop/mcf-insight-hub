@@ -277,7 +277,7 @@ const FechamentoSDRList = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mcf-area-neutra space-y-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="min-w-0">
@@ -462,7 +462,7 @@ const FechamentoSDRList = () => {
               </Button>
             </div>
           ) : (
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Nome</TableHead>

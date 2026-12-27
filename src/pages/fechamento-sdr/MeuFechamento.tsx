@@ -146,7 +146,7 @@ const MeuFechamento = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="mcf-area-neutra space-y-5">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Meu Fechamento</h1>

@@ -52,7 +52,7 @@ export default function ConsorcioPagamentosPage() {
   };
 
   return (
-    <div className="min-w-0 space-y-6 p-3 sm:p-6">
+    <div className="mcf-area-neutra min-w-0 space-y-6 p-3 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">💳 Pagamentos Consórcio</h1>

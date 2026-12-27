@@ -48,7 +48,7 @@ export function CartasExcluidasTab() {
           </p>
         ) : (
           <TooltipProvider delayDuration={100}>
-            <Table>
+            <Table cartoes>
               <TableHeader>
                 <TableRow>
                   <TableHead>Contato</TableHead>

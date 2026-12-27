@@ -130,7 +130,7 @@ function ReunioesTable({
         <span className="text-xs text-muted-foreground">{filtrados.length} registros</span>
       </div>
       <div className="rounded-md border border-border overflow-x-auto">
-        <Table>
+        <Table cartoes>
           <TableHeader>
             <TableRow>
               <TableHead>Lead</TableHead>
@@ -187,7 +187,7 @@ function ClientesTable({
   if (isLoading) return <Skeleton className="h-40 w-full" />;
   return (
     <div className="rounded-md border border-border overflow-x-auto">
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow>
             <TableHead>Cliente</TableHead>
@@ -227,7 +227,7 @@ function CotasTable({ itens, isLoading }: { itens: CotaVendaSdrItem[]; isLoading
   if (isLoading) return <Skeleton className="h-40 w-full" />;
   return (
     <div className="rounded-md border border-border overflow-x-auto">
-      <Table>
+      <Table cartoes>
         <TableHeader>
           <TableRow>
             <TableHead>Cliente</TableHead>
@@ -453,7 +453,7 @@ export default function SdrDetalheConsorcio() {
   const periodo = `${format(startDate, "dd/MM/yyyy", { locale: ptBR })} - ${format(endDate, "dd/MM/yyyy", { locale: ptBR })}`;
 
   return (
-    <div className="space-y-5 p-4 sm:p-6">
+    <div className="mcf-area-neutra space-y-5 p-4 sm:p-6">
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">

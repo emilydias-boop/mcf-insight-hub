@@ -670,3 +670,20 @@ html.tema-mcf.light, .tema-mcf.light .react-flow {
 @media (prefers-reduced-motion: reduce) {
   .tema-mcf :is(.mcf-item-lista, .mcf-kanban-card) { transition: none; }
 }
+
+/* ==========================================================================
+   Design System stage 4: Consórcio (cotas, cartas, pagamentos, cobrança, loteria), A Receber, Fechamentos.
+   Same rules as the earlier stages: one inert class (mcf-area-neutra, on the screen root and on the windows those
+   screens open), tokens only, no new !important. Blue, sky, indigo and purple named a category (pendente, previsto,
+   reserva, lance, origem do dado…), never ok/atenção/erro, so they are neutral here and the label keeps naming them.
+   Green, amber, yellow, orange and red stay. Explicit class lists (no attribute-substring selectors) keep big tables fast.
+   ========================================================================== */
+.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-sky-300, .hover\:text-blue-400, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-sky-600, .text-sky-700) { color: hsl(var(--foreground)); }
+.tema-mcf:is(.dark, .light) .mcf-area-neutra svg:is(.dark\:text-blue-300, .dark\:text-blue-400, .dark\:text-purple-300, .dark\:text-purple-400, .dark\:text-sky-300, .hover\:text-blue-400, .text-blue-400, .text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-purple-400, .text-purple-500, .text-purple-600, .text-purple-700, .text-purple-800, .text-sky-600, .text-sky-700) { color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.bg-blue-100, .bg-blue-50, .bg-blue-500\/10, .bg-blue-500\/15, .bg-purple-100, .bg-purple-50, .bg-purple-500\/10, .bg-purple-500\/15, .bg-purple-500\/5, .bg-sky-500\/10, .bg-sky-500\/15, .dark\:bg-blue-900\/20, .dark\:bg-blue-900\/30, .dark\:bg-purple-900\/10, .dark\:bg-purple-900\/30, .hover\:bg-sky-500\/15) { background-color: hsl(var(--muted)); }
+.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.bg-blue-500, .bg-blue-600, .bg-indigo-600, .bg-purple-500, .bg-purple-600, .hover\:bg-purple-700):not(:empty) { background-color: hsl(var(--muted)); color: hsl(var(--foreground)); box-shadow: inset 0 0 0 1px hsl(var(--border)); }
+.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.bg-blue-500, .bg-blue-600, .bg-indigo-600, .bg-purple-500, .bg-purple-600, .hover\:bg-purple-700):empty { background-color: hsl(var(--muted-foreground)); }
+.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.border-blue-500, .border-blue-500\/30, .border-purple-200, .border-purple-500, .border-purple-500\/30, .border-sky-500\/30, .border-sky-500\/40, .border-sky-500\/60, .dark\:border-purple-900\/40) { border-color: hsl(var(--input)); }
+.tema-mcf:is(.dark, .light) .mcf-area-neutra :is(.border-t-blue-500) { border-top-color: hsl(var(--muted-foreground)); }
+/* Money and counts line up in every table and indicator of these screens. */
+:where(.tema-mcf) .mcf-area-neutra :where(.ui-td, .ui-card .text-2xl, .ui-card .text-xl, .ui-card .text-lg) { font-variant-numeric: tabular-nums; }

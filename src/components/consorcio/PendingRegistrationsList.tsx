@@ -346,7 +346,7 @@ export function PendingRegistrationsList({
     opcoes?: { travadaAssinatura?: boolean },
   ) => (
 
-    <Table>
+    <Table cartoes>
       <TableHeader>
         <TableRow>
           <SortableTableHead field="origem" active={field} dir={dir} onSort={toggle}>Origem</SortableTableHead>

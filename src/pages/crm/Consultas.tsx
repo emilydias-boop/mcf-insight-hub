@@ -30,7 +30,7 @@ export default function Consultas() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mcf-area-neutra space-y-4">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="sem-sucesso">Sem Sucesso</TabsTrigger>
