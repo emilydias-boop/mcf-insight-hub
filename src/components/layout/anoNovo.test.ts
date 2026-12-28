@@ -1,6 +1,7 @@
 // Execute: bun src/components/layout/anoNovo.test.ts (sem banco).
 import { strict as assert } from 'node:assert';
-import { anoNovoAtivo, chaveAnoNovo, reservarAbertura } from './AnoNovo';
+import { DURACAO_ABERTURA, anoNovoAtivo, chaveAnoNovo, reservarAbertura } from './AnoNovo';
+assert.equal(DURACAO_ABERTURA,10000,'abertura dura 10 segundos');
 assert.equal(anoNovoAtivo(Date.parse('2027-01-10T23:59:59.999-03:00')),true);
 assert.equal(anoNovoAtivo(Date.parse('2027-01-11T00:00:00-03:00')),false);
 assert.equal(anoNovoAtivo(Date.parse('2027-02-01T00:00:00-03:00')),false);

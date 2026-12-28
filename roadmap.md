@@ -46,3 +46,5 @@
 
 - [x] Ano Novo: retirados elementos natalinos e animados trem/carros/avião; temas, 1280/390, reduzido e controles conferidos em sessão simulada
 - [x] Ano Novo: cena refeita como ilustração vetorial (veículos detalhados, fundo opaco, enquadramento por tela); conferido claro/escuro, 1280/390, reduzido e controles; não publicado
+
+- [x] Ano Novo: fogos maiores da sidebar com contraste AA; abertura 10s e revelação MCF CAPITAL; temas, 1280/390, aberto/recolhido e controles conferidos em sessão simulada; não publicado
