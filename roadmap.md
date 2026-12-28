@@ -43,3 +43,5 @@
 - [x] NÃO publicar
 - [x] Refinar cidade e recuperar composição ilustrada do Natal sem reativar o tema
 - [x] Conferir ilustração em claro/escuro, 1280/390 e repetir testes dos controles (sessão simulada)
+
+- [x] Ano Novo: retirados elementos natalinos e animados trem/carros/avião; temas, 1280/390, reduzido e controles conferidos em sessão simulada
