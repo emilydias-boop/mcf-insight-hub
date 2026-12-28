@@ -352,8 +352,9 @@ html.tema-mcf.dark, .tema-mcf.dark .react-flow {
 .tema-mcf:is(.dark, .light) .recharts-surface { overflow: visible; }
 .tema-mcf:is(.dark, .light) .recharts-wrapper { max-width: 100%; }
 @media (max-width: 767.98px) {
-  /* Phone: charts keep a readable height without filling the whole screen. */
-  .tema-mcf:is(.dark, .light) .recharts-responsive-container { min-height: 220px; max-height: 340px; }
+  /* Phone: charts keep a readable height without filling the whole screen. Sparklines and gauges
+     (mcf-grafico-mini) keep the height their card gives them, or they spill over the next card. */
+  .tema-mcf:is(.dark, .light) .recharts-responsive-container:not(.mcf-grafico-mini) { min-height: 220px; max-height: 340px; }
   .tema-mcf:is(.dark, .light) .recharts-cartesian-axis-tick-value { font-size: 12px; }
 }
 
@@ -700,6 +701,10 @@ html.tema-mcf.light, .tema-mcf.light .react-flow {
 @keyframes ac-conquista { 0% { transform: scale(0.6) rotate(-8deg); opacity: 0; } 60% { transform: scale(1.08) rotate(2deg); opacity: 1; } 100% { transform: scale(1); } }
 :where(.tema-mcf) .ac-conquista { animation: ac-conquista var(--motion-expressive) var(--ease-spring) both; }
 :where(.tema-mcf) .ac-brilho { box-shadow: 0 0 0 0.1875rem var(--accent-lime-soft), var(--elev-2); }
+/* Estante: the badge colours in the data are pastels made for a dark surface; on the light theme the icon uses the ink
+   and the tint stays behind it. A locked badge is told by the padlock, the dashed border and its "Falta:" text. */
+:where(.tema-mcf) .ac-selo-cor { color: var(--ac-cor, currentColor); }
+.tema-mcf.light .ac-selo-cor { color: hsl(var(--foreground)); }
 .tema-mcf:is(.dark, .light) .ac-brilho.border-primary { border-color: var(--accent-lime-strong); }
 @media (min-width: 768px) {
   html.tema-mcf[data-density="compact"] .ac-card:is(.p-5, .p-6) { padding: var(--ds-card-pad); }
@@ -731,6 +736,18 @@ html.tema-mcf.light .c360 { --g-lima: hsl(74 85% 26%); }
 
 /* Final contrast pass: a counter inside the selected tab inherits its ink, not the surface's muted ink. */
 .tema-mcf:is(.dark, .light) .ui-tab[data-state="active"] .text-muted-foreground:not(.c360 *) { color: inherit; }
+/* The selected tab is an inverted pill: a neutral or red counter inside it takes the page surface, where its own ink is
+   AA, and a bare red marker takes the red of the opposite theme. */
+.tema-mcf:is(.dark, .light) .ui-tab[data-state="active"] .bg-muted:not(.c360 *) { background-color: hsl(var(--background)); color: hsl(var(--foreground)); }
+.tema-mcf:is(.dark, .light) .ui-tab[data-state="active"] .bg-destructive\/20:not(.c360 *) { background-color: hsl(var(--background)); }
+.tema-mcf.dark .ui-tab[data-state="active"] .text-destructive:not(.bg-destructive\/20, .c360 *) { color: hsl(0 69% 44.1%); }
+.tema-mcf.light .ui-tab[data-state="active"] .text-destructive:not(.bg-destructive\/20, .c360 *) { color: hsl(5 100% 72.5%); }
+/* Dark theme: red-600/700 is under 4.5:1 on the dark surfaces (it was only remapped for light), so overdue values
+   and badges take the lighter red there; elements that bring their own light red surface keep theirs. */
+.tema-mcf.dark :is(.text-red-600, .text-red-700):not(.bg-red-50, .bg-red-100, .bg-red-200, .bg-white, .c360 *) { color: #f87171; }
+/* The live-goal TV panel is always dark: inside it the theme inks resolve to the dark-surface values, so a hue
+   neutralised to the ink never turns dark-on-dark on the light theme. */
+.tema-mcf.light .mcf-tv-escuro { --foreground: 217 13% 95%; --muted-foreground: 214 5% 60.1%; }
 @media (max-width: 767.98px) {
   .tema-mcf:is(.dark, .light) .ui-th:not(.c360 *) { font-size: 12px; }
   .tema-mcf:is(.dark, .light)[data-mcf-area="paineis"] .text-xs:not(.c360 *) { font-size: max(0.75rem, 12px); }

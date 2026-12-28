@@ -161,7 +161,7 @@ export function MeetingSummaryCards({ summary, isLoading, bu, segmentTotals = nu
                         {isLoading ? "..." : card.value}
                       </p>
                       {card.segLine && !isLoading && (
-                        <div className="text-[9px] text-muted-foreground/70 mt-0.5 flex flex-col sm:flex-row sm:gap-1 whitespace-normal break-words">
+                        <div className="text-[9px] text-muted-foreground mt-0.5 flex flex-col sm:flex-row sm:gap-1 whitespace-normal break-words">
                           <span>{card.segLine.ab}</span>
                           <span className="hidden sm:inline">·</span>
                           <span>{card.segLine.semIcp}</span>

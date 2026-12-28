@@ -190,7 +190,7 @@ export default function MinhasReunioes() {
   };
 
   return (
-    <div className="h-[calc(100vh-56px)] flex flex-col p-3 sm:p-4 md:p-6 overflow-hidden">
+    <div className="md:h-[calc(100vh-56px)] flex flex-col p-3 sm:p-4 md:p-6 md:overflow-hidden">
       {/* Header */}
       <div className="flex flex-col gap-3 flex-shrink-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -404,8 +404,8 @@ export default function MinhasReunioes() {
         </Button>
       </div>
       
-      {/* Meetings Table with internal scroll */}
-      <div className="flex-1 min-h-0 mt-6 overflow-hidden">
+      {/* Meetings Table with internal scroll (no celular a página inteira rola, senão a lista fica com altura zero) */}
+      <div className="md:flex-1 md:min-h-0 mt-6 md:overflow-hidden">
         <MeetingsTable 
           meetings={filteredMeetings} 
           isLoading={isLoading}

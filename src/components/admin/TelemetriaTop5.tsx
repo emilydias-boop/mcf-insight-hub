@@ -226,7 +226,7 @@ export default function TelemetriaTop5({ data }: { data: Row[] }) {
                 }
               >
                 <span className="block h-10">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ResponsiveContainer width="100%" height="100%" className="mcf-grafico-mini">
                     <LineChart data={t.serie}>
                       <Line type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
                     </LineChart>

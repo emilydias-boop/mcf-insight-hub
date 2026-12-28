@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Award, Crown, Lock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCatalogo, useMeusBadges, useMeuPerfilAcademia } from "@/hooks/useAcademia";
@@ -8,12 +9,12 @@ import { cn } from "@/lib/utils";
 function BadgeCard({ b, ganho, destaque }: { b: ABadge; ganho?: string; destaque?: boolean }) {
   return (
     <div className={cn("rounded-2xl border p-4 flex flex-col items-center text-center gap-2 transition-all",
-      ganho ? "bg-card" : "opacity-50 grayscale", destaque && ganho && "border-2 border-primary ac-brilho")}>
-      <div className={cn("h-14 w-14 rounded-2xl grid place-items-center", ganho ? "ac-conquista" : "bg-muted")}
-        style={ganho ? { background: `${b.cor ?? "#C6F53F"}22`, color: b.cor ?? undefined } : undefined}>
+      ganho ? "bg-card" : "border-dashed grayscale", destaque && ganho && "border-2 border-primary ac-brilho")}>
+      <div className={cn("h-14 w-14 rounded-2xl grid place-items-center", ganho ? "ac-conquista ac-selo-cor" : "bg-muted")}
+        style={ganho ? ({ background: `${b.cor ?? "#C6F53F"}22`, "--ac-cor": b.cor ?? undefined } as CSSProperties) : undefined}>
         {ganho ? <Award className="h-7 w-7" /> : <Lock className="h-5 w-5 text-muted-foreground" />}
       </div>
-      <div className="font-bold text-sm">{b.nivel ? `${b.nivel}. ` : ""}{b.nome}</div>
+      <div className={cn("font-bold text-sm", !ganho && "text-muted-foreground")}>{b.nivel ? `${b.nivel}. ` : ""}{b.nome}</div>
       <div className="text-xs text-muted-foreground">{ganho ? `Conquistado em ${new Date(ganho).toLocaleDateString("pt-BR")}` : `Falta: ${b.descricao}`}</div>
     </div>
   );

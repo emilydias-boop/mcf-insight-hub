@@ -124,7 +124,7 @@ function Spark({ dados, formato, referencia }: { dados: { mes: string; v: number
   if (!dados.length) return null;
   return (
     <div className="h-12 w-full mt-2">
-      <ResponsiveContainer width="100%" height="100%">
+      <ResponsiveContainer width="100%" height="100%" className="mcf-grafico-mini">
         <LineChart data={dados} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
           <XAxis dataKey="mes" hide />
           {referencia != null && <ReferenceLine y={referencia} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" />}

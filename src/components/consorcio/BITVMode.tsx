@@ -102,7 +102,7 @@ export function BITVMode({
   const pctHoje = metaDia > 0 ? Math.min(200, (realizadoHoje / metaDia) * 100) : 0;
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden bg-[#050505] text-white">
+    <div className="mcf-tv-escuro fixed inset-0 z-[100] overflow-hidden bg-[#050505] text-white">
       {enableCampaign && showCampaign && <CampaignCarousel onClose={() => setShowCampaign(false)} />}
       {/* animated background */}
       <div className="absolute inset-0 opacity-40">

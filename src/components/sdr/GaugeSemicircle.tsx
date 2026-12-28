@@ -30,7 +30,7 @@ export function GaugeSemicircle({ titulo, valor, meta, leadType }: GaugeSemicirc
         {titulo}
       </div>
       <div className="relative w-full">
-        <ResponsiveContainer width="100%" height={55} className="sm:!h-[70px] md:!h-[80px]">
+        <ResponsiveContainer width="100%" height={55} className="mcf-grafico-mini sm:!h-[70px] md:!h-[80px]">
           <PieChart>
             <Pie
               data={data}
