@@ -41,3 +41,5 @@
 - [x] Abertura por sessão, fogos leves na sidebar e encerramento automático
 - [x] Testes de data/sessão e visual claro/escuro, 1280/390, reduzido, pular e recarga (sessão simulada; conta real não disponível)
 - [x] NÃO publicar
+- [x] Refinar cidade e recuperar composição ilustrada do Natal sem reativar o tema
+- [x] Conferir ilustração em claro/escuro, 1280/390 e repetir testes dos controles (sessão simulada)
