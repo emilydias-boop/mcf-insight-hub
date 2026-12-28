@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import AnoNovoCena, { CSS_PONTE } from './AnoNovoCena';
 
 // Único interruptor do efeito inteiro. Datas com offset explícito de São Paulo.
 export const ANO_NOVO_ATIVO = true;
@@ -73,63 +74,6 @@ function Fogos({ discreto = false }: { discreto?: boolean }) {
   return <canvas ref={canvas} aria-hidden="true" className={discreto ? 'ny-fogos ny-discreto' : 'ny-fogos'} />;
 }
 
-// Geometria estática: só SVG, sem imagens e sem estado a cada frame.
-const PREDIOS = Array.from({length:26},(_,i)=>({x:i*56-10,w:36+(i*13)%24,h:65+(i*47)%145}));
-function Skyline() {
-  return <svg className="ny-skyline" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <defs>
-      <linearGradient id="ny-predio" x2="0" y2="1"><stop stopColor="#243047"/><stop offset="1" stopColor="#0b1321"/></linearGradient>
-      <linearGradient id="ny-rio" x2="0" y2="1"><stop stopColor="#182035"/><stop offset="1" stopColor="#080d18"/></linearGradient>
-      <radialGradient id="ny-halo"><stop stopColor="#dbac6a" stopOpacity=".24"/><stop offset="1" stopColor="#dbac6a" stopOpacity="0"/></radialGradient>
-      <radialGradient id="ny-rosa"><stop stopColor="#dd8fbb" stopOpacity=".13"/><stop offset="1" stopColor="#dd8fbb" stopOpacity="0"/></radialGradient>
-      <pattern id="ny-janelas" width="18" height="24" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="4" height="7" rx="1" fill="#ffdb91" opacity=".8"/><rect x="12" y="5" width="3" height="7" fill="#eab770" opacity=".25"/></pattern>
-    </defs>
-    <ellipse cx="1000" cy="150" rx="380" ry="210" fill="url(#ny-halo)"/><ellipse cx="350" cy="130" rx="330" ry="190" fill="url(#ny-rosa)"/>
-    <g fill="#111a2b" opacity=".85">{PREDIOS.map((b,i)=><rect key={i} x={b.x+18} y={300-b.h*1.2} width={b.w+10} height={b.h*1.2} />)}</g>
-    <g>{PREDIOS.map((b,i)=><g key={i}><rect x={b.x} y={340-b.h} width={b.w} height={b.h} rx="2" fill="url(#ny-predio)" stroke="#35415a" strokeWidth=".6"/><rect x={b.x+4} y={344-b.h} width={b.w-8} height={b.h-8} fill="url(#ny-janelas)" opacity={.35+i%3*.2}/><path d={`M${b.x+6} ${338-b.h}h${b.w-12}`} stroke="#d4ac69" strokeWidth="1.5" opacity=".6"/></g>)}</g>
-    {/* Torre vermelha e branca, ao fundo da avenida. */}
-    <g transform="translate(450 0)"><path d="M-27 292 0 52l27 240M-17 220h34m-40 45h46M0 52V17" fill="none" stroke="#a94658" strokeWidth="3"/><path d="M0 60v230" stroke="#c95460" strokeWidth="6"/><path d="M0 80v20m0 20v20m0 20v20m0 20v20m0 20v20" stroke="#ffe8db" strokeWidth="6"/><path d="M-21 234 14 113m-28 0 35 121" stroke="#ffe8db" opacity=".5"/><ellipse cy="57" rx="14" ry="5" fill="#d66b6c"/><circle cy="18" r="3" fill="#ffb1a2"/></g>
-    <path d="M0 345q350-20 650 0t790-5v100H0Z" fill="url(#ny-rio)"/>
-    <g stroke="#b78c52" opacity=".3">{[0,1,2,3,4,5].map(i=><path key={i} d={`M${790+i*15} ${371+i*10}h${250-i*28}`} strokeWidth="2"/>)}</g>
-    {/* Duas pistas curvas e mastros cruzados da Ponte Estaiada. */}
-    <g fill="none" strokeLinecap="round">
-      <path d="M590 353q260-55 700 15M610 381q340-75 720-2" stroke="#172234" strokeWidth="17"/>
-      <path d="M590 347q260-55 700 15M610 375q340-75 720-2" stroke="#e1b565" strokeWidth="2.5"/>
-      <path d="M828 385 991 113M1107 378 958 113M848 385 1005 138M1085 378 945 138" stroke="#d9b676" strokeWidth="7"/>
-      <path d="M828 385 991 113M1107 378 958 113M848 385 1005 138M1085 378 945 138" stroke="#fff0be" strokeWidth="1.8"/>
-      {Array.from({length:12},(_,i)=><g key={i} stroke="#f2ce83" strokeWidth="1" opacity=".8"><path d={`M958 113 ${647+i*47} ${345+Math.abs(i-5)*2}`} /><path d={`M991 138 ${677+i*48} ${374+Math.abs(i-5)}`} /></g>)}
-    </g>
-    {/* Avenida e tráfego: geometria fixa, movimento somente por transform/opacity. */}
-    <path d="M0 399h1440" stroke="#172234" strokeWidth="15"/>
-    <path d="M0 397h1440" stroke="#d9b676" strokeWidth="1" opacity=".5"/>
-    {[0,1,2,3].map(i=><g key={i} transform={`translate(0 ${392+i%2*9})`}>
-      <g className={i%2 ? 'ny-carro ny-carro-volta' : 'ny-carro'} style={{animationDelay:`${-i*1.7}s`}}>
-        <rect width="18" height="5" rx="2" fill="#536078"/>
-        <path d={i%2 ? 'M0 1h-5M0 4h-5' : 'M18 1h5M18 4h5'} stroke="#fff1c8" strokeWidth="2"/>
-        <path d={i%2 ? 'M18 1h2M18 4h2' : 'M0 1h-2M0 4h-2'} stroke="#ff6b72" strokeWidth="2"/>
-      </g>
-    </g>)}
-    {[0,1,2,3].map(i=><g key={i} transform={`translate(590 ${i%2 ? 372 : 345})`}>
-      <g className={i%2 ? 'ny-carro-ponte ny-ponte-volta' : 'ny-carro-ponte'} style={{animationDelay:`${-i*1.5}s`}}>
-        <rect width="14" height="4" rx="2" fill="#738499"/>
-        <path d={i%2 ? 'M0 1h-4M0 3h-4' : 'M14 1h4M14 3h4'} stroke="#fff6db" strokeWidth="2"/>
-        <path d={i%2 ? 'M14 1h2M14 3h2' : 'M0 1h-2M0 3h-2'} stroke="#ff6474" strokeWidth="2"/>
-      </g>
-    </g>)}
-    {/* Linha elevada: trem entra e sai pelos extremos, recortado só no elevado. */}
-    <defs><clipPath id="ny-elevado"><rect x="30" y="290" width="540" height="30"/></clipPath></defs>
-    <path d="M30 318h540" stroke="#536078" strokeWidth="7"/><path d="M80 320v35m180-35v35m180-35v35" stroke="#263247" strokeWidth="6"/>
-    <g clipPath="url(#ny-elevado)"><g transform="translate(113 300)"><g className="ny-trem">
-      {[0,1,2].map(i=><g key={i} transform={`translate(${i*74} 0)`}>
-        <rect width="71" height="16" rx="5" fill="#99a9b7"/>
-        {[0,1,2,3,4].map(j=><rect key={j} x={6+j*12} y="3" width="8" height="6" rx="1" fill="#ffdd95"/>)}
-        <path d="M3 13h65" stroke="#d9b676" strokeWidth="2"/>
-      </g>)}
-      <circle cx="218" cy="8" r="2" fill="#fff5dc"/>
-    </g></g></g>
-  </svg>;
-}
-
 export default function AnoNovo() {
   const { session, user } = useAuth();
   const [active, setActive] = useState(anoNovoAtivo);
@@ -184,38 +128,38 @@ export default function AnoNovo() {
   return <>
     <style>{`
       .ny-fogos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ny-discreto{opacity:.22}.dark .ny-discreto{opacity:.38}
-      .ny-abertura{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(5,9,19,.87);color:#fff8e6;cursor:pointer;animation:ny-veu 8.5s both;isolation:isolate}
-      .ny-mensagem{position:relative;z-index:2;text-align:center;width:min(960px,92vw);pointer-events:none}.ny-frase{font-size:clamp(19px,3vw,34px);line-height:1.4;text-wrap:balance;margin:0 0 28px}
+      .ny-abertura{position:fixed;inset:0;z-index:2147483000;overflow:hidden;display:grid;place-items:start center;padding-top:12vh;background:linear-gradient(180deg,#03050d 0%,#070d24 38%,#141b40 66%,#2b2247 84%,#3b2842 100%);color:#fff8e6;cursor:pointer;animation:ny-veu 8.5s both;isolation:isolate}
+      .ny-mensagem{position:relative;z-index:2;text-align:center;width:min(960px,92vw);pointer-events:none}.ny-frase{font-size:clamp(19px,3vw,34px);line-height:1.4;text-wrap:balance;margin:0 0 28px;text-shadow:0 2px 14px #03050d}
       .ny-ano{font-size:clamp(56px,11vw,144px);line-height:1.08;font-weight:800;letter-spacing:-.035em;background:linear-gradient(120deg,#fff4ce 10%,#eeb656 38%,#fff5d6 55%,#d99430 82%,#ffde97);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #dd9e3e55);animation:ny-ano 8.5s both}
       .ny-abertura>.ny-fogos{animation:ny-fogos 1ms 3s both}@keyframes ny-fogos{from{opacity:0}to{opacity:1}}
-      .ny-skyline{position:absolute;bottom:0;width:100%;height:min(38vh,520px);pointer-events:none}
+      .ny-clarao{position:absolute;width:90vmin;height:70vmin;border-radius:50%;pointer-events:none;opacity:.3;animation:ny-pulso 1.7s 3s ease-in-out infinite alternate both}
+      .ny-clarao-ouro{right:2%;top:14%;background:radial-gradient(closest-side,#e2ac5a66,#e2ac5a00)}.ny-clarao-rosa{left:0;top:6%;background:radial-gradient(closest-side,#dd8fbb4d,#dd8fbb00);animation-delay:3.6s}
+      .ny-palco{position:absolute;left:0;bottom:0;width:1440px;height:520px;transform-origin:0 100%;pointer-events:none}
+      .ny-cam{position:absolute;left:0;top:0;overflow:visible}
+      .ny-mov{position:absolute;width:0;height:0;transform-origin:0 0}.ny-mov>svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+      .ny-roda{will-change:transform;animation:ny-roda 9s linear both}.ny-trem.ny-roda{animation-duration:7.8s;animation-delay:.2s}.ny-aviao.ny-roda{animation-duration:7.4s;animation-delay:.3s}
+      .ny-na-ponte{will-change:transform;opacity:0;animation:ny-ponte-a linear both}.ny-na-ponte.ny-volta{animation-name:ny-ponte-b;animation-direction:reverse}
+      .ny-luzes-aviao{animation:ny-luzes 1.1s steps(1,end) infinite}.ny-estrobo{animation-duration:1.6s;animation-delay:-.4s}
+      .ny-pisca{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(closest-side,#ffd9d9 0 12%,#ff4a55 22%,#ff4a5500);animation:ny-luzes 2s steps(1,end) infinite}
+      .ny-reflexo{position:absolute;pointer-events:none;opacity:.4;background:linear-gradient(205deg,#ffd48a99,#ffd48a00 62%);animation:ny-pulso 1.3s ease-in-out infinite alternate both}
+      .ny-reflexo-rosa{background:linear-gradient(155deg,#f2a0cc80,#f2a0cc00 62%)}
+      .ny-reflexo-rio{border-radius:50%;background:radial-gradient(closest-side,#f2c8778c,#f2c87700)}.ny-reflexo-rio.ny-reflexo-rosa{background:radial-gradient(closest-side,#e58fbe73,#e58fbe00)}
       .ny-pausado,.ny-pausado *{animation-play-state:paused!important}
-      .ny-trem{animation:ny-trem 7.2s .3s linear both}
-      .ny-carro{animation:ny-carro 6s linear infinite}.ny-carro-volta{animation-direction:reverse}
-      .ny-carro-ponte{animation:ny-carro-ponte 5s linear infinite}.ny-ponte-volta{animation-direction:reverse}
-      .ny-aviao{position:absolute;top:16%;left:0;width:clamp(65px,8vw,115px);pointer-events:none;animation:ny-aviao 7s .4s linear both}
-      .ny-luzes-aviao{animation:ny-luzes 1s steps(1,end) infinite}
-      @keyframes ny-trem{from{transform:translateX(-340px)}to{transform:translateX(460px)}}
-      @keyframes ny-carro{from{transform:translateX(-30px)}to{transform:translateX(1460px)}}
-      @keyframes ny-carro-ponte{0%{transform:translate(0,0)}25%{transform:translate(175px,-17px)}50%{transform:translate(350px,-15px)}75%{transform:translate(525px,-3px)}100%{transform:translate(700px,17px)}}
-      @keyframes ny-aviao{from{transform:translateX(-130px)}to{transform:translateX(calc(100vw + 130px))}}
-      @keyframes ny-luzes{0%,70%{opacity:1}35%,85%{opacity:.15}}
-      @media(max-width:600px){.ny-skyline{height:31vh;width:180%;max-width:none;left:-40%}.ny-frase{text-wrap:balance}}
+      @keyframes ny-roda{to{transform:translateX(var(--d))}}
+      @keyframes ny-pulso{from{opacity:.06}to{opacity:.85}}
+      @keyframes ny-luzes{0%,70%{opacity:1}35%,85%{opacity:.12}}
+      ${CSS_PONTE}
       .ny-pular{position:absolute;right:24px;top:24px;z-index:3;border:1px solid #fff6;border-radius:999px;padding:10px 22px;background:#101521;color:#fff8e6;font-size:15px;cursor:pointer}.ny-pular:focus-visible{outline:3px solid #f9d278;outline-offset:4px}
       @keyframes ny-ano{0%,35.29%{opacity:0;transform:translateY(12px) scale(.96)}42%,90%{opacity:1;transform:none}100%{opacity:1;transform:none}}
-      @keyframes ny-veu{0%{opacity:0}4%,85%{opacity:1}100%{opacity:0}}
-      @media(prefers-reduced-motion:reduce){.ny-abertura,.ny-abertura *{animation:none!important}.ny-aviao{left:14%}.ny-carro,.ny-carro-ponte{transform:translateX(260px)}.ny-fogos{display:none}.ny-ano{filter:none}}
+      @keyframes ny-veu{0%{opacity:0}3%,90%{opacity:1}100%{opacity:0}}
+      @media(max-width:600px){.ny-abertura{padding-top:15vh}.ny-pular{right:16px;top:16px}}
+      @media(prefers-reduced-motion:reduce){.ny-abertura,.ny-abertura *{animation:none!important}.ny-fogos{display:none}.ny-ano{filter:none}}
     `}</style>
     {!reduced && hosts.map((host,i)=>createPortal(<Fogos discreto />,host,String(i)))}
     {open && createPortal(<div className="ny-abertura" data-testid="ano-novo-abertura" onClick={()=>setOpen(false)}>
       {!reduced && <Fogos />}
-      <Skyline />
-      <svg className="ny-aviao" viewBox="0 0 120 40" aria-hidden="true">
-        <path d="M4 23 49 18 67 3h8L64 19l35 1 14 6-49 3-12 9h-8l5-11-33 1Z" fill="#c8d1dd"/>
-        <path d="M4 23 1 13h7l12 10" fill="#8c9aad"/>
-        <circle cx="105" cy="25" r="2" fill="#fff5dc"/>
-        <g className="ny-luzes-aviao"><circle cx="69" cy="5" r="2" fill="#ff6579"/><circle cx="47" cy="36" r="2" fill="#fff5dc"/></g>
-      </svg>
+      <div className="ny-clarao ny-clarao-ouro" /><div className="ny-clarao ny-clarao-rosa" />
+      <AnoNovoCena parado={reduced} />
       <div className="ny-mensagem" role="status"><p className="ny-frase">A MCF deseja boas vendas e feliz ano novo</p><div className="ny-ano">FELIZ 2027</div></div>
       <button type="button" className="ny-pular" onClick={()=>setOpen(false)}>Pular</button>
     </div>,document.body)}
