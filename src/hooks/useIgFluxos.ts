@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { Grafo, Validacao } from "@/lib/igFluxo";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { rpc, isPermError, mensagemErro } from "@/components/marketing/WhatsAppDisparos";
@@ -22,7 +23,7 @@ export type EstadoIg = {
   contas: { ig_user_id: string; username: string }[];
   limites: {
     texto_bytes: number; modelo_chars: number; botao_chars: number; botoes_max: number; publica_chars: number; publicas_max: number;
-    palavras_max: number; espera_min: number; espera_max_min: number; nos_max: number; rodape_chars: number; link_bytes: number;
+    palavras_max: number; espera_min: number; espera_max_min: number; nos_max: number; rodape_chars: number; link_bytes: number | null;
   };
   diagnostico?: {
     botao_entrada?: { aceitos: number; recusados: number; ultimo_codigo: string | number | null };
@@ -64,10 +65,10 @@ export function useIgEstado(opcoes?: { atualizar?: boolean }) {
   });
 }
 
-/** A aba só aparece quando o estado foi lido sem erro (sem permissão ou qualquer falha escondem a aba). */
+/** A aba aparece quando o estado já foi lido. Só a falta de permissão (42501) esconde a aba: uma falha passageira na releitura (rede ou erro do servidor) mantém a aba, com o último estado lido. */
 export function useIgFluxosVisivel(): boolean {
   const estado = useIgEstado();
-  return !!estado.data && !estado.error;
+  return !!estado.data && !isPermError(estado.error);
 }
 
 export function useIgFluxosLista(igUserId: string | null, arquivados: boolean) {
@@ -92,6 +93,7 @@ export function useIgAcao() {
   const trava = useRef(false);
   const mutacao = useMutation({
     mutationFn: (tarefa: () => Promise<void>) => tarefa(),
+    networkMode: "always",
     onError: avisarErro,
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: CHAVE_ESTADO });
@@ -105,4 +107,27 @@ export function useIgAcao() {
     finally { trava.current = false; setBusy(false); }
   }
   return { busy, acao };
+}
+
+export type FluxoAberto = {
+  regra: { id: string; nome: string; estado: EstadoFluxo; ig_user_id: string; palavra_teste: string | null };
+  rascunho: { versao_id: string; numero: number; revisao: number; grafo: Grafo; validacao: Validacao | null; atualizado_em: string | null } | null;
+  publicada: { versao_id: string; numero: number; grafo: Grafo; publicado_em: string | null } | null;
+  vivas_por_versao: { numero: number; vivas: number }[];
+};
+export type PostIg = { media_id: string; shortcode: string | null; permalink: string | null; legenda: string | null; publicado_em: string | null; tipo: string | null; thumbnail_url: string | null };
+export type TesteIg = {
+  disparo_id: string; username: string | null; comentado_em: string; fase: string; motivo: string | null; resposta_publica_em: string | null;
+  passos: { no_id: string; no_tipo: string; resultado: string; formato: string | null; enviado_em: string | null; lida_em: string | null; motivo: string | null; explicacao: string | null }[];
+  toques: { no_id: string; botao_id: string; por: string; em: string }[];
+  cliques: { no_id: string; botao_id: string; primeiro_clique_em: string }[];
+};
+export function useIgFluxoAberto(regraId: string) {
+  return useQuery({ queryKey: ["ig-fluxo", regraId], queryFn: () => rpc<FluxoAberto>("ig_auto_fluxo_abrir", { p_regra_id: regraId }), staleTime: Infinity, refetchOnWindowFocus: false, refetchOnMount: "always", gcTime: 0, retry: false, networkMode: "always" });
+}
+export function useIgPosts(igUserId: string | null, busca: string, ligado: boolean) {
+  return useQuery({ queryKey: ["ig-fluxo-posts", igUserId, busca], queryFn: () => rpc<PostIg[]>("ig_auto_posts_buscar", { p_ig_user_id: igUserId, p_busca: busca, p_limite: 30 }), enabled: ligado && !!igUserId, staleTime: 60_000 });
+}
+export function useIgTesteAndamento(regraId: string, ligado: boolean) {
+  return useQuery({ queryKey: ["ig-fluxo-teste", regraId], queryFn: () => rpc<TesteIg[]>("ig_auto_fluxo_teste_andamento", { p_regra_id: regraId, p_desde: null }), enabled: ligado, refetchInterval: ligado ? 3000 : false });
 }

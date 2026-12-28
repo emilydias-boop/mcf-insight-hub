@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { IgFluxoEditor } from "./IgFluxoEditor";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +18,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { rpc, isPermError, mensagemErro, fmtInt, dataSP } from "@/components/marketing/WhatsAppDisparos";
-import { CHAVE_ESTADO, useIgAcao, useIgEstado, useIgFluxosLista, type EstadoIg, type FluxoItem } from "@/hooks/useIgFluxos";
+import { CHAVE_ESTADO, CHAVE_LISTA, useIgAcao, useIgEstado, useIgFluxosLista, type EstadoIg, type FluxoItem } from "@/hooks/useIgFluxos";
 
 type Acao = (tarefa: () => Promise<void>) => Promise<void>;
 const SEM_PERMISSAO = "Sem permissão para ver os fluxos do Instagram";
@@ -43,8 +44,9 @@ function SeloEstado({ estado }: { estado: FluxoItem["estado"] }) {
   return <Badge variant="outline">Rascunho</Badge>;
 }
 
-function CartaoFluxo({ fluxo, podeMexer, busy, onRenomear, onArquivar, onAbrir }: { fluxo: FluxoItem; podeMexer: boolean; busy: boolean; onRenomear: () => void; onArquivar: () => void; onAbrir?: () => void }) {
-  const palavras = fluxo.gatilho?.palavras ?? [];
+function CartaoFluxo({ fluxo, podeMexer, busy, onRenomear, onArquivar, onAbrir, onPausar }: { fluxo: FluxoItem; podeMexer: boolean; busy: boolean; onRenomear: () => void; onArquivar: () => void; onAbrir?: () => void; onPausar?: () => void }) {
+  const bruto: unknown = fluxo.gatilho?.palavras;
+  const palavras = Array.isArray(bruto) ? bruto.filter((p): p is string => typeof p === "string") : [];
   const erros = Number(fluxo.erros ?? 0), avisos = Number(fluxo.avisos ?? 0);
   return <Card className="min-w-0">
     <CardContent className="space-y-[10px] p-[16px] text-[13px]">
@@ -52,7 +54,7 @@ function CartaoFluxo({ fluxo, podeMexer, busy, onRenomear, onArquivar, onAbrir }
         <div className="min-w-0 space-y-[6px]"><p className="break-words text-[15px] font-semibold">{fluxo.nome}</p><SeloEstado estado={fluxo.estado} /></div>
         {podeMexer && fluxo.estado !== "arquivado" && <DropdownMenu>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-[32px] w-[32px] shrink-0" disabled={busy} aria-label={`Mais ações de ${fluxo.nome}`}><MoreVertical className="h-[16px] w-[16px]" /></Button></DropdownMenuTrigger>
-          <DropdownMenuContent align="end"><DropdownMenuItem onSelect={onRenomear}>Renomear</DropdownMenuItem><DropdownMenuItem onSelect={onArquivar}>Arquivar</DropdownMenuItem></DropdownMenuContent>
+          <DropdownMenuContent align="end"><DropdownMenuItem onSelect={onRenomear}>Renomear</DropdownMenuItem>{onPausar && <DropdownMenuItem onSelect={onPausar}>Pausar</DropdownMenuItem>}<DropdownMenuItem onSelect={onArquivar}>Arquivar</DropdownMenuItem></DropdownMenuContent>
         </DropdownMenu>}
       </div>
       <div className="flex flex-wrap items-center gap-[6px]">
@@ -210,6 +212,17 @@ function Conteudo({ estado }: { estado: EstadoIg }) {
   const [renomear, setRenomear] = useState<FluxoItem | null>(null);
   const [nomeEdit, setNomeEdit] = useState("");
   const [arquivar, setArquivar] = useState<FluxoItem | null>(null);
+  const [abertoId, setAbertoId] = useState<string | null>(() => sessionStorage.getItem("ig-fluxos:aberto"));
+  const [telaLarga, setTelaLarga] = useState(() => window.innerWidth >= 768);
+  const [pausar, setPausar] = useState<FluxoItem | null>(null);
+  const abrir = (id: string) => { setAbertoId(id); sessionStorage.setItem("ig-fluxos:aberto", id); };
+  const fechar = () => { setAbertoId(null); sessionStorage.removeItem("ig-fluxos:aberto"); void qc.invalidateQueries({ queryKey: [CHAVE_LISTA] }); };
+  useEffect(() => { const resize = () => setTelaLarga(window.innerWidth >= 768); window.addEventListener("resize", resize); return () => window.removeEventListener("resize", resize); }, []);
+  useEffect(() => {
+    if (!arquivados && lista.isSuccess && !lista.isFetching && abertoId && !lista.data?.some(f => f.regra_id === abertoId)) { setAbertoId(null); sessionStorage.removeItem("ig-fluxos:aberto"); }
+  }, [arquivados, lista.isSuccess, lista.isFetching, lista.data, abertoId]);
+  const pausa = (f: FluxoItem) => acao(async () => { await rpc("ig_auto_fluxo_ligar", { p_regra_id: f.regra_id, p_modo: "pausar", p_sem_teste_motivo: null }); setPausar(null); toast.success("Fluxo pausado."); });
+
 
   const chave = estado.chave;
   const ligada = !!chave?.ativo;
@@ -281,10 +294,11 @@ function Conteudo({ estado }: { estado: EstadoIg }) {
       <Label htmlFor="ig-arquivados" className="flex items-center gap-[8px]"><Switch id="ig-arquivados" checked={arquivados} onCheckedChange={setArquivados} />Ver arquivados</Label>
       {estado.pode_mexer && <Button size="sm" disabled={busy} onClick={() => { setNovoNome(""); setModelo("classico"); setNovo(true); }}><Plus className="mr-[6px] h-[14px] w-[14px]" />Novo fluxo</Button>}
     </div>}>
-      {lista.isLoading ? <Skeleton className="h-[160px] w-full" /> : lista.error ? <ErrorBox error={lista.error} /> : <>
+      {!telaLarga && <p className="text-[13px] text-muted-foreground">Para desenhar um fluxo, abra no computador.</p>}
+      {lista.isLoading ? <Skeleton className="h-[160px] w-full" /> : lista.error && !lista.data ? <ErrorBox error={lista.error} /> : <>
         {arquivados && <p className="text-[13px] font-semibold">Fluxos arquivados</p>}
         {fluxos.length ? <div className="grid gap-[12px] md:grid-cols-2 xl:grid-cols-3">
-          {fluxos.map(f => <CartaoFluxo key={f.regra_id} fluxo={f} podeMexer={!!estado.pode_mexer} busy={busy} onRenomear={() => { setNomeEdit(f.nome); setRenomear(f); }} onArquivar={() => setArquivar(f)} />)}
+          {fluxos.map(f => <CartaoFluxo key={f.regra_id} fluxo={f} podeMexer={!!estado.pode_mexer} busy={busy} onRenomear={() => { setNomeEdit(f.nome); setRenomear(f); }} onArquivar={() => setArquivar(f)} onAbrir={telaLarga && f.estado !== "arquivado" ? () => abrir(f.regra_id) : undefined} onPausar={estado.pode_mexer && (f.estado === "em_teste" || f.estado === "no_ar") ? () => { if (f.estado === "no_ar" && estado.pode_abrir_publico !== true) setPausar(f); else void pausa(f); } : undefined} />)}
         </div> : <p className="text-[13px] text-muted-foreground">{arquivados ? "Nenhum fluxo arquivado." : "Nenhum fluxo ainda. Crie o primeiro para responder comentários com uma mensagem no direct."}</p>}
       </>}
     </Bloco>
@@ -302,8 +316,9 @@ function Conteudo({ estado }: { estado: EstadoIg }) {
       <DialogContent>
         <DialogHeader><DialogTitle>Novo fluxo</DialogTitle><DialogDescription>O fluxo nasce como rascunho e não responde ninguém até ser publicado.</DialogDescription></DialogHeader>
         <form className="space-y-[16px]" onSubmit={ev => { ev.preventDefault(); const nome = novoNome.trim(); if (!nome) return; void acao(async () => {
-          await rpc("ig_auto_fluxo_criar", { p_ig_user_id: conta.ig_user_id, p_nome: nome, p_modelo: modelo, p_grafo: null });
+          const r = await rpc<{ regra_id: string }>("ig_auto_fluxo_criar", { p_ig_user_id: conta.ig_user_id, p_nome: nome, p_modelo: modelo, p_grafo: null });
           setNovo(false); setArquivados(false); toast.success("Fluxo criado como rascunho.");
+          if (telaLarga && r?.regra_id) abrir(r.regra_id);
         }); }}>
           <div className="space-y-[6px]"><Label htmlFor="ig-novo-nome">Nome do fluxo</Label><Input id="ig-novo-nome" required autoFocus value={novoNome} disabled={busy} onChange={ev => setNovoNome(ev.target.value)} /></div>
           <div className="space-y-[8px]">
@@ -346,6 +361,12 @@ function Conteudo({ estado }: { estado: EstadoIg }) {
         }); }}>Arquivar</Button></DialogFooter>
       </DialogContent>
     </Dialog>
+    <Dialog open={!!pausar} onOpenChange={v => { if (!busy && !v) setPausar(null); }}>
+      <DialogContent><DialogHeader><DialogTitle>Pausar fluxo</DialogTitle><DialogDescription>Pausar "{pausar?.nome}"? Ele está no ar e para de responder. Só um administrador ou gerente abre ao público de novo.</DialogDescription></DialogHeader>
+        <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPausar(null)}>Voltar</Button><Button disabled={busy} onClick={() => { if (pausar) void pausa(pausar); }}>Pausar</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+    {abertoId && telaLarga && <IgFluxoEditor regraId={abertoId} onFechar={fechar} />}
   </div>;
 }
 
