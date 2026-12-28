@@ -17499,29 +17499,56 @@ export type Database = {
           ativo: boolean
           atualizado_em: string
           atualizado_por: string | null
+          entrada_formato_forcado: string | null
           freado_em: string | null
           freado_motivo: string | null
           id: boolean
+          motor: string
+          palavras_reservadas: string[]
+          publico_liberado: boolean
+          rodape_entrada: string | null
+          silencio_ate: string | null
+          silencio_de: string | null
+          testadores: string[]
           teto_hora: number
+          teto_mensagens_hora: number
         }
         ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
           atualizado_por?: string | null
+          entrada_formato_forcado?: string | null
           freado_em?: string | null
           freado_motivo?: string | null
           id?: boolean
+          motor?: string
+          palavras_reservadas?: string[]
+          publico_liberado?: boolean
+          rodape_entrada?: string | null
+          silencio_ate?: string | null
+          silencio_de?: string | null
+          testadores?: string[]
           teto_hora?: number
+          teto_mensagens_hora?: number
         }
         Update: {
           ativo?: boolean
           atualizado_em?: string
           atualizado_por?: string | null
+          entrada_formato_forcado?: string | null
           freado_em?: string | null
           freado_motivo?: string | null
           id?: boolean
+          motor?: string
+          palavras_reservadas?: string[]
+          publico_liberado?: boolean
+          rodape_entrada?: string | null
+          silencio_ate?: string | null
+          silencio_de?: string | null
+          testadores?: string[]
           teto_hora?: number
+          teto_mensagens_hora?: number
         }
         Relationships: []
       }
@@ -17580,6 +17607,7 @@ export type Database = {
           autor_username: string | null
           comentado_em: string
           comment_id: string
+          concluido_em: string | null
           criado_em: string
           dm1_em: string | null
           dm1_formato_usado: string | null
@@ -17596,6 +17624,8 @@ export type Database = {
           igsid: string | null
           media_id: string
           motivo: string | null
+          no_atual: string | null
+          no_pendente: string | null
           optin_em: string | null
           optin_mid: string | null
           proxima_tentativa_em: string | null
@@ -17606,7 +17636,9 @@ export type Database = {
           status: string
           tentativas: number
           tentativas_dm2: number
+          teste: boolean
           texto_comentario: string | null
+          versao_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -17615,6 +17647,7 @@ export type Database = {
           autor_username?: string | null
           comentado_em?: string
           comment_id: string
+          concluido_em?: string | null
           criado_em?: string
           dm1_em?: string | null
           dm1_formato_usado?: string | null
@@ -17631,6 +17664,8 @@ export type Database = {
           igsid?: string | null
           media_id: string
           motivo?: string | null
+          no_atual?: string | null
+          no_pendente?: string | null
           optin_em?: string | null
           optin_mid?: string | null
           proxima_tentativa_em?: string | null
@@ -17641,7 +17676,9 @@ export type Database = {
           status: string
           tentativas?: number
           tentativas_dm2?: number
+          teste?: boolean
           texto_comentario?: string | null
+          versao_id?: string | null
         }
         Update: {
           atualizado_em?: string
@@ -17649,6 +17686,7 @@ export type Database = {
           autor_username?: string | null
           comentado_em?: string
           comment_id?: string
+          concluido_em?: string | null
           criado_em?: string
           dm1_em?: string | null
           dm1_formato_usado?: string | null
@@ -17665,6 +17703,8 @@ export type Database = {
           igsid?: string | null
           media_id?: string
           motivo?: string | null
+          no_atual?: string | null
+          no_pendente?: string | null
           optin_em?: string | null
           optin_mid?: string | null
           proxima_tentativa_em?: string | null
@@ -17675,7 +17715,9 @@ export type Database = {
           status?: string
           tentativas?: number
           tentativas_dm2?: number
+          teste?: boolean
           texto_comentario?: string | null
+          versao_id?: string | null
         }
         Relationships: [
           {
@@ -17690,6 +17732,13 @@ export type Database = {
             columns: ["regra_id"]
             isOneToOne: false
             referencedRelation: "ig_auto_regras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ig_auto_disparos_versao_id_fkey"
+            columns: ["versao_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_fluxo_versoes"
             referencedColumns: ["id"]
           },
         ]
@@ -17728,81 +17777,254 @@ export type Database = {
             referencedRelation: "ig_auto_disparos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "ig_auto_eventos_disparo_id_fkey"
+            columns: ["disparo_id"]
+            isOneToOne: false
+            referencedRelation: "vw_ig_auto_execucoes"
+            referencedColumns: ["disparo_id"]
+          },
+        ]
+      }
+      ig_auto_fluxo_versoes: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          criado_em: string
+          criado_por: string | null
+          estado: string
+          grafo: NonNullable<Json>
+          grafo_hash: string | null
+          id: string
+          numero: number
+          publicado_em: string | null
+          publicado_por: string | null
+          regra_id: string
+          revisao: number
+          validacao: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          estado: string
+          grafo: NonNullable<Json>
+          grafo_hash?: string | null
+          id?: string
+          numero: number
+          publicado_em?: string | null
+          publicado_por?: string | null
+          regra_id: string
+          revisao?: number
+          validacao?: Json | null
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          estado?: string
+          grafo?: NonNullable<Json>
+          grafo_hash?: string | null
+          id?: string
+          numero?: number
+          publicado_em?: string | null
+          publicado_por?: string | null
+          regra_id?: string
+          revisao?: number
+          validacao?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ig_auto_fluxo_versoes_regra_id_fkey"
+            columns: ["regra_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_regras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ig_auto_passos: {
+        Row: {
+          acorda_em: string | null
+          atualizado_em: string
+          chamada_em: string | null
+          criado_em: string
+          disparo_id: string
+          enviado_em: string | null
+          erro_classe: string | null
+          erro_codigo: number | null
+          erro_subcodigo: number | null
+          formato: string | null
+          id: number
+          ig_user_id: string
+          lida_em: string | null
+          mid: string | null
+          motivo: string | null
+          no_id: string
+          no_tipo: string
+          regra_id: string
+          resultado: string
+          saida: string | null
+          tentativa: number
+          versao_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acorda_em?: string | null
+          atualizado_em?: string
+          chamada_em?: string | null
+          criado_em?: string
+          disparo_id: string
+          enviado_em?: string | null
+          erro_classe?: string | null
+          erro_codigo?: number | null
+          erro_subcodigo?: number | null
+          formato?: string | null
+          id?: never
+          ig_user_id: string
+          lida_em?: string | null
+          mid?: string | null
+          motivo?: string | null
+          no_id: string
+          no_tipo: string
+          regra_id: string
+          resultado: string
+          saida?: string | null
+          tentativa?: number
+          versao_id: string
+        }
+        Update: {
+          acorda_em?: string | null
+          atualizado_em?: string
+          chamada_em?: string | null
+          criado_em?: string
+          disparo_id?: string
+          enviado_em?: string | null
+          erro_classe?: string | null
+          erro_codigo?: number | null
+          erro_subcodigo?: number | null
+          formato?: string | null
+          id?: never
+          ig_user_id?: string
+          lida_em?: string | null
+          mid?: string | null
+          motivo?: string | null
+          no_id?: string
+          no_tipo?: string
+          regra_id?: string
+          resultado?: string
+          saida?: string | null
+          tentativa?: number
+          versao_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ig_auto_passos_disparo_id_fkey"
+            columns: ["disparo_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_disparos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ig_auto_passos_disparo_id_fkey"
+            columns: ["disparo_id"]
+            isOneToOne: false
+            referencedRelation: "vw_ig_auto_execucoes"
+            referencedColumns: ["disparo_id"]
+          },
         ]
       }
       ig_auto_regras: {
         Row: {
+          arquivado_em: string | null
           ativo: boolean
           atualizado_em: string
+          atualizado_por: string | null
           criado_em: string
           criado_por: string | null
           dm1_botao: string | null
           dm1_formato: string
-          dm1_texto: string
+          dm1_texto: string | null
           dm1_texto_plano_b: string | null
           dm2_botao: string | null
-          dm2_texto: string
-          dm2_url: string
+          dm2_texto: string | null
+          dm2_url: string | null
           fim_em: string | null
           id: string
           ig_user_id: string
           inicio_em: string | null
           media_id: string | null
+          modo: string
           nome: string
+          palavra_teste: string | null
           palavras_excluir: string[]
           palavras_incluir: string[]
           respostas_publicas: string[]
           so_comentario_raiz: boolean
           tag: string | null
+          versao_publicada_id: string | null
         }
         ComputedFields: never
         Insert: {
+          arquivado_em?: string | null
           ativo?: boolean
           atualizado_em?: string
+          atualizado_por?: string | null
           criado_em?: string
           criado_por?: string | null
           dm1_botao?: string | null
           dm1_formato?: string
-          dm1_texto: string
+          dm1_texto?: string | null
           dm1_texto_plano_b?: string | null
           dm2_botao?: string | null
-          dm2_texto: string
-          dm2_url: string
+          dm2_texto?: string | null
+          dm2_url?: string | null
           fim_em?: string | null
           id?: string
           ig_user_id: string
           inicio_em?: string | null
           media_id?: string | null
+          modo?: string
           nome: string
+          palavra_teste?: string | null
           palavras_excluir?: string[]
           palavras_incluir?: string[]
           respostas_publicas?: string[]
           so_comentario_raiz?: boolean
           tag?: string | null
+          versao_publicada_id?: string | null
         }
         Update: {
+          arquivado_em?: string | null
           ativo?: boolean
           atualizado_em?: string
+          atualizado_por?: string | null
           criado_em?: string
           criado_por?: string | null
           dm1_botao?: string | null
           dm1_formato?: string
-          dm1_texto?: string
+          dm1_texto?: string | null
           dm1_texto_plano_b?: string | null
           dm2_botao?: string | null
-          dm2_texto?: string
-          dm2_url?: string
+          dm2_texto?: string | null
+          dm2_url?: string | null
           fim_em?: string | null
           id?: string
           ig_user_id?: string
           inicio_em?: string | null
           media_id?: string | null
+          modo?: string
           nome?: string
+          palavra_teste?: string | null
           palavras_excluir?: string[]
           palavras_incluir?: string[]
           respostas_publicas?: string[]
           so_comentario_raiz?: boolean
           tag?: string | null
+          versao_publicada_id?: string | null
         }
         Relationships: [
           {
@@ -17811,6 +18033,87 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ig_contas"
             referencedColumns: ["ig_user_id"]
+          },
+          {
+            foreignKeyName: "ig_auto_regras_versao_publicada_id_fkey"
+            columns: ["versao_publicada_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_fluxo_versoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ig_auto_saude: {
+        Row: {
+          chave: string
+          detalhe: NonNullable<Json>
+          em: string
+          n: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave: string
+          detalhe?: NonNullable<Json>
+          em?: string
+          n?: number
+        }
+        Update: {
+          chave?: string
+          detalhe?: NonNullable<Json>
+          em?: string
+          n?: number
+        }
+        Relationships: []
+      }
+      ig_auto_toques: {
+        Row: {
+          botao_id: string | null
+          disparo_id: string
+          efeito: string
+          em: string
+          id: number
+          ig_user_id: string
+          mid: string | null
+          no_id: string
+          por: string
+        }
+        ComputedFields: never
+        Insert: {
+          botao_id?: string | null
+          disparo_id: string
+          efeito: string
+          em?: string
+          id?: never
+          ig_user_id: string
+          mid?: string | null
+          no_id: string
+          por: string
+        }
+        Update: {
+          botao_id?: string | null
+          disparo_id?: string
+          efeito?: string
+          em?: string
+          id?: never
+          ig_user_id?: string
+          mid?: string | null
+          no_id?: string
+          por?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ig_auto_toques_disparo_id_fkey"
+            columns: ["disparo_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_disparos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ig_auto_toques_disparo_id_fkey"
+            columns: ["disparo_id"]
+            isOneToOne: false
+            referencedRelation: "vw_ig_auto_execucoes"
+            referencedColumns: ["disparo_id"]
           },
         ]
       }
@@ -29840,6 +30143,59 @@ export type Database = {
           },
         ]
       }
+      vw_ig_auto_execucoes: {
+        Row: {
+          atualizado_em: string | null
+          comentado_em: string | null
+          concluido_em: string | null
+          criado_em: string | null
+          disparo_id: string | null
+          entrada_em: string | null
+          entrada_formato: string | null
+          entrada_lida_em: string | null
+          fase: string | null
+          fluxo: string | null
+          ig_user_id: string | null
+          janela_ate: string | null
+          motivo: string | null
+          no_pendente: string | null
+          no_pendente_roda_em: string | null
+          regra_id: string | null
+          seguinte_lida_em: string | null
+          status: string | null
+          tentativas_do_no_pendente: number | null
+          teste: boolean | null
+          trava_da_caminhada_em: string | null
+          ultima_mensagem_enviada: string | null
+          ultimo_toque_em: string | null
+          versao_id: string | null
+          versao_numero: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "ig_auto_disparos_ig_user_id_fkey"
+            columns: ["ig_user_id"]
+            isOneToOne: false
+            referencedRelation: "ig_contas"
+            referencedColumns: ["ig_user_id"]
+          },
+          {
+            foreignKeyName: "ig_auto_disparos_regra_id_fkey"
+            columns: ["regra_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_regras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ig_auto_disparos_versao_id_fkey"
+            columns: ["versao_id"]
+            isOneToOne: false
+            referencedRelation: "ig_auto_fluxo_versoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vw_ig_midias: {
         Row: {
           alcance: number | null
@@ -32804,10 +33160,148 @@ export type Database = {
         Args: { p_chave: string; p_ig_user_id: string }
         Returns: Record<string, unknown>
       }
+      ig_auto_chave: { Args: { p_ligar: boolean }; Returns: Json }
+      ig_auto_config_admin_salvar: {
+        Args: {
+          p_contar_cliques: boolean
+          p_crm_ativo: boolean
+          p_entrada_formato_forcado: string
+          p_link_base: string
+          p_link_dominios: string[]
+          p_link_fallback_url: string
+          p_palavras_reservadas: string[]
+          p_publico_liberado: boolean
+          p_utm_padrao: Json
+        }
+        Returns: Json
+      }
+      ig_auto_config_conferir_fluxos: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      ig_auto_config_salvar: {
+        Args: {
+          p_rodape_entrada: string
+          p_silencio_ate: string
+          p_silencio_de: string
+          p_testadores: string[]
+          p_teto_hora: number
+          p_teto_mensagens_hora: number
+        }
+        Returns: Json
+      }
       ig_auto_cron_auth: { Args: { p_secret: string }; Returns: boolean }
+      ig_auto_cron_em: { Args: Record<PropertyKey, never>; Returns: string }
       ig_auto_desligar: { Args: Record<PropertyKey, never>; Returns: undefined }
+      ig_auto_eh_saida: { Args: { p_texto: string }; Returns: boolean }
+      ig_auto_emojis: { Args: { p_texto: string }; Returns: string }
+      ig_auto_estado: { Args: Record<PropertyKey, never>; Returns: Json }
+      ig_auto_fase: {
+        Args: {
+          p_agora?: string
+          p_concluido_em: string
+          p_em_espera: boolean
+          p_proxima_em: string
+          p_status: string
+        }
+        Returns: string
+      }
+      ig_auto_fluxo_abrir: { Args: { p_regra_id: string }; Returns: Json }
+      ig_auto_fluxo_arquivar: { Args: { p_regra_id: string }; Returns: Json }
+      ig_auto_fluxo_cancelar_vivas: {
+        Args: { p_motivo: string; p_regra_id: string; p_versao_id: string }
+        Returns: number
+      }
+      ig_auto_fluxo_criar: {
+        Args: {
+          p_grafo?: Json
+          p_ig_user_id: string
+          p_modelo?: string
+          p_nome: string
+        }
+        Returns: Json
+      }
+      ig_auto_fluxo_descartar_rascunho: {
+        Args: { p_regra_id: string }
+        Returns: Json
+      }
+      ig_auto_fluxo_estado: {
+        Args: {
+          p_arquivado_em: string
+          p_ativo: boolean
+          p_modo: string
+          p_versao_publicada_id: string
+        }
+        Returns: string
+      }
+      ig_auto_fluxo_ligar: {
+        Args: {
+          p_modo: string
+          p_regra_id: string
+          p_sem_teste_motivo?: string
+        }
+        Returns: Json
+      }
+      ig_auto_fluxo_publicar: {
+        Args: {
+          p_antigas?: string
+          p_regra_id: string
+          p_revisao: number
+          p_sem_teste_motivo?: string
+        }
+        Returns: Json
+      }
+      ig_auto_fluxo_renomear: {
+        Args: { p_nome: string; p_regra_id: string }
+        Returns: Json
+      }
+      ig_auto_fluxo_salvar: {
+        Args: { p_grafo: Json; p_regra_id: string; p_revisao: number }
+        Returns: Json
+      }
+      ig_auto_fluxo_testado: {
+        Args: { p_grafo_hash: string; p_ig_user_id: string }
+        Returns: boolean
+      }
+      ig_auto_fluxo_teste_andamento: {
+        Args: { p_desde?: string; p_regra_id: string }
+        Returns: Json
+      }
+      ig_auto_fluxo_teste_limpar: {
+        Args: { p_regra_id: string }
+        Returns: Json
+      }
+      ig_auto_fluxos_listar: {
+        Args: { p_arquivados?: boolean; p_ig_user_id?: string }
+        Returns: Json
+      }
       ig_auto_frear: { Args: { p_motivo: string }; Returns: undefined }
+      ig_auto_grafo_conflitos: {
+        Args: {
+          p_ig_user_id: string
+          p_media_id: string
+          p_palavras: string[]
+          p_regra_id: string
+        }
+        Returns: {
+          out_fluxo: string
+          out_mesmo_alcance: boolean
+          out_palavra: string
+        }[]
+      }
+      ig_auto_grafo_gatilho: { Args: { p_grafo: Json }; Returns: Json }
+      ig_auto_grafo_hash: { Args: { p_grafo: Json }; Returns: string }
+      ig_auto_grafo_projetar: {
+        Args: { p_regra_id: string }
+        Returns: undefined
+      }
+      ig_auto_grafo_validar: {
+        Args: { p_grafo: Json; p_ig_user_id: string; p_regra_id: string }
+        Returns: Json
+      }
+      ig_auto_json_textos: { Args: { p_lista: Json }; Returns: string[] }
       ig_auto_ligar: { Args: Record<PropertyKey, never>; Returns: undefined }
+      ig_auto_limites: { Args: Record<PropertyKey, never>; Returns: Json }
       ig_auto_limpar: {
         Args: { p_meses?: number }
         Returns: {
@@ -32817,6 +33311,7 @@ export type Database = {
           out_eventos: number
         }[]
       }
+      ig_auto_normalizar: { Args: { p_texto: string }; Returns: string }
       ig_auto_optin: {
         Args: { p_disparo_id: string; p_ig_user_id: string; p_igsid: string }
         Returns: {
@@ -32834,7 +33329,22 @@ export type Database = {
         Args: { p_ig_user_id: string; p_igsid: string }
         Returns: undefined
       }
+      ig_auto_palavra_chave: { Args: { p_palavra: string }; Returns: string }
+      ig_auto_palavra_teste_nova: {
+        Args: { p_ig_user_id: string }
+        Returns: string
+      }
+      ig_auto_palavra_valida: { Args: { p_palavra: string }; Returns: boolean }
+      ig_auto_parte_escrita: { Args: { p_texto: string }; Returns: string }
+      ig_auto_passo_explicacao: {
+        Args: { p_erro_classe: string; p_resultado: string }
+        Returns: string
+      }
       ig_auto_pode: { Args: { p_user: string }; Returns: boolean }
+      ig_auto_posts_buscar: {
+        Args: { p_busca: string; p_ig_user_id: string; p_limite?: number }
+        Returns: Json
+      }
       ig_auto_quem_casa: {
         Args: { p_chave: string; p_ig_user_id: string }
         Returns: {
@@ -32849,6 +33359,10 @@ export type Database = {
       ig_auto_registrar_chamada: {
         Args: { p_ig_user_id: string }
         Returns: undefined
+      }
+      ig_auto_reservadas_em: {
+        Args: { p_palavras: string[] }
+        Returns: string[]
       }
       ig_auto_reservar: {
         Args: {
@@ -32886,6 +33400,26 @@ export type Database = {
           out_id: string
           out_saida_em: string
         }[]
+      }
+      ig_auto_saude_marcar: {
+        Args: { p_chave: string; p_detalhe?: Json }
+        Returns: undefined
+      }
+      ig_auto_saude_n: { Args: { p_chave: string }; Returns: number }
+      ig_auto_tem_papel: {
+        Args: { p_papeis: string[]; p_user: string }
+        Returns: boolean
+      }
+      ig_auto_v_item: {
+        Args: {
+          p_aresta: string
+          p_campo: string
+          p_msg: string
+          p_nivel: string
+          p_no: string
+          p_regra: string
+        }
+        Returns: Json
       }
       ig_auto_vincular: {
         Args: {
