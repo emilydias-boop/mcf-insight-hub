@@ -48,3 +48,5 @@
 - [x] Ano Novo: cena refeita como ilustração vetorial (veículos detalhados, fundo opaco, enquadramento por tela); conferido claro/escuro, 1280/390, reduzido e controles; não publicado
 
 - [x] Ano Novo: fogos maiores da sidebar com contraste AA; abertura 10s e revelação MCF CAPITAL; temas, 1280/390, aberto/recolhido e controles conferidos em sessão simulada; não publicado
+
+- [x] Ano Novo: tempos medidos antes/depois (1x e CPU 4x), linha do tempo de 10s em relógio único (explosão + MCF CAPITAL aos 6,2s por 3s, véu opaco até 9,4s), reabertura ?anonovo=1 só admin; temas, 1280/390, reduzido e controles conferidos em sessão simulada; não publicado

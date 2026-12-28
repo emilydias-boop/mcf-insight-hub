@@ -20,3 +20,23 @@ values.set('ja-visto','1');assert.equal(reservarAbertura('ja-visto',storage),fal
 assert.equal(reservarAbertura('sem-storage',{getItem:()=>{throw Error('bloqueado')},setItem:()=>{throw Error('bloqueado')}}),true);
 assert.equal(reservarAbertura('sem-storage',storage),false);
 console.log('anoNovo: prazo São Paulo, sessão, renovação e storage bloqueado OK');
+
+// Linha do tempo pedida pelo Thobson: 10s exatos, véu opaco até 9,4s, marca cheia de 6,2 a 9,2s.
+import { linhaDoTempo, pedeReabertura } from './AnoNovo';
+const em = (s:number) => linhaDoTempo(s*1000);
+assert.equal(em(1).frase,1); assert.equal(em(2.9).ano,0,'FELIZ 2027 só aos 3s');
+assert.equal(em(3.5).ano,1); assert.equal(em(5.5).ano,1); assert.equal(em(6.2).ano,0,'FELIZ 2027 some antes da marca');
+assert.equal(em(5.4).foguete,-1); assert.ok(em(5.8).foguete>0 && em(5.8).foguete<1,'foguete sobe de 5,5 a 6,2s');
+assert.equal(em(6.19).explodiu,false); assert.equal(em(6.19).marca,0);
+assert.equal(em(6.2).explodiu,true); assert.equal(em(6.2).marca,1,'marca aparece junto com a explosão');
+assert.ok(em(6.2).clarao>.99,'clarão na explosão'); assert.equal(em(6.2).foguete,-1);
+assert.equal(em(9.2).marca,1,'marca cheia por 3s'); assert.ok(em(9.6).marca<1); assert.equal(em(9.95).marca,0);
+assert.equal(em(.5).veu,1); assert.equal(em(9.4).veu,1,'véu opaco até 9,4s'); assert.ok(em(9.7).veu<1 && em(9.7).veu>0); assert.equal(em(10).veu,0);
+assert.equal(em(9.99).fim,false); assert.equal(em(10).fim,true,'fecha aos 10s');
+const dentro=Date.parse('2027-01-05T12:00:00-03:00'), depois=Date.parse('2027-01-11T00:00:00-03:00');
+assert.equal(pedeReabertura('?anonovo=1',true,dentro),true);
+assert.equal(pedeReabertura('?aba=x&anonovo=1',true,dentro),true);
+assert.equal(pedeReabertura('?anonovo=1',false,dentro),false,'não-admin não reabre');
+assert.equal(pedeReabertura('',true,dentro),false); assert.equal(pedeReabertura('?anonovo=0',true,dentro),false);
+assert.equal(pedeReabertura('?anonovo=1',true,depois),false,'reabertura acaba em 10/01/2027');
+console.log('anoNovo: linha do tempo de 10s e reabertura só para administradores OK');
