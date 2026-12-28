@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useState, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { PageFallback } from "./PageFallback";
 import { AppSidebar } from "./AppSidebar";
@@ -27,6 +27,20 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePageAccessLog } from "@/hooks/usePageAccessLog";
 import { useDensidade } from "@/lib/densidade";
 import { ehAreaPaineis } from "@/lib/areaMcf";
+
+// O download do efeito começa só após a página suspensa ter sido montada e pintada.
+const AnoNovo = lazy(() => import('./AnoNovo'));
+function AnoNovoDepoisDaTela() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let frame = 0, timer = 0;
+    const first = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { timer = window.setTimeout(() => setReady(true), 300); });
+    });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, []);
+  return ready ? <Suspense fallback={null}><AnoNovo /></Suspense> : null;
+}
 
 // Componente à parte para que a troca de rota não re-renderize o layout inteiro.
 function MarcaArea() {
@@ -101,6 +115,7 @@ export function MainLayout() {
             <div className="flex-1 overflow-auto p-2 sm:p-4 md:p-5">
               <Suspense fallback={<PageFallback />}>
                 <Outlet />
+                <AnoNovoDepoisDaTela />
               </Suspense>
             </div>
           </SidebarInset>

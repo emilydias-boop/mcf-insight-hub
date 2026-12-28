@@ -1,0 +1,21 @@
+// Execute: bun src/components/layout/anoNovo.test.ts (sem banco).
+import { strict as assert } from 'node:assert';
+import { anoNovoAtivo, chaveAnoNovo, reservarAbertura } from './AnoNovo';
+assert.equal(anoNovoAtivo(Date.parse('2027-01-10T23:59:59.999-03:00')),true);
+assert.equal(anoNovoAtivo(Date.parse('2027-01-11T00:00:00-03:00')),false);
+assert.equal(anoNovoAtivo(Date.parse('2027-02-01T00:00:00-03:00')),false);
+const token = (session_id:string, iat:number) => `e30.${btoa(JSON.stringify({session_id,iat})).replace(/=/g,'')}.fake`;
+const user = {id:'teste',last_sign_in_at:'2026-12-28T00:57:00Z'};
+const key = chaveAnoNovo(token('primeiro',1),user);
+assert.equal(chaveAnoNovo(token('primeiro',2),user),key,'renovar token não repete abertura');
+assert.notEqual(chaveAnoNovo(token('segundo',2),user),key,'novo login tem nova abertura');
+assert.equal(chaveAnoNovo('invalido',user),chaveAnoNovo('outro',user),'fallback estável');
+assert.notEqual(chaveAnoNovo('invalido',{...user,last_sign_in_at:'2026-12-29T00:00:00Z'}),chaveAnoNovo('invalido',user));
+const values=new Map<string,string>();
+const storage={getItem:(k:string)=>values.get(k)||null,setItem:(k:string,v:string)=>{values.set(k,v);}};
+assert.equal(reservarAbertura(key,storage),true);
+assert.equal(reservarAbertura(key,storage),false,'recarga/troca de tela não repete');
+values.set('ja-visto','1');assert.equal(reservarAbertura('ja-visto',storage),false);
+assert.equal(reservarAbertura('sem-storage',{getItem:()=>{throw Error('bloqueado')},setItem:()=>{throw Error('bloqueado')}}),true);
+assert.equal(reservarAbertura('sem-storage',storage),false);
+console.log('anoNovo: prazo São Paulo, sessão, renovação e storage bloqueado OK');

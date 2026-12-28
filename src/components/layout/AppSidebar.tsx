@@ -824,7 +824,8 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarContent>
+      <SidebarContent className="relative isolate">
+        <div data-ano-novo-sidebar aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" />
         {/* Logo e toggle sempre visíveis; no celular o menu aberto usa a mesma marca. */}
         <div className="flex items-center justify-center px-2 py-3 border-b border-sidebar-border">
           <div className={`flex w-full ${isCollapsed && !isMobile ? "flex-col items-center gap-2" : "items-center justify-between gap-2"}`}>

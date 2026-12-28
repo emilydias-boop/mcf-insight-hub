@@ -36,3 +36,8 @@
 - [x] Nova ordem do menu; Centro de Controle (nova aba, só admin); Agenda MCF só admin; Cliente 360 acima das BUs
 - [x] Conferido com admin e não-admin simulados, dois temas, recolhido e 390px; teste em src/components/layout/menuOrdem.test.ts
 - [x] NÃO publicar
+
+# Ano Novo 2027 — Thobson
+- [x] Abertura por sessão, fogos leves na sidebar e encerramento automático
+- [x] Testes de data/sessão e visual claro/escuro, 1280/390, reduzido, pular e recarga (sessão simulada; conta real não disponível)
+- [x] NÃO publicar
