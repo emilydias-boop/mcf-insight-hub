@@ -13,7 +13,8 @@ export type Validacao = { ok: boolean; erros: ItemValidacao[]; avisos: ItemValid
 export type Limites = { texto_bytes: number; modelo_chars: number; botao_chars: number; botoes_max: number; publica_chars: number; publicas_max: number; palavras_max: number; espera_min: number; espera_max_min: number; nos_max: number; rodape_chars: number; link_bytes: number | null };
 const conhecidos = new Set(['gatilho_comentario', 'mensagem', 'nota']);
 export function paraFlow(grafo: Grafo): { nodes: Node[]; edges: Edge[] } {
-  return { nodes: grafo.nos.map(n => ({ id: n.id, type: n.tipo, position: n.pos, data: n.dados, ...(n.tipo === 'gatilho_comentario' ? { deletable: false } : {}) })), edges: grafo.arestas.map(a => ({ id: a.id, source: a.de, sourceHandle: a.saida, target: a.para, type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed } })) };
+  const nos = (Array.isArray(grafo?.nos) ? grafo.nos : []).filter(n => n && typeof n === 'object'), arestas = (Array.isArray(grafo?.arestas) ? grafo.arestas : []).filter(a => a && typeof a === 'object');
+  return { nodes: nos.map(n => ({ id: n.id, type: n.tipo, position: { x: Number(n.pos?.x) || 0, y: Number(n.pos?.y) || 0 }, data: n.dados ?? {}, ...(n.tipo === 'gatilho_comentario' ? { deletable: false } : {}) })), edges: arestas.map(a => ({ id: a.id, source: a.de, sourceHandle: a.saida, target: a.para, type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed } })) };
 }
 export function paraGrafo(nodes: Node[], edges: Edge[]): Grafo {
   return { v: 1, nos: nodes.map(n => ({ id: n.id, tipo: n.type ?? '', pos: { x: Math.round(n.position.x), y: Math.round(n.position.y) }, dados: n.data })), arestas: edges.map(e => ({ id: e.id, de: e.source, saida: e.sourceHandle ?? '', para: e.target })) };

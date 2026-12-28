@@ -4,14 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Link } from 'lucide-react';
 import { type Validacao, type Limites } from '@/lib/igFluxo';
 export const IgFluxoContexto = createContext<{ validacao: Validacao | null; limites: Limites | null; rodape: string | null; somenteLeitura: boolean; setas: Edge[] }>({ validacao: null, limites: null, rodape: null, somenteLeitura: true, setas: [] });
-function useBorda(id: string, selected: boolean) { const { validacao } = useContext(IgFluxoContexto); return validacao?.erros?.some(e => e.no === id) ? 'ring-2 ring-destructive' : validacao?.avisos?.some(e => e.no === id) ? 'ring-2 ring-warning' : selected ? 'ring-2 ring-ring' : ''; }
+function useBorda(id: string, selected: boolean) { const { validacao } = useContext(IgFluxoContexto); const anel = validacao?.erros?.some(e => e.no === id) ? 'ring-2 ring-destructive' : validacao?.avisos?.some(e => e.no === id) ? 'ring-2 ring-warning' : ''; return anel ? `${anel} ${selected ? 'outline outline-2 outline-offset-2 outline-ring' : ''}` : selected ? 'ring-2 ring-ring' : ''; }
 export const BlocoGatilho = memo(({ id, data, selected }: NodeProps) => {
   const palavras = Array.isArray(data.palavras_incluir) ? data.palavras_incluir.filter(p => typeof p === 'string') : [];
   return <div style={{ background: "hsl(var(--card))", color: "hsl(var(--card-foreground))" }} className={`relative w-[260px] rounded-lg border bg-card p-4 shadow-sm ${useBorda(id, selected)}`}><h3 className="font-semibold">Quando comentarem</h3><div className="my-3 flex flex-wrap gap-1">{palavras.length ? palavras.slice(0, 5).map((p, i) => <Badge variant="secondary" key={i}>{p}</Badge>) : <span className="text-muted-foreground">Sem palavra-chave</span>}{palavras.length > 5 && <span>+{palavras.length - 5}</span>}</div><p className="text-sm">{(data.post as any)?.modo === 'um' ? 'Um post específico' : 'Todos os posts'}</p><Handle type="source" position={Position.Right} id="ok" /></div>;
 });
 export const BlocoMensagem = memo(({ id, data, selected }: NodeProps) => {
   const { validacao, setas } = useContext(IgFluxoContexto); const atualizar = useUpdateNodeInternals();
-  const botoes = Array.isArray(data.botoes) ? data.botoes : []; const entrada = validacao?.papeis?.[id] === 'entrada';
+  const botoes = (Array.isArray(data.botoes) ? data.botoes : []).filter(b => b && typeof b === 'object' && typeof b.id === 'string'); const entrada = validacao?.papeis?.[id] === 'entrada';
   const assinatura = JSON.stringify(botoes.map(b => [b?.id, b?.tipo]));
   const seguir = !entrada || setas.some(e => e.source === id && e.sourceHandle === 'seguir');
   useEffect(() => { atualizar(id); }, [id, assinatura, seguir, atualizar]);
