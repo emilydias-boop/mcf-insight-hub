@@ -426,7 +426,7 @@ const App = () => (
               <Route path="clientes/:contactId/360" element={<Cliente360 />} />
               <Route path="cliente-360/consulta" element={<Cliente360 />} />
               <Route path="cliente-360/ajuda" element={<Cliente360Ajuda />} />
-              <Route path="agenda" element={<AgendaMCF />} />
+              <Route path="agenda" element={<RoleGuard allowedRoles={['admin']} matchAnyRole><AgendaMCF /></RoleGuard>} />
               <Route path="sala-crise" element={<SalaCrise />} />
               <Route path="sala-crise/caso/:id" element={<SalaCriseCaso />} />
               <Route path="credito/revisita" element={<RevisitaClientes />} />

@@ -30,3 +30,9 @@
 - [ ] Publicar: aguarda a confirmação do Thobson depois do teste logado
 - [x] NÃO publicar
 - [x] Design System etapa 2 (padrões comuns + áreas de formulário): tabelas em cartões no celular (30 tabelas), janelas, painéis laterais, formulários, estados vazio/erro; linha de 1px do Cliente 360 corrigida
+
+# Roadmap — 28/12/2026 (Thobson) — Menu lateral
+
+- [x] Nova ordem do menu; Centro de Controle (nova aba, só admin); Agenda MCF só admin; Cliente 360 acima das BUs
+- [x] Conferido com admin e não-admin simulados, dois temas, recolhido e 390px; teste em src/components/layout/menuOrdem.test.ts
+- [x] NÃO publicar

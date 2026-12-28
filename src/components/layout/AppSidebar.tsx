@@ -2,12 +2,14 @@ import { useAcessoRevisita } from '@/hooks/useCreditoRevisita';
 import { usePresencaConfig } from '@/hooks/usePresencaDia';
 import mcfLogo from "@/assets/mcf-capital-logo-branco.png.asset.json";
 import { useState } from "react";
-import { CalendarDays, FileSignature, Siren } from "lucide-react";
+import { CalendarDays, ExternalLink, FileSignature, Gauge, Siren } from "lucide-react";
 import { useMinhasAprovacoes } from "@/hooks/useMinhasAprovacoes";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const CREDITO_IMOBILIARIO_ORIGIN_ID = 'c4ed1700-0000-4000-8000-000000000002';
+/** Endereço publicado do app Centro de Controle (projeto Lovable Mcfcentrodecontrole). */
+export const CENTRO_CONTROLE_URL = 'https://mcfcentrodecontrole.lovable.app';
 import {
   Search,
   LayoutDashboard,
@@ -138,6 +140,8 @@ interface MenuItem {
   blockedResource?: string;
   items?: SubMenuItem[];
   separator?: boolean;
+  /** Link para outro app: abre em nova aba, fora das rotas deste app. */
+  externo?: boolean;
 }
 
 // ============================
@@ -163,29 +167,33 @@ export const menuItems: MenuItem[] = [
     icon: Crown,
     requiredRoles: ["admin"],
   },
+
+  // Centro de Controle: outro app (Mcfcentrodecontrole), abre em nova aba; só administradores
   {
-    title: "Marketing MCF",
-    url: "/marketing",
-    icon: Megaphone,
-    requiredRoles: ["admin", "manager", "coordenador", "marketing", "financeiro"],
+    title: "Centro de Controle",
+    url: CENTRO_CONTROLE_URL,
+    icon: Gauge,
+    requiredRoles: ["admin"],
+    externo: true,
   },
-  // Visão Chairman - desativada (manter comentado para rollback)
-  // {
-  //   title: "Visão Chairman",
-  //   url: "/chairman",
-  //   icon: Crown,
-  //   requiredRoles: ["admin", "manager"],
-  // },
-  //
-  // Visão Diretor - desativada (rota /dashboard segue ativa pois é compartilhada)
-  // {
-  //   title: "Visão Diretor",
-  //   url: "/dashboard",
-  //   icon: LayoutDashboard,
-  //   requiredRoles: ["admin", "manager", "coordenador"],
-  // },
+
+  // Consulta da Visão 360: leitura para qualquer usuário ativo; fica acima de todas as BUs
+  {
+    title: "Cliente 360 - Consulta",
+    url: "/cliente-360/consulta",
+    icon: Search,
+  },
+
+  // Sala de crise: qualquer usuário ativo registra reclamações
+  {
+    title: "Sala de crise",
+    url: "/sala-crise",
+    icon: Siren,
+  },
 
   // ===== BUSINESS UNITS =====
+  // Ordem FIXA por uso (telemetria de 28/11 a 28/12/2026): Incorporador, Consórcio, Pós Venda,
+  // War Room, Crédito Imobiliário, Radar de Leilões. Não reordenar automaticamente.
 
   // BU - INCORPORADOR MCF
   {
@@ -227,6 +235,19 @@ export const menuItems: MenuItem[] = [
     ],
   },
 
+  // BU - PÓS VENDA (criada 2026-10-08)
+  {
+    title: "BU - Pós Venda",
+    icon: Building2,
+    requiredRoles: ["admin", "gerente_relacionamento"],
+    items: [
+      { title: "CRM", url: "/pos-venda/crm" },
+      { title: "Materiais do processo", url: "/pos-venda/materiais" },
+      { title: "Distribuição de novos licenciados", url: "/pos-venda/distribuicao" },
+      { title: "Etapas da Jornada", url: "/pos-venda/etapas-jornada", requiredRoles: ["admin"] },
+      { title: "Mapa de estágios da Jornada", url: "/pos-venda/mapa-jornada", requiredRoles: ["admin"] },
+    ],
+  },
 
   // BU - MARKETING (seção inteira removida do menu — rotas mantidas comentadas em App.tsx para rollback)
   // BU - MCF SOLAR
@@ -253,49 +274,6 @@ export const menuItems: MenuItem[] = [
     ],
   },
 
-  // Consulta da Visão 360: leitura para qualquer usuário ativo
-  {
-    title: "Cliente 360 - Consulta",
-    url: "/cliente-360/consulta",
-    icon: Search,
-  },
-
-  // Google Agenda incorporado: visível a todo usuário ativo
-  {
-    title: "Agenda MCF",
-    url: "/agenda",
-    icon: CalendarDays,
-  },
-
-  // Sala de crise: qualquer usuário ativo registra reclamações
-  {
-    title: "Sala de crise",
-    url: "/sala-crise",
-    icon: Siren,
-  },
-
-  // Crédito 360 para membros da BU Crédito
-  {
-    title: "Crédito 360",
-    url: "/credito/360",
-    icon: BarChart3,
-    requiredBU: ["credito"],
-  },
-
-  // BU - PÓS VENDA (criada 2026-10-08)
-  {
-    title: "BU - Pós Venda",
-    icon: Building2,
-    requiredRoles: ["admin", "gerente_relacionamento"],
-    items: [
-      { title: "CRM", url: "/pos-venda/crm" },
-      { title: "Materiais do processo", url: "/pos-venda/materiais" },
-      { title: "Distribuição de novos licenciados", url: "/pos-venda/distribuicao" },
-      { title: "Etapas da Jornada", url: "/pos-venda/etapas-jornada", requiredRoles: ["admin"] },
-      { title: "Mapa de estágios da Jornada", url: "/pos-venda/mapa-jornada", requiredRoles: ["admin"] },
-    ],
-  },
-
   // BU - RADAR DE LEILÕES (criada 2026-12-23) — admin ou quem tem a BU no cadastro
   {
     title: "BU - Radar de Leilões",
@@ -308,11 +286,51 @@ export const menuItems: MenuItem[] = [
     ],
   },
 
+  // Google Agenda incorporado: só administradores (decisão do Thobson em 28/12/2026)
+  {
+    title: "Agenda MCF",
+    url: "/agenda",
+    icon: CalendarDays,
+    requiredRoles: ["admin"],
+  },
+
   // ACADEMIA MCF (criada 2026-09-24) — visível para todos; o conteúdo depende do cadastro na Academia
   {
     title: "Academia MCF",
     url: "/academia",
     icon: BookOpen,
+  },
+
+  // ===== DEMAIS ITENS (depois da Academia, mesmas permissões de antes) =====
+
+  {
+    title: "Marketing MCF",
+    url: "/marketing",
+    icon: Megaphone,
+    requiredRoles: ["admin", "manager", "coordenador", "marketing", "financeiro"],
+  },
+  // Visão Chairman - desativada (manter comentado para rollback)
+  // {
+  //   title: "Visão Chairman",
+  //   url: "/chairman",
+  //   icon: Crown,
+  //   requiredRoles: ["admin", "manager"],
+  // },
+  //
+  // Visão Diretor - desativada (rota /dashboard segue ativa pois é compartilhada)
+  // {
+  //   title: "Visão Diretor",
+  //   url: "/dashboard",
+  //   icon: LayoutDashboard,
+  //   requiredRoles: ["admin", "manager", "coordenador"],
+  // },
+
+  // Crédito 360 para membros da BU Crédito
+  {
+    title: "Crédito 360",
+    url: "/credito/360",
+    icon: BarChart3,
+    requiredBU: ["credito"],
   },
 
 
@@ -932,6 +950,26 @@ export function AppSidebar() {
                       </CollapsibleContent>
                     </SidebarMenuItem>
                   </Collapsible>
+                ) : item.externo ? (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton asChild tooltip={`${item.title} (abre em nova aba)`}>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${item.title} (abre em nova aba)`}
+                        className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                      >
+                        <item.icon className="h-5 w-5" />
+                        {showText && (
+                          <>
+                            <span>{item.title}</span>
+                            <ExternalLink className="ml-auto h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                          </>
+                        )}
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 ) : (
                   <SidebarMenuItem key={item.url}>
                     <SidebarMenuButton asChild tooltip={item.url === "/sala-crise" && scSemDelegacao > 0 ? rotuloSemDelegacao(scSemDelegacao) : item.title}>
@@ -942,13 +980,13 @@ export function AppSidebar() {
                         activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                       >
                         <item.icon className={item.url === "/sala-crise" && scSemDelegacao > 0 ? "h-5 w-5 text-destructive motion-safe:animate-pulse" : "h-5 w-5"} />
-                        {!isCollapsed && <span>{item.title}</span>}
-                        {!isCollapsed && item.url === "/sala-crise" && scSemDelegacao > 0 && (
+                        {showText && <span>{item.title}</span>}
+                        {showText && item.url === "/sala-crise" && scSemDelegacao > 0 && (
                           <Badge variant="destructive" className="ml-auto h-5 min-w-5 justify-center px-1.5 text-xs" aria-label={rotuloSemDelegacao(scSemDelegacao)}>
                             {scSemDelegacao}
                           </Badge>
                         )}
-                        {!isCollapsed && item.url === '/checkin' && waPausado && (
+                        {showText && item.url === '/checkin' && waPausado && (
                           <Badge variant="outline" className="ml-auto h-5 px-1.5 text-[10px] border-amber-500/60 text-amber-600">
                             Pausado
                           </Badge>
@@ -966,7 +1004,7 @@ export function AppSidebar() {
 
                 return (
                   <div key={item.title}>
-                    {showSeparator && !isCollapsed && <div className="my-3 mx-3 border-t border-sidebar-border" />}
+                    {showSeparator && showText && <div className="my-3 mx-3 border-t border-sidebar-border" />}
                     {menuElement}
                   </div>
                 );
@@ -987,7 +1025,7 @@ export function AppSidebar() {
                     className="text-green-600 hover:text-green-700 hover:bg-green-500/10"
                   >
                     <Phone className="h-5 w-5" />
-                    {!isCollapsed && <span>Discador rápido</span>}
+                    {showText && <span>Discador rápido</span>}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
@@ -996,7 +1034,7 @@ export function AppSidebar() {
                     onClick={() => dialer.setAutoOpen(true)}
                   >
                     <Zap className="h-5 w-5" />
-                    {!isCollapsed && <span>Auto-Discador</span>}
+                    {showText && <span>Auto-Discador</span>}
                     {autoDialer.queue.length > 0 && (
                       <Badge className="ml-auto h-5 min-w-5 px-1 text-xs rounded-full">
                         {autoDialer.stats.called}/{autoDialer.stats.total}
@@ -1022,7 +1060,7 @@ export function AppSidebar() {
                   {user?.email?.[0]?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
-              {!isCollapsed && (
+              {showText && (
                 <>
                   <div className="flex-1 min-w-0 text-left">
                     <p className="text-sm font-medium text-sidebar-foreground truncate">{user?.email || "Usuário"}</p>
