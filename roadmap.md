@@ -56,3 +56,7 @@
 - [x] Composição fictícia Cliente 360, Kanban e agenda
 - [x] Conferir 1280/1920/390, temas, movimento reduzido, contraste AA (mínimo 4,8:1) e login/recuperação simulados; capturas entregues
 - [x] Não publicar
+
+# Roadmap — 28/12/2026 (Grimaldo Neto) — leitura
+
+- [x] Colar o JSON completo de relatorio_diario_operacoes('2026-12-27'); somente leitura, sem alterar nada e sem publicar
