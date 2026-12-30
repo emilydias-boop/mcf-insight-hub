@@ -1,46 +1,46 @@
-# Saída bruta de `relatorio_diario_bu('2026-12-28')`
+# Obter a saída bruta de `relatorio_diario_bu('2026-12-29')`
 
-## O que se quer
+## O que aconteceu
 
-Colar na resposta, linha a linha, a saída bruta de:
+A consulta foi tentada em modo leitura e foi recusada:
 
-```sql
-select * from public.relatorio_diario_bu('2026-12-28') order by bu, metrica;
+```text
+ERROR: 42501: permission denied for function relatorio_diario_bu
 ```
 
-Sem resumir, sem trocar por tabela, sem alterar nada no banco ou no app.
+O motivo foi confirmado no catálogo do banco:
 
-## Por que não saiu agora (verificado nesta rodada)
+- A via de leitura deste ambiente roda como `supabase_read_only_user`.
+- `public.relatorio_diario_bu` é `STABLE SECURITY DEFINER`, dona `postgres`, e só concede
+  execução a `postgres`, `authenticated` e `service_role`. O papel de leitura não está nessa lista.
+- As funções internas que ela chama (`get_daily_view_incorporador`,
+  `get_hubla_transactions_by_bu`, `get_agenda_fatos_consorcio`) têm a mesma restrição,
+  então não dá para montar o mesmo resultado por partes.
+- As tabelas que a função lê (`meeting_slots`, `meeting_slot_attendees`, `deal_activities`,
+  `consortium_cards`) são legíveis pelo papel de leitura, mas protegidas por RLS,
+  então uma reescrita à mão não reproduziria os números da função.
 
-- A via de leitura (`supabase--read_query`) devolveu `42501: permission denied for function relatorio_diario_bu`.
-- A função é `STABLE SECURITY DEFINER`, dona `postgres`, e tem `EXECUTE` somente para `postgres`, `authenticated` e `service_role`. O papel usado pela via de leitura não está nessa lista.
-- Não há acesso direto ao banco neste ambiente (`psql` sem `PGHOST`).
-- A via privilegiada (`supabase--run_sql`) está bloqueada enquanto o modo leitura estiver ativo, mesmo para uma consulta que só lê.
+A outra via, que tem permissão para executar a função, está bloqueada enquanto o modo leitura
+estiver ativo. Por isso a saída bruta não pôde ser colada nesta rodada.
 
-Ou seja: o dado existe e a função só faz `SELECT`, mas nenhuma das duas portas disponíveis neste modo consegue executá-la.
+## Opção A — recomendada: sair do modo leitura e rodar a mesma consulta
 
-## Como entregar
-
-### Opção A — recomendada
-
-Sair do modo leitura (aprovar este plano ou mudar para o modo de construção). Então executo exatamente esta consulta pela via privilegiada e colo a saída bruta, linha a linha, na resposta:
+Trocar para o modo de construção e executar exatamente:
 
 ```sql
-select * from public.relatorio_diario_bu('2026-12-28') order by bu, metrica;
+select * from public.relatorio_diario_bu('2026-12-29') order by bu, metrica;
 ```
 
-Nada é inserido, alterado ou removido: a função é `STABLE` e apenas lê.
+A função só faz `SELECT` — nenhuma tabela é alterada, nenhum dado é gravado, nada é publicado.
+Depois disso a saída bruta é colada linha a linha, na ordem `bu, metrica`.
 
-### Opção B — liberar a via de leitura
+## Opção B — liberar a execução para o papel de leitura
 
-Conceder `EXECUTE` ao papel de leitura na função `relatorio_diario_bu` e nas funções internas que ela chama (a lista exata sai da leitura do corpo da função). Depois disso a consulta roda direto pela via de leitura, sem precisar da via privilegiada.
+Conceder `EXECUTE` em `public.relatorio_diario_bu` (e nas três funções internas que ela chama)
+ao papel `supabase_read_only_user`. Isso é uma mudança de permissão no banco, permanente,
+e alarga quem pode ler esses números. Só faça isso se quiser que a consulta funcione
+sempre em modo leitura.
 
-Isto é uma alteração de permissões no banco, então também exige sair do modo leitura para ser aplicada.
+## O que muda no app
 
-## Detalhes técnicos
-
-- Função: `public.relatorio_diario_bu(date)` — `prosecdef = true`, `provolatile = 's'`, dona `postgres`.
-- `proacl` atual: `{postgres=X/postgres, authenticated=X/postgres, service_role=X/postgres}`.
-- Erro observado na via de leitura: `ERROR: 42501: permission denied for function relatorio_diario_bu`.
-- A dependência entre a função e suas internas não aparece em `pg_depend`, então a lista das internas seria obtida lendo `pg_get_functiondef`.
-- Nenhuma tabela, linha, política ou arquivo do projeto é tocada em nenhuma das duas opções.
+Nada. Nenhuma tela, arquivo ou dado do aplicativo é tocado em nenhuma das duas opções.
