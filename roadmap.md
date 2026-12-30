@@ -60,3 +60,7 @@
 # Roadmap — 28/12/2026 (Grimaldo Neto) — leitura
 
 - [x] Colar o JSON completo de relatorio_diario_operacoes('2026-12-27'); somente leitura, sem alterar nada e sem publicar
+
+## 30/12/2026 (Grimaldo Neto) — leitura
+- [ ] Plano da função de envios do Pós-venda que viraram R1: aguardando aprovação
+- [x] Cruzar origem de anúncio das entradas A010 (set–nov/2026) com o comercial; somente SELECT
