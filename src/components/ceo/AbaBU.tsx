@@ -89,7 +89,7 @@ const DEFS: Record<BuId, BuDef> = {
     id: "pos_venda",
     geral: [
       { metrica: "venda_inc", titulo: "Vendas do Incorporador 50K (compras pagas)", campo: "n", quem: "—", grupos: "Entrada no Pós-Venda",
-        ajuda: "Unidade: compras pagas (primeira parcela) dos produtos finais, pela data do pagamento. Cada compra é classificada: compra de renovação (A006), criou cartão em Novos licenciados, já era cliente ou não entrou.",
+        ajuda: "Unidade: compras pagas (primeira parcela) dos produtos finais, pela data do pagamento. Cada compra é classificada: compra de renovação (A006 ou Radar de Leilões + Renovação 2026), criou cartão em Novos licenciados, já era cliente ou não entrou.",
         sub: (r) => (r.grupos?.venda_inc ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem vendas no período" },
       { metrica: "fila_entrada", titulo: "Cartões criados em Novos licenciados", campo: "n", quem: "Gerente do cartão", grupos: "Prazo de 120 h úteis",
         ajuda: "Unidade: cartões, pela data em que o cartão foi criado. É o mesmo número de \"Criou cartão em Novos licenciados\" do card de vendas, salvo venda paga em um período e registrada em outro. Prazo de 120 horas úteis (segunda a sexta) até o primeiro contato ou agendamento.",

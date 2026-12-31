@@ -90,7 +90,20 @@
 - [x] Semana: sete dias de início conferidos no banco e em teste; tela não mostra números do filtro anterior
 - [x] Conferência painel × banco (205 comparações, todas conferem) nas quatro abas; resultado em .lovable/ceo-auditoria
 - [ ] Conferir na tela logada: depende de sessão de admin, indisponível neste projeto
-- [ ] Decisões do Thobson: renovações sem gerente; registro repetido da Hubla no Pós-Venda; 3 vendas sem cartão; "Radar de Leilões + Renovação 2026" como produto final
+- [x] Decisões do Thobson: Radar incluído como renovação; sem gerente → Karen (atuais e futuras).
+- [ ] Aplicar idempotência/limpeza Hubla: preparado e testado localmente; aguarda novo ok.
+- [ ] Três vendas sem cartão ativo: fora desta correção, aguardam autorização específica.
 - [ ] Contagem independente de contratos, no-show, reagendamento, adimplência e ranking
 - [x] NÃO publicar
 
+
+# Decisões do Thobson — 31/12/2026 15:54 UTC
+- [x] Incluir Radar de Leilões + Renovação 2026 em vendas e produtos finais como A006/renovação; conferir painel × banco.
+- [x] Renovação sem gerente identificável: Karen Nazario como dona, etapa Renovação, fora do rodízio (atuais e futuras).
+- [x] Backup completo + rollback testado antes da correção das renovações atuais sem gerente.
+- [x] Preparar idempotência da entrada Hubla + limpeza de histórico repetido, com backup/rollback, testes e contagem; NÃO aplicar essa parte.
+- [x] Não publicar o front.
+
+- [x] Karen: 33 atribuídos, 0 mudanças em etapa/etiquetas/compras/último atendimento; backup lote karen_sem_gerente_20261231_1554; rollback ensaiado com 0 diferenças de negócio.
+- [x] Radar: 14 compras/R$ 38.216,04 na fonte atual; mesmos registros nos dois indicadores; 253 comparações sem divergência e 9 casos locais.
+- [x] Preparação Hubla: 387 itens/361 cartões; 313 eventos e 50 atividades projetados; 12 grupos de testes locais passaram. Nenhuma limpeza aplicada.
