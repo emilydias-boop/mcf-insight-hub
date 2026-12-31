@@ -4249,6 +4249,37 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_renovacao_pos_venda_20261231: {
+        Row: {
+          criado_em: string
+          dados: NonNullable<Json>
+          id: number
+          lote: string
+          papel: string | null
+          registro_id: string
+          tabela: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          dados: NonNullable<Json>
+          id?: number
+          lote: string
+          papel?: string | null
+          registro_id: string
+          tabela: string
+        }
+        Update: {
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: number
+          lote?: string
+          papel?: string | null
+          registro_id?: string
+          tabela?: string
+        }
+        Relationships: []
+      }
       backup_venda_direta_backfill_set2026: {
         Row: {
           backup_at: string | null
@@ -34878,6 +34909,27 @@ export type Database = {
         Returns: string
       }
       pos_venda_registrar_vinculo_terceiro: { Args: { p: Json }; Returns: Json }
+      pos_venda_renovacao_backup: { Args: { p_lote?: string }; Returns: Json }
+      pos_venda_renovacao_corrigir: { Args: { p_lote?: string }; Returns: Json }
+      pos_venda_renovacao_plano: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          acao: string
+          cpf: string
+          deal_id: string
+          dono_atual: string
+          etapa_atual: string
+          nome: string
+          nomes_divergentes: boolean
+          nova_etapa: string
+          novo_dono: string
+          outro_id: string
+          principal_id: string
+          secundario_id: string
+          tl_id: string
+        }[]
+      }
+      pos_venda_renovacao_rollback: { Args: { p_lote?: string }; Returns: Json }
       pos_venda_salvar_distribuicao: {
         Args: { p_itens: Json }
         Returns: undefined
