@@ -64,3 +64,13 @@
 ## 30/12/2026 (Grimaldo Neto) — leitura
 - [ ] Plano da função de envios do Pós-venda que viraram R1: aguardando aprovação
 - [x] Cruzar origem de anúncio das entradas A010 (set–nov/2026) com o comercial; somente SELECT
+
+# Roadmap — 31/12/2026 (Thobson) — Renovações no Pós-Venda
+
+- [x] Regra de entrada, etapa "Renovação", etiquetas, backup, correção e rollback escritos em .lovable/renovacao-pos-venda/ (NÃO aplicados)
+- [x] Teste dos 6 cenários + correção + rollback em transação desfeita (passou; rollback devolveu tudo idêntico)
+- [x] Lista dos 80 cartões entregue ao Thobson
+- [ ] Aplicar a regra de entrada (arquivo 01): aguarda o ok do Thobson
+- [ ] Executar backup + correção dos dados (arquivo 02): aguarda o ok do Thobson e as respostas sobre os 50 sem dono, Guilherme × Mauro e Amanda
+- [ ] Painel do CEO (Novos x Renovações: entradas, fila, prazo, grupo "Renovação" no comparativo): funções novas de leitura + front no preview, depois do ok
+- [ ] NÃO publicar
