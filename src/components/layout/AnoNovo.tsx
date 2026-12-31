@@ -7,7 +7,7 @@ import AnoNovoCena, { CSS_PONTE } from './AnoNovoCena';
 // Único interruptor do efeito inteiro. Datas com offset explícito de São Paulo.
 export const ANO_NOVO_ATIVO = true;
 export const DURACAO_ABERTURA = 10000;
-export const FIM_ANO_NOVO = Date.parse('2027-01-11T00:00:00-03:00');
+export const FIM_ANO_NOVO = Date.parse('2026-12-31T23:59:00-03:00');
 export function anoNovoAtivo(now = Date.now()) { return ANO_NOVO_ATIVO && now < FIM_ANO_NOVO; }
 export function chaveAnoNovo(token: string, user: { id: string; last_sign_in_at?: string }) {
   try {

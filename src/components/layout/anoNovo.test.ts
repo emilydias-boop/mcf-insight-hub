@@ -2,8 +2,8 @@
 import { strict as assert } from 'node:assert';
 import { DURACAO_ABERTURA, anoNovoAtivo, chaveAnoNovo, reservarAbertura } from './AnoNovo';
 assert.equal(DURACAO_ABERTURA,10000,'abertura dura 10 segundos');
-assert.equal(anoNovoAtivo(Date.parse('2027-01-10T23:59:59.999-03:00')),true);
-assert.equal(anoNovoAtivo(Date.parse('2027-01-11T00:00:00-03:00')),false);
+assert.equal(anoNovoAtivo(Date.parse('2026-12-31T23:58:59.999-03:00')),true);
+assert.equal(anoNovoAtivo(Date.parse('2026-12-31T23:59:00-03:00')),false);
 assert.equal(anoNovoAtivo(Date.parse('2027-02-01T00:00:00-03:00')),false);
 const token = (session_id:string, iat:number) => `e30.${btoa(JSON.stringify({session_id,iat})).replace(/=/g,'')}.fake`;
 const user = {id:'teste',last_sign_in_at:'2026-12-28T00:57:00Z'};
@@ -33,10 +33,10 @@ assert.ok(em(6.2).clarao>.99,'clarão na explosão'); assert.equal(em(6.2).fogue
 assert.equal(em(9.2).marca,1,'marca cheia por 3s'); assert.ok(em(9.6).marca<1); assert.equal(em(9.95).marca,0);
 assert.equal(em(.5).veu,1); assert.equal(em(9.4).veu,1,'véu opaco até 9,4s'); assert.ok(em(9.7).veu<1 && em(9.7).veu>0); assert.equal(em(10).veu,0);
 assert.equal(em(9.99).fim,false); assert.equal(em(10).fim,true,'fecha aos 10s');
-const dentro=Date.parse('2027-01-05T12:00:00-03:00'), depois=Date.parse('2027-01-11T00:00:00-03:00');
+const dentro=Date.parse('2026-12-31T12:00:00-03:00'), depois=Date.parse('2027-01-01T00:00:00-03:00');
 assert.equal(pedeReabertura('?anonovo=1',true,dentro),true);
 assert.equal(pedeReabertura('?aba=x&anonovo=1',true,dentro),true);
 assert.equal(pedeReabertura('?anonovo=1',false,dentro),false,'não-admin não reabre');
 assert.equal(pedeReabertura('',true,dentro),false); assert.equal(pedeReabertura('?anonovo=0',true,dentro),false);
-assert.equal(pedeReabertura('?anonovo=1',true,depois),false,'reabertura acaba em 10/01/2027');
+assert.equal(pedeReabertura('?anonovo=1',true,depois),false,'reabertura acaba em 31/12/2026 23:59');
 console.log('anoNovo: linha do tempo de 10s e reabertura só para administradores OK');
