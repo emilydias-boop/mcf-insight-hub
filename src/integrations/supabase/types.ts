@@ -17790,6 +17790,7 @@ export type Database = {
         Row: {
           atualizado_em: string
           atualizado_por: string | null
+          cancelada_em: string | null
           criado_em: string
           criado_por: string | null
           estado: string
@@ -17807,6 +17808,7 @@ export type Database = {
         Insert: {
           atualizado_em?: string
           atualizado_por?: string | null
+          cancelada_em?: string | null
           criado_em?: string
           criado_por?: string | null
           estado: string
@@ -17823,6 +17825,7 @@ export type Database = {
         Update: {
           atualizado_em?: string
           atualizado_por?: string | null
+          cancelada_em?: string | null
           criado_em?: string
           criado_por?: string | null
           estado?: string
@@ -33190,11 +33193,37 @@ export type Database = {
         }
         Returns: Json
       }
+      ig_auto_consulta_concluir: {
+        Args: {
+          p_agora?: string
+          p_motivo?: string
+          p_passo_id: number
+          p_resposta: string
+        }
+        Returns: Json
+      }
+      ig_auto_consulta_marcar: {
+        Args: { p_chave: string; p_disparo_id: string; p_motivo: string }
+        Returns: undefined
+      }
       ig_auto_cron_auth: { Args: { p_secret: string }; Returns: boolean }
       ig_auto_cron_em: { Args: Record<PropertyKey, never>; Returns: string }
       ig_auto_desligar: { Args: Record<PropertyKey, never>; Returns: undefined }
       ig_auto_eh_saida: { Args: { p_texto: string }; Returns: boolean }
       ig_auto_emojis: { Args: { p_texto: string }; Returns: string }
+      ig_auto_entrada_gravar: {
+        Args: {
+          p_disparo_id: string
+          p_formato: string
+          p_igsid: string
+          p_mid: string
+        }
+        Returns: undefined
+      }
+      ig_auto_entrada_resolver: {
+        Args: { p_disparo_id: string }
+        Returns: Json
+      }
       ig_auto_estado: { Args: Record<PropertyKey, never>; Returns: Json }
       ig_auto_fase: {
         Args: {
@@ -33207,6 +33236,10 @@ export type Database = {
         Returns: string
       }
       ig_auto_fluxo_abrir: { Args: { p_regra_id: string }; Returns: Json }
+      ig_auto_fluxo_andar: {
+        Args: { p_agora?: string; p_disparo_id: string }
+        Returns: Json
+      }
       ig_auto_fluxo_arquivar: { Args: { p_regra_id: string }; Returns: Json }
       ig_auto_fluxo_cancelar_vivas: {
         Args: { p_motivo: string; p_regra_id: string; p_versao_id: string }
@@ -33221,6 +33254,10 @@ export type Database = {
         }
         Returns: Json
       }
+      ig_auto_fluxo_cursor: {
+        Args: { p_disparo_id: string; p_grafo: Json; p_no: string }
+        Returns: string
+      }
       ig_auto_fluxo_descartar_rascunho: {
         Args: { p_regra_id: string }
         Returns: Json
@@ -33234,6 +33271,19 @@ export type Database = {
         }
         Returns: string
       }
+      ig_auto_fluxo_fechar: {
+        Args: { p_agora: string; p_disparo_id: string; p_grafo: Json }
+        Returns: boolean
+      }
+      ig_auto_fluxo_interromper: {
+        Args: {
+          p_agora: string
+          p_disparo_id: string
+          p_motivo: string
+          p_no_pulado: string
+        }
+        Returns: string
+      }
       ig_auto_fluxo_ligar: {
         Args: {
           p_modo: string
@@ -33241,6 +33291,23 @@ export type Database = {
           p_sem_teste_motivo?: string
         }
         Returns: Json
+      }
+      ig_auto_fluxo_mensagem: {
+        Args: {
+          p_agora?: string
+          p_em?: string
+          p_ig_user_id: string
+          p_igsid: string
+          p_mid: string
+        }
+        Returns: {
+          out_andar: boolean
+          out_id: string
+        }[]
+      }
+      ig_auto_fluxo_pendente: {
+        Args: { p_agora: string; p_disparo_id: string }
+        Returns: boolean
       }
       ig_auto_fluxo_publicar: {
         Args: {
@@ -33254,6 +33321,12 @@ export type Database = {
       ig_auto_fluxo_renomear: {
         Args: { p_nome: string; p_regra_id: string }
         Returns: Json
+      }
+      ig_auto_fluxo_retomar: {
+        Args: { p_agora?: string; p_limite: number }
+        Returns: {
+          out_id: string
+        }[]
       }
       ig_auto_fluxo_salvar: {
         Args: { p_grafo: Json; p_regra_id: string; p_revisao: number }
@@ -33270,6 +33343,41 @@ export type Database = {
       ig_auto_fluxo_teste_limpar: {
         Args: { p_regra_id: string }
         Returns: Json
+      }
+      ig_auto_fluxo_tocar: {
+        Args: {
+          p_agora: string
+          p_botao: string
+          p_disparo_id: string
+          p_em?: string
+          p_ig_user_id: string
+          p_igsid: string
+          p_mid: string
+          p_no: string
+          p_por: string
+        }
+        Returns: {
+          out_andar: boolean
+          out_motivo: string
+          out_ok: boolean
+        }[]
+      }
+      ig_auto_fluxo_toque: {
+        Args: {
+          p_agora?: string
+          p_botao: string
+          p_disparo_id: string
+          p_em?: string
+          p_ig_user_id: string
+          p_igsid: string
+          p_mid: string
+          p_no: string
+        }
+        Returns: {
+          out_andar: boolean
+          out_motivo: string
+          out_ok: boolean
+        }[]
       }
       ig_auto_fluxos_listar: {
         Args: { p_arquivados?: boolean; p_ig_user_id?: string }
@@ -33289,8 +33397,14 @@ export type Database = {
           out_palavra: string
         }[]
       }
+      ig_auto_grafo_destino: {
+        Args: { p_grafo: Json; p_no: string; p_saida: string }
+        Returns: string
+      }
+      ig_auto_grafo_entrada: { Args: { p_grafo: Json }; Returns: string }
       ig_auto_grafo_gatilho: { Args: { p_grafo: Json }; Returns: Json }
       ig_auto_grafo_hash: { Args: { p_grafo: Json }; Returns: string }
+      ig_auto_grafo_no: { Args: { p_grafo: Json; p_no: string }; Returns: Json }
       ig_auto_grafo_projetar: {
         Args: { p_regra_id: string }
         Returns: undefined
@@ -33300,6 +33414,10 @@ export type Database = {
         Returns: Json
       }
       ig_auto_json_textos: { Args: { p_lista: Json }; Returns: string[] }
+      ig_auto_lida: {
+        Args: { p_em?: string; p_ig_user_id: string; p_mid: string }
+        Returns: undefined
+      }
       ig_auto_ligar: { Args: Record<PropertyKey, never>; Returns: undefined }
       ig_auto_limites: { Args: Record<PropertyKey, never>; Returns: Json }
       ig_auto_limpar: {
@@ -33336,9 +33454,43 @@ export type Database = {
       }
       ig_auto_palavra_valida: { Args: { p_palavra: string }; Returns: boolean }
       ig_auto_parte_escrita: { Args: { p_texto: string }; Returns: string }
+      ig_auto_passo_concluir: {
+        Args: {
+          p_agora?: string
+          p_erro_classe?: string
+          p_erro_codigo?: number
+          p_erro_subcodigo?: number
+          p_mid?: string
+          p_motivo?: string
+          p_passo_id: number
+          p_resultado: string
+        }
+        Returns: Json
+      }
       ig_auto_passo_explicacao: {
         Args: { p_erro_classe: string; p_resultado: string }
         Returns: string
+      }
+      ig_auto_pessoa: {
+        Args: { p_id: string; p_ig_user_id: string }
+        Returns: {
+          atualizado_em: string
+          autor_id: string
+          ig_user_id: string
+          igsid: string | null
+          janela_ate: string | null
+          optout_em: string | null
+          primeira_interacao_em: string
+          tags: string[]
+          ultimo_optin_em: string | null
+          username: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ig_auto_contatos"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       ig_auto_pode: { Args: { p_user: string }; Returns: boolean }
       ig_auto_posts_buscar: {
@@ -33401,6 +33553,10 @@ export type Database = {
           out_saida_em: string
         }[]
       }
+      ig_auto_saiu: {
+        Args: { p_autor_id: string; p_ig_user_id: string; p_igsid: string }
+        Returns: boolean
+      }
       ig_auto_saude_marcar: {
         Args: { p_chave: string; p_detalhe?: Json }
         Returns: undefined
@@ -33410,6 +33566,7 @@ export type Database = {
         Args: { p_papeis: string[]; p_user: string }
         Returns: boolean
       }
+      ig_auto_ultimo_toque: { Args: { p_disparo_id: string }; Returns: string }
       ig_auto_v_item: {
         Args: {
           p_aresta: string
