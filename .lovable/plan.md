@@ -1,58 +1,44 @@
-# Envios do Pós-venda que viraram Reunião 1 (por gerente e por mês)
+# Separação de Renovações no Pós-Venda — aplicação
 
 ## Objetivo
-Uma função nova, só de leitura, que mostra por gerente de relacionamento e por mês quantos clientes enviados pelo Pós-venda ao Consórcio ou ao Crédito tiveram a Reunião 1 realizada na BU de destino, com o percentual e o total do time.
+Aplicar no banco a separação já preparada e testada: renovação (A006, ou nome com "renova" sem outro código) deixa de entrar em "Novos licenciados" e passa a ter etapa, fila e contagem próprias. A aprovação deste plano é o seu ok para aplicar, na ordem abaixo.
 
-## O que será criado
-Uma única migração, com duas funções novas e nada mais:
+## Respostas já incorporadas
+- **50 renovações que estão com a Karen pelo rodízio:** vão para a etapa "Renovação" e a Karen continua como dona (antes eu deixaria sem dono). Com isso, nenhum cartão da correção fica sem dono.
+- **Cartão em Reunião de Viabilidade 1, 2 ou Concluída:** fica onde está; só registra a renovação e a etiqueta.
 
-- `pv_private.envios_reuniao_r1(p_ini date, p_fim date)`: faz a conta (SELECT puro, `STABLE`).
-- `public.pos_venda_envios_reuniao_r1(p_ini date, p_fim date)`: porta de entrada chamada pela tela ou por consulta, que apenas repassa para a função acima. É o mesmo desenho já usado em `pos_venda_encaminhar_bu`.
+## Ainda em aberto (uso o padrão se você não responder)
+- Guilherme C. × Mauro D.: não unir.
+- Amanda (cartão criado à mão em 17/12): deixar fora da correção.
 
-Nenhuma tabela, função, gatilho, automação, webhook ou dado existente é alterado. Não há tela nova neste pedido.
+## Passos, nesta ordem
+1. **Ajustar o roteiro da correção** para manter a Karen como dona dos 50 cartões e repetir o teste completo em transação desfeita (correção + desfazer, com 0 diferenças). Se o teste não fechar igual, paro e aviso antes de aplicar qualquer coisa.
+2. **Atualizar a lista de cartões afetados** (nome abreviado, CPF mascarado) com a nova coluna de dono e reenviar.
+3. **Aplicar a etapa "Renovação" e a nova regra de entrada.** A partir daqui vale também no app publicado: compra de renovação nova cai em "Renovação", com o gerente atual do cliente, fora do rodízio.
+4. **Conferir a regra aplicada** com os 6 cenários (A001 nova, A009 sem histórico, A009 + A006, A006 com cartão, A006 sem cartão, A005 com compra anterior), sempre em transação desfeita.
+5. **Fazer a cópia de segurança** dos cartões, contatos, etiquetas, etapa, dono, linha do tempo, atividades, reuniões e histórico de gerente afetados.
+6. **Executar a correção:** 50 movidos para Renovação mantendo a Karen, 3 movidos com o gerente atual, 6 duplicados unidos, 21 só com etiqueta corrigida.
+7. **Conferir depois:** contagem por etapa e por dono, rodízio de novos licenciados inalterado, e enviar o resultado.
+8. **Painel do CEO (aba Pós-Venda), só no preview:** "Novos licenciados" e "Renovações" separados (entradas, fila e prazo; 120 h úteis só para novos) e grupo "Renovação" no comparativo de vendas. Sem publicar.
 
-## Regras da conta
-1. Envio: linha de `deal_activities` com `activity_type = 'encaminhamento_bu'` e `metadata.bu` igual a `consorcio` ou `credito`. O gerente é o `user_id`; o negócio de destino é `metadata.deal_destino_id`.
-2. Crédito, envios antigos: somam-se os eventos `encaminhado_bu` de `crm_cliente_timeline` cujo destino é um funil do Crédito (mesmo critério de `ceo_private.ev_bu_pos_venda`). O gerente é o `actor_id` e o destino é `deal_destino_id`. Não há contagem em dobro: o botão atual grava o evento `encaminhamento_bu`, e o antigo gravava `encaminhado_bu`.
-3. Mês: o da data do envio, no fuso de São Paulo. O período vai de 00:00 de `p_ini` até o fim do dia de `p_fim`, também em São Paulo.
-4. Virou reunião: o negócio de destino tem participante em Reunião 1 (`meeting_slots.meeting_type = 'r1'`) com closer da mesma BU do envio, status do participante `completed`, `contract_paid` ou `refunded`, sem ser parceiro (`is_partner`), e agendada depois do envio.
-5. Percentual: realizadas ÷ envios, com uma casa decimal; vazio quando não há envios.
+## Regra daqui para frente (inalterada)
+Renovação nova sem gerente atual identificável fica na fila de Renovação sem dono, nunca por rodízio. A decisão sobre a Karen vale só para os 50 cartões desta correção.
 
-## Resultado devolvido
-Uma linha por mês e por gerente, mais uma linha "Total do time" por mês:
+## O que não muda
+Edge functions dos webhooks (Hubla, Kiwify, MCFPay, pos-venda-anamnese, crm-externo-encaminhamento, harvey-gerente-sync, harvey-credito-sync), Jornada pública, consulta por CPF e /reclamacao. As 106 etiquetas "Renovação de Parceria" sem A006 ficam como estão.
 
-```text
-mes | gerente_id | gerente_nome | envios_consorcio | realizadas_consorcio
-    | envios_credito | realizadas_credito | envios | realizadas | percentual
-```
+## Efeito no app publicado
+O painel publicado deixa de contar renovações em "Novos licenciados" assim que o passo 3 for aplicado; o número separado de Renovações só aparece no preview até você publicar.
 
-## Quem vê o quê
-- Admin, manager e coordenador: todas as linhas e o total do time.
-- Gerente de relacionamento: só a própria linha, sem o total do time.
-- Qualquer outro perfil ou sem login: recusado ("Sem permissão").
-
-## Decisões que tomei e preciso que você confirme
-1. **Cliente repetido.** Há envios repetidos do mesmo cliente pelo mesmo gerente (ex.: William, 68 envios para 59 clientes). Como o pedido fala em "quantos clientes", conto cada cliente uma vez por gerente, mês e BU. Se preferir contar cada clique de envio, mudo.
-2. **"Marcada depois do envio".** Uso a data em que o agendamento foi criado. Pela data da reunião, a Kalyanne teria 34 realizadas em vez de 31 (3 reuniões já estavam agendadas quando ela enviou). Diga qual das duas vale.
-3. **Quem aparece como gerente.** Aparece quem fez o envio, mesmo sem o papel de gerente de relacionamento. Hoje isso inclui o Thobson (admin), com 13 envios ao Consórcio. Posso deixar só quem tem o papel, se preferir.
-
-## O que os dados mostram hoje (conferido no banco)
-- Envios pelo botão atual: Consórcio 89 em nov/2026 e 103 em dez/2026; Crédito 2 em nov/2026. Todos têm gerente e negócio de destino preenchidos.
-- Envios antigos ao Crédito (`encaminhado_bu`): 30, de 13/10 a 29/12/2026.
-- Existem 6 envios antigos para o funil "PIPE LINE - INSIDE SALES", que não é do Consórcio nem do Crédito: ficam fora, conforme a sua regra.
-- O Crédito tem 1 closer e nenhuma Reunião 1 realizada desde novembro, então o percentual do Crédito sai 0% por enquanto.
-- O status "realizada" fica no participante da reunião, não no horário: 107 participantes `completed` estão em horários ainda `scheduled`. Por isso a conta lê o status do participante.
+## Como desfazer
+- Correção dos dados: a função de desfazer restaura o lote da cópia de segurança (testada com 0 diferenças). Limite: sobrescreve edições feitas nesses cartões depois da correção.
+- Regra de entrada: roteiro que devolve a função anterior.
 
 ## Detalhes técnicos
-- `pv_private.envios_reuniao_r1`: `LANGUAGE sql`/`plpgsql`, `STABLE`, `SECURITY DEFINER`, `SET search_path = public`. Precisa ser definer porque o gerente não lê as agendas das outras BUs. A checagem de papel usa `has_role(auth.uid(), ...)` dentro da função; para gerente, filtra `gerente_id = auth.uid()`.
-- `public.pos_venda_envios_reuniao_r1`: `SECURITY INVOKER`, só chama a privada.
-- Permissões: `REVOKE ALL ... FROM PUBLIC, anon`; `GRANT EXECUTE ... TO authenticated, service_role` nas duas.
-- Destino comparado por `meeting_slot_attendees.deal_id`; closer por `closers.bu`; funis do Crédito por `ceo_private.origens_bu('credito')` (só leitura).
-- Nome do gerente vem de `profiles.full_name`.
-- Uma regra em AGENTS.md registrando que essa medição é derivada na leitura, sem tabela nem rotina.
+- Roteiros em `.lovable/renovacao-pos-venda/`: `01_etapa_e_regra_de_entrada.sql`, `02_backup_correcao_rollback.sql`, `99_voltar_regra_anterior.sql`.
+- Passo 1: em `02`, o cálculo de `novo_dono` passa a preservar `owner_profile_id` quando o dono veio só do rodízio e não há gerente atual (hoje devolve nulo).
+- Passos 3 e 5: migrações aditivas (etapa, `pos_venda_gerente_atual`, tabela `backup_renovacao_pos_venda_20261231` com RLS e grants, função de desfazer); a única função existente alterada é `pos_venda_registrar_cliente`, como autorizado, mais a exceção de saída de Novos para Renovação e a regra da etiqueta sem A009 sozinho.
+- Passo 6: executado por lote, com o identificador do lote gravado no backup.
 
-## Conferência depois de criar
-- Rodar a função para 01/11/2026 a 31/12/2026 como admin e comparar com as contagens acima.
-- Rodar simulando um gerente de relacionamento e confirmar que só a linha dele volta.
-- Rodar simulando um perfil sem acesso e confirmar a recusa.
-- Mandar a saída das três rodadas.
+## Fora deste plano
+A medição de envios do Pós-venda que viraram Reunião 1 (pedido do Grimaldo) continua aguardando aprovação e não é criada aqui.
