@@ -517,6 +517,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
   const targetTags = data.extraTags && data.extraTags.length > 0 ? data.extraTags : ['A010', 'Hubla'];
   const isAbandoned = targetTags.some(t => /a010 em aberto/i.test(t));
   const isMcmv = targetTags.includes('MCMV');
+  const isLeilao = targetTags.includes('LEILAO');
   
   // CORREÇÃO: Sempre usar PIPELINE INSIDE SALES para A010 (evitar criar origens duplicadas)
   const targetOriginName = data.originName === 'A010 Hubla' ? PIPELINE_INSIDE_SALES_ORIGIN : data.originName;
@@ -759,6 +760,9 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
         if (isMcmv) {
           if (!newTags.includes('MCMV')) newTags.push('MCMV');
           if (!newTags.includes('Hubla')) newTags.push('Hubla');
+        } else if (isLeilao) {
+          if (!newTags.includes('LEILAO')) newTags.push('LEILAO');
+          if (!newTags.includes('Hubla')) newTags.push('Hubla');
         } else {
           if (!newTags.includes('A010')) newTags.push('A010');
           if (!newTags.includes('Hubla')) newTags.push('Hubla');
@@ -772,6 +776,11 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
         mcmv_compra: true,
         mcmv_produto: data.productName,
         mcmv_data: new Date().toISOString(),
+      } : isLeilao ? {
+        ...currentCustomFields,
+        leilao_compra: true,
+        leilao_produto: data.productName,
+        leilao_data: new Date().toISOString(),
       } : {
         ...currentCustomFields,
         a010_compra: isAbandoned ? (currentCustomFields.a010_compra || false) : true,
@@ -826,7 +835,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
 
       // Recompra em deal antigo: redistribui dono inválido e reativa etapa parada (regra no banco).
       // Abandono de carrinho ("A010 Em Aberto") não é compra: não reativa.
-      if (!isAbandoned && !data.isLateInstallment && !isMcmv) {
+      if (!isAbandoned && !data.isLateInstallment && !isMcmv && !isLeilao) {
         try {
           const { data: reativacao, error: reativacaoError } = await supabase.rpc('reativar_recompra_a010', {
             p_deal_id: existingDeal.id,
@@ -950,7 +959,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
       // 7.3 Usar UPSERT atômico
       const dealData = {
         clint_id: `hubla-deal-${Date.now()}-${Math.random().toString(36).substring(7)}`,
-        name: isMcmv ? `${data.name || 'Cliente'} - MCMV` : `${data.name || 'Cliente'} - A010`,
+        name: isMcmv ? `${data.name || 'Cliente'} - MCMV` : isLeilao ? `${data.name || 'Cliente'} - Leilão` : `${data.name || 'Cliente'} - A010`,
         value: data.value || 0,
         contact_id: contactId,
         origin_id: originId,
@@ -964,6 +973,12 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
           product: data.productName,
           mcmv_compra: true,
           mcmv_data: new Date().toISOString(),
+          ...(wasDistributed ? { distributed: true, owner_original: inheritedOwnerId || null } : {})
+        } : isLeilao ? {
+          source: 'hubla',
+          product: data.productName,
+          leilao_compra: true,
+          leilao_data: new Date().toISOString(),
           ...(wasDistributed ? { distributed: true, owner_original: inheritedOwnerId || null } : {})
         } : {
           source: 'hubla', 
@@ -1000,7 +1015,7 @@ async function createOrUpdateCRMContact(supabase: any, data: CRMContactData): Pr
           console.error('[CRM] Erro ao criar deal:', dealError);
         }
       } else if (newDeal) {
-        console.log(`[CRM] Deal criado: ${data.name} - ${isMcmv ? 'MCMV' : 'A010'} (${newDeal.id}) com owner: ${inheritedOwnerId || 'nenhum'}`);
+        console.log(`[CRM] Deal criado: ${data.name} - ${isMcmv ? 'MCMV' : isLeilao ? 'LEILAO' : 'A010'} (${newDeal.id}) com owner: ${inheritedOwnerId || 'nenhum'}`);
       }
       
       // 8. Gerar tarefas automáticas baseadas nos templates do estágio
@@ -1484,6 +1499,15 @@ function isMapaMercadoProduct(productName: string | null | undefined): boolean {
 // MCMV low-ticket: detector próprio, NÃO altera product_category (continua 'outros')
 function isMcmvProduct(productName: string | null | undefined): boolean {
   return (productName || '').toUpperCase().includes('MCMV');
+}
+
+// Leilão low-ticket: detector próprio, NÃO altera product_category (continua 'clube_arremate')
+function isLeilaoEntradaProduct(productName: string | null | undefined): boolean {
+  const n = (productName || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return n.includes('como arrematar') && n.includes('leilao');
 }
 
 /**
@@ -3323,6 +3347,22 @@ Deno.serve(async (req) => {
             });
           }
 
+          // LEILÃO: infoproduto Hubla que alimenta Inside Sales (Novo Lead), tag LEILAO
+          if (isLeilaoEntradaProduct(productName) && installment === 1) {
+            console.log(`[LEILAO] Criando lead em Inside Sales: ${productName} (${transactionData.customer_email})`);
+            await createOrUpdateCRMContact(supabase, {
+              email: transactionData.customer_email,
+              phone: transactionData.customer_phone,
+              name: transactionData.customer_name,
+              originName: PIPELINE_INSIDE_SALES_ORIGIN,
+              productName: productName,
+              value: netValue,
+              hublaId: transactionData.hubla_id ?? invoice?.id ?? null,
+              targetStageName: 'Novo Lead',
+              extraTags: ['LEILAO', 'Hubla'],
+            });
+          }
+
           // 🗺️ [MAPA DO MERCADO] comprador sempre veio do quiz — só atualiza o negócio existente
           if (isMapaMercadoProduct(productName) && installment === 1) {
             await handleMapaMercadoSale(supabase, {
@@ -3367,7 +3407,8 @@ Deno.serve(async (req) => {
           if (
             CONSORCIO_PRODUCT_CATEGORIES.includes(productCategory) &&
             installment === 1 &&
-            !(isA017Sale && productCategory === 'ob_construir_alugar')
+            !(isA017Sale && productCategory === 'ob_construir_alugar') &&
+            !isLeilaoEntradaProduct(productName)
           ) {
             console.log(`🏦 [CONSÓRCIO invoice.payment_succeeded] Detectado (sem items): ${productName} (${productCategory})`);
             await createDealForConsorcioProduct(supabase, {
@@ -3554,6 +3595,22 @@ Deno.serve(async (req) => {
             });
           }
 
+          // LEILÃO (item): lead em Inside Sales (Novo Lead), tag LEILAO
+          if (isLeilaoEntradaProduct(productName) && !isOffer && installment === 1) {
+            console.log(`[LEILAO][item] Criando lead em Inside Sales: ${productName} (${transactionData.customer_email})`);
+            await createOrUpdateCRMContact(supabase, {
+              email: transactionData.customer_email,
+              phone: transactionData.customer_phone,
+              name: transactionData.customer_name,
+              originName: PIPELINE_INSIDE_SALES_ORIGIN,
+              productName: productName,
+              value: itemNetValue,
+              hublaId,
+              targetStageName: 'Novo Lead',
+              extraTags: ['LEILAO', 'Hubla'],
+            });
+          }
+
           // 🗺️ [MAPA DO MERCADO][item] comprador sempre veio do quiz — só atualiza o negócio existente
           if (isMapaMercadoProduct(productName) && !isOffer && installment === 1) {
             await handleMapaMercadoSale(supabase, {
@@ -3602,7 +3659,8 @@ Deno.serve(async (req) => {
             CONSORCIO_PRODUCT_CATEGORIES.includes(productCategory) &&
             !isOffer &&
             installment === 1 &&
-            !(isA017Sale && productCategory === 'ob_construir_alugar')
+            !(isA017Sale && productCategory === 'ob_construir_alugar') &&
+            !isLeilaoEntradaProduct(productName)
           ) {
             console.log(`🏦 [CONSÓRCIO invoice.payment_succeeded] Detectado (item): ${productName} (${productCategory})`);
             await createDealForConsorcioProduct(supabase, {
