@@ -1,5 +1,3 @@
--- RASCUNHO NÃO APLICADO. Só executar depois de autorização do Thobson.
--- Preserva entradas, datas, dono, etapa, todas as compras reais e casos ambíguos.
 CREATE OR REPLACE FUNCTION pv_private.hubla_limpeza_plano()
 RETURNS TABLE(deal_id uuid,aviso text,canon text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $f$
@@ -39,7 +37,6 @@ BEGIN
  UPDATE crm_deals d SET custom_fields=coalesce(d.custom_fields,'{}'::jsonb)||jsonb_build_object('pos_venda_compras',coalesce((SELECT jsonb_agg(c.x ORDER BY c.ord) FROM jsonb_array_elements(coalesce(d.custom_fields->'pos_venda_compras','[]'::jsonb)) WITH ORDINALITY c(x,ord) WHERE NOT EXISTS(SELECT 1 FROM backup_renovacao_pos_venda_20261231 p WHERE p.lote=p_lote AND p.tabela='hubla_plano' AND p.dados->>'deal_id'=d.id::text AND p.dados->>'aviso'=c.x->>'transacao')),'[]'::jsonb))
  WHERE EXISTS(SELECT 1 FROM backup_renovacao_pos_venda_20261231 b WHERE b.lote=p_lote AND b.tabela='crm_deals' AND b.registro_id=d.id::text);
  GET DIAGNOSTICS n=ROW_COUNT;
- -- Só eventos de compra/renovação com o correspondente real já presente. Nunca apaga a entrada.
  INSERT INTO backup_renovacao_pos_venda_20261231(lote,tabela,registro_id,dados)
  SELECT p_lote,'hubla_timeline_remover',t.id::text,to_jsonb(t) FROM crm_cliente_timeline t
  WHERE t.evento IN('nova_compra','renovacao') AND EXISTS(SELECT 1 FROM backup_renovacao_pos_venda_20261231 p WHERE p.lote=p_lote AND p.tabela='hubla_plano' AND p.dados->>'deal_id'=t.deal_id::text AND p.dados->>'aviso'=t.metadata->>'transacao' AND EXISTS(SELECT 1 FROM crm_cliente_timeline o WHERE o.deal_id=t.deal_id AND o.metadata->>'transacao'=p.dados->>'canon' AND o.evento IN('entrada_venda','entrada_renovacao','nova_compra','renovacao')));
@@ -63,7 +60,6 @@ BEGIN
  UPDATE crm_deals d SET custom_fields=b.dados->'custom_fields' FROM backup_renovacao_pos_venda_20261231 b WHERE b.lote=p_lote AND b.tabela='crm_deals' AND d.id=b.registro_id::uuid; GET DIAGNOSTICS n=ROW_COUNT;
  INSERT INTO crm_cliente_timeline SELECT (jsonb_populate_record(NULL::crm_cliente_timeline,b.dados)).* FROM backup_renovacao_pos_venda_20261231 b WHERE b.lote=p_lote AND b.tabela='hubla_timeline_remover';
  INSERT INTO deal_activities SELECT (jsonb_populate_record(NULL::deal_activities,b.dados)).* FROM backup_renovacao_pos_venda_20261231 b WHERE b.lote=p_lote AND b.tabela='hubla_atividade_remover';
- -- Reinsertar a atividade pode atualizar último trabalho; restaura o valor anterior só neste lote.
  UPDATE crm_deals d SET last_worked_at=(b.dados->>'last_worked_at')::timestamptz FROM backup_renovacao_pos_venda_20261231 b WHERE b.lote=p_lote AND b.tabela='crm_deals' AND d.id=b.registro_id::uuid AND d.last_worked_at IS DISTINCT FROM (b.dados->>'last_worked_at')::timestamptz;
  IF p_regra THEN SELECT dados->>'sql' INTO dsql FROM backup_renovacao_pos_venda_20261231 WHERE lote=p_lote AND tabela='hubla_regra_anterior'; EXECUTE dsql; END IF;
  INSERT INTO backup_renovacao_pos_venda_20261231(lote,tabela,registro_id,dados) VALUES(p_lote,'hubla_rollback','execucao',jsonb_build_object('em',now()));

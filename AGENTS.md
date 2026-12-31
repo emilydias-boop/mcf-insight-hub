@@ -4,7 +4,7 @@
 - Consórcio collection queues: RLS-preserving paginated reads, append-only contacts, separate manual assignments, collector names via guarded private helper; WhatsApp only opens wa.me after confirmation.
 - Payment-page role exceptions are opt-in on ResourceGuard and do not change resource permissions elsewhere, because collection staff may hold multiple roles without a global CRM grant.
 - The quota installment RPC joins only the latest non-failed boleto through an indexed lateral lookup; boleto PDF paths are nullable, so display/copy stays read-only and PDF-dependent sending rejects missing files before side effects.
-- Consórcio schedule, Embracon valuation and commission logic live in supabase/functions/_shared with stable src facades, so browser and webhook use one generator without importing browser code into Edge Functions. Payments summaries use RLS-preserving invoker RPCs; the quota grid fetches only a numbered block and reuses usePayInstallment/ConfirmPaymentDateDialog.
+- Consórcio schedule, Embracon valuation and commission logic live in supabase/functions/_shared with src facades (one generator for browser and webhook). Payments summaries use RLS-preserving invoker RPCs; the quota grid fetches a numbered block and reuses usePayInstallment/ConfirmPaymentDateDialog.
 
 - Incorporador daily commercial audit uses the three auditoria_* read models with São Paulo business-day rules; auditoria-diaria-email is reachable only by an admin or a single-use database-issued cron ticket, and Brevo sends are deduplicated per data_ref.
 
@@ -12,7 +12,8 @@
 
 - Revenue summaries classify portfolio payments by period-wide deduplicated gross per existing sale identity before row attribution, so all grouping modes preserve attribution and share the same new-sale boundary.
 
-- Commercial team dashboards share their filter bar and KPI-card renderer; BU-specific data and table columns stay in dedicated page/table adapters to preserve each BU's business rules.- BU Pós Venda is isolated by its single origin id (`POS_VENDA_ORIGIN_ID` in src/lib/posVenda.ts); its stage-deliverable lock is a crm_deals trigger with a WHEN clause on that origin, so other pipelines never run it.
+- Commercial team dashboards share filter bar and KPI-card renderer; BU data/columns stay in per-BU adapters.
+- BU Pós Venda is isolated by its single origin id (`POS_VENDA_ORIGIN_ID` in src/lib/posVenda.ts); its stage-deliverable lock is a crm_deals trigger with a WHEN clause on that origin, so other pipelines never run it.
 - Pós Venda ingestion: hubla_transactions trigger → pos_venda_registrar_cliente covers all sale sources; failures go to pos_venda_entrada_falhas. Existing clients (lower(email) or 9-digit phone + first name) keep their card and only get a pos_venda_compras row.
 - Manager distribution for Pós Venda lives only in pos_venda_distribuicao and is applied only inside pos_venda_registrar_cliente, so other BUs' lead distribution is never affected.
 - Leaving the "Novos licenciados" stage requires a recent pos_venda_nota_contato activity, enforced by a crm_deals trigger scoped to the Pós Venda origin; client BU movements are logged to crm_cliente_timeline for the future timeline screen.
@@ -45,7 +46,7 @@
 - Pós-Venda relationship manager = Pós-Venda card owner present in pos_venda_gerente_contato (phone source); consultar-jornada returns it and harvey-gerente-sync (triggered on owner change) posts it to a dedicated HARVEY webhook, logged in pos_venda_harvey_gerente_envios, so the Relatório da Cota webhook stays untouched.
 - Pós-Venda meeting ownership stays in pos_venda_reuniao_define_dono: non-cancelled creation or manager change assigns the selected manager regardless of previous owner, so Jornada and HARVEY share the meeting's relationship manager.
 - Documentos internos e avisos gerais: aceites/ciências ficam em tabelas próprias imutáveis (documentos_internos_aceites, avisos_gerais_ciencias); overlays globais montados só no MainLayout, para que o log de assinatura nunca seja editável pelo cliente.
-- Phase 5 signing (gov_assinatura_versoes/etapas) is started by triggers on submission and decided only through the gov-assinar edge function (password re-auth or Google account + explicit confirmation) calling the service-only gov_assinatura_decidir_servico; steps are sequential, one per person, and resubmission creates a new hashed version, so no client can approve directly.
+- Phase 5 signing (gov_assinatura_versoes/etapas) starts by trigger on submission; decisions only via gov-assinar edge function (password re-auth or Google + confirmation) → service-only gov_assinatura_decidir_servico; sequential steps, resubmission = new hashed version.
 - Pós-Venda Backlog stage (b05a0001-...-000000000004) holds the 08/10 migrated portfolio; ingestion never targets it and it maps to the Novos licenciados phase.
 - Pós-Venda lost clients go to its 'Perdido' stage via MarkAsLostModal; DealKanbanBoard hides lost-status columns for that origin unless the Perdidos status filter is on, so other BUs' boards are unchanged.
 - Pós-Venda third-party cards come only from harvey-vinculo-terceiro via pv_private.registrar_vinculo_terceiro; revocation never deletes cards.
@@ -61,4 +62,4 @@
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Logged-in look and font scale: tema-mcf.css only (see src/styles/AGENTS.md).
 - Loteria: per-group math in src/lib/consultaLoteriaCalculo.ts; immutable per-quota snapshot; month's latest consultation is `posicionamento`.
-- PV renewals (A006): registrar_cliente → Renovação stage, pos_venda_gerente_atual, never the rodízio.
+- PV renewals (A006): registrar_cliente → Renovação stage, pos_venda_gerente_atual, never the rodízio; it ignores Hubla newsale_notificacao rows and locks per customer; history cleanups only via pv_private.hubla_limpeza_* with backup lot.

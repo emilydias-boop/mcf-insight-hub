@@ -26,8 +26,8 @@ const trigger=readFileSync('supabase/migrations/20261231020135_bee26e30-23a8-453
 const start=trigger.indexOf('create or replace function public.pos_venda_marcar_renovacao()');
 await db.exec(trigger.slice(start,trigger.indexOf('end $f$;',start)+8));
 await db.exec(`create trigger marcar before insert or update of custom_fields on crm_deals for each row execute function pos_venda_marcar_renovacao();`);
-await db.exec(readFileSync(dir+'entrada-rascunho.sql','utf8'));
-await db.exec(readFileSync(dir+'limpeza-rascunho.sql','utf8'));
+await db.exec(readFileSync(dir+'entrada-aplicada.sql','utf8'));
+await db.exec(readFileSync(dir+'limpeza-aplicada.sql','utf8'));
 const KAREN='62c08305-137a-4373-8881-9a10ffc7d4f6';
 const NOVOS='b05a0001-0000-4000-8000-000000000000';
 const RENOV='b05a0001-0000-4000-8000-000000000006';

@@ -91,7 +91,7 @@
 - [x] Conferência painel × banco (205 comparações, todas conferem) nas quatro abas; resultado em .lovable/ceo-auditoria
 - [ ] Conferir na tela logada: depende de sessão de admin, indisponível neste projeto
 - [x] Decisões do Thobson: Radar incluído como renovação; sem gerente → Karen (atuais e futuras).
-- [ ] Aplicar idempotência/limpeza Hubla: preparado e testado localmente; aguarda novo ok.
+- [x] Idempotência/limpeza Hubla aplicada em 31/12/2026 16:33–16:45 UTC com ok do Thobson (ver bloco abaixo).
 - [ ] Três vendas sem cartão ativo: fora desta correção, aguardam autorização específica.
 - [ ] Contagem independente de contratos, no-show, reagendamento, adimplência e ranking
 - [x] NÃO publicar
@@ -107,3 +107,14 @@
 - [x] Karen: 33 atribuídos, 0 mudanças em etapa/etiquetas/compras/último atendimento; backup lote karen_sem_gerente_20261231_1554; rollback ensaiado com 0 diferenças de negócio.
 - [x] Radar: 14 compras/R$ 38.216,04 na fonte atual; mesmos registros nos dois indicadores; 253 comparações sem divergência e 9 casos locais.
 - [x] Preparação Hubla: 387 itens/361 cartões; 313 eventos e 50 atividades projetados; 12 grupos de testes locais passaram. Nenhuma limpeza aplicada.
+
+# Hubla — aplicação autorizada pelo Thobson — 31/12/2026 16:33 UTC
+- [x] Ensaio no banco real em transação desfeita: 390 itens/364 cartões, 319 eventos, 53 atividades = plano (387/361/313/50) + 3 compras repetidas que chegaram depois da contagem; 0 diferenças após desfazer.
+- [x] Cópia de segurança: lote hubla_limpeza_20261231_1640 (364 cartões, 364 contatos, 1.859 eventos, 3.467 atividades, regra anterior).
+- [x] Regra de entrada idempotente aplicada (aviso newsale ignorado, uma compra por vez por cliente); teste desfeito dentro da própria migração.
+- [x] Limpeza executada: 390 compras repetidas em 364 cartões, 319 eventos (264 nova_compra + 55 renovacao), 53 atividades; 0 compras reais perdidas; 182 entradas preservadas.
+- [x] Fora da limpeza: 135 avisos ainda nos cartões (132 sem a compra real correspondente no mesmo cartão por data + 3 ambíguos).
+- [x] Painel × banco antes e depois: 253 comparações, 0 divergências, valores idênticos.
+- [x] Desfazer ensaiado contra a cópia real (com volta da regra): 0 diferenças em cartões, eventos e atividades.
+- [ ] 135 avisos que ficaram: decisão do Thobson sobre tratar ou manter.
+- [x] NÃO publicar o front; nenhuma edge function alterada.

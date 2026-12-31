@@ -1,4 +1,4 @@
--- NÃO APLICADO. Depende do ok do Thobson.
+-- APLICADO em 31/12/2026 16:39 UTC com ok do Thobson (migração 20261231163956). Regra anterior guardada no lote hubla_limpeza_20261231_1640.
 CREATE OR REPLACE FUNCTION public.pos_venda_registrar_cliente(p_email text, p_phone text, p_name text, p_product_code text, p_product_name text, p_amount numeric, p_paid_at timestamp with time zone, p_fonte text, p_transaction_id text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -17,7 +17,7 @@ declare
   v_renov boolean := coalesce(p_product_code,'') = 'A006';
   v_cpf text; v_st uuid; v_own uuid; v_criado timestamptz; v_trab boolean; v_combo boolean := false; v_mover boolean := false; v_novo_dono uuid; v_erro text;
 begin
-  -- RASCUNHO NÃO APLICADO: aviso Hubla marcado como repetido nunca é uma nova compra.
+  -- O aviso "newsale" da Hubla acompanha uma compra real e nunca é uma nova compra.
   if p_fonte = 'hubla' and exists (
     select 1 from hubla_transactions h
     where h.hubla_id = p_transaction_id and h.source = 'hubla'
