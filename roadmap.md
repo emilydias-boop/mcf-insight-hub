@@ -118,3 +118,12 @@
 - [x] Desfazer ensaiado contra a cópia real (com volta da regra): 0 diferenças em cartões, eventos e atividades.
 - [ ] 135 avisos que ficaram: decisão do Thobson sobre tratar ou manter.
 - [x] NÃO publicar o front; nenhuma edge function alterada.
+
+# Renovação não é produto final — Thobson — 31/12/2026 16:56 UTC
+- [x] Levantamento: A006/renovação entrava em Produtos finais (Incorporador), Vendas do Incorporador (Pós-Venda), Ranking SDR/Closer e linha Parceria do Resumo; funil "parcerias" do Resumo e Business Health não tinham renovação.
+- [x] Inclusão do Radar + Renovação desfeita; regra única produto_final_codigo aplicada no banco (vale no publicado).
+- [x] "Compras de renovação" virou indicador próprio do Pós-Venda; grupo Renovação saiu do card de vendas.
+- [x] Conferência painel × banco: 253 comparações, 0 divergências; teste da regra (16 casos) passou.
+- [x] Ranking 2026: 453 renovações deixaram de contar (231 atribuídas, 693 pontos).
+- [x] Rótulos, card novo e linha de renovação do Resumo só no preview. NÃO publicar.
+- [ ] "A009 - Renovação Parceiro MCF" (1 compra em novembro, R$ 813,13) saiu dos produtos finais pelo nome; confirmar com o Thobson se é isso mesmo.

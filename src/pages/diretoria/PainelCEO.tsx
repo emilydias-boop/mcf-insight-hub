@@ -23,7 +23,7 @@ type Bloco = {
   receita: {
     bruta_caixa: number; estornos: number; estornos_n: number; liquida: number; recorrente: number;
     por_bu: { incorporador: number; consorcio: number; sem_bu: number; outras: number };
-    mix_incorporador: { a010: number; contrato: number; parceria_50k: number; outros: number };
+    mix_incorporador: { a010: number; contrato: number; parceria_50k: number; outros: number; renovacao?: number };
   };
   midia: { conversao_com_fator: number; divulgacao_com_fator: number; total_com_fator: number; total_bruto: number;
            conversao_bruto: number; fator: number; liq_total_bu: number; liq_total_anuncio: number };
@@ -318,7 +318,8 @@ function ResumoCEO({ onAbrirBU }: { onAbrirBU: (id: AbaBU) => void }) {
 
           <Kpi titulo="De onde vem a receita" valor={pct(v.pctParceria, 0)} sub="da receita do Incorporador vem da parceria (Incorporador 50K)">
             <div className="pt-1">
-              <Linha rotulo="Parceria (50K, recorrência, renovação)" valor={brlCurto(A.receita.mix_incorporador.parceria_50k)} />
+              <Linha rotulo="Parceria (50K, recorrência)" valor={brlCurto(A.receita.mix_incorporador.parceria_50k)} />
+              <Linha rotulo="Renovação (não é produto final)" valor={brlCurto(A.receita.mix_incorporador.renovacao ?? 0)} />
               <Linha rotulo="Contratos (caução A000)" valor={brlCurto(A.receita.mix_incorporador.contrato)} />
               <Linha rotulo="A010" valor={brlCurto(A.receita.mix_incorporador.a010)} />
               <Linha rotulo="Consórcio (infoproduto, sem comissão de carta)" valor={brlCurto(A.receita.por_bu.consorcio)} />
@@ -618,7 +619,7 @@ function calcular(d: Painel) {
   const margem = p100(sobra, A.receita.liquida);
   const fixosDesatualizados = !X.custos_fixos.mes_referencia ||
     (new Date(P.ini).getTime() - new Date(X.custos_fixos.mes_referencia).getTime()) > 62 * 86_400_000;
-  const totalInc = A.receita.mix_incorporador.parceria_50k + A.receita.mix_incorporador.contrato + A.receita.mix_incorporador.a010 + A.receita.mix_incorporador.outros;
+  const totalInc = A.receita.mix_incorporador.parceria_50k + A.receita.mix_incorporador.contrato + A.receita.mix_incorporador.a010 + A.receita.mix_incorporador.outros + (A.receita.mix_incorporador.renovacao ?? 0);
   const pctParceria = p100(A.receita.mix_incorporador.parceria_50k, totalInc);
   const recAnt = B?.receita.liquida ?? null;
   const varReceita = recAnt ? ((A.receita.liquida - recAnt) / recAnt) * 100 : null;

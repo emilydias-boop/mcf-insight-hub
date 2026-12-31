@@ -319,3 +319,23 @@ Os demais indicadores não mudaram de valor; a tabela completa está abaixo.
 5. **Registros repetidos com data de pagamento em 2025**: 31 avisos da Hubla chegaram em 30 e 31/12 com o ano errado. Não afeta o painel, que usa a data do registro.
 6. **Tela logada não conferida**: a sessão de teste não está disponível neste projeto. Os números foram conferidos na leitura que a tela usa.
 7. Contratos, no-show, reagendamento, adimplência e ranking não ganharam contagem independente nesta rodada.
+
+
+## Atualização 31/12/2026 17:03 UTC — renovação fora dos produtos finais
+
+Regra: A006, nomes com "renova" e Radar de Leilões + Renovação 2026 não são produto final. Conferência: 253 comparações, 0 divergências.
+
+| Indicador | Período | Antes | Depois | Direto no banco |
+|---|---|---|---|---|
+| Vendas do Incorporador 50K (compras) | dez | 489 | 156 | 156 |
+| Vendas do Incorporador 50K (compras) | nov | 161 | 153 | 153 |
+| Produtos finais (compras) | dez | 489 | 156 | 156 |
+| Produtos finais (valor) | dez | 1.151.607,68 | 925.072,49 | 925.072,49 |
+| Produtos finais (compras) | nov | 161 | 153 | 153 |
+| Produtos finais (valor) | nov | 909.160,31 | 903.871,35 | 903.871,35 |
+| Compras de renovação | dez | 333 (grupo do card) | 334 (indicador próprio) | 334 |
+| Compras de renovação | nov | 7 | 8 | 8 |
+| Resumo, linha Parceria | dez | 1.126.944,68 | 944.148,05 (renovação 182.796,63 à parte) | — |
+| Resumo, linha Parceria | nov | 931.998,76 | 929.571,30 (renovação 2.427,46 à parte) | — |
+| Ranking 2026, produtos finais | ano | 2.371 (1.938 atribuídos) | 1.918 (1.707 atribuídos) | 0 renovações restantes |
+| Ranking 2026, pontos atribuídos | ano | 8.133 | 7.440 | — |

@@ -48,7 +48,7 @@ const DEFS: Record<BuId, BuDef> = {
         },
         tambem: [{ metrica: "contrato_reembolsado", rotulo: "Reembolsados" }, { metrica: "contrato_sem_r1", rotulo: "Sem R1", quem: "Origem" }] },
       { metrica: "produto", titulo: "Produtos finais vendidos", campo: "valor", moeda: true, quem: "Closer da reunião vinculada", grupos: "Produto",
-        ajuda: "A001 a A009, R001, R003, R005 e R009 (R013 fora). Valor líquido da primeira parcela; reembolso abatido na data da venda.",
+        ajuda: "A001 a A009 (sem o A006), R001, R003, R005 e R009 (R013 fora). Renovação não é produto final: A006, produtos com \"Renovação\" no nome e Radar de Leilões + Renovação 2026 ficam fora daqui e aparecem só nos indicadores de renovação do Pós-Venda. Valor líquido da primeira parcela; reembolso abatido na data da venda.",
         sub: (r) => `${num(c(r, "produto").n)} vendas · reembolsadas ${num(c(r, "produto_reembolsado").n)} (${brlCurto(c(r, "produto_reembolsado").valor)}) · parcelas seguintes ${brlCurto(c(r, "produto_parcela").valor)}`,
         tambem: [{ metrica: "produto_reembolsado", rotulo: "Reembolsadas" }, { metrica: "produto_parcela", rotulo: "Parcelas seguintes" }] },
     ],
@@ -89,7 +89,7 @@ const DEFS: Record<BuId, BuDef> = {
     id: "pos_venda",
     geral: [
       { metrica: "venda_inc", titulo: "Vendas do Incorporador 50K (compras pagas)", campo: "n", quem: "—", grupos: "Entrada no Pós-Venda",
-        ajuda: "Unidade: compras pagas (primeira parcela) dos produtos finais, pela data do pagamento. Cada compra é classificada: compra de renovação (A006 ou Radar de Leilões + Renovação 2026), criou cartão em Novos licenciados, já era cliente ou não entrou.",
+        ajuda: "Unidade: compras pagas (primeira parcela) só de produtos finais, pela data do pagamento. Renovação não entra neste total (veja Compras de renovação). Cada compra é classificada: criou cartão em Novos licenciados, já era cliente ou não entrou.",
         sub: (r) => (r.grupos?.venda_inc ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem vendas no período" },
       { metrica: "fila_entrada", titulo: "Cartões criados em Novos licenciados", campo: "n", quem: "Gerente do cartão", grupos: "Prazo de 120 h úteis",
         ajuda: "Unidade: cartões, pela data em que o cartão foi criado. É o mesmo número de \"Criou cartão em Novos licenciados\" do card de vendas, salvo venda paga em um período e registrada em outro. Prazo de 120 horas úteis (segunda a sexta) até o primeiro contato ou agendamento.",
@@ -98,8 +98,12 @@ const DEFS: Record<BuId, BuDef> = {
           return <>{(r.grupos?.fila_entrada ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem entradas no período"}
             {x.n ? <span className="block">Média: {num(x.valor / x.n, 1)} h úteis até o contato</span> : null}</>;
         } },
+      { metrica: "compra_renovacao", titulo: "Compras de renovação", campo: "n", quem: "—", grupos: "Produto de renovação",
+        ajuda: "Unidade: compras pagas (primeira parcela) de produtos de renovação, pela data do pagamento: A006, produtos com \"Renovação\" no nome e Radar de Leilões + Renovação 2026. Não é produto final e não soma em Vendas do Incorporador 50K. Um cliente com duas compras conta duas vezes aqui e uma vez em Clientes que renovaram.",
+        sub: (r) => <>{(r.grupos?.compra_renovacao ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem compras de renovação no período"}
+          {c(r, "compra_renovacao").n ? <span className="block">Valor líquido: {brlCurto(c(r, "compra_renovacao").valor)}</span> : null}</> },
       { metrica: "fila_renovacao", titulo: "Clientes que renovaram", campo: "distintos", quem: "Gerente do cliente", grupos: "Situação do cliente",
-        ajuda: "Unidade: clientes distintos com compra de renovação (A006) registrada no período. Cada cliente conta uma vez, mesmo quando a mesma compra chega em dois registros. As compras estão no card de vendas (Compra de renovação); quem está na etapa agora está na Fila de Renovações. Fora do prazo de 120 horas úteis.",
+        ajuda: "Unidade: clientes distintos com compra de renovação (A006) registrada no período. Cada cliente conta uma vez, mesmo quando a mesma compra chega em dois registros. As compras estão no card Compras de renovação; quem está na etapa agora está na Fila de Renovações. Fora do prazo de 120 horas úteis.",
         sub: (r) => {
           const x = c(r, "fila_renovacao");
           return <>{(r.grupos?.fila_renovacao ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem renovações no período"}

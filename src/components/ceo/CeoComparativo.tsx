@@ -43,6 +43,7 @@ const INDICADORES: Record<BuId, Ind[]> = {
   pos_venda: [
     { id: "venda_inc", rotulo: "Vendas do Incorporador (compras pagas)", metrica: "venda_inc", base: "venda", valor: cv("venda_inc", "n") },
     { id: "fila_entrada", rotulo: "Cartões criados em Novos licenciados", metrica: "fila_entrada", base: "fila_entrada", valor: cv("fila_entrada", "n") },
+    { id: "compra_renovacao", rotulo: "Compras de renovação", metrica: "compra_renovacao", base: "venda", valor: cv("compra_renovacao", "n") },
     // base = início da entrada automática no Pós-Venda: antes disso a renovação não era registrada
     { id: "fila_renovacao", rotulo: "Clientes que renovaram", metrica: "fila_renovacao", base: "fila_entrada", valor: cv("fila_renovacao", "distintos") },
     { id: "viabilidade_concluida", rotulo: "Viabilidade Concluída", metrica: "viabilidade_concluida", base: "viabilidade", valor: cv("viabilidade_concluida", "n") },
