@@ -34822,6 +34822,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      pos_venda_gerente_atual: {
+        Args: {
+          p_contact: string
+          p_cpf: string
+          p_email: string
+          p_excluir?: string
+          p_first: string
+          p_suf: string
+        }
+        Returns: string
+      }
       pos_venda_gravacoes_da_reuniao: {
         Args: { p_reuniao_id: string }
         Returns: {
