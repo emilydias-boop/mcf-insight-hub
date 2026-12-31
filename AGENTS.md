@@ -12,7 +12,7 @@
 
 - Revenue summaries classify portfolio payments by period-wide deduplicated gross per existing sale identity before row attribution, so all grouping modes preserve attribution and share the same new-sale boundary.
 
-- Commercial team dashboards share filter bar and KPI-card renderer; BU data/columns stay in per-BU adapters.
+- Commercial team dashboards share filter bar and KPI cards; BU data/columns stay in per-BU adapters.
 - BU Pós Venda is isolated by its single origin id (`POS_VENDA_ORIGIN_ID` in src/lib/posVenda.ts); its stage-deliverable lock is a crm_deals trigger with a WHEN clause on that origin, so other pipelines never run it.
 - Pós Venda ingestion: hubla_transactions trigger → pos_venda_registrar_cliente covers all sale sources; failures go to pos_venda_entrada_falhas. Existing clients (lower(email) or 9-digit phone + first name) keep their card and only get a pos_venda_compras row.
 - Manager distribution for Pós Venda lives only in pos_venda_distribuicao and is applied only inside pos_venda_registrar_cliente, so other BUs' lead distribution is never affected.
@@ -62,4 +62,4 @@
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Logged-in look and font scale: tema-mcf.css only (see src/styles/AGENTS.md).
 - Loteria: per-group math in src/lib/consultaLoteriaCalculo.ts; immutable per-quota snapshot; month's latest consultation is `posicionamento`.
-- PV renewals (A006): registrar_cliente → Renovação stage, pos_venda_gerente_atual, never the rodízio; it ignores Hubla newsale_notificacao rows and locks per customer; history cleanups only via pv_private.hubla_limpeza_* with backup lot.
+- PV renewals (A006): registrar_cliente → Renovação stage, pos_venda_gerente_atual, never the rodízio; Hubla newsale_notificacao rows ignored; cleanups only via pv_private.hubla_limpeza_*.
