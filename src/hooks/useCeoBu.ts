@@ -68,6 +68,10 @@ export function useCeoBuRegistros(bu: BuId, ini: string, fim: string, metrica: s
 export function useCeoPosVendaFila(ativo: boolean) {
   return useQuery({ queryKey: ["ceo-pos-venda-fila"], enabled: ativo, staleTime: MIN5, queryFn: () => rpc<FilaPV[]>("ceo_pos_venda_fila") });
 }
+export type FilaRenovacao = { deal_id: string; cliente: string; gerente: string; entrada_em: string; contato_em: string | null; horas_uteis: number; situacao: string };
+export function useCeoPosVendaFilaRenovacao(ativo: boolean) {
+  return useQuery({ queryKey: ["ceo-pos-venda-fila-renovacao"], enabled: ativo, staleTime: MIN5, queryFn: () => rpc<FilaRenovacao[]>("ceo_pos_venda_fila_renovacao") });
+}
 export type SlaResumo = { status: string; rotulo: string; n: number; vencido: number; atencao: number; no_prazo: number; estimadas: number; valor: number };
 export function useCeoCreditoSlaResumo() {
   return useQuery({ queryKey: ["ceo-credito-sla-resumo"], staleTime: MIN5, queryFn: () => rpc<SlaResumo[]>("ceo_credito_sla_resumo") });

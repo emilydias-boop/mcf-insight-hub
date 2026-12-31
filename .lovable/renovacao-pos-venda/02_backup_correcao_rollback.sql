@@ -1,4 +1,4 @@
--- Aprovado pelo Thobson em 31/12/2026. Depende do arquivo 01.
+-- APLICADO em 31/12/2026, com o ok do Thobson; backup e correção executados (lote renovacao_20261231). Para desfazer: select public.pos_venda_renovacao_rollback();
 -- Ordem de uso depois de aplicado:
 --   select public.pos_venda_renovacao_backup();     -- grava plano + estado anterior
 --   select public.pos_venda_renovacao_corrigir();   -- executa exatamente o plano gravado

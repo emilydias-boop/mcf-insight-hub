@@ -70,7 +70,8 @@
 - [x] Regra de entrada, etapa "Renovação", etiquetas, backup, correção e rollback escritos em .lovable/renovacao-pos-venda/ (NÃO aplicados)
 - [x] Teste dos 6 cenários + correção + rollback em transação desfeita (passou; rollback devolveu tudo idêntico)
 - [x] Lista dos 80 cartões entregue ao Thobson
-- [ ] Aplicar a regra de entrada (arquivo 01): aguarda o ok do Thobson
-- [ ] Executar backup + correção dos dados (arquivo 02): aguarda o ok do Thobson e as respostas sobre os 50 sem dono, Guilherme × Mauro e Amanda
-- [ ] Painel do CEO (Novos x Renovações: entradas, fila, prazo, grupo "Renovação" no comparativo): funções novas de leitura + front no preview, depois do ok
-- [ ] NÃO publicar
+- [x] Respostas do Thobson: 50 renovações seguem com a Karen; cartão em atendimento fica onde está; Guilherme × Mauro não unidos; Amanda fora
+- [x] Regra de entrada e etapa "Renovação" aplicadas no banco; 6 cenários conferidos em transação desfeita
+- [x] Backup (lote renovacao_20261231) + correção executados: 80 cartões, 55 em Renovação (50 Karen), 6 unidos, 1 troca de dono; desfazer testado com 0 diferenças
+- [x] Painel do CEO: indicador "Renovações", fila de Renovações por gerente e grupo "Renovação" no comparativo (funções de leitura no banco; telas só no preview)
+- [x] NÃO publicar

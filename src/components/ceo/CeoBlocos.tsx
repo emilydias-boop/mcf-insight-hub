@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
-import { useCeoCreditoSlaResumo, useCeoCreditoSlaRegistros, useCeoPosVendaFila, useCeoPvConsorcio, type ResumoBU } from "@/hooks/useCeoBu";
+import { useCeoCreditoSlaResumo, useCeoCreditoSlaRegistros, useCeoPosVendaFila, useCeoPosVendaFilaRenovacao, useCeoPvConsorcio, type ResumoBU } from "@/hooks/useCeoBu";
 import { SITUACAO, brlCurto, dataCurta, dataHora, num, pct, type Situacao } from "@/lib/ceoPainel";
 
 export function TagPrazo({ situacao, estimada }: { situacao: string; estimada?: boolean }) {
@@ -83,6 +83,70 @@ export function BlocoFilaPosVenda({ backlog, falhas }: { backlog?: number; falha
                           <td className="py-2 pr-3 text-right tabular-nums">{num(f.horas_uteis, 1)} / 120</td>
                           <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.vence_em)}</td>
                           <td className="py-2"><TagPrazo situacao={f.situacao} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+/** Fila da etapa Renovação: fora do rodízio e do prazo de 120 h úteis; agrupada pelo gerente do cliente. */
+export function BlocoFilaRenovacao() {
+  const { data, isLoading, error } = useCeoPosVendaFilaRenovacao(true);
+  const fila = data ?? [];
+  const aguardando = fila.filter((f) => f.situacao !== "contatado");
+  const porGerente = Object.entries(fila.reduce<Record<string, { n: number; aguardando: number }>>((m, f) => {
+    const g = (m[f.gerente] ??= { n: 0, aguardando: 0 });
+    g.n += 1; if (f.situacao !== "contatado") g.aguardando += 1;
+    return m;
+  }, {})).sort((a, b) => b[1].n - a[1].n);
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="text-lg font-semibold">Fila de Renovações (agora)</h2>
+        <p className="text-sm text-muted-foreground">
+          Clientes na etapa Renovação, com o gerente atual de cada um. Não entram no rodízio nem no prazo de 120 horas úteis; as horas contam da renovação até o primeiro contato. Não muda com o período.
+        </p>
+      </div>
+      <Card>
+        <CardContent className="p-4 space-y-3">
+          {isLoading ? <Skeleton className="h-24" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : (
+            <>
+              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <span><strong className="tabular-nums">{num(fila.length)}</strong> na etapa</span>
+                <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(aguardando.length)}</strong> aguardando contato</span>
+                <span className="text-muted-foreground"><strong className="tabular-nums">{num(fila.length - aguardando.length)}</strong> já contatado(s), ainda na etapa</span>
+              </div>
+              {!!porGerente.length && (
+                <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+                  {porGerente.map(([g, x]) => (
+                    <span key={g}><strong className="text-foreground">{g}</strong>: {num(x.n)} ({num(x.aguardando)} aguardando)</span>
+                  ))}
+                </div>
+              )}
+              {!fila.length ? <p className="text-sm text-muted-foreground">Nenhum cliente na etapa Renovação.</p> : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                      <th className="py-2 pr-3 text-left font-medium">Cliente</th><th className="py-2 pr-3 text-left font-medium">Gerente</th>
+                      <th className="py-2 pr-3 text-left font-medium">Renovou em</th><th className="py-2 pr-3 text-right font-medium">Horas úteis</th>
+                      <th className="py-2 text-left font-medium">Contato</th>
+                    </tr></thead>
+                    <tbody>
+                      {fila.map((f) => (
+                        <tr key={f.deal_id} className="border-b last:border-0">
+                          <td className="py-2 pr-3 font-medium break-words">{f.cliente}</td>
+                          <td className="py-2 pr-3">{f.gerente}</td>
+                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.entrada_em)}</td>
+                          <td className="py-2 pr-3 text-right tabular-nums">{num(f.horas_uteis, 1)}</td>
+                          <td className="py-2 whitespace-nowrap">{f.contato_em ? `Contatado em ${dataHora(f.contato_em)}` : "Aguardando contato"}</td>
                         </tr>
                       ))}
                     </tbody>

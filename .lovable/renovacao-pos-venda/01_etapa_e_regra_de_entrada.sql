@@ -1,4 +1,4 @@
--- NÃO APLICADO. Aguarda ok do Thobson. Testado em 31/12/2026 dentro de transação desfeita.
+-- APLICADO em 31/12/2026, com o ok do Thobson.
 -- 1) Etapa "Renovação" logo depois de "Novos licenciados" (as demais descem uma posição)
 update crm_stages set stage_order = stage_order + 1 where origin_id = 'b05a0000-0000-4000-8000-000000000002' and stage_order >= 1;
 insert into crm_stages (id, clint_id, stage_name, stage_order, color, is_active, origin_id, is_won_stage)

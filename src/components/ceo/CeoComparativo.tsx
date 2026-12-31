@@ -43,6 +43,7 @@ const INDICADORES: Record<BuId, Ind[]> = {
   pos_venda: [
     { id: "venda_inc", rotulo: "Vendas do Incorporador", metrica: "venda_inc", base: "venda", valor: cv("venda_inc", "n") },
     { id: "fila_entrada", rotulo: "Entradas em Novos licenciados", metrica: "fila_entrada", base: "fila_entrada", valor: cv("fila_entrada", "n") },
+    { id: "fila_renovacao", rotulo: "Renovações", metrica: "fila_renovacao", base: "fila_entrada", valor: cv("fila_renovacao", "n") },
     { id: "viabilidade_concluida", rotulo: "Viabilidade Concluída", metrica: "viabilidade_concluida", base: "viabilidade", valor: cv("viabilidade_concluida", "n") },
     { id: "encaminhado_credito", rotulo: "Encaminhados a Crédito", metrica: "encaminhado_credito", base: "encaminhamento", valor: cv("encaminhado_credito", "n") },
     { id: "enc_consorcio", rotulo: "Encaminhamentos ao Consórcio", metrica: "enc_consorcio", base: "enc_consorcio", valor: cv("enc_consorcio", "n") },

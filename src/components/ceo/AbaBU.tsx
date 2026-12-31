@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CeoFiltros, Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
-import { BlocoAdimplencia, BlocoFilaPosVenda, BlocoOsCredito, BlocoPvConsorcio } from "./CeoBlocos";
+import { BlocoAdimplencia, BlocoFilaPosVenda, BlocoFilaRenovacao, BlocoOsCredito, BlocoPvConsorcio } from "./CeoBlocos";
 import { CeoComparativo } from "./CeoComparativo";
 import {
   POR_PAGINA, useCeoBuRanking, useCeoBuRegistros, useCeoBuResumo, useCeoMetas, useSemanaInicio,
@@ -88,7 +88,7 @@ const DEFS: Record<BuId, BuDef> = {
     id: "pos_venda",
     geral: [
       { metrica: "venda_inc", titulo: "Vendas do Incorporador 50K", campo: "n", quem: "—", grupos: "Entrada no Pós-Venda",
-        ajuda: "Primeira parcela paga dos produtos finais. Cada venda é comparada com a entrada em Novos licenciados.",
+        ajuda: "Primeira parcela paga dos produtos finais. Cada venda é comparada com a entrada em Novos licenciados; as renovações ficam no grupo Renovação.",
         sub: (r) => (r.grupos?.venda_inc ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem vendas no período" },
       { metrica: "fila_entrada", titulo: "Entradas em Novos licenciados", campo: "n", quem: "Gerente do cartão", grupos: "Prazo de 120 h úteis",
         ajuda: "Prazo de 120 horas úteis (segunda a sexta) da entrada na etapa até o primeiro contato ou agendamento.",
@@ -96,6 +96,13 @@ const DEFS: Record<BuId, BuDef> = {
           const x = c(r, "fila_entrada");
           return <>{(r.grupos?.fila_entrada ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem entradas no período"}
             {x.n ? <span className="block">Média: {num(x.valor / x.n, 1)} h úteis até o contato</span> : null}</>;
+        } },
+      { metrica: "fila_renovacao", titulo: "Renovações", campo: "n", quem: "Gerente do cliente", grupos: "Contato depois da renovação",
+        ajuda: "Compras de renovação (A006) no período. Ficam fora de Novos licenciados e do prazo de 120 horas úteis; o tempo até o contato aparece à parte.",
+        sub: (r) => {
+          const x = c(r, "fila_renovacao");
+          return <>{(r.grupos?.fila_renovacao ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem renovações no período"}
+            {x.n ? <span className="block">Média: {num(x.valor / x.n, 1)} h úteis até o contato (ou até agora)</span> : null}</>;
         } },
       { metrica: "viabilidade_concluida", titulo: "Viabilidade Concluída", campo: "n", quem: "Quem moveu", grupos: "Encaminhamento",
         sub: (r) => `${num(c(r, "encaminhado_credito").n)} encaminhamento(s) a Crédito pelo botão Encaminhar`,
@@ -229,6 +236,7 @@ export function AbaBU({ bu }: { bu: BuId }) {
 
           {bu === "pos_venda" && <BlocoPvConsorcio ini={periodo.ini} fim={periodo.fim} turno={turno} pessoa={pessoa} set={set} />}
           {bu === "pos_venda" && <BlocoFilaPosVenda backlog={r.extras?.backlog} falhas={r.extras?.falhas_entrada} />}
+          {bu === "pos_venda" && <BlocoFilaRenovacao />}
           {bu === "credito" && <BlocoOsCredito extras={r.extras} />}
 
           <section className="space-y-3">
@@ -424,8 +432,8 @@ function Detalhe(p: {
                           </span>
                         </div>
                         <div className="text-xs text-muted-foreground break-words">
-                          {x.pessoa}{x.grupo ? ` · ${x.grupo}` : ""}{x.valor != null && Number(x.valor) > 0 && p.metrica !== "fila_entrada" ? ` · ${brl(x.valor)}` : ""}
-                          {p.metrica === "fila_entrada" && x.valor != null ? ` · ${num(x.valor, 1)} h úteis` : ""}
+                          {x.pessoa}{x.grupo ? ` · ${x.grupo}` : ""}{x.valor != null && Number(x.valor) > 0 && !["fila_entrada", "fila_renovacao"].includes(p.metrica) ? ` · ${brl(x.valor)}` : ""}
+                          {["fila_entrada", "fila_renovacao"].includes(p.metrica) && x.valor != null ? ` · ${num(x.valor, 1)} h úteis` : ""}
                         </div>
                         {x.detalhe && <div className="text-xs text-muted-foreground/80 break-words">{x.detalhe}</div>}
                         {pvCons && negocio && <Link to={negocio} className="text-xs text-primary underline-offset-2 hover:underline">Abrir negócio no Consórcio</Link>}

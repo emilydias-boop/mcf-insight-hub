@@ -61,3 +61,4 @@
 - A receber: duplicates never deleted, only ar_marcar/desfazer_duplicado (reversible, audited); Esteira reads via useArEsteira, not the 500-row useArTitulos.
 - Logged-in look and font scale: tema-mcf.css only (see src/styles/AGENTS.md).
 - Loteria: per-group math in src/lib/consultaLoteriaCalculo.ts; immutable per-quota snapshot; month's latest consultation is `posicionamento`.
+- PV renewals (A006): registrar_cliente → Renovação stage, pos_venda_gerente_atual, never the rodízio.
