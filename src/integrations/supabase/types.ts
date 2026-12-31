@@ -31326,6 +31326,18 @@ export type Database = {
           vence_em: string
         }[]
       }
+      ceo_pos_venda_fila_renovacao: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente: string
+          contato_em: string
+          deal_id: string
+          entrada_em: string
+          gerente: string
+          horas_uteis: number
+          situacao: string
+        }[]
+      }
       ceo_ranking: {
         Args: { p_fim: string; p_ini: string }
         Returns: {
