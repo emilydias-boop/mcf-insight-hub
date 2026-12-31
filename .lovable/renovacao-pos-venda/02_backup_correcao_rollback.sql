@@ -1,4 +1,4 @@
--- NÃO APLICADO. Aguarda ok do Thobson. Depende do arquivo 01. Testado em 31/12/2026 dentro de transação desfeita.
+-- Aprovado pelo Thobson em 31/12/2026. Depende do arquivo 01.
 -- Ordem de uso depois de aplicado:
 --   select public.pos_venda_renovacao_backup();     -- grava plano + estado anterior
 --   select public.pos_venda_renovacao_corrigir();   -- executa exatamente o plano gravado
@@ -121,6 +121,10 @@ begin
     insert into deal_activities (deal_id, activity_type, description, metadata)
     values (v_alvo::text, 'pos_venda_renovacao_correcao', 'Cartão reclassificado como Renovação (correção de 31/12/2026)', jsonb_build_object('lote', p_lote, 'acao', p.acao));
   end loop;
+  -- a correção não é atendimento: devolve a data de "último trabalho" que o registro da atividade adiantou
+  update crm_deals d set last_worked_at = (b.dados->>'last_worked_at')::timestamptz
+    from backup_renovacao_pos_venda_20261231 b where b.lote = p_lote and b.tabela = 'crm_deals' and d.id = b.registro_id::uuid
+     and d.last_worked_at is distinct from (b.dados->>'last_worked_at')::timestamptz;
   return jsonb_build_object('cartoes', v_n, 'unidos', v_unidos, 'movidos_para_renovacao', v_movidos, 'trocas_de_dono', v_troca, 'sem_dono', v_sem_dono);
 end $f$;
 
@@ -158,6 +162,9 @@ begin
     and not exists (select 1 from backup_renovacao_pos_venda_20261231 b where b.lote = p_lote and b.tabela = 'deal_activities' and b.registro_id = a.id::text);
   delete from gerente_historico h where h.deal_id = any(ids) and h.created_at in (v_em, now())
     and not exists (select 1 from backup_renovacao_pos_venda_20261231 b where b.lote = p_lote and b.tabela = 'gerente_historico' and b.registro_id = h.id::text);
+  update crm_deals d set last_worked_at = (b.dados->>'last_worked_at')::timestamptz
+    from backup_renovacao_pos_venda_20261231 b where b.lote = p_lote and b.tabela = 'crm_deals' and d.id = b.registro_id::uuid
+     and d.last_worked_at is distinct from (b.dados->>'last_worked_at')::timestamptz;
   delete from backup_renovacao_pos_venda_20261231 where lote = p_lote and tabela = 'controle';
   return jsonb_build_object('cartoes_restaurados', n1, 'etapas_restauradas', n2, 'donos_restaurados', n3);
 end $f$;
