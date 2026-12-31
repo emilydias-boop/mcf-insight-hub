@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { CeoFiltros, Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
+import { CeoRecolhivel } from "./CeoRecolhivel";
 import { POR_PAGINA, useCeoPesos, useCeoRanking, useCeoRankingVendas, useSalvarPeso, useSemanaInicio, type LinhaRk, type Peso } from "@/hooks/useCeoBu";
 import { brl, dataCurta, dataHora, hojeSaoPaulo, num, periodoDaUrl, rotuloBU } from "@/lib/ceoPainel";
 
@@ -72,61 +73,64 @@ export function AbaRanking() {
 
 function Coluna({ papel, linhas, sem, sel, abrir }: { papel: "sdr" | "closer"; linhas: LinhaRk[]; sem?: LinhaRk; sel: string | null; abrir: (l: LinhaRk) => void }) {
   const top = linhas.slice(0, 3);
+  const titulo = papel === "sdr" ? "SDRs (quem agendou)" : "Closers (quem atendeu)";
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">{papel === "sdr" ? "SDRs (quem agendou)" : "Closers (quem atendeu)"}</CardTitle>
-        <CardDescription>{linhas.length} pessoa(s) com pontos nesta unidade. Clique para ver as vendas.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!linhas.length ? <p className="text-sm text-muted-foreground">Ninguém pontuou nesta unidade no período.</p> : (
-          <>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {top.map((l, i) => (
-                <button key={l.pessoa_id} type="button" onClick={() => abrir(l)}
-                  className={cn("rounded-lg border p-3 text-left transition-colors hover:border-primary", sel === l.pessoa_id && "border-primary bg-primary/5")}>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground"><Medal className={cn("h-4 w-4", PODIO[i])} />{i + 1}º lugar</div>
-                  <div className="mt-1 font-semibold leading-tight break-words">{l.pessoa}</div>
-                  <div className="mt-1 text-xl font-semibold tabular-nums">{num(l.media, 1)} <span className="text-xs font-normal text-muted-foreground">pts/mês</span></div>
-                  <div className="text-xs text-muted-foreground">{num(l.pontos)} pts em {num(l.meses)} {l.meses === 1 ? "mês" : "meses"}</div>
-                  {l.tempo_menor && <SeloTempo />}
-                </button>
-              ))}
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2 pr-2 text-left font-medium">#</th><th className="py-2 pr-2 text-left font-medium">Pessoa</th>
-                  <th className="py-2 pr-2 text-right font-medium">Média/mês</th><th className="py-2 pr-2 text-right font-medium">Pontos</th>
-                  <th className="py-2 pr-2 text-right font-medium">Contratos</th><th className="py-2 pr-2 text-right font-medium">Produtos</th>
-                  <th className="py-2 text-right font-medium">Meses</th>
-                </tr></thead>
-                <tbody>
-                  {linhas.map((l, i) => (
-                    <tr key={l.pessoa_id} onClick={() => abrir(l)} className={cn("border-b last:border-0 cursor-pointer hover:bg-muted/50", sel === l.pessoa_id && "bg-primary/5")}>
-                      <td className="py-2 pr-2 tabular-nums text-muted-foreground">{i + 1}</td>
-                      <td className="py-2 pr-2 font-medium break-words"><button type="button" className="text-left hover:text-primary" onClick={() => abrir(l)} aria-label={`Ver vendas de ${l.pessoa}`}>{l.pessoa}</button>{l.tempo_menor && <SeloTempo emLinha />}</td>
-                      <td className="py-2 pr-2 text-right tabular-nums font-semibold">{num(l.media, 1)}</td>
-                      <td className="py-2 pr-2 text-right tabular-nums">{num(l.pontos)}</td>
-                      <td className="py-2 pr-2 text-right tabular-nums">{num(l.contratos)}</td>
-                      <td className="py-2 pr-2 text-right tabular-nums">{num(l.produtos)}</td>
-                      <td className="py-2 text-right tabular-nums" title={l.inicio && l.fim ? `${dataCurta(l.inicio)} a ${dataCurta(l.fim)}` : undefined}>{num(l.meses)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-        {sem && (
-          <button type="button" onClick={() => abrir(sem)}
-            className={cn("w-full rounded-md border border-dashed px-3 py-2 text-left text-sm hover:border-primary", sel === "-" && "border-primary bg-primary/5")}>
-            <span className="font-medium">Sem atribuição</span>
-            <span className="text-muted-foreground"> · {num(sem.produtos)} produto(s) final(is) e {num(sem.contratos)} contrato(s) sem {papel === "sdr" ? "SDR" : "closer"} antes da venda ({num(sem.pontos)} pts fora do ranking, todas as unidades)</span>
-          </button>
-        )}
-      </CardContent>
-    </Card>
+    <CeoRecolhivel
+      titulo={titulo}
+      resumo={`${linhas.length} pessoa(s) com pontos nesta unidade`}
+      descricao="Clique em uma pessoa para ver as vendas. O pódio e a tabela completa aparecem ao expandir."
+    >
+      <Card>
+        <CardContent className="space-y-4">
+          {!linhas.length ? <p className="text-sm text-muted-foreground">Ninguém pontuou nesta unidade no período.</p> : (
+            <>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {top.map((l, i) => (
+                  <button key={l.pessoa_id} type="button" onClick={() => abrir(l)}
+                    className={cn("rounded-lg border p-3 text-left transition-colors hover:border-primary", sel === l.pessoa_id && "border-primary bg-primary/5")}>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground"><Medal className={cn("h-4 w-4", PODIO[i])} />{i + 1}º lugar</div>
+                    <div className="mt-1 font-semibold leading-tight break-words">{l.pessoa}</div>
+                    <div className="mt-1 text-xl font-semibold tabular-nums">{num(l.media, 1)} <span className="text-xs font-normal text-muted-foreground">pts/mês</span></div>
+                    <div className="text-xs text-muted-foreground">{num(l.pontos)} pts em {num(l.meses)} {l.meses === 1 ? "mês" : "meses"}</div>
+                    {l.tempo_menor && <SeloTempo />}
+                  </button>
+                ))}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                    <th className="py-2 pr-2 text-left font-medium">#</th><th className="py-2 pr-2 text-left font-medium">Pessoa</th>
+                    <th className="py-2 pr-2 text-right font-medium">Média/mês</th><th className="py-2 pr-2 text-right font-medium">Pontos</th>
+                    <th className="py-2 pr-2 text-right font-medium">Contratos</th><th className="py-2 pr-2 text-right font-medium">Produtos</th>
+                    <th className="py-2 text-right font-medium">Meses</th>
+                  </tr></thead>
+                  <tbody>
+                    {linhas.map((l, i) => (
+                      <tr key={l.pessoa_id} onClick={() => abrir(l)} className={cn("border-b last:border-0 cursor-pointer hover:bg-muted/50", sel === l.pessoa_id && "bg-primary/5")}>
+                        <td className="py-2 pr-2 tabular-nums text-muted-foreground">{i + 1}</td>
+                        <td className="py-2 pr-2 font-medium break-words"><button type="button" className="text-left hover:text-primary" onClick={() => abrir(l)} aria-label={`Ver vendas de ${l.pessoa}`}>{l.pessoa}</button>{l.tempo_menor && <SeloTempo emLinha />}</td>
+                        <td className="py-2 pr-2 text-right tabular-nums font-semibold">{num(l.media, 1)}</td>
+                        <td className="py-2 pr-2 text-right tabular-nums">{num(l.pontos)}</td>
+                        <td className="py-2 pr-2 text-right tabular-nums">{num(l.contratos)}</td>
+                        <td className="py-2 pr-2 text-right tabular-nums">{num(l.produtos)}</td>
+                        <td className="py-2 text-right tabular-nums" title={l.inicio && l.fim ? `${dataCurta(l.inicio)} a ${dataCurta(l.fim)}` : undefined}>{num(l.meses)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          {sem && (
+            <button type="button" onClick={() => abrir(sem)}
+              className={cn("w-full rounded-md border border-dashed px-3 py-2 text-left text-sm hover:border-primary", sel === "-" && "border-primary bg-primary/5")}>
+              <span className="font-medium">Sem atribuição</span>
+              <span className="text-muted-foreground"> · {num(sem.produtos)} produto(s) final(is) e {num(sem.contratos)} contrato(s) sem {papel === "sdr" ? "SDR" : "closer"} antes da venda ({num(sem.pontos)} pts fora do ranking, todas as unidades)</span>
+            </button>
+          )}
+        </CardContent>
+      </Card>
+    </CeoRecolhivel>
   );
 }
 
@@ -194,32 +198,34 @@ function Vendas({ ini, fim, papel, pessoa, bu, nome, pagina, set }: {
         </div>
         <Button variant="ghost" size="sm" onClick={() => set({ rp: null, rpid: null, rpbu: null, rpn: null, rpg: null })}>Fechar <X className="h-3.5 w-3.5 ml-1" /></Button>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {isLoading ? <Skeleton className="h-40" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p>
-          : !data?.length ? <p className="text-sm text-muted-foreground">Nenhuma venda neste filtro.</p> : (
-            <div className={cn("overflow-x-auto", isFetching && "opacity-70")}>
-              <table className="w-full text-sm">
-                <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2 pr-3 text-left font-medium">Data</th><th className="py-2 pr-3 text-left font-medium">Cliente</th>
-                  <th className="py-2 pr-3 text-left font-medium">Venda</th><th className="py-2 pr-3 text-right font-medium">Valor</th>
-                  <th className="py-2 pr-3 text-left font-medium">Como foi atribuída</th><th className="py-2 text-right font-medium">Pontos</th>
-                </tr></thead>
-                <tbody>
-                  {data.map((v, i) => (
-                    <tr key={`${v.registro_id}-${i}`} className="border-b last:border-0">
-                      <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(v.ts)}</td>
-                      <td className="py-2 pr-3 font-medium break-words">{v.cliente}</td>
-                      <td className="py-2 pr-3 break-words">{v.produto}</td>
-                      <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{v.valor != null ? brl(v.valor) : "—"}</td>
-                      <td className="py-2 pr-3 text-muted-foreground">{REGRA[v.regra] ?? v.regra}</td>
-                      <td className="py-2 text-right tabular-nums font-semibold">{num(v.pontos, 2).replace(/,00$/, "")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        {total > 0 && <Paginacao pagina={pagina} total={total} porPagina={POR_PAGINA} onPagina={(n) => set({ rpg: n > 1 ? String(n) : null })} />}
+      <CardContent>
+        <CeoRecolhivel titulo="Lista de vendas" resumo={isLoading ? "Carregando resumo…" : `${num(total)} venda(s)`}>
+          {isLoading ? <Skeleton className="h-40" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p>
+            : !data?.length ? <p className="text-sm text-muted-foreground">Nenhuma venda neste filtro.</p> : (
+              <div className={cn("overflow-x-auto", isFetching && "opacity-70")}>
+                <table className="w-full text-sm">
+                  <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                    <th className="py-2 pr-3 text-left font-medium">Data</th><th className="py-2 pr-3 text-left font-medium">Cliente</th>
+                    <th className="py-2 pr-3 text-left font-medium">Venda</th><th className="py-2 pr-3 text-right font-medium">Valor</th>
+                    <th className="py-2 pr-3 text-left font-medium">Como foi atribuída</th><th className="py-2 text-right font-medium">Pontos</th>
+                  </tr></thead>
+                  <tbody>
+                    {data.map((v, i) => (
+                      <tr key={`${v.registro_id}-${i}`} className="border-b last:border-0">
+                        <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(v.ts)}</td>
+                        <td className="py-2 pr-3 font-medium break-words">{v.cliente}</td>
+                        <td className="py-2 pr-3 break-words">{v.produto}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{v.valor != null ? brl(v.valor) : "—"}</td>
+                        <td className="py-2 pr-3 text-muted-foreground">{REGRA[v.regra] ?? v.regra}</td>
+                        <td className="py-2 text-right tabular-nums font-semibold">{num(v.pontos, 2).replace(/,00$/, "")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          {total > 0 && <Paginacao pagina={pagina} total={total} porPagina={POR_PAGINA} onPagina={(n) => set({ rpg: n > 1 ? String(n) : null })} />}
+        </CeoRecolhivel>
       </CardContent>
     </Card>
   );

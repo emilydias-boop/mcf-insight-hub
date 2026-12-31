@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { CeoFiltros, Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
 import { BlocoAdimplencia, BlocoFilaPosVenda, BlocoFilaRenovacao, BlocoOsCredito, BlocoPvConsorcio } from "./CeoBlocos";
 import { CeoComparativo } from "./CeoComparativo";
+import { CeoRecolhivel } from "./CeoRecolhivel";
 import {
   POR_PAGINA, useCeoBuRanking, useCeoBuRegistros, useCeoBuResumo, useCeoMetas, useSemanaInicio,
   type BuId, type ResumoBU,
@@ -387,64 +388,74 @@ function Detalhe(p: {
         </div>
       )}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-base">Ranking · {p.quem}</CardTitle>
-            <CardDescription>Clique em uma pessoa para filtrar todos os cards por ela.</CardDescription></CardHeader>
-          <CardContent className="space-y-1.5">
-            {rk.isLoading ? <Skeleton className="h-40" /> : rk.error ? <p className="text-sm text-destructive">{(rk.error as any)?.message}</p>
-              : !linhas.length ? <p className="text-sm text-muted-foreground">Nenhum registro neste filtro.</p>
-              : linhas.slice(0, 30).map((l, i) => {
-                const ativo = p.pessoa === l.pessoa_id;
-                return (
-                  <button key={l.pessoa_id} type="button" aria-label={`Filtrar pessoa: ${l.pessoa}`} onClick={() => p.set(ativo ? { pessoa: null, pn: null, pg: null } : { pessoa: l.pessoa_id, pn: l.pessoa, pg: null })}
-                    className={cn("w-full rounded-md border px-3 py-2 text-left transition-colors hover:border-primary", ativo ? "border-primary bg-primary/5" : "border-transparent bg-muted/40")}>
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="min-w-0 break-words"><span className="text-muted-foreground tabular-nums mr-2">{i + 1}.</span>{l.pessoa}</span>
-                      <span className="shrink-0 font-semibold tabular-nums">{num(l.n)}{temValor ? <span className="ml-2 font-normal text-muted-foreground">{brlCurto(l.valor)}</span> : null}</span>
-                    </div>
-                    <div className="mt-1 h-1 rounded bg-muted"><div className="h-1 rounded bg-primary" style={{ width: `${(Number(l.n) / max) * 100}%` }} /></div>
-                  </button>
-                );
-              })}
-            {linhas.length > 30 && <p className="text-xs text-muted-foreground">Mostrando as 30 primeiras de {linhas.length} pessoas.</p>}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-base">Registros</CardTitle>
-            <CardDescription>{POR_PAGINA} por página, do mais recente para o mais antigo.</CardDescription></CardHeader>
-          <CardContent className="space-y-3">
-            {reg.isLoading ? <Skeleton className="h-40" /> : reg.error ? <p className="text-sm text-destructive">{(reg.error as any)?.message}</p>
-              : !reg.data?.length ? <p className="text-sm text-muted-foreground">Nenhum registro neste filtro.</p>
-              : (
-                <ul className={cn("divide-y", reg.isFetching && "opacity-70")}>
-                  {reg.data.map((x, i) => {
-                    const pvCons = p.bu === "pos_venda" && ["enc_consorcio", "carta_encaminhada", "carta_sem_vinculo"].includes(p.metrica);
-                    const negocio = (p.bu === "consorcio" || pvCons) && x.registro_tipo === "negocio" && x.registro_id ? `/consorcio/crm/relatorio-lead/${x.registro_id}` : null;
-                    const link = pvCons ? (x.extra?.contact_id ? `/clientes/${x.extra.contact_id}/360` : null) : negocio;
-                    return (
-                      <li key={`${x.registro_id}-${i}`} className="py-2 text-sm">
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                          <span className="font-medium break-words min-w-0">
-                            {link ? <Link to={link} className="hover:text-primary underline-offset-2 hover:underline">{x.titulo}</Link> : x.titulo}
-                          </span>
-                          <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                            {x.turno === "sem_horario" ? (x.ts ? `${dataHora(x.ts).slice(0, 8)} · sem horário` : "—") : `${dataHora(x.ts)} · ${rotuloTurno(x.turno)}`}
-                          </span>
-                        </div>
-                        <div className="text-xs text-muted-foreground break-words">
-                          {x.pessoa}{x.grupo ? ` · ${x.grupo}` : ""}{x.valor != null && Number(x.valor) > 0 && !["fila_entrada", "fila_renovacao"].includes(p.metrica) ? ` · ${brl(x.valor)}` : ""}
-                          {["fila_entrada", "fila_renovacao"].includes(p.metrica) && x.valor != null ? ` · ${num(x.valor, 1)} h úteis` : ""}
-                        </div>
-                        {x.detalhe && <div className="text-xs text-muted-foreground/80 break-words">{x.detalhe}</div>}
-                        {pvCons && negocio && <Link to={negocio} className="text-xs text-primary underline-offset-2 hover:underline">Abrir negócio no Consórcio</Link>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            {total > 0 && <Paginacao pagina={p.pagina} total={total} porPagina={POR_PAGINA} onPagina={(n) => p.set({ pg: n > 1 ? String(n) : null })} />}
-          </CardContent>
-        </Card>
+        <CeoRecolhivel
+          className="min-w-0"
+          titulo={`Ranking · ${p.quem}`}
+          resumo={rk.isLoading ? "Carregando resumo…" : `${linhas.length} pessoa(s)${linhas.length > 30 ? " · 30 primeiras ao abrir" : ""}`}
+          descricao="Clique em uma pessoa para filtrar todos os cards por ela."
+        >
+          <Card>
+            <CardContent className="space-y-1.5">
+              {rk.isLoading ? <Skeleton className="h-40" /> : rk.error ? <p className="text-sm text-destructive">{(rk.error as any)?.message}</p>
+                : !linhas.length ? <p className="text-sm text-muted-foreground">Nenhum registro neste filtro.</p>
+                : linhas.slice(0, 30).map((l, i) => {
+                  const ativo = p.pessoa === l.pessoa_id;
+                  return (
+                    <button key={l.pessoa_id} type="button" aria-label={`Filtrar pessoa: ${l.pessoa}`} onClick={() => p.set(ativo ? { pessoa: null, pn: null, pg: null } : { pessoa: l.pessoa_id, pn: l.pessoa, pg: null })}
+                      className={cn("w-full rounded-md border px-3 py-2 text-left transition-colors hover:border-primary", ativo ? "border-primary bg-primary/5" : "border-transparent bg-muted/40")}>
+                      <div className="flex items-baseline justify-between gap-3 text-sm">
+                        <span className="min-w-0 break-words"><span className="text-muted-foreground tabular-nums mr-2">{i + 1}.</span>{l.pessoa}</span>
+                        <span className="shrink-0 font-semibold tabular-nums">{num(l.n)}{temValor ? <span className="ml-2 font-normal text-muted-foreground">{brlCurto(l.valor)}</span> : null}</span>
+                      </div>
+                      <div className="mt-1 h-1 rounded bg-muted"><div className="h-1 rounded bg-primary" style={{ width: `${(Number(l.n) / max) * 100}%` }} /></div>
+                    </button>
+                  );
+                })}
+              {linhas.length > 30 && <p className="text-xs text-muted-foreground">Mostrando as 30 primeiras de {linhas.length} pessoas.</p>}
+            </CardContent>
+          </Card>
+        </CeoRecolhivel>
+        <CeoRecolhivel
+          className="min-w-0"
+          titulo="Registros"
+          resumo={reg.isLoading ? "Carregando resumo…" : `${num(total)} registro(s)`}
+          descricao={`${POR_PAGINA} por página, do mais recente para o mais antigo.`}
+        >
+          <Card>
+            <CardContent className="space-y-3">
+              {reg.isLoading ? <Skeleton className="h-40" /> : reg.error ? <p className="text-sm text-destructive">{(reg.error as any)?.message}</p>
+                : !reg.data?.length ? <p className="text-sm text-muted-foreground">Nenhum registro neste filtro.</p>
+                : (
+                  <ul className={cn("divide-y", reg.isFetching && "opacity-70")}>
+                    {reg.data.map((x, i) => {
+                      const pvCons = p.bu === "pos_venda" && ["enc_consorcio", "carta_encaminhada", "carta_sem_vinculo"].includes(p.metrica);
+                      const negocio = (p.bu === "consorcio" || pvCons) && x.registro_tipo === "negocio" && x.registro_id ? `/consorcio/crm/relatorio-lead/${x.registro_id}` : null;
+                      const link = pvCons ? (x.extra?.contact_id ? `/clientes/${x.extra.contact_id}/360` : null) : negocio;
+                      return (
+                        <li key={`${x.registro_id}-${i}`} className="py-2 text-sm">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                            <span className="font-medium break-words min-w-0">
+                              {link ? <Link to={link} className="hover:text-primary underline-offset-2 hover:underline">{x.titulo}</Link> : x.titulo}
+                            </span>
+                            <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                              {x.turno === "sem_horario" ? (x.ts ? `${dataHora(x.ts).slice(0, 8)} · sem horário` : "—") : `${dataHora(x.ts)} · ${rotuloTurno(x.turno)}`}
+                            </span>
+                          </div>
+                          <div className="text-xs text-muted-foreground break-words">
+                            {x.pessoa}{x.grupo ? ` · ${x.grupo}` : ""}{x.valor != null && Number(x.valor) > 0 && !["fila_entrada", "fila_renovacao"].includes(p.metrica) ? ` · ${brl(x.valor)}` : ""}
+                            {["fila_entrada", "fila_renovacao"].includes(p.metrica) && x.valor != null ? ` · ${num(x.valor, 1)} h úteis` : ""}
+                          </div>
+                          {x.detalhe && <div className="text-xs text-muted-foreground/80 break-words">{x.detalhe}</div>}
+                          {pvCons && negocio && <Link to={negocio} className="text-xs text-primary underline-offset-2 hover:underline">Abrir negócio no Consórcio</Link>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              {total > 0 && <Paginacao pagina={p.pagina} total={total} porPagina={POR_PAGINA} onPagina={(n) => p.set({ pg: n > 1 ? String(n) : null })} />}
+            </CardContent>
+          </Card>
+        </CeoRecolhivel>
       </div>
     </section>
   );

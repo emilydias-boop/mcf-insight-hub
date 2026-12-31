@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { CeoRecolhivel } from "./CeoRecolhivel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useAtualizarCeoLucro, useCeoLucro } from "@/hooks/useCeoLucro";
@@ -191,6 +192,7 @@ export function AbaLucro() {
         {a.mesAMes.length ? (
           <div className="grid gap-3 lg:grid-cols-2">
             <Card><CardContent className="px-2 py-4 sm:px-4"><GraficoVariacao a={a} /></CardContent></Card>
+            <CeoRecolhivel titulo="Meses fechados" resumo={`${a.mesAMes.length} meses`} className="min-w-0">
             <Card><CardContent className="px-4 py-3">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -211,6 +213,7 @@ export function AbaLucro() {
                 </table>
               </div>
             </CardContent></Card>
+            </CeoRecolhivel>
           </div>
         ) : <Card><CardContent className="p-4 text-sm text-muted-foreground">{a.anoAtual} ainda não tem mês fechado.</CardContent></Card>}
       </Secao>

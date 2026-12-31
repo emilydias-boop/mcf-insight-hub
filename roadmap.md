@@ -75,3 +75,9 @@
 - [x] Backup (lote renovacao_20261231) + correção executados: 80 cartões, 55 em Renovação (50 Karen), 6 unidos, 1 troca de dono; desfazer testado com 0 diferenças
 - [x] Painel do CEO: indicador "Renovações", fila de Renovações por gerente e grupo "Renovação" no comparativo (funções de leitura no banco; telas só no preview)
 - [x] NÃO publicar
+
+# Roadmap — 31/12/2026 (Thobson) — Painel do CEO recolhível
+- [x] Filas de Novos licenciados e Renovações, encaminhamentos ao Consórcio, OS do Crédito, rankings, detalhes e lista de vendas recolhidos por padrão
+- [x] Cabeçalho com resumo, botão Expandir/Recolher, chevron e aria-expanded; conteúdo montado ao abrir
+- [x] Build automático OK; sessão logada não disponível para conferência visual nesta rodada
+- [x] NÃO publicar

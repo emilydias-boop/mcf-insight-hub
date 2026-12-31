@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Paginacao, Pilula, useCeoUrl } from "./CeoFiltros";
 import { useCeoCreditoSlaResumo, useCeoCreditoSlaRegistros, useCeoPosVendaFila, useCeoPosVendaFilaRenovacao, useCeoPvConsorcio, type ResumoBU } from "@/hooks/useCeoBu";
 import { SITUACAO, brlCurto, dataCurta, dataHora, num, pct, type Situacao } from "@/lib/ceoPainel";
+import { CeoRecolhivel } from "./CeoRecolhivel";
 
 export function TagPrazo({ situacao, estimada }: { situacao: string; estimada?: boolean }) {
   const s = SITUACAO[(situacao as Situacao)] ?? SITUACAO.sem_data;
@@ -45,55 +46,53 @@ export function BlocoFilaPosVenda({ backlog, falhas }: { backlog?: number; falha
   const { data, isLoading, error } = useCeoPosVendaFila(true);
   const fila = data ?? [];
   const conta = (s: string) => fila.filter((f) => f.situacao === s).length;
+  const resumo = isLoading ? "Carregando resumo…" : error ? "Não foi possível carregar o resumo." : (
+    <div className="flex flex-wrap gap-x-5 gap-y-1">
+      <span><strong className="text-foreground tabular-nums">{num(fila.length)}</strong> na etapa</span>
+      <span className="text-red-600 dark:text-red-400"><strong className="tabular-nums">{num(conta("vencido"))}</strong> vencido(s)</span>
+      <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(conta("atencao"))}</strong> vencem em até 24 h</span>
+      <span><strong className="text-foreground tabular-nums">{num(conta("no_prazo"))}</strong> no prazo</span>
+      <span><strong className="text-foreground tabular-nums">{num(conta("contatado"))}</strong> já contatado(s)</span>
+      {backlog != null && <span>Backlog (à parte): {num(backlog)}</span>}
+      {!!falhas && <span className="text-amber-600 dark:text-amber-400">{num(falhas)} venda(s) com falha na entrada</span>}
+    </div>
+  );
+
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold">Fila de Novos licenciados (agora)</h2>
-        <p className="text-sm text-muted-foreground">
-          Prazo de 120 horas úteis (segunda a sexta) da entrada na etapa até o primeiro contato ou agendamento. Não muda com o período.
-        </p>
-      </div>
+    <CeoRecolhivel titulo="Fila de Novos licenciados (agora)" resumo={resumo}>
+      <p className="text-sm text-muted-foreground">
+        Prazo de 120 horas úteis (segunda a sexta) da entrada na etapa até o primeiro contato ou agendamento. Não muda com o período.
+      </p>
       <Card>
-        <CardContent className="p-4 space-y-3">
-          {isLoading ? <Skeleton className="h-24" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : (
-            <>
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                <span><strong className="tabular-nums">{num(fila.length)}</strong> na etapa</span>
-                <span className="text-red-600 dark:text-red-400"><strong className="tabular-nums">{num(conta("vencido"))}</strong> vencido(s)</span>
-                <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(conta("atencao"))}</strong> vencem em até 24 h</span>
-                <span><strong className="tabular-nums">{num(conta("no_prazo"))}</strong> no prazo</span>
-                <span className="text-muted-foreground"><strong className="tabular-nums">{num(conta("contatado"))}</strong> já contatado(s), ainda na etapa</span>
-                {backlog != null && <span className="text-muted-foreground">Backlog (à parte): {num(backlog)}</span>}
-                {!!falhas && <span className="text-amber-600 dark:text-amber-400">{num(falhas)} venda(s) com falha na entrada no período</span>}
-              </div>
-              {!fila.length ? <p className="text-sm text-muted-foreground">Nenhum cliente parado em Novos licenciados.</p> : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
-                      <th className="py-2 pr-3 text-left font-medium">Cliente</th><th className="py-2 pr-3 text-left font-medium">Gerente</th>
-                      <th className="py-2 pr-3 text-left font-medium">Entrou em</th><th className="py-2 pr-3 text-right font-medium">Horas úteis</th>
-                      <th className="py-2 pr-3 text-left font-medium">Vence em</th><th className="py-2 text-left font-medium">Prazo</th>
-                    </tr></thead>
-                    <tbody>
-                      {fila.map((f) => (
-                        <tr key={f.deal_id} className="border-b last:border-0">
-                          <td className="py-2 pr-3 font-medium break-words">{f.cliente}</td>
-                          <td className="py-2 pr-3">{f.gerente}</td>
-                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.entrada_em)}</td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{num(f.horas_uteis, 1)} / 120</td>
-                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.vence_em)}</td>
-                          <td className="py-2"><TagPrazo situacao={f.situacao} /></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
+        <CardContent className="p-4">
+          {isLoading ? <Skeleton className="h-24" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : !fila.length ? (
+            <p className="text-sm text-muted-foreground">Nenhum cliente parado em Novos licenciados.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3 text-left font-medium">Cliente</th><th className="py-2 pr-3 text-left font-medium">Gerente</th>
+                  <th className="py-2 pr-3 text-left font-medium">Entrou em</th><th className="py-2 pr-3 text-right font-medium">Horas úteis</th>
+                  <th className="py-2 pr-3 text-left font-medium">Vence em</th><th className="py-2 text-left font-medium">Prazo</th>
+                </tr></thead>
+                <tbody>
+                  {fila.map((f) => (
+                    <tr key={f.deal_id} className="border-b last:border-0">
+                      <td className="py-2 pr-3 font-medium break-words">{f.cliente}</td>
+                      <td className="py-2 pr-3">{f.gerente}</td>
+                      <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.entrada_em)}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{num(f.horas_uteis, 1)} / 120</td>
+                      <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.vence_em)}</td>
+                      <td className="py-2"><TagPrazo situacao={f.situacao} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
       </Card>
-    </section>
+    </CeoRecolhivel>
   );
 }
 
@@ -107,57 +106,57 @@ export function BlocoFilaRenovacao() {
     g.n += 1; if (f.situacao !== "contatado") g.aguardando += 1;
     return m;
   }, {})).sort((a, b) => b[1].n - a[1].n);
-  return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold">Fila de Renovações (agora)</h2>
-        <p className="text-sm text-muted-foreground">
-          Clientes na etapa Renovação, com o gerente atual de cada um. Não entram no rodízio nem no prazo de 120 horas úteis; as horas contam da renovação até o primeiro contato. Não muda com o período.
-        </p>
+  const resumo = isLoading ? "Carregando resumo…" : error ? "Não foi possível carregar o resumo." : (
+    <div className="space-y-1">
+      <div className="flex flex-wrap gap-x-5 gap-y-1">
+        <span><strong className="text-foreground tabular-nums">{num(fila.length)}</strong> na etapa</span>
+        <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(aguardando.length)}</strong> aguardando contato</span>
+        <span><strong className="text-foreground tabular-nums">{num(fila.length - aguardando.length)}</strong> já contatado(s)</span>
       </div>
+      {!!porGerente.length && (
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          {porGerente.map(([g, x]) => (
+            <span key={g}><strong className="text-foreground">{g}</strong>: {num(x.n)} ({num(x.aguardando)} aguardando)</span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <CeoRecolhivel titulo="Fila de Renovações (agora)" resumo={resumo}>
+      <p className="text-sm text-muted-foreground">
+        Clientes na etapa Renovação, com o gerente atual de cada um. Não entram no rodízio nem no prazo de 120 horas úteis; as horas contam da renovação até o primeiro contato. Não muda com o período.
+      </p>
       <Card>
-        <CardContent className="p-4 space-y-3">
-          {isLoading ? <Skeleton className="h-24" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : (
-            <>
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                <span><strong className="tabular-nums">{num(fila.length)}</strong> na etapa</span>
-                <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(aguardando.length)}</strong> aguardando contato</span>
-                <span className="text-muted-foreground"><strong className="tabular-nums">{num(fila.length - aguardando.length)}</strong> já contatado(s), ainda na etapa</span>
-              </div>
-              {!!porGerente.length && (
-                <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
-                  {porGerente.map(([g, x]) => (
-                    <span key={g}><strong className="text-foreground">{g}</strong>: {num(x.n)} ({num(x.aguardando)} aguardando)</span>
+        <CardContent className="p-4">
+          {isLoading ? <Skeleton className="h-24" /> : error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : !fila.length ? (
+            <p className="text-sm text-muted-foreground">Nenhum cliente na etapa Renovação.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3 text-left font-medium">Cliente</th><th className="py-2 pr-3 text-left font-medium">Gerente</th>
+                  <th className="py-2 pr-3 text-left font-medium">Renovou em</th><th className="py-2 pr-3 text-right font-medium">Horas úteis</th>
+                  <th className="py-2 text-left font-medium">Contato</th>
+                </tr></thead>
+                <tbody>
+                  {fila.map((f) => (
+                    <tr key={f.deal_id} className="border-b last:border-0">
+                      <td className="py-2 pr-3 font-medium break-words">{f.cliente}</td>
+                      <td className="py-2 pr-3">{f.gerente}</td>
+                      <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.entrada_em)}</td>
+                      <td className="py-2 pr-3 text-right tabular-nums">{num(f.horas_uteis, 1)}</td>
+                      <td className="py-2 whitespace-nowrap">{f.contato_em ? `Contatado em ${dataHora(f.contato_em)}` : "Aguardando contato"}</td>
+                    </tr>
                   ))}
-                </div>
-              )}
-              {!fila.length ? <p className="text-sm text-muted-foreground">Nenhum cliente na etapa Renovação.</p> : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
-                      <th className="py-2 pr-3 text-left font-medium">Cliente</th><th className="py-2 pr-3 text-left font-medium">Gerente</th>
-                      <th className="py-2 pr-3 text-left font-medium">Renovou em</th><th className="py-2 pr-3 text-right font-medium">Horas úteis</th>
-                      <th className="py-2 text-left font-medium">Contato</th>
-                    </tr></thead>
-                    <tbody>
-                      {fila.map((f) => (
-                        <tr key={f.deal_id} className="border-b last:border-0">
-                          <td className="py-2 pr-3 font-medium break-words">{f.cliente}</td>
-                          <td className="py-2 pr-3">{f.gerente}</td>
-                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(f.entrada_em)}</td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{num(f.horas_uteis, 1)}</td>
-                          <td className="py-2 whitespace-nowrap">{f.contato_em ? `Contatado em ${dataHora(f.contato_em)}` : "Aguardando contato"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
       </Card>
-    </section>
+    </CeoRecolhivel>
   );
 }
 
@@ -174,19 +173,17 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
   const filtro = PRIORITARIOS.some((p) => p.status === params.get("os")) ? params.get("os") : null;
   const sit = ["vencido", "atencao", "no_prazo"].includes(params.get("ossit") ?? "") ? params.get("ossit") : null;
   const pagina = Math.max(1, Number(params.get("ospg")) || 1);
-  const reg = useCeoCreditoSlaRegistros(filtro, sit, pagina);
-  const visiveis = reg.data?.registros ?? [];
-  const total = Number(reg.data?.total ?? 0);
   const porStatus: { status: string; rotulo: string; n: number; valor: number }[] = extras?.os_por_status ?? [];
+  const total = (data ?? []).reduce((s, x) => s + Number(x.n), 0);
+  const vencidas = (data ?? []).reduce((s, x) => s + Number(x.vencido), 0);
+  const atencao = (data ?? []).reduce((s, x) => s + Number(x.atencao), 0);
+  const resumo = isLoading ? "Carregando resumo…" : error ? "Não foi possível carregar o resumo." : `${num(total)} OS nos três status · ${num(vencidas)} vencida(s) · ${num(atencao)} vencem em 24 h`;
 
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold">OS por prioridade (agora)</h2>
-        <p className="text-sm text-muted-foreground">
-          Prazo de 72 horas corridas desde a entrada no status. "Estimada" = o HARVEY não informou a hora da mudança; usa-se o envio para análise ou a última atualização da OS.
-        </p>
-      </div>
+    <CeoRecolhivel titulo="OS por prioridade (agora)" resumo={resumo}>
+      <p className="text-sm text-muted-foreground">
+        Prazo de 72 horas corridas desde a entrada no status. "Estimada" = o HARVEY não informou a hora da mudança; usa-se o envio para análise ou a última atualização da OS.
+      </p>
       {isLoading ? <Skeleton className="h-32" /> : error ? <Card><CardContent className="p-4 text-sm text-destructive">{(error as any)?.message}</CardContent></Card> : (
         <>
           <div className="grid gap-3 md:grid-cols-3">
@@ -208,46 +205,7 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
               );
             })}
           </div>
-          <Card>
-            <CardContent className="p-4 space-y-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Pilula ativo={!filtro} onClick={() => set({ os: null, ospg: null })}>Os três status</Pilula>
-                {PRIORITARIOS.map((p) => <Pilula key={p.status} ativo={filtro === p.status} onClick={() => set({ os: p.status, ospg: null })}>{p.rotulo}</Pilula>)}
-                <span className="mx-1 text-muted-foreground">|</span>
-                <Pilula ativo={!sit} onClick={() => set({ ossit: null, ospg: null })}>Todos os prazos</Pilula>
-                <Pilula ativo={sit === "vencido"} onClick={() => set({ ossit: "vencido", ospg: null })}>Vencidas</Pilula>
-                <Pilula ativo={sit === "atencao"} onClick={() => set({ ossit: "atencao", ospg: null })}>Vencem em 24 h</Pilula>
-                <Pilula ativo={sit === "no_prazo"} onClick={() => set({ ossit: "no_prazo", ospg: null })}>No prazo</Pilula>
-              </div>
-              {reg.isLoading ? <Skeleton className="h-32" /> : reg.error ? <p className="text-sm text-destructive">{(reg.error as any)?.message}</p> : !visiveis.length ? <p className="text-sm text-muted-foreground">Nenhuma OS neste filtro.</p> : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
-                      <th className="py-2 pr-3 text-left font-medium">OS</th><th className="py-2 pr-3 text-left font-medium">Cliente</th>
-                      <th className="py-2 pr-3 text-left font-medium">Status</th><th className="py-2 pr-3 text-left font-medium">Analista</th>
-                      <th className="py-2 pr-3 text-right font-medium">Solicitado</th><th className="py-2 pr-3 text-left font-medium">Entrou no status</th>
-                      <th className="py-2 pr-3 text-right font-medium">Horas</th><th className="py-2 text-left font-medium">Prazo</th>
-                    </tr></thead>
-                    <tbody>
-                      {visiveis.map((o) => (
-                        <tr key={o.os_id} className="border-b last:border-0">
-                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{o.numero_os ?? "—"}</td>
-                          <td className="py-2 pr-3 font-medium break-words">{o.cliente}</td>
-                          <td className="py-2 pr-3">{o.status_rotulo}</td>
-                          <td className="py-2 pr-3">{o.responsavel}</td>
-                          <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{brlCurto(o.valor)}</td>
-                          <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(o.entrada_em)}</td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{num(o.horas, 0)} / 72</td>
-                          <td className="py-2"><TagPrazo situacao={o.situacao} estimada={o.estimada} /></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              <Paginacao pagina={pagina} total={total} porPagina={OS_POR_PAGINA} onPagina={(n) => set({ ospg: n > 1 ? String(n) : null })} />
-            </CardContent>
-          </Card>
+          <RegistrosOsCredito filtro={filtro} sit={sit} pagina={pagina} set={set} />
           {porStatus.length > 0 && (
             <p className="text-xs text-muted-foreground">
               Todas as {num(extras?.os_total)} OS recebidas do HARVEY: {porStatus.map((s) => `${s.rotulo} ${num(s.n)}`).join(" · ")}.
@@ -256,7 +214,61 @@ export function BlocoOsCredito({ extras }: { extras: any }) {
           )}
         </>
       )}
-    </section>
+    </CeoRecolhivel>
+  );
+}
+
+function RegistrosOsCredito({ filtro, sit, pagina, set }: {
+  filtro: string | null;
+  sit: string | null;
+  pagina: number;
+  set: (p: Record<string, string | null>) => void;
+}) {
+  const reg = useCeoCreditoSlaRegistros(filtro, sit, pagina);
+  const visiveis = reg.data?.registros ?? [];
+  const total = Number(reg.data?.total ?? 0);
+
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pilula ativo={!filtro} onClick={() => set({ os: null, ospg: null })}>Os três status</Pilula>
+          {PRIORITARIOS.map((p) => <Pilula key={p.status} ativo={filtro === p.status} onClick={() => set({ os: p.status, ospg: null })}>{p.rotulo}</Pilula>)}
+          <span className="mx-1 text-muted-foreground">|</span>
+          <Pilula ativo={!sit} onClick={() => set({ ossit: null, ospg: null })}>Todos os prazos</Pilula>
+          <Pilula ativo={sit === "vencido"} onClick={() => set({ ossit: "vencido", ospg: null })}>Vencidas</Pilula>
+          <Pilula ativo={sit === "atencao"} onClick={() => set({ ossit: "atencao", ospg: null })}>Vencem em 24 h</Pilula>
+          <Pilula ativo={sit === "no_prazo"} onClick={() => set({ ossit: "no_prazo", ospg: null })}>No prazo</Pilula>
+        </div>
+        {reg.isLoading ? <Skeleton className="h-32" /> : reg.error ? <p className="text-sm text-destructive">{(reg.error as any)?.message}</p> : !visiveis.length ? <p className="text-sm text-muted-foreground">Nenhuma OS neste filtro.</p> : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b text-xs uppercase tracking-wide text-muted-foreground">
+                <th className="py-2 pr-3 text-left font-medium">OS</th><th className="py-2 pr-3 text-left font-medium">Cliente</th>
+                <th className="py-2 pr-3 text-left font-medium">Status</th><th className="py-2 pr-3 text-left font-medium">Analista</th>
+                <th className="py-2 pr-3 text-right font-medium">Solicitado</th><th className="py-2 pr-3 text-left font-medium">Entrou no status</th>
+                <th className="py-2 pr-3 text-right font-medium">Horas</th><th className="py-2 text-left font-medium">Prazo</th>
+              </tr></thead>
+              <tbody>
+                {visiveis.map((o) => (
+                  <tr key={o.os_id} className="border-b last:border-0">
+                    <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{o.numero_os ?? "—"}</td>
+                    <td className="py-2 pr-3 font-medium break-words">{o.cliente}</td>
+                    <td className="py-2 pr-3">{o.status_rotulo}</td>
+                    <td className="py-2 pr-3">{o.responsavel}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums whitespace-nowrap">{brlCurto(o.valor)}</td>
+                    <td className="py-2 pr-3 tabular-nums whitespace-nowrap">{dataHora(o.entrada_em)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{num(o.horas, 0)} / 72</td>
+                    <td className="py-2"><TagPrazo situacao={o.situacao} estimada={o.estimada} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Paginacao pagina={pagina} total={total} porPagina={OS_POR_PAGINA} onPagina={(n) => set({ ospg: n > 1 ? String(n) : null })} />
+      </CardContent>
+    </Card>
   );
 }
 
@@ -272,15 +284,16 @@ export function BlocoPvConsorcio({ ini, fim, turno, pessoa, set }: {
     setTimeout(() => document.getElementById("ceo-detalhe")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
   };
   const dias = (v: number | null | undefined) => (v == null ? "—" : `${num(v, 1)} ${Number(v) === 1 ? "dia" : "dias"}`);
+  const resumo = isLoading ? "Carregando resumo…" : error ? "Não foi possível carregar o resumo." : t
+    ? `${num(t.encaminhamentos)} encaminhamentos · ${num(t.cartas)} cartas fechadas · ${t.conversao == null ? "sem conversão" : `${num(t.conversao, 1)}% de conversão`}`
+    : "Sem dados no período";
+
   return (
-    <section className="space-y-3" aria-label="Encaminhamentos para o Consórcio">
-      <div>
-        <h2 className="text-lg font-semibold">Encaminhamentos para o Consórcio</h2>
-        <p className="text-sm text-muted-foreground">
-          Vínculo: a carta conta quando a proposta aceita está no negócio que o encaminhamento criou no Consórcio (mesmo cliente) e o aceite veio depois do encaminhamento, sem limite de dias.
-          O crédito vai para o GR do encaminhamento mais recente antes do aceite.
-        </p>
-      </div>
+    <CeoRecolhivel titulo="Encaminhamentos para o Consórcio" resumo={resumo}>
+      <p className="text-sm text-muted-foreground">
+        Vínculo: a carta conta quando a proposta aceita está no negócio que o encaminhamento criou no Consórcio (mesmo cliente) e o aceite veio depois do encaminhamento, sem limite de dias.
+        O crédito vai para o GR do encaminhamento mais recente antes do aceite.
+      </p>
       <Card>
         <CardContent className="p-4 space-y-4">
           {isLoading || !data || !t ? (error ? <p className="text-sm text-destructive">{(error as any)?.message}</p> : <Skeleton className="h-40" />) : (
@@ -341,7 +354,7 @@ export function BlocoPvConsorcio({ ini, fim, turno, pessoa, set }: {
           )}
         </CardContent>
       </Card>
-    </section>
+    </CeoRecolhivel>
   );
 }
 
