@@ -22,10 +22,17 @@ const REGRA: Record<string, string> = {
 const PODIO = ["text-amber-500", "text-slate-400", "text-orange-700"];
 
 export function AbaRanking() {
+  const semana = useSemanaInicio();
+  if (semana.carregando) return <Skeleton className="h-64" />;
+  return <AbaRankingCorpo inicioSemana={semana.inicio} />;
+}
+
+function AbaRankingCorpo({ inicioSemana }: { inicioSemana: number }) {
   const { params, set } = useCeoUrl();
   const hoje = hojeSaoPaulo();
-  const periodo = periodoDaUrl(params, hoje, "ano", useSemanaInicio().inicio);
-  const { data, isLoading, error, isFetching } = useCeoRanking(periodo.ini, periodo.fim);
+  const periodo = periodoDaUrl(params, hoje, "ano", inicioSemana);
+  const { data, isLoading: carregando, error, isFetching, isPlaceholderData } = useCeoRanking(periodo.ini, periodo.fim);
+  const isLoading = carregando || isPlaceholderData; // não mostra o ranking do período anterior sob o novo rótulo
   const linhas = data ?? [];
   const bus = Array.from(new Set(linhas.map((l) => l.bu).filter((b) => b !== "sem_atribuicao")))
     .sort((a, b) => (ORDEM_BU.indexOf(a) + 1 || 99) - (ORDEM_BU.indexOf(b) + 1 || 99) || a.localeCompare(b));

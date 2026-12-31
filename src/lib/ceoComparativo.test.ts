@@ -115,3 +115,38 @@ describe("período que termina depois de hoje (14 a 20/12, hoje = 14/12)", () =>
     assert.equal(c.desigual, false);
   });
 });
+
+import { mostraPercentual, variacao as varia } from "./ceoComparativo";
+
+describe("percentual só quando a comparação é justa — auditoria de 31/12/2026", () => {
+  const nov = f("2026-11-01", "2026-11-30", 30);
+  it("mesma regra nos dois períodos e base completa: mostra percentual", () => {
+    const v = varia(113, 108, "2026-10-08", nov);
+    assert.equal(v.estado, "ok");
+    assert.equal(mostraPercentual(v), true);
+  });
+  it("304 clientes x 6: sem percentual (seria +4.967%), só a diferença", () => {
+    const v = varia(304, 6, "2026-10-08", nov);
+    assert.equal(v.abs, 298);
+    assert.equal(mostraPercentual(v), false);
+  });
+  it("base que começa no meio do período anterior: base parcial, sem percentual", () => {
+    const v = varia(50, 10, "2026-11-15", nov);
+    assert.equal(v.parcial, true);
+    assert.equal(mostraPercentual(v), false);
+  });
+  it("dado que só existe depois do período anterior: sem base, nunca zero", () => {
+    assert.equal(varia(50, 0, "2026-12-01", nov).estado, "sem_base");
+    assert.equal(mostraPercentual(varia(50, 0, "2026-12-01", nov)), false);
+  });
+  it("semana com início em cada dia compara 7 dias com os 7 anteriores", () => {
+    for (let d = 0; d < 7; d++) {
+      const c = comparacao("semana", "2026-12-23", undefined, d);
+      assert.equal(new Date(c.atual.ini + "T12:00:00Z").getUTCDay(), d);
+      assert.equal(c.atual.dias, c.anterior.dias);
+      assert.equal(c.desigual, false);
+      assert.equal(diasAte(c.anterior.ini, c.atual.ini), 7);
+    }
+  });
+});
+function diasAte(a: string, b: string) { return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86_400_000); }

@@ -142,7 +142,7 @@ export function useSemanaInicio() {
   const padraoId: DiaSemanaId = ehDiaSemana(salvo) ? salvo : SEMANA_INICIO_PADRAO;
   const pedido = params.get("semana_inicio")?.toLowerCase().slice(0, 3);
   const id: DiaSemanaId = ehDiaSemana(pedido) ? pedido : padraoId;
-  return { id, padraoId, inicio: numeroDoDia(id), temporario: id !== padraoId };
+  return { id, padraoId, inicio: numeroDoDia(id), temporario: id !== padraoId, carregando: cfg.isLoading };
 }
 export function useSalvarSemanaInicio() {
   const qc = useQueryClient();

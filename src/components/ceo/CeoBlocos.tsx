@@ -42,19 +42,19 @@ export function BlocoAdimplencia({ r }: { r: ResumoBU }) {
   );
 }
 
-export function BlocoFilaPosVenda({ backlog, falhas }: { backlog?: number; falhas?: number }) {
+export function BlocoFilaPosVenda({ backlog, semCartao, repetidos }: { backlog?: number; semCartao?: number; repetidos?: number }) {
   const { data, isLoading, error } = useCeoPosVendaFila(true);
   const fila = data ?? [];
   const conta = (s: string) => fila.filter((f) => f.situacao === s).length;
   const resumo = isLoading ? "Carregando resumo…" : error ? "Não foi possível carregar o resumo." : (
     <div className="flex flex-wrap gap-x-5 gap-y-1">
-      <span><strong className="text-foreground tabular-nums">{num(fila.length)}</strong> na etapa</span>
+      <span><strong className="text-foreground tabular-nums">{num(fila.length)}</strong> cliente(s) na etapa agora</span>
       <span className="text-red-600 dark:text-red-400"><strong className="tabular-nums">{num(conta("vencido"))}</strong> vencido(s)</span>
       <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(conta("atencao"))}</strong> vencem em até 24 h</span>
       <span><strong className="text-foreground tabular-nums">{num(conta("no_prazo"))}</strong> no prazo</span>
       <span><strong className="text-foreground tabular-nums">{num(conta("contatado"))}</strong> já contatado(s)</span>
       {backlog != null && <span>Backlog (à parte): {num(backlog)}</span>}
-      {!!falhas && <span className="text-amber-600 dark:text-amber-400">{num(falhas)} venda(s) com falha na entrada</span>}
+      {!!semCartao && <span className="text-amber-600 dark:text-amber-400">{num(semCartao)} venda(s) do período sem cartão por falha na entrada</span>}
     </div>
   );
 
@@ -62,6 +62,7 @@ export function BlocoFilaPosVenda({ backlog, falhas }: { backlog?: number; falha
     <CeoRecolhivel titulo="Fila de Novos licenciados (agora)" resumo={resumo}>
       <p className="text-sm text-muted-foreground">
         Prazo de 120 horas úteis (segunda a sexta) da entrada na etapa até o primeiro contato ou agendamento. Não muda com o período.
+        {repetidos ? ` No período, ${num(repetidos)} registro(s) repetido(s) da mesma compra foram ignorados: o cliente já tinha entrado pelo outro registro.` : ""}
       </p>
       <Card>
         <CardContent className="p-4">
@@ -109,7 +110,7 @@ export function BlocoFilaRenovacao() {
   const resumo = isLoading ? "Carregando resumo…" : error ? "Não foi possível carregar o resumo." : (
     <div className="space-y-1">
       <div className="flex flex-wrap gap-x-5 gap-y-1">
-        <span><strong className="text-foreground tabular-nums">{num(fila.length)}</strong> na etapa</span>
+        <span><strong className="text-foreground tabular-nums">{num(fila.length)}</strong> cliente(s) na etapa agora</span>
         <span className="text-amber-600 dark:text-amber-400"><strong className="tabular-nums">{num(aguardando.length)}</strong> aguardando contato</span>
         <span><strong className="text-foreground tabular-nums">{num(fila.length - aguardando.length)}</strong> já contatado(s)</span>
       </div>
@@ -126,7 +127,9 @@ export function BlocoFilaRenovacao() {
   return (
     <CeoRecolhivel titulo="Fila de Renovações (agora)" resumo={resumo}>
       <p className="text-sm text-muted-foreground">
-        Clientes na etapa Renovação, com o gerente atual de cada um. Não entram no rodízio nem no prazo de 120 horas úteis; as horas contam da renovação até o primeiro contato. Não muda com o período.
+        Clientes que estão na etapa Renovação agora, com o gerente atual de cada um. Não entram no rodízio nem no prazo de 120 horas úteis; as horas contam da renovação até o primeiro contato. Não muda com o período.
+        É diferente de "Clientes que renovaram", que conta quem renovou no período: quem renovou e já está em atendimento em outra etapa não aparece aqui.
+        "Sem gerente" é o cliente que não tinha cartão no Pós-Venda nem gerente identificado: fica sem dono, fora do rodízio.
       </p>
       <Card>
         <CardContent className="p-4">

@@ -88,22 +88,22 @@ const DEFS: Record<BuId, BuDef> = {
   pos_venda: {
     id: "pos_venda",
     geral: [
-      { metrica: "venda_inc", titulo: "Vendas do Incorporador 50K", campo: "n", quem: "—", grupos: "Entrada no Pós-Venda",
-        ajuda: "Primeira parcela paga dos produtos finais. Cada venda é comparada com a entrada em Novos licenciados; as renovações ficam no grupo Renovação.",
+      { metrica: "venda_inc", titulo: "Vendas do Incorporador 50K (compras pagas)", campo: "n", quem: "—", grupos: "Entrada no Pós-Venda",
+        ajuda: "Unidade: compras pagas (primeira parcela) dos produtos finais, pela data do pagamento. Cada compra é classificada: compra de renovação (A006), criou cartão em Novos licenciados, já era cliente ou não entrou.",
         sub: (r) => (r.grupos?.venda_inc ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem vendas no período" },
-      { metrica: "fila_entrada", titulo: "Entradas em Novos licenciados", campo: "n", quem: "Gerente do cartão", grupos: "Prazo de 120 h úteis",
-        ajuda: "Prazo de 120 horas úteis (segunda a sexta) da entrada na etapa até o primeiro contato ou agendamento.",
+      { metrica: "fila_entrada", titulo: "Cartões criados em Novos licenciados", campo: "n", quem: "Gerente do cartão", grupos: "Prazo de 120 h úteis",
+        ajuda: "Unidade: cartões, pela data em que o cartão foi criado. É o mesmo número de \"Criou cartão em Novos licenciados\" do card de vendas, salvo venda paga em um período e registrada em outro. Prazo de 120 horas úteis (segunda a sexta) até o primeiro contato ou agendamento.",
         sub: (r) => {
           const x = c(r, "fila_entrada");
           return <>{(r.grupos?.fila_entrada ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem entradas no período"}
             {x.n ? <span className="block">Média: {num(x.valor / x.n, 1)} h úteis até o contato</span> : null}</>;
         } },
-      { metrica: "fila_renovacao", titulo: "Renovações", campo: "n", quem: "Gerente do cliente", grupos: "Contato depois da renovação",
-        ajuda: "Compras de renovação (A006) no período. Ficam fora de Novos licenciados e do prazo de 120 horas úteis; o tempo até o contato aparece à parte.",
+      { metrica: "fila_renovacao", titulo: "Clientes que renovaram", campo: "distintos", quem: "Gerente do cliente", grupos: "Situação do cliente",
+        ajuda: "Unidade: clientes distintos com compra de renovação (A006) registrada no período. Cada cliente conta uma vez, mesmo quando a mesma compra chega em dois registros. As compras estão no card de vendas (Compra de renovação); quem está na etapa agora está na Fila de Renovações. Fora do prazo de 120 horas úteis.",
         sub: (r) => {
           const x = c(r, "fila_renovacao");
           return <>{(r.grupos?.fila_renovacao ?? []).map((g) => `${g.grupo}: ${num(g.n)}`).join(" · ") || "Sem renovações no período"}
-            {x.n ? <span className="block">Média: {num(x.valor / x.n, 1)} h úteis até o contato (ou até agora)</span> : null}</>;
+            {x.n ? <span className="block">{num(x.n)} renovação(ões), contando cada cliente uma vez por dia · média de {num(x.valor / x.n, 1)} h úteis até o contato (ou até agora)</span> : null}</>;
         } },
       { metrica: "viabilidade_concluida", titulo: "Viabilidade Concluída", campo: "n", quem: "Quem moveu", grupos: "Encaminhamento",
         sub: (r) => `${num(c(r, "encaminhado_credito").n)} encaminhamento(s) a Crédito pelo botão Encaminhar`,
@@ -154,11 +154,17 @@ function metaDaMetrica(def: BuDef, metrica: string) {
   return o ? { titulo: o.rotulo, quem: o.quem, grupos: o.grupos } : null;
 }
 
+// O dia de início da semana vem do banco: até ele chegar, nada é consultado, para a tela não abrir uma semana errada.
 export function AbaBU({ bu }: { bu: BuId }) {
+  const semana = useSemanaInicio();
+  if (semana.carregando) return <Skeleton className="h-64" />;
+  return <AbaBUCorpo bu={bu} semana={semana} />;
+}
+
+function AbaBUCorpo({ bu, semana }: { bu: BuId; semana: ReturnType<typeof useSemanaInicio> }) {
   const def = DEFS[bu];
   const { params, set } = useCeoUrl();
   const hoje = hojeSaoPaulo();
-  const semana = useSemanaInicio();
   const periodo = periodoDaUrl(params, hoje, "mes", semana.inicio);
   const turno = ehTurno(params.get("turno")) ? params.get("turno") : null;
   const pessoa = params.get("pessoa");
@@ -169,7 +175,8 @@ export function AbaBU({ bu }: { bu: BuId }) {
   const grupo = params.get("grupo");
   const pagina = Math.max(1, Number(params.get("pg")) || 1);
 
-  const { data: r, isLoading, error, isFetching } = useCeoBuResumo(bu, periodo.ini, periodo.fim, turno, pessoa);
+  // isPlaceholderData = ainda são os números do filtro anterior: não são exibidos sob o rótulo do novo período.
+  const { data: r, isLoading, error, isFetching, isPlaceholderData: trocando } = useCeoBuResumo(bu, periodo.ini, periodo.fim, turno, pessoa);
   const { data: metas } = useCeoMetas();
   // Reuniões pela data da reunião olham o período inteiro, inclusive os dias que ainda vão chegar.
   const futuro = periodo.fimCheio > hoje;
@@ -206,7 +213,7 @@ export function AbaBU({ bu }: { bu: BuId }) {
 
       {error ? (
         <Card><CardContent className="p-6 text-sm">Não foi possível carregar esta unidade: {(error as any)?.message ?? "erro desconhecido"}. O painel é só para admin.</CardContent></Card>
-      ) : isLoading || !r ? (
+      ) : isLoading || !r || trocando ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32" />)}</div>
       ) : (
         <div className={cn("space-y-6 transition-opacity", isFetching && "opacity-70")}>
@@ -236,7 +243,7 @@ export function AbaBU({ bu }: { bu: BuId }) {
           <CeoComparativo bu={bu} periodo={periodo} hoje={hoje} turno={turno} pessoa={pessoa} pessoaNome={pessoaNome} params={params} set={set} inicioSemana={semana.inicio} />
 
           {bu === "pos_venda" && <BlocoPvConsorcio ini={periodo.ini} fim={periodo.fim} turno={turno} pessoa={pessoa} set={set} />}
-          {bu === "pos_venda" && <BlocoFilaPosVenda backlog={r.extras?.backlog} falhas={r.extras?.falhas_entrada} />}
+          {bu === "pos_venda" && <BlocoFilaPosVenda backlog={r.extras?.backlog} semCartao={r.extras?.falhas_sem_cartao ?? r.extras?.falhas_entrada} repetidos={r.extras?.falhas_registro_repetido} />}
           {bu === "pos_venda" && <BlocoFilaRenovacao />}
           {bu === "credito" && <BlocoOsCredito extras={r.extras} />}
 
@@ -256,7 +263,7 @@ export function AbaBU({ bu }: { bu: BuId }) {
                   <tbody>
                     {def.operacional.map((o) => {
                       const ehReun = o.metrica === METRICA_REUNIOES;
-                      const fonte = ehReun ? reun.data : r;
+                      const fonte = ehReun ? (reun.isPlaceholderData ? undefined : reun.data) : r;
                       const t = fonte?.turnos?.[o.metrica] ?? {};
                       const total = Object.values(t).reduce((s, x) => s + Number(x), 0);
                       const situacoes = ehReun ? fonte?.grupos?.[o.metrica] ?? [] : [];

@@ -83,3 +83,10 @@ export function variacao(atual: number | null | undefined, anterior: number | nu
   if (Number(anterior) === 0) return { estado: "anterior_zero", abs, pct: null, parcial };
   return { estado: "ok", abs, pct: (abs / Math.abs(Number(anterior))) * 100, parcial };
 }
+
+/** Acima disso o percentual engana mais do que informa (ex.: 6 → 304): a tela mostra só a diferença. */
+export const LIMITE_PCT = 999;
+/** Percentual só aparece com base completa nos dois períodos e período anterior que não seja minúsculo perto do atual. */
+export function mostraPercentual(v: Variacao): boolean {
+  return v.estado === "ok" && !v.parcial && v.pct != null && Math.abs(v.pct) <= LIMITE_PCT;
+}

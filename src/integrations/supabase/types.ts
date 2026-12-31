@@ -31197,6 +31197,17 @@ export type Database = {
           tx_date: string
         }[]
       }
+      ceo_bu_auditoria: {
+        Args: { p_bu: string; p_fim: string; p_ini: string }
+        Returns: {
+          bu: string
+          confere: boolean
+          direto: number
+          indicador: string
+          painel: number
+          unidade: string
+        }[]
+      }
       ceo_bu_bases: { Args: { p_bu: string }; Returns: Json }
       ceo_bu_pv_consorcio: {
         Args: {

@@ -81,3 +81,16 @@
 - [x] Cabeçalho com resumo, botão Expandir/Recolher, chevron e aria-expanded; conteúdo montado ao abrir
 - [x] Build automático OK; sessão logada não disponível para conferência visual nesta rodada
 - [x] NÃO publicar
+
+# Roadmap — 31/12/2026 (Thobson) — Auditoria do Painel do CEO
+
+- [x] Pós-Venda: causas das divergências (registro repetido da Hubla, regra só pós-31/12, falhas, sem gerente)
+- [x] Leitura corrigida: clientes que renovaram, compras de renovação, cartões criados, falhas sem cartão
+- [x] Comparação: percentual só quando justo; base parcial / sem base
+- [x] Semana: sete dias de início conferidos no banco e em teste; tela não mostra números do filtro anterior
+- [x] Conferência painel × banco (205 comparações, todas conferem) nas quatro abas; resultado em .lovable/ceo-auditoria
+- [ ] Conferir na tela logada: depende de sessão de admin, indisponível neste projeto
+- [ ] Decisões do Thobson: renovações sem gerente; registro repetido da Hubla no Pós-Venda; 3 vendas sem cartão; "Radar de Leilões + Renovação 2026" como produto final
+- [ ] Contagem independente de contratos, no-show, reagendamento, adimplência e ranking
+- [x] NÃO publicar
+

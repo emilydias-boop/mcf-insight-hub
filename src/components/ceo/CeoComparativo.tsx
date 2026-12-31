@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Pilula, type Patch } from "./CeoFiltros";
 import { useCeoBuBases, useCeoBuResumo, type BuId, type ResumoBU } from "@/hooks/useCeoBu";
 import { DIAS_SEMANA, METRICA_REUNIOES, brl, brlCurto, dataCurta, num, paramsDoPeriodo, rotuloTurno, type Periodo } from "@/lib/ceoPainel";
-import { COMPARACOES, comparacao, ehTipoComp, variacao, type Faixa, type TipoComp } from "@/lib/ceoComparativo";
+import { COMPARACOES, comparacao, ehTipoComp, mostraPercentual, variacao, type Faixa, type TipoComp } from "@/lib/ceoComparativo";
 
 type Ind = {
   id: string; rotulo: string; base: string; valor: (r: ResumoBU) => number | null;
@@ -41,9 +41,10 @@ const INDICADORES: Record<BuId, Ind[]> = {
     REUNIOES,
   ],
   pos_venda: [
-    { id: "venda_inc", rotulo: "Vendas do Incorporador", metrica: "venda_inc", base: "venda", valor: cv("venda_inc", "n") },
-    { id: "fila_entrada", rotulo: "Entradas em Novos licenciados", metrica: "fila_entrada", base: "fila_entrada", valor: cv("fila_entrada", "n") },
-    { id: "fila_renovacao", rotulo: "Renovações", metrica: "fila_renovacao", base: "fila_entrada", valor: cv("fila_renovacao", "n") },
+    { id: "venda_inc", rotulo: "Vendas do Incorporador (compras pagas)", metrica: "venda_inc", base: "venda", valor: cv("venda_inc", "n") },
+    { id: "fila_entrada", rotulo: "Cartões criados em Novos licenciados", metrica: "fila_entrada", base: "fila_entrada", valor: cv("fila_entrada", "n") },
+    // base = início da entrada automática no Pós-Venda: antes disso a renovação não era registrada
+    { id: "fila_renovacao", rotulo: "Clientes que renovaram", metrica: "fila_renovacao", base: "fila_entrada", valor: cv("fila_renovacao", "distintos") },
     { id: "viabilidade_concluida", rotulo: "Viabilidade Concluída", metrica: "viabilidade_concluida", base: "viabilidade", valor: cv("viabilidade_concluida", "n") },
     { id: "encaminhado_credito", rotulo: "Encaminhados a Crédito", metrica: "encaminhado_credito", base: "encaminhamento", valor: cv("encaminhado_credito", "n") },
     { id: "enc_consorcio", rotulo: "Encaminhamentos ao Consórcio", metrica: "enc_consorcio", base: "enc_consorcio", valor: cv("enc_consorcio", "n") },
@@ -84,7 +85,8 @@ export function CeoComparativo({ bu, periodo, hoje, turno, pessoa, pessoaNome, p
   const atF = useCeoBuResumo(bu, compF.atual.ini, compF.atual.fim, turno, pessoa);
   const anF = useCeoBuResumo(bu, compF.anterior.ini, compF.anterior.fim, turno, pessoa);
   const bases = useCeoBuBases(bu);
-  const carregando = at.isLoading || an.isLoading || atF.isLoading || anF.isLoading || !at.data || !an.data || !atF.data || !anF.data;
+  // Números do filtro anterior (isPlaceholderData) nunca aparecem sob as datas do novo período.
+  const carregando = [at, an, atF, anF].some((q) => q.isLoading || !q.data || q.isPlaceholderData);
   const erro = at.error ?? an.error ?? atF.error ?? anF.error;
   const filtros = [turno && rotuloTurno(turno), pessoa && (pessoaNome ?? "pessoa selecionada")].filter(Boolean).join(" · ");
   const inds = INDICADORES[bu];
@@ -157,7 +159,9 @@ function Indicador({ i, atual, anterior, base, comp, comFiltro, onClick }: {
   const cor = bom ? "text-emerald-700 dark:text-emerald-400" : ruim ? "text-red-600 dark:text-red-400" : "text-muted-foreground";
   const Seta = subiu ? ArrowUpRight : caiu ? ArrowDownRight : Minus;
   const dif = v.abs == null ? "" : `${sinal(v.abs)}${curto(Math.abs(v.abs))}`;
-  const pctTxt = v.pct == null ? "" : Math.abs(v.pct) > 999 ? `${sinal(v.pct)}999%+` : `${sinal(v.pct)}${num(Math.abs(v.pct), 1)}%`;
+  // Percentual só quando a comparação é justa: base completa e período anterior que não seja minúsculo perto do atual.
+  const comPct = mostraPercentual(v);
+  const pctTxt = comPct && v.pct != null ? `${sinal(v.pct)}${num(Math.abs(v.pct), 1)}%` : "";
 
   const corpo = (
     <>
@@ -172,9 +176,10 @@ function Indicador({ i, atual, anterior, base, comp, comFiltro, onClick }: {
           : (
             <span className={cn("font-semibold tabular-nums", cor)}>
               <Seta className="mr-0.5 inline h-3.5 w-3.5 align-text-bottom" />
-              {v.estado === "anterior_zero" ? dif || "Sem variação" : <>{pctTxt}<span className="font-normal"> · {dif || "0"}</span></>}
+              {!comPct ? dif || "Sem variação" : <>{pctTxt}<span className="font-normal"> · {dif || "0"}</span></>}
               {v.estado === "anterior_zero" && <span className="block font-normal text-muted-foreground">anterior zerado</span>}
-              {v.parcial && <span className="block font-normal text-amber-600 dark:text-amber-400">base parcial</span>}
+              {v.parcial && <span className="block font-normal text-amber-600 dark:text-amber-400">base parcial: sem percentual</span>}
+              {v.estado === "ok" && !v.parcial && !comPct && <span className="block font-normal text-muted-foreground">anterior muito baixo para percentual</span>}
             </span>
           )}
       </span>
@@ -194,7 +199,7 @@ function Indicador({ i, atual, anterior, base, comp, comFiltro, onClick }: {
         <p>Atual ({dataCurta(comp.atual.ini)} a {dataCurta(comp.atual.fim)}): <strong>{cheio(atual)}</strong></p>
         <p>Anterior ({dataCurta(comp.anterior.ini)} a {dataCurta(comp.anterior.fim)}): <strong>{semBase ? "sem base de comparação" : cheio(anterior)}</strong></p>
         {v.abs != null && <p>Variação: {dif || "0"}{pctTxt ? ` (${pctTxt})` : ""}</p>}
-        {(semBase || v.parcial) && <p>{base ? `Este dado só existe a partir de ${dataCurta(base)}.` : "Este dado ainda não tem histórico."}</p>}
+        {(semBase || v.parcial) && <p>{base ? `Este dado só existe a partir de ${dataCurta(base)}${v.parcial ? ": o período anterior está incompleto e não é comparável em percentual" : ""}.` : "Este dado ainda não tem histórico."}</p>}
         {i.futuro && <p>Conta pelo dia da reunião, inclusive as já marcadas para os próximos dias.</p>}
         {i.fixo && comFiltro && <p>Não muda com turno ou pessoa.</p>}
         {!onClick && <p>Sem detalhe por pessoa.</p>}

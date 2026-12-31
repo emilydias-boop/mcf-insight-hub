@@ -85,3 +85,40 @@ describe("semana configurável do Painel do CEO", () => {
     expect(periodoDaUrl(url("p=mes&m=2026-12"), "2026-12-14")).toMatchObject({ fim: "2026-12-31", fimCheio: "2026-12-31" });
   });
 });
+
+import { DIAS_SEMANA, somaDias } from "./ceoPainel";
+
+describe("semana com início em cada dia (seg a dom) — auditoria de 31/12/2026", () => {
+  const dias = Array.from({ length: 21 }, (_, i) => somaDias("2026-12-10", i)); // 10 a 30/12
+  it("qualquer dia cai em uma única semana de 7 dias que começa no dia configurado e contém o dia", () => {
+    for (const d of DIAS_SEMANA) for (const ref of dias) {
+      const w = semanaDe(ref, d.n);
+      expect(diasEntre(w.ini, w.fim)).toBe(6);
+      expect(new Date(w.ini + "T12:00:00Z").getUTCDay()).toBe(d.n);
+      expect(w.ini <= ref && ref <= w.fim).toBe(true);
+    }
+  });
+  it("semanas vizinhas não se sobrepõem nem deixam buraco, em qualquer dia de início", () => {
+    for (const d of DIAS_SEMANA) {
+      const w = semanaDe("2026-12-23", d.n);
+      expect(semanaDe(somaDias(w.ini, -1), d.n).fim).toBe(somaDias(w.ini, -1));
+      expect(semanaDe(somaDias(w.fim, 1), d.n).ini).toBe(somaDias(w.fim, 1));
+    }
+  });
+  it("a semana que a tela monta para 23/12 em cada dia de início", () => {
+    const esperado: Record<string, [string, string]> = {
+      seg: ["2026-12-21", "2026-12-27"], ter: ["2026-12-22", "2026-12-28"], qua: ["2026-12-23", "2026-12-29"], qui: ["2026-12-17", "2026-12-23"],
+      sex: ["2026-12-18", "2026-12-24"], sab: ["2026-12-19", "2026-12-25"], dom: ["2026-12-20", "2026-12-26"],
+    };
+    for (const [id, [ini, fim]] of Object.entries(esperado)) {
+      expect(periodoDaUrl(url("p=semana&s=2026-12-23"), "2026-12-31", "mes", numeroDoDia(id))).toMatchObject({ ini, fim, fimCheio: fim });
+    }
+  });
+  it("trocar o dia de início com a mesma data na URL nunca passa de hoje nem muda o tamanho da semana", () => {
+    for (const d of DIAS_SEMANA) {
+      const p = periodoDaUrl(url("p=semana&s=2026-12-30"), "2026-12-31", "mes", d.n);
+      expect(p.fim <= "2026-12-31").toBe(true);
+      expect(diasEntre(p.ini, p.fimCheio)).toBe(6);
+    }
+  });
+});
