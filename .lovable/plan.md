@@ -6,9 +6,9 @@ Aplicar no banco a separação já preparada e testada: renovação (A006, ou no
 ## Respostas já incorporadas
 - **50 renovações que estão com a Karen pelo rodízio:** vão para a etapa "Renovação" e a Karen continua como dona (antes eu deixaria sem dono). Com isso, nenhum cartão da correção fica sem dono.
 - **Cartão em Reunião de Viabilidade 1, 2 ou Concluída:** fica onde está; só registra a renovação e a etiqueta.
+- **Guilherme C. × Mauro D.:** não unir; o cartão do Guilherme só vai para Renovação, com a Rebeca.
 
 ## Ainda em aberto (uso o padrão se você não responder)
-- Guilherme C. × Mauro D.: não unir.
 - Amanda (cartão criado à mão em 17/12): deixar fora da correção.
 
 ## Passos, nesta ordem
