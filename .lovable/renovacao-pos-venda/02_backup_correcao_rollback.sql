@@ -50,7 +50,7 @@ language sql stable security definer set search_path to 'public' as $f$
               when y.stage_id = k.novos then k.renov else y.stage_id end,
          case when y.unir then coalesce(case when y.principal = y.id and y.trab then y.owner_profile_id end, y.o_owner, y.owner_profile_id)
               when y.stage_id <> k.novos or y.trab or y.owner_profile_id::text is distinct from y.ger_ini then y.owner_profile_id
-              else pos_venda_gerente_atual(y.contact_id, y.email, y.suf, y.pn, y.cpfd, y.id) end,
+              else coalesce(pos_venda_gerente_atual(y.contact_id, y.email, y.suf, y.pn, y.cpfd, y.id), y.owner_profile_id) end, -- sem gerente atual: mantém o dono (decisão do Thobson, 31/12/2026)
          case when y.unir then 'unir' when y.stage_id = k.novos then 'mover' else 'so_etiqueta' end
   from y, k
 $f$;
