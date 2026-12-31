@@ -339,3 +339,22 @@ Regra: A006, nomes com "renova" e Radar de Leilões + Renovação 2026 não são
 | Resumo, linha Parceria | nov | 931.998,76 | 929.571,30 (renovação 2.427,46 à parte) | — |
 | Ranking 2026, produtos finais | ano | 2.371 (1.938 atribuídos) | 1.918 (1.707 atribuídos) | 0 renovações restantes |
 | Ranking 2026, pontos atribuídos | ano | 8.133 | 7.440 | — |
+
+## 6. Código antes do nome — A009 (31/12/2026 17:23 UTC)
+
+Regra aplicada só na leitura: A006 continua renovação; qualquer outro código não vira renovação pelo nome; sem código, "renova" continua valendo. A compra `A009 - Renovação Parceiro MCF` (Kiwify, 16/11/2026, R$ 813,13) voltou a produto final.
+
+| Indicador | Período | Antes | Depois | Contagem direta |
+|---|---|---:|---:|---:|
+| Vendas do Incorporador 50K (compras) | nov | 153 | 154 | 154 |
+| Produtos finais vendidos (compras) | nov | 153 | 154 | 154 |
+| Produtos finais vendidos (valor líquido) | nov | R$ 903.871,35 | R$ 904.684,48 | R$ 904.684,48 |
+| Compras de renovação | nov | 8 | 7 | 7 |
+| Vendas do Incorporador 50K (compras) | dez | 156 | 157 | 157 |
+| Produtos finais vendidos (compras) | dez | 156 | 157 | 157 |
+| Produtos finais vendidos (valor líquido) | dez | R$ 925.072,49 | R$ 929.919,58 | R$ 929.919,58 |
+| Compras de renovação | dez | 335 | 335 | 335 |
+
+Dezembro não teve reclassificação de A009. Entre as duas medições entrou uma venda nova `A001 - MCF INCORPORADOR COMPLETO`, R$ 4.847,09, criada às 17:24:27 UTC; ela explica +1 compra e +R$ 4.847,09. O Resumo de dezembro não mudou: parceria R$ 948.995,14 e renovação R$ 183.353,40. Em novembro, parceria R$ 929.571,30 → R$ 930.384,43 e renovação R$ 2.427,46 → R$ 1.614,33.
+
+Ranking 2026: há 9 compras `A009 - Renovação Parceiro MCF` no ano (R$ 7.224,42). Elas voltam ao total de produtos finais: 1.919 → 1.928. Nenhuma tem SDR/Closer atribuído; a de novembro tem `r1_posterior` e está fora da atribuição. Produtos atribuídos seguem 1.707 e pontos seguem 7.440. Conferência completa: 253 comparações, 0 divergências. Teste local de classificação: todos os casos passaram.

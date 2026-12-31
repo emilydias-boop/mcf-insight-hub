@@ -126,4 +126,12 @@
 - [x] Conferência painel × banco: 253 comparações, 0 divergências; teste da regra (16 casos) passou.
 - [x] Ranking 2026: 453 renovações deixaram de contar (231 atribuídas, 693 pontos).
 - [x] Rótulos, card novo e linha de renovação do Resumo só no preview. NÃO publicar.
-- [ ] "A009 - Renovação Parceiro MCF" (1 compra em novembro, R$ 813,13) saiu dos produtos finais pelo nome; confirmar com o Thobson se é isso mesmo.
+- [x] "A009 - Renovação Parceiro MCF": Thobson confirmou que A009 é produto final; código decide antes do nome, então voltou a produtos finais e saiu das compras de renovação.
+
+# Código antes do nome no Painel do CEO — Thobson — 31/12/2026 17:23 UTC
+- [x] A009 e demais códigos finais prevalecem sobre "renova" no nome; A006 continua renovação; nome só decide sem código.
+- [x] Só leitura do painel: classificação, Resumo e conferência; dados, entrada, distribuição e webhooks intactos.
+- [x] Novembro: Vendas/Produtos finais 153 → 154; valor R$ 903.871,35 → R$ 904.684,48; Compras de renovação 8 → 7.
+- [x] Conferência painel × banco: 253 comparações, 0 divergências; teste local da precedência passou.
+- [x] Ranking 2026: 9 compras A009 voltam ao total de produtos (1.919 → 1.928); atribuídos 1.707 e pontos 7.440 não mudam.
+- [x] NÃO publicar o front.
